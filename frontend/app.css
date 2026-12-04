@@ -197,6 +197,8 @@ button { font: inherit; color: inherit; }
 }
 @media (min-width: 60rem) { .antwort-kopf { font-size: 2.1rem; max-width: 26rem; } }
 .stand-alt { color: var(--grau); }
+.snapshot-update { margin: 0.25rem 0 0.75rem; }
+.snapshot-update .knopf { min-height: 44px; max-width: 100%; }
 .antwort-satz { font-size: var(--t-18); line-height: 1.45; max-width: 34rem; }
 .antwort-zusatz { padding-bottom: 0.25rem; }
 .antwort-messbar { font-size: var(--t-14); color: var(--grau); max-width: 34rem; }

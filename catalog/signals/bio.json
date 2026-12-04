@@ -950,21 +950,21 @@
     "intervalMinutes": 1440,
     "status": "planned",
     "sourceName": "DIVI-Intensivregister Deutschland (RKI-GitHub)",
-    "sourceUrl": "https://github.com/robert-koch-institut/Intensivkapazitaeten_und_COVID-19-Intensivbettenbelegung_in_Deutschland",
+    "sourceUrl": "https://github.com/robert-koch-institut/Intensivkapazitaeten_und_Intensivbettenbelegung_in_Deutschland",
     "license": "unklar (RKI/DIVI, Repo-Lizenz nicht geprüft)",
     "rationale": "Frühe Warnung vor RSV und ungewöhnlichen Kinder-Atemwegswellen; verifizierte tägliche Datei.",
     "banalCauses": [
       "RSV-Saison",
       "Personalmangel senkt Meldekapazität"
     ],
-    "endpoint": "https://raw.githubusercontent.com/robert-koch-institut/Intensivkapazitaeten_und_COVID-19-Intensivbettenbelegung_in_Deutschland/main/Intensivregister_Deutschland_Kapazitaeten.csv",
+    "endpoint": "https://raw.githubusercontent.com/robert-koch-institut/Intensivkapazitaeten_und_Intensivbettenbelegung_in_Deutschland/main/Intensivregister_Deutschland_Kapazitaeten.csv",
     "auth": "none",
     "history": "seit 2020, 0,7 MB",
     "priority": 1,
     "verified": true,
     "leadTime": "days",
     "format": "csv",
-    "notes": "behandlungsgruppe_level_2=PICU: intensivbetten_belegt/(belegt+frei). GitHub-Spiegel aktuell (geprüft 17.11.2026): Intensivregister_Deutschland_Kapazitaeten.csv und _Bundeslaender_: letzter Tag 16.11.2026. Datei größer als 6000 Zeichen (0,1 bis 57 MB); Zeilenfilter und Spaltenauswahl im Collector. Messfeld laut Recherche: Zeilen je Datum und Behandlungsgruppe (Erwachsene, Kinder: NICU, PICU). faelle_covid_aktuell, intensivbetten_belegt/_frei, betriebssituation_*. Kinder-Zeilen sind ein RSV-/Atemwegs-Proxy.",
+    "notes": "Tägliche Kapazitäten nach Behandlungsgruppe laut RKI/DIVI. Nationaler Datensatz in der seit 26.11.2026 bereitgestellten Form.",
     "extends": null
   },
   {
@@ -1145,8 +1145,8 @@
       "bio"
     ],
     "domain": "clinical",
-    "name": "Intensivstationen: COVID-Patienten aktuell",
-    "plain": "Wie viele Corona-Patienten liegen aktuell auf Intensivstation?",
+    "name": "Intensivstationen: COVID-Patienten (historisch)",
+    "plain": "Historische Messreihe. Das RKI aktualisiert die COVID-spezifischen Intensivvariablen seit dem 26.11.2026 nicht mehr.",
     "evidenceClass": "B",
     "direction": "up",
     "kind": "count",
@@ -1161,23 +1161,23 @@
       "minPoints": 21
     },
     "intervalMinutes": 1440,
-    "status": "planned",
+    "status": "retired",
     "sourceName": "DIVI-Intensivregister Deutschland (RKI-GitHub)",
-    "sourceUrl": "https://github.com/robert-koch-institut/Intensivkapazitaeten_und_COVID-19-Intensivbettenbelegung_in_Deutschland",
+    "sourceUrl": "https://github.com/robert-koch-institut/Intensivkapazitaeten_und_Intensivbettenbelegung_in_Deutschland",
     "license": "unklar (RKI/DIVI, Repo-Lizenz nicht geprüft)",
     "rationale": "Spätindikator, bestätigt eine Welle.",
     "banalCauses": [
       "Altersstruktur",
       "Meldeverzug"
     ],
-    "endpoint": "https://raw.githubusercontent.com/robert-koch-institut/Intensivkapazitaeten_und_COVID-19-Intensivbettenbelegung_in_Deutschland/main/Intensivregister_Deutschland_Kapazitaeten.csv",
+    "endpoint": "https://github.com/orgs/robert-koch-institut/discussions/1",
     "auth": "none",
     "history": "seit 2020, 0,7 MB",
     "priority": 3,
     "verified": true,
     "leadTime": "lagging",
     "format": "csv",
-    "notes": "Alternative Quellen: rki-intensivregister-bl-github. GitHub-Spiegel aktuell (geprüft 17.11.2026): Intensivregister_Deutschland_Kapazitaeten.csv und _Bundeslaender_: letzter Tag 16.11.2026. Datei größer als 6000 Zeichen (0,1 bis 57 MB); Zeilenfilter und Spaltenauswahl im Collector. Messfeld laut Recherche: Zeilen je Datum und Behandlungsgruppe (Erwachsene, Kinder: NICU, PICU). faelle_covid_aktuell, intensivbetten_belegt/_frei, betriebssituation_*. Kinder-Zeilen sind ein RSV-/Atemwegs-Proxy.",
+    "notes": "Keine Live-Daten mehr. Bereits gespeicherte Beobachtungen bleiben im Archiv.",
     "extends": null
   },
   {
@@ -1204,21 +1204,21 @@
     "intervalMinutes": 1440,
     "status": "planned",
     "sourceName": "DIVI-Intensivregister Deutschland (RKI-GitHub)",
-    "sourceUrl": "https://github.com/robert-koch-institut/Intensivkapazitaeten_und_COVID-19-Intensivbettenbelegung_in_Deutschland",
+    "sourceUrl": "https://github.com/robert-koch-institut/Intensivkapazitaeten_und_Intensivbettenbelegung_in_Deutschland",
     "license": "unklar (RKI/DIVI, Repo-Lizenz nicht geprüft)",
     "rationale": "Engpass-Indikator für jede schwere Atemwegswelle.",
     "banalCauses": [
       "Personalausfälle",
       "Saison"
     ],
-    "endpoint": "https://raw.githubusercontent.com/robert-koch-institut/Intensivkapazitaeten_und_COVID-19-Intensivbettenbelegung_in_Deutschland/main/Intensivregister_Deutschland_Kapazitaeten.csv",
+    "endpoint": "https://raw.githubusercontent.com/robert-koch-institut/Intensivkapazitaeten_und_Intensivbettenbelegung_in_Deutschland/main/Intensivregister_Deutschland_Kapazitaeten.csv",
     "auth": "none",
     "history": "seit 2020, 0,7 MB",
     "priority": 3,
     "verified": true,
     "leadTime": "days",
     "format": "csv",
-    "notes": "Spalte kapazitaeten_frei_invasive_beatmung_gesamt. Alternative Quellen: rki-intensivregister-bl-github. GitHub-Spiegel aktuell (geprüft 17.11.2026): Intensivregister_Deutschland_Kapazitaeten.csv und _Bundeslaender_: letzter Tag 16.11.2026. Datei größer als 6000 Zeichen (0,1 bis 57 MB); Zeilenfilter und Spaltenauswahl im Collector. Messfeld laut Recherche: Zeilen je Datum und Behandlungsgruppe (Erwachsene, Kinder: NICU, PICU). faelle_covid_aktuell, intensivbetten_belegt/_frei, betriebssituation_*. Kinder-Zeilen sind ein RSV-/Atemwegs-Proxy.",
+    "notes": "Tägliche Kapazitäten nach Behandlungsgruppe laut RKI/DIVI. Nationaler Datensatz in der seit 26.11.2026 bereitgestellten Form.",
     "extends": null
   },
   {

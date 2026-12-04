@@ -71,7 +71,7 @@ if (cmd === 'run' || cmd === 'collect') {
 if ((cmd === 'run' || cmd === 'collect') && opt('prune-days')) {
   const days = Number(opt('prune-days'));
   if (!Number.isFinite(days) || days <= 0) throw new Error('--prune-days braucht eine positive Zahl');
-  const need = new Map(catalog.signals.map((s) => [s.id, s.baseline?.windowDays ?? 0]));
+  const need = new Map(catalog.signals.map((s) => [s.id, s.status === 'retired' ? Infinity : (s.baseline?.windowDays ?? 0)]));
   const n = pruneAll(dataDir, days, (id) => need.get(id) ?? 0, now.getTime());
   console.log(`Kürzen auf ${days} Tage: ${n} Reihen verkleinert`);
 }

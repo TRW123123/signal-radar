@@ -5,7 +5,7 @@
 export type EvidenceClass = 'A' | 'B' | 'C' | 'D';
 export type Direction = 'up' | 'down' | 'both';
 export type Manipulability = 'low' | 'medium' | 'high';
-export type SignalStatus = 'active' | 'needs-key' | 'planned' | 'license-unclear';
+export type SignalStatus = 'active' | 'needs-key' | 'planned' | 'license-unclear' | 'retired';
 export type SignalKind = 'gauge' | 'count' | 'rate' | 'binary';
 
 export interface BaselineSpec {

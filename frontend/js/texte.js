@@ -22,6 +22,11 @@ export const T = {
     },
     veraltet: (h) => `Veraltet: Die Daten sind ${h} Stunden alt. Die Anzeige zeigt deshalb nicht die aktuelle Lage.`,
     ersatz: 'Die aktuelle Datenquelle ist nicht erreichbar. Eine gespeicherte Kopie wird angezeigt.',
+    aktualisierung: {
+      verfuegbar: 'Neuere Messdaten sind verfügbar.',
+      anzeigen: 'Neuere Messdaten anzeigen',
+      angewendet: 'Neuere Messdaten werden angezeigt.',
+    },
     nurDeutsch: 'Hinweis: Namen und Beschreibungen der Messungen gibt es vorerst nur auf Deutsch.',
     fehler: {
       titel: 'Die Messdaten sind gerade nicht erreichbar.',
@@ -339,6 +344,11 @@ export const T = {
     },
     veraltet: (h) => `Out of date: the data is ${h} hours old, so this does not show the current situation.`,
     ersatz: 'The current data source cannot be reached. A saved copy is shown.',
+    aktualisierung: {
+      verfuegbar: 'Newer measurements are available.',
+      anzeigen: 'Show newer measurements',
+      angewendet: 'Now showing newer measurements.',
+    },
     nurDeutsch: 'Note: some names and descriptions of measurements are only available in German for now.',
     fehler: {
       titel: 'The measurements cannot be reached right now.',

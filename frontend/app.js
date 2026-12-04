@@ -2,6 +2,7 @@
 // Datenvertrag: Snapshot aus src/core/types.ts. Oberflächen-Texte: js/texte.js. Englische Daten-Texte: data/i18n-en.json.
 import { T, ORTE_EN, QUELLEN_EN } from './js/texte.js';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
+import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -22,6 +23,9 @@ const DOMAIN_ACTIVE = 0.25; // src/engine/score.ts
 const DEMOS = ['calm', 'rumor', 'single', 'elevated', 'acute', 'multi', 'sparse'];
 const STALE_H = 3;
 const SNAPSHOT_REMOTE = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
+const SNAPSHOT_LOCAL = 'data/snapshot.json';
+const LOKAL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
+const SNAPSHOT_PRIMARY = LOKAL ? SNAPSHOT_LOCAL : SNAPSHOT_REMOTE;
 
 // ISO 3166-1 alpha-2 → numerisch (world-atlas `id`), nur für Länder, die als Messort vorkommen können.
 const ISO_NUM = {
@@ -74,28 +78,29 @@ const ersterSatz = (t) => String(t ?? '').split(/(?<![0-9])[.!?]\s+(?=[A-ZÄÖÜ
 const demo = params.get('demo');
 class LadeFehler extends Error { constructor(art, status) { super(art); this.art = art; this.status = status; } }
 let ersatzkopie = false;
-
-const pruefe = (s) => !!s && s.schema === 1 && Array.isArray(s.scenarios) && s.scenarios.length > 0 && Number.isFinite(Date.parse(s.generatedAt));
+let snapshotRefresh = null;
 
 async function holeJson(url) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);
-  let res;
-  try { res = await fetch(url, { cache: 'no-store', signal: ctrl.signal }); } catch { throw new LadeFehler('netz'); } finally { clearTimeout(timer); }
-  if (!res.ok) throw new LadeFehler('http', res.status);
-  try { return await res.json(); } catch { throw new LadeFehler('format'); }
+  try {
+    let res;
+    // Revalidate instead of discarding the browser's HTTP validators on each poll.
+    try { res = await fetch(url, { cache: 'no-cache', signal: ctrl.signal }); } catch { throw new LadeFehler('netz'); }
+    if (!res.ok) throw new LadeFehler('http', res.status);
+    try { return await res.json(); } catch { throw new LadeFehler(ctrl.signal.aborted ? 'netz' : 'format'); }
+  } finally { clearTimeout(timer); }
 }
 
 async function laden() {
   if (demo != null && !DEMOS.includes(demo)) throw new LadeFehler('demo');
   // Live-Seite lädt den Snapshot direkt aus dem Repo; fällt die Quelle aus, gilt die mitgelieferte Kopie.
-  const lokal = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
-  const quellen = demo ? [`data/demo-${demo}.json`] : lokal ? ['data/snapshot.json'] : [SNAPSHOT_REMOTE, 'data/snapshot.json'];
+  const quellen = demo ? [`data/demo-${demo}.json`] : LOKAL ? [SNAPSHOT_LOCAL] : [SNAPSHOT_PRIMARY, SNAPSHOT_LOCAL];
   let letzter;
   for (const url of quellen) {
     try {
       const snap = await holeJson(url);
-      if (pruefe(snap)) { ersatzkopie = !demo && !lokal && url === 'data/snapshot.json'; return snap; }
+      if (validSnapshot(snap)) { ersatzkopie = !demo && !LOKAL && url === SNAPSHOT_LOCAL; return snap; }
       letzter = new LadeFehler('format');
     } catch (e) { letzter = e; }
   }
@@ -285,6 +290,18 @@ function standText() {
   const min = Math.max(0, (Date.now() - Date.parse(snap.generatedAt)) / 60000);
   return min < 60 ? L.vorMin(Math.floor(min)) : L.vor(Math.floor(min / 60));
 }
+function snapshotStatus(snap, jetzt = Date.now(), ersatz = ersatzkopie) {
+  const alterH = Math.max(0, (jetzt - Date.parse(snap.generatedAt)) / 3600000);
+  const veraltet = snap.mode === 'live' && alterH >= STALE_H;
+  return { alterH, veraltet, live: snap.mode === 'live' && !veraltet && !ersatz };
+}
+
+function standMarke() {
+  if (snapshotStatus(zustand.snap).live) return L.rb.jetztLive;
+  if (istDemo()) return sprache === 'en' ? 'Demo data' : 'Demo-Daten';
+  return sprache === 'en' ? 'Latest available data' : 'Letzter verfügbarer Stand';
+}
+
 function renderKopf() {
   const snap = zustand.snap;
   document.documentElement.lang = sprache;
@@ -294,19 +311,75 @@ function renderKopf() {
   for (const b of document.querySelectorAll('[data-sprache]')) b.setAttribute('aria-pressed', String(b.dataset.sprache === sprache));
   $('sprachwahl').setAttribute('aria-label', L.sprache);
   if (!snap) return;
-  const live = snap.mode === 'live';
-  const alterH = Math.max(0, (Date.now() - Date.parse(snap.generatedAt)) / 3600000);
-  const veraltet = alterH > STALE_H;
-  // Nie „Live" und „veraltet" gleichzeitig: alte Daten bekommen nur die sachliche Zeitangabe.
-  if (!zustand.zm) $('stand').innerHTML = `${live && !veraltet ? `<span class="live-marke">${esc(L.live)}</span>` : ''}<time datetime="${esc(snap.generatedAt)}" title="${esc(zeit(snap.generatedAt))}">${esc(L.stand(standText()))}</time>`;
-  $('stand').classList.toggle('stand-alt', live && veraltet);
+  const { live, veraltet, alterH } = snapshotStatus(snap);
+  // Weder alte Daten noch eine gespeicherte Ersatzkopie als live kennzeichnen.
+  if (!zustand.zm) $('stand').innerHTML = `${live ? `<span class="live-marke">${esc(L.live)}</span>` : ''}<time datetime="${esc(snap.generatedAt)}" title="${esc(zeit(snap.generatedAt))}">${esc(L.stand(standText()))}</time>`;
+  $('stand').classList.toggle('stand-alt', veraltet);
+  const marke = document.querySelector('#zl-jetzt span');
+  if (marke) marke.textContent = standMarke();
   $('herkunft').innerHTML = herkunftHtml();
   $('herkunft').hidden = false;
-  $('hinweise').innerHTML = ersatzkopie ? `<p class="hinweis" role="status">${esc(L.ersatz)}</p>` : '';
+  const hinweis = [ersatzkopie ? L.ersatz : '', veraltet ? L.veraltet(Math.floor(alterH)) : ''].filter(Boolean).join(' ');
+  // Die aria-live-Region nur bei geänderter Meldung neu befüllen.
+  if ($('hinweise').textContent !== hinweis) {
+    $('hinweise').innerHTML = hinweis ? `<p class="hinweis">${esc(hinweis)}</p>` : '';
+  }
   const b = $('betrieb');
   const m = L.betrieb[snap.mode];
   b.hidden = !m;
   if (m) b.innerHTML = `<p><strong>${esc(m[0])}</strong> ${esc(m[1])}${snap.note && sprache === 'de' && snap.mode !== 'demo' && !/^demo/i.test(snap.note) ? ` <span class="betrieb-notiz">${esc(snap.note)}</span>` : ''}</p>`;
+  renderSnapshotUpdate();
+}
+
+function renderSnapshotUpdate() {
+  const pending = snapshotRefresh?.hasPending() === true;
+  const box = $('snapshot-update');
+  if (box.hidden === !pending && !pending) return;
+  box.hidden = !pending;
+  const button = $('snapshot-apply');
+  if (button.textContent !== L.aktualisierung.anzeigen) button.textContent = L.aktualisierung.anzeigen;
+  const status = $('snapshot-update-status');
+  if (pending && status.textContent !== L.aktualisierung.verfuegbar) status.textContent = L.aktualisierung.verfuegbar;
+}
+
+function applySnapshotUpdate() {
+  const snap = snapshotRefresh?.take();
+  if (!snap) return;
+  const fokus = document.activeElement === $('snapshot-apply');
+  const vorher = zustand.id;
+  zustand.snap = snap;
+  zustand.id = aktuell().id;
+  if (vorher !== zustand.id && location.hash) {
+    history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(zustand.id)}`);
+  }
+  ersatzkopie = false;
+  signalAlle = null;
+  renderLinsen();
+  void renderLinse();
+  zeigeAktivenReiter();
+  if (fokus) $(`tab-${zustand.id}`)?.focus({ preventScroll: true });
+  $('snapshot-update-status').textContent = L.aktualisierung.angewendet;
+}
+
+function starteSnapshotRefresh() {
+  snapshotRefresh = createSnapshotRefresh({
+    read: () => holeJson(SNAPSHOT_PRIMARY),
+    displayed: () => ({ snap: zustand.snap, fallback: ersatzkopie }),
+    visible: () => document.visibilityState === 'visible',
+    onChange: (event) => {
+      if (event === 'recovered') { ersatzkopie = false; renderKopf(); }
+      else renderSnapshotUpdate();
+    },
+  });
+  const tick = () => {
+    if (document.visibilityState !== 'visible') return;
+    renderKopf();
+    const p = $('puls-zeile');
+    if (p && !zustand.zm) p.innerHTML = pulsText(aktuell());
+    void snapshotRefresh.check();
+  };
+  document.addEventListener('visibilitychange', tick);
+  setInterval(tick, 60_000);
 }
 
 // ---------- Linsen ----------
@@ -329,6 +402,7 @@ function renderLinsen() {
   const reihe = nav.querySelector('.linsen-reihe');
   const mehr = $('linsen-mehr');
   const pruefeMehr = () => {
+    if (!reihe.isConnected) return removeEventListener('resize', pruefeMehr);
     const rest = reihe.scrollWidth - reihe.clientWidth - reihe.scrollLeft;
     const zeigen = reihe.scrollWidth > reihe.clientWidth + 4 && rest > 8;
     mehr.hidden = !zeigen;
@@ -451,7 +525,8 @@ function teilInhalt() {
   const sc = aktuell();
   const r = aktuellesGeruecht(sc);
   const frage = r ? `${String(rT(r, 'title')).replace(/[?.!]+$/, '')}?` : scFrage(sc);
-  const text = L.kopf.teilText(frage, zustand.kurz, kurz(snap.generatedAt));
+  const { veraltet, alterH } = snapshotStatus(snap);
+  const text = [L.kopf.teilText(frage, zustand.kurz, kurz(snap.generatedAt)), veraltet ? L.veraltet(Math.floor(alterH)) : ''].filter(Boolean).join(' ');
   const basis = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
   const url = r && /^[a-z0-9-]+$/.test(r.id) ? `${basis}g/${r.id}/${sprache === 'en' ? 'en/' : ''}` : `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
   return { text, url };
@@ -748,7 +823,7 @@ function zeitleiste(sc) {
   return `<div class="zeitleiste" id="zeitleiste">
       <p class="zl-satz">${esc(L.ernstfall.satz[sc.id] ?? L.ernstfall.satz._)} ${esc(R.frage)}</p>
       <div class="zl-marken-wrap"><div class="zl-marken" role="group" aria-label="${esc(R.marken)}">
-        <button type="button" class="zl-marke zl-jetzt" id="zl-jetzt" aria-pressed="true"><i aria-hidden="true"></i><span>${esc(R.jetztLive)}</span></button>
+        <button type="button" class="zl-marke zl-jetzt" id="zl-jetzt" aria-pressed="true"><i aria-hidden="true"></i><span>${esc(standMarke())}</span></button>
         ${marken.map((r) => `<button type="button" class="zl-marke saw-${esc(sawVon(r) ?? 'nein')}" data-rb="${esc(r.id)}" aria-pressed="false"><span class="zl-name">${esc(rbTitel(r))}</span><span class="zl-saw">${esc(R.saw[sawVon(r)] ?? '')}</span></button>`).join('')}
       </div><button type="button" class="zl-mehr" id="zl-mehr" tabindex="-1" aria-hidden="true" hidden>${esc(L.globus.mehrThemen)}&nbsp;→</button></div>
       <div class="zl-steuer" id="zl-steuer" hidden></div>
@@ -1110,7 +1185,7 @@ function neugierig(sc, ms) {
       <ul>${sc.domains.map((d) => `<li class="spur${d.active ? ' aktiv' : ''}"><span class="spur-name">${esc(dTitel(sc, d))}</span>${hatDaten(d) ? spurSvg(hist, d.id) : `<span class="spur-leer">${esc(N.ohneDaten)}</span>`}</li>`).join('')}</ul>
       <p class="spur-achse" aria-hidden="true"><span>${esc(tag(Date.parse(hist[0].t)))}</span><span>${esc(tag(Date.parse(hist[hist.length - 1].t)))}</span></p></div>`
     : `<p>${esc(N.keinVerlauf)}</p>`;
-  const geplant = sc.domains.flatMap((d) => d.signals).filter((s) => s.status !== 'active').length;
+  const geplant = sc.domains.flatMap((d) => d.signals).filter((s) => s.status !== 'active' && s.status !== 'retired').length;
   const alle = sc.domains.map((d) => {
     const g = ms.filter((m) => m.d.id === d.id);
     if (!g.length) return '';
@@ -1408,6 +1483,7 @@ async function start() {
   });
   document.addEventListener('click', (e) => { if (e.target.closest?.('[data-quellen]')) oeffneQuellen(e); });
   $('karte-inhalt').addEventListener('click', (e) => { const b = e.target.closest?.('[data-sig]'); if (b) oeffneKarte(b.dataset.sig); });
+  $('snapshot-apply').addEventListener('click', applySnapshotUpdate);
   renderKopf();
   try {
     const [snap, ger, erkl, rep] = await Promise.all([laden(), ladeOptional('data/rumors.json'), ladeOptional('data/explain.json'), ladeOptional('data/replays/index.json'), ladeEn()]);
@@ -1420,7 +1496,7 @@ async function start() {
     renderKopf();
     renderLinsen();
     await renderLinse();
-    if (snap.mode === 'live') setInterval(() => { renderKopf(); const p = $('puls-zeile'); if (p && !zustand.zm) p.innerHTML = pulsText(aktuell()); }, 60000);
+    if (demo == null && snap.mode !== 'demo') starteSnapshotRefresh();
     window.addEventListener('hashchange', () => waehle(decodeURIComponent(location.hash.slice(1)), false));
   } catch (e) {
     renderFehler(e);

@@ -149,7 +149,7 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
   const coverage = {
     fresh: views.filter((v) => v.fresh).length,
     active: views.filter((v) => v.status === 'active').length,
-    planned: views.filter((v) => v.status !== 'active').length,
+    planned: views.filter((v) => v.status !== 'active' && v.status !== 'retired').length,
     total: views.length,
     domainsWithData,
     domainsTotal: Object.keys(scenario.domains).length,

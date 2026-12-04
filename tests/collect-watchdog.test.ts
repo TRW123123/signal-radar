@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker, { inspectAndRecover } from '../ops/collect-watchdog/worker.mjs';
+
+const now = Date.parse('2026-12-04T20:00:00Z');
+const snapshot = (minutes: number, mode = 'live') => ({ schema: 1, mode, generatedAt: new Date(now - minutes * 60_000).toISOString() });
+
+async function run({ minutes = 100, fallback = 250, token = true, runs = [], reject = 204, primaryStatus = 200, mode = 'live', malformed = false,
+}: { minutes?: number; fallback?: number; token?: boolean; runs?: object[]; reject?: number; primaryStatus?: number; mode?: string; malformed?: boolean } = {}) {
+  const calls: { url: string; opts: RequestInit }[] = [];
+  const fetcher = async (url: string, opts: RequestInit) => {
+    calls.push({ url, opts });
+    if (url.endsWith('/dispatches')) return new Response(null, { status: reject });
+    if (url.includes('/runs?')) return Response.json(malformed ? {} : { workflow_runs: runs });
+    if (url.includes('raw.githubusercontent.com')) return Response.json(snapshot(minutes, mode), { status: primaryStatus });
+    return Response.json(snapshot(fallback));
+  };
+  return { calls, result: await inspectAndRecover({ env: token ? { GITHUB_ACTIONS_TOKEN: 'dummy' } : {}, now, fetcher }) };
+}
+
+test('fresh primary and stale fallback do not dispatch; neither public fetch gets a credential', async () => {
+  const { calls, result } = await run({ minutes: 25 });
+  assert.equal(result.action, 'fresh');
+  assert.equal(result.fallbackMinutes, 250);
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every((c) => !new Headers(c.opts.headers).has('Authorization')));
+});
+test('stale primary dispatches exactly the fixed workflow on master', async () => {
+  const { calls, result } = await run({ fallback: 2 });
+  assert.equal(result.action, 'dispatch-accepted');
+  const sent = calls.filter((c) => c.opts.method === 'POST');
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].url, /^https:\/\/api\.github\.com\/repos\/TRW123123\/signal-radar\/actions\/workflows\/collect\.yml\/dispatches$/);
+  assert.deepEqual(JSON.parse(sent[0].opts.body as string), { ref: 'master' });
+  assert.equal(new Headers(sent[0].opts.headers).get('Authorization'), 'Bearer dummy');
+  assert.ok(!JSON.stringify(result).includes('dummy'));
+});
+test('queue, concurrent run or brief cooldown prevents duplicate dispatch', async () => {
+  for (const status of ['queued', 'in_progress', 'requested', 'waiting', 'pending']) {
+    assert.equal((await run({ runs: [{ status }] })).result.action, 'already-running');
+  }
+  assert.equal((await run({ runs: [{ status: 'completed', created_at: new Date(now - 8 * 60_000).toISOString() }] })).result.action, 'cooldown');
+});
+test('no dispatch on missing token, bad snapshot or uncertain queue', async () => {
+  for (const [options, expected] of [
+    [{ token: false }, 'observe-only'], [{ primaryStatus: 503 }, 'primary-unverified'],
+    [{ minutes: -5 }, 'primary-unverified'], [{ mode: 'snapshot' }, 'primary-unverified'], [{ malformed: true }, 'runs-unverified'],
+  ] as const) {
+    const { result, calls } = await run(options);
+    assert.equal(result.action, expected);
+    assert.ok(calls.every((c) => c.opts.method !== 'POST'));
+  }
+});
+test('denied dispatch is never retried, public requests get no trigger', async () => {
+  const { calls, result } = await run({ reject: 403 });
+  assert.equal(result.action, 'dispatch-rejected');
+  assert.equal(calls.filter((c) => c.opts.method === 'POST').length, 1);
+  assert.equal(worker.fetch().status, 404);
+});

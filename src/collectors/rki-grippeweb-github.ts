@@ -15,7 +15,7 @@
 
 import type { Collector } from '../core/types.ts';
 import { expect, num, parseCsv } from './_helpers.ts';
-import { dropPartialFirstLine, isoWeekThursday, parseKw, ratioObservations, rawAndRatio, rawObservations, weeklyBase, type WeekPoint } from './_rki-weekly.ts';
+import { RKI_WEEKLY_POLL_MINUTES, dropPartialFirstLine, isoWeekThursday, parseKw, ratioObservations, rawAndRatio, rawObservations, weeklyBase, type WeekPoint } from './_rki-weekly.ts';
 
 const URL_TSV = 'https://raw.githubusercontent.com/robert-koch-institut/GrippeWeb_Daten_des_Wochenberichts/main/GrippeWeb_Daten_des_Wochenberichts.tsv';
 const RANGE = 'bytes=600000-';
@@ -58,7 +58,7 @@ const collector: Collector = {
   id: 'rki-grippeweb-github',
   title: 'RKI GrippeWeb Wochenbericht (GitHub)',
   sourceUrl: SRC.sourceUrl,
-  intervalMinutes: 10080,
+  intervalMinutes: RKI_WEEKLY_POLL_MINUTES,
   signals: rawAndRatio(base, {
     id: SIG, name: 'GrippeWeb: Selbstmeldung grippeähnlicher Erkrankungen', unit: 'Erkrankungen pro 100.000', catalogWeight: 0.5,
     plain: 'Wie viele von 100.000 Menschen melden in der Woche Fieber mit Husten oder Halsweh an das RKI-Portal GrippeWeb? Die Rohreihe schwankt stark mit der Jahreszeit.',

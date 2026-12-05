@@ -8,7 +8,7 @@ on:
   # also after code or catalog changes, so new fields reach the live snapshot at once
   push:
     branches: [master]
-    paths: ['src/**', 'catalog/**', '.github/workflows/collect.yml']
+    paths: ['src/**', 'catalog/**', 'scripts/collect-and-publish.sh', '.github/workflows/collect.yml']
 permissions:
   contents: write
 concurrency:
@@ -16,15 +16,20 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Use the current tip, not the event SHA of an old queued run.
+          ref: refs/heads/master
+          fetch-depth: 32
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Collect and score
-        run: node src/cli.ts run --respect-intervals --prune-days 120
+      - name: Collect, score, and publish
+        run: bash scripts/collect-and-publish.sh node src/cli.ts run --respect-intervals --prune-days 120
         env:
           SR_SENSITIVITY: high
           # Gelesen von gebauten Collectors: alle unten außer ENTSOE, ACLED, OPENSKY (geplant) und NASA_FIRMS (alter Alias von FIRMS). NVD ist optional (ohne Key langsamer). Ohne Wert wird übersprungen (kein Fehler).
@@ -56,15 +61,3 @@ jobs:
           SR_SAM_GOV_KEY: ${{ secrets.SR_SAM_GOV_KEY }}
           SR_REDDIT_USER: ${{ secrets.SR_REDDIT_USER }}
           SR_REDDIT_PASS: ${{ secrets.SR_REDDIT_PASS }}
-      - name: Commit data
-        run: |
-          git config user.name "signal-radar-bot"
-          git config user.email "signal-radar-bot@users.noreply.github.com"
-          git add data frontend/data/snapshot.json
-          git diff --cached --quiet || git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ) [skip netlify]"
-          # other pushes may arrive while collecting: retry instead of losing the run
-          for i in 1 2 3 4 5; do
-            git pull --rebase --autostash && git push && exit 0
-            sleep $((i * 7))
-          done
-          exit 1

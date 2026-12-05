@@ -685,3 +685,19 @@ body { background: radial-gradient(120% 60% at 50% 0%, #0f1722 0%, var(--grund) 
 .gerede-zeilen { max-width: 56rem; }
 .fuss { margin-top: 3rem; }
 @media (min-width: 60rem) { .zm-liste { grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); } }
+
+/* Messverlauf: aktuelle Messung und ihre Vergleichswerte bleiben getrennt. */
+.karte-verlauf { margin-block: 0.85rem; padding: 0.85rem; gap: 0.5rem; border: 1px solid var(--linie); border-radius: 12px; }
+.history-heading, .history-label, .history-ends { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.6rem; }
+.history-heading h3 { margin: 0; font-size: var(--t-18); }
+.history-heading span, .history-ends, .history-position { color: var(--grau); font-size: var(--t-12); }
+.history-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.6rem), 1fr)); gap: 0.45rem; margin: 0; }
+.history-stats div { padding: 0.45rem 0.55rem; background: var(--grund); border-radius: 8px; overflow-wrap: anywhere; min-width: 0; }
+.history-stats dt { font-size: var(--t-12); color: var(--grau); }
+.history-stats dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.spark-cursor { stroke: var(--att); stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.karte-verlauf .spark-punkt { fill: var(--att); }
+.history-label { color: var(--tinte); font-size: var(--t-14); font-weight: 650; }
+.history-label [data-history-value] { font-variant-numeric: tabular-nums; }
+.history-scrubber { width: 100%; margin: 0; min-height: 2rem; accent-color: var(--att); }
+.history-position { margin: 0; }

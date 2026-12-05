@@ -16,7 +16,7 @@
 
 import type { Collector, Observation } from '../core/types.ts';
 import { expect, num, obs, parseCsv } from './_helpers.ts';
-import { GEO_DE, HISTORY_WEEKS, isoWeekOf, ratioObservations, rawAndRatio, rawObservations, weeklyBase, type WeekPoint } from './_rki-weekly.ts';
+import { RKI_WEEKLY_POLL_MINUTES, GEO_DE, HISTORY_WEEKS, isoWeekOf, ratioObservations, rawAndRatio, rawObservations, weeklyBase, type WeekPoint } from './_rki-weekly.ts';
 
 const URL_TSV = 'https://raw.githubusercontent.com/robert-koch-institut/Abwassersurveillance_AMELAG/main/amelag_aggregierte_kurve.tsv';
 const SRC = { sourceName: 'RKI Abwassersurveillance AMELAG (GitHub)', sourceUrl: 'https://github.com/robert-koch-institut/Abwassersurveillance_AMELAG' };
@@ -78,7 +78,7 @@ const collector: Collector = {
   id: 'rki-amelag-github',
   title: 'RKI Abwassersurveillance AMELAG (GitHub)',
   sourceUrl: SRC.sourceUrl,
-  intervalMinutes: 10080,
+  intervalMinutes: RKI_WEEKLY_POLL_MINUTES,
   signals: [
     ...mk('bio.wastewater.amelag_sars2', 'Corona-Viruslast', 'Corona-Erbgut', 0.7, ['Sommer- oder Herbstwelle', 'neue Variante mit Wachstumsvorteil', 'Laborwechsel']),
     ...mk('bio.wastewater.amelag_flu', 'Grippe A', 'Grippe-A-Erbgut', 0.6, ['saisonale Winterwelle', 'Schulferien', 'Labor- oder Methodenwechsel']),

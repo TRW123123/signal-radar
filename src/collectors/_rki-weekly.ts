@@ -8,6 +8,8 @@ export const GEO_DE: GeoRef = { lat: 51.2, lon: 10.4, label: 'Deutschland', kind
 export const GEO_EU: GeoRef = { lat: 50.8, lon: 4.4, label: 'EU/EWR', kind: 'region' };
 /** Zahl der gemeldeten Wochen Historie je Reihe */
 export const HISTORY_WEEKS = 110;
+/** Wöchentliche Veröffentlichungen täglich abfragen: Publikation und letzter Abruf sind nicht synchron. */
+export const RKI_WEEKLY_POLL_MINUTES = 24 * 60;
 /** Meldeverzug der Wochenstatistiken: 15 Tage */
 export const WEEKLY_MAX_AGE_HOURS = 360;
 export const RKI_LICENSE = 'CC BY 4.0 (Robert Koch-Institut)';

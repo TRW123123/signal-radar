@@ -3,6 +3,7 @@
 import { T, ORTE_EN, QUELLEN_EN } from './js/texte.js';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
+import { signalHistory, historyUnit, sampleIndex } from './js/signal-history.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -1228,20 +1229,65 @@ function sparkBand(s) {
   const q = (p) => sortiert[Math.min(sortiert.length - 1, Math.max(0, Math.round(p * (sortiert.length - 1))))];
   return [q(0.05), q(0.95)];
 }
-function sparkSvg(s) {
-  const v = (s.spark ?? []).filter(Number.isFinite);
-  if (v.length < 2) return '';
+function sparkChart(v, band) {
   const w = 320, h = 64;
-  const sortiert = [...v].sort((a, b) => a - b);
-  const band = sparkBand(s);
-  let lo = sortiert[0], hi = sortiert[sortiert.length - 1];
+  let lo = Math.min(...v), hi = Math.max(...v);
   if (hi === lo) { hi += 1; lo -= 1; }
   const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
-  const x = (i) => (i / (v.length - 1)) * (w - 12) + 4;
+  const x = (i) => (i / (v.length - 1)) * (w - 16) + 8;
   const y = (z) => h - 4 - ((z - lo) / (hi - lo)) * (h - 8);
-  const d = v.map((z, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(z).toFixed(1)}`).join(' ');
+  const coords = v.map((z, i) => [x(i).toFixed(1), y(z).toFixed(1)]);
+  const d = coords.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
   const bandRect = band ? `<rect class="spark-band" x="0" width="${w}" y="${y(band[1]).toFixed(1)}" height="${Math.max(2, y(band[0]) - y(band[1])).toFixed(1)}"/>` : '';
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${bandRect}<path class="spark-linie" d="${d}"/><circle class="spark-punkt" cx="${x(v.length - 1).toFixed(1)}" cy="${y(v[v.length - 1]).toFixed(1)}" r="4"/></svg>`;
+  const [cx, cy] = coords.at(-1);
+  return { coords, svg: `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${bandRect}<path class="spark-linie" d="${d}"/><line data-history-cursor class="spark-cursor" x1="${cx}" x2="${cx}" y1="0" y2="${h}"/><circle data-history-dot class="spark-punkt" cx="${cx}" cy="${cy}" r="4"/></svg>` };
+}
+
+function verlaufsKarte(s, band, aussen, selten) {
+  const history = signalHistory(s.spark);
+  if (!history) return null;
+  const { values, min, max, last, delta } = history;
+  const { coords, svg } = sparkChart(values, band);
+  const H = L.karte.messverlauf;
+  const units = historyUnit(s.unit, sUnit(s), sprache === 'en');
+  const fmt = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 4 });
+  const signed = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 4, signDisplay: 'exceptZero' });
+  const exact = (v, unit = units.value, format = fmt) => [format.format(v), unit].filter(Boolean).join(' ');
+  const start = Number.isFinite(Date.parse(s.sparkStart)) ? kurz(s.sparkStart) : '';
+  const end = Number.isFinite(Date.parse(s.sparkEnd)) ? kurz(s.sparkEnd) : '';
+  const sampleText = (index) => H.messung(fmt.format(index + 1), fmt.format(values.length), index === 0 ? start : index === values.length - 1 ? end : '');
+  const range = min === max ? exact(min) : `${exact(min, '')} – ${exact(max)}`;
+  const count = values.length;
+  const html = `<figure class="karte-verlauf" aria-labelledby="history-title">
+    <div class="history-heading"><h3 id="history-title">${esc(H.titel)}</h3><span>${esc(H.anzahl(fmt.format(count)))}</span></div>
+    <dl class="history-stats">
+      <div><dt>${esc(H.spanne)}</dt><dd>${esc(range)}</dd></div>
+      ${delta == null ? '' : `<div><dt>${esc(H.aenderung)}</dt><dd>${esc(exact(delta, units.delta, signed))}</dd></div>`}
+    </dl>
+    ${svg}
+    <div class="history-ends" aria-hidden="true"><span>${esc(start || H.erster)}</span><span>${esc(end || H.letzter)}</span></div>
+    <label class="history-label" for="history-scrubber"><span>${esc(H.auswahl)}</span><span data-history-value aria-hidden="true">${esc(exact(last))}</span></label>
+    <input id="history-scrubber" class="history-scrubber" type="range" min="1" max="${count}" value="${count}" step="1" aria-valuetext="${esc(`${sampleText(count - 1)}: ${exact(last)}`)}" aria-describedby="history-position history-note">
+    <p id="history-position" class="history-position">${esc(sampleText(count - 1))}</p>
+    <figcaption id="history-note">${esc(H.reihenfolge)}${band ? ` ${esc(H.band)}` : ''}${aussen && !selten ? ` ${esc(L.karte.bandAussen(last > band[1]))}` : ''}</figcaption>
+  </figure>`;
+  return { html, bind(parent) {
+    const input = parent.querySelector('#history-scrubber');
+    const dot = parent.querySelector('[data-history-dot]');
+    const cursor = parent.querySelector('[data-history-cursor]');
+    const value = parent.querySelector('[data-history-value]');
+    const position = parent.querySelector('#history-position');
+    input.addEventListener('input', () => {
+      const i = sampleIndex(input.value, count);
+      const [x, y] = coords[i];
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+      cursor.setAttribute('x1', x); cursor.setAttribute('x2', x);
+      const label = sampleText(i), shown = exact(values[i]);
+      position.textContent = label;
+      value.textContent = shown;
+      input.setAttribute('aria-valuetext', `${label}: ${shown}`);
+    });
+  } };
 }
 
 /** Gruppe (Punkt mit Zahl): ganze Liste der Messungen an diesem Ort, jede antippbar */
@@ -1296,6 +1342,7 @@ function oeffneKarte(id, gruppe) {
   const wannLabel = !s.ts ? esc(K.jetzt) : alt ? esc(K.wertVom(tag(tsMs))) : `${esc(K.jetzt)} <span class="karte-wann">${esc(kurz(s.ts))}</span>`;
   const selten = seltenheit(s);
   const a = quellenEintrag(s);
+  const verlauf = verlaufsKarte(s, band, aussen, selten);
   $('karte-inhalt').innerHTML = `
     <p class="karte-frage">${esc(K.frage)}</p>
     <h2 id="karte-titel">${esc(alltag(s))}</h2>
@@ -1308,12 +1355,13 @@ function oeffneKarte(id, gruppe) {
       ${normal ? `<div><dt>${esc(K.normal)}</dt><dd${band || s.baseline?.mature ? '' : ' class="wort"'}>${esc(normal)}</dd></div>` : ''}</dl>
       ${rand ? `<p class="karte-selten">${esc(rand)}</p>` : ''}
       ${selten ? `<p class="karte-selten">${esc(selten)}</p>` : ''}`}
-    ${s.spark?.length > 1 ? `<figure class="karte-verlauf">${sparkSvg(s)}<figcaption>${esc(K.verlauf(kurz(s.sparkStart), kurz(s.sparkEnd)))}${band ? ` ${esc(K.band)}` : ''}${aussen && !selten ? ` ${esc(K.bandAussen(letzter > band[1]))}` : ''}</figcaption></figure>` : ''}
+    ${verlauf?.html ?? ''}
     ${s.damp ? `<p class="karte-daempf">${esc(K.daempf(s.damp.reason))}</p>` : ''}
     <p class="karte-art"><span>${esc(K.art)}:</span> ${esc(K.klasse[s.evidenceClass] ?? s.evidenceClass)}</p>
     ${s.sourceUrl && !lizenzOffen(s) ? `<p class="karte-roh">${extern(s.sourceUrl, `${esc(K.roh)}: ${esc(quellName(s))}`)}</p>` : ''}
     ${a && s.ts ? `<p class="karte-pflicht">${esc(K.pflicht)} ${quellenLink(a)}</p>` : ''}`;
   $('karte-zu').setAttribute('aria-label', K.schliessen);
+  verlauf?.bind($('karte-inhalt'));
   zeigeKarte(id);
 }
 

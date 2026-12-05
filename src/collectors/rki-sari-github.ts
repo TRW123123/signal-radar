@@ -16,7 +16,7 @@
 
 import type { Collector, Observation } from '../core/types.ts';
 import { expect, num, parseCsv } from './_helpers.ts';
-import { isoWeekThursday, parseKw, ratioObservations, rawAndRatio, rawObservations, weeklyBase, type WeekPoint } from './_rki-weekly.ts';
+import { RKI_WEEKLY_POLL_MINUTES, isoWeekThursday, parseKw, ratioObservations, rawAndRatio, rawObservations, weeklyBase, type WeekPoint } from './_rki-weekly.ts';
 
 const URL_TSV = 'https://raw.githubusercontent.com/robert-koch-institut/SARI-Hospitalisierungsinzidenz/main/SARI-Hospitalisierungsinzidenz.tsv';
 const SRC = { sourceName: 'RKI SARI-Hospitalisierungsinzidenz (GitHub)', sourceUrl: 'https://github.com/robert-koch-institut/SARI-Hospitalisierungsinzidenz' };
@@ -65,7 +65,7 @@ const collector: Collector = {
   id: 'rki-sari-github',
   title: 'RKI SARI-Hospitalisierungsinzidenz (GitHub)',
   sourceUrl: SRC.sourceUrl,
-  intervalMinutes: 10080,
+  intervalMinutes: RKI_WEEKLY_POLL_MINUTES,
   signals: [
     ...rawAndRatio(base, {
       id: SIG_TOTAL, name: 'Schwere Atemwegsinfekte im Krankenhaus (SARI)', unit: 'Fälle pro 100.000', catalogWeight: 0.7,

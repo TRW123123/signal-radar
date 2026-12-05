@@ -18,7 +18,7 @@
 import type { Collector, Observation } from '../core/types.ts';
 import { expect, num, obs, parseCsv } from './_helpers.ts';
 import {
-  dropPartialFirstLine, HISTORY_WEEKS, isoWeekThursday, parseKw, ratioObservations, rawAndRatio, rawObservations, seasonalRatios, weeklyBase, type WeekPoint,
+  RKI_WEEKLY_POLL_MINUTES, dropPartialFirstLine, HISTORY_WEEKS, isoWeekThursday, parseKw, ratioObservations, rawAndRatio, rawObservations, seasonalRatios, weeklyBase, type WeekPoint,
 } from './_rki-weekly.ts';
 
 const URL_TSV = 'https://raw.githubusercontent.com/robert-koch-institut/ARE-Konsultationsinzidenz/main/ARE-Konsultationsinzidenz.tsv';
@@ -89,7 +89,7 @@ const collector: Collector = {
   id: 'rki-are-github',
   title: 'RKI ARE-Konsultationsinzidenz (GitHub)',
   sourceUrl: SRC.sourceUrl,
-  intervalMinutes: 10080,
+  intervalMinutes: RKI_WEEKLY_POLL_MINUTES,
   signals: [
     ...rawAndRatio(base, {
       id: SIG_ALL, name: 'Arztbesuche wegen Atemwegsinfekten', unit: 'Arztbesuche pro 100.000', catalogWeight: 0.6,

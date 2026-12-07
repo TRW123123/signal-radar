@@ -310,6 +310,8 @@ export interface ScenarioView {
   attention: number;
   rumorGap: RumorGap;
   confidence: number;
+  /** Optional for existing snapshots; raw confidence crossed the verdict gate before rounding. */
+  belowConfidenceFloor?: boolean;
   /** fresh/active: built signals; planned: catalogued but not built yet; domainsWithData: domains fed by at least one fresh signal */
   coverage: { fresh: number; active: number; planned: number; total: number; domainsWithData: number; domainsTotal: number };
   activeDomains: number;

@@ -246,3 +246,13 @@ test('signals sharing an upstream count once inside a domain', () => {
   const v = run([a, b], [series(a.id, 100, 5), series(b.id, 100, 5)]);
   assert.ok(v.domains.find((d) => d.id === 'threat') === undefined || v.domains[0].score <= 0.5);
 });
+
+test('snapshot preserves weak evidence that rounds to the public 0.150 boundary', () => {
+  const sources = ['routing', 'finance', 'outages'].map((domain) => sig('cyber.' + domain + '.weak', { weight: 0.0588 }));
+  const idle = sig('cyber.physical.idle', { weight: 1 });
+  const result = run([...sources, idle], [...sources.map((s) => series(s.id, 100)), []]);
+  assert.equal(result.coverage.domainsWithData, 3);
+  assert.equal(result.confidence, 0.15);
+  assert.equal(result.belowConfidenceFloor, true);
+  assert.match(result.verdict, /zu wenig Messdaten/);
+});

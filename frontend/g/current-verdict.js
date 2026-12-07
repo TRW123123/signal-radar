@@ -1,5 +1,6 @@
 import { SNAPSHOT_STALE_MS } from '../js/snapshot-fallback.js';
 import { validSnapshot } from '../js/snapshot-refresh.js';
+import { belowConfidenceFloor } from '../js/evidence-floor.js';
 
 export function usableSnapshot(snapshot, now = Date.now()) {
   // The main app tolerates a small clock skew when loading; a direct link must
@@ -24,6 +25,7 @@ export function currentVerdict(snapshot, scenarioId, source, now = Date.now()) {
   const coverage = { mit, alle };
   if (mit < 3 || !Number.isInteger(sc.level) || sc.level < 0 || sc.level > 4)
     return { ...status, ...coverage, kind: 'too-little' };
+  if (belowConfidenceFloor(sc)) return { ...status, ...coverage, kind: 'weak-evidence' };
 
   // Conservative counterpart of app.js: an active domain must actually
   // contain a usable, unusually high reading after the same attenuation.
@@ -43,6 +45,7 @@ const contextCopy = {
     unclear: 'Einzelne aktuelle Messungen fallen auf, das Gesamtbild ist noch unklar.',
     calm: 'In diesem Themenbereich zeigt das Radar derzeit keine breite Auffälligkeit.',
     limited: 'Keine Aussage zur aktuellen Lage: Es fehlen vergleichbare Messdaten.',
+    weak: 'Keine Aussage zur aktuellen Lage: Die vorhandenen Messdaten reichen zusammengenommen nicht aus.',
     other: 'Keine Aussage zur aktuellen Lage mit diesem Datenstand.',
     scope: 'Diese Messdaten bestätigen oder widerlegen die damalige Behauptung nicht.',
   },
@@ -52,6 +55,7 @@ const contextCopy = {
     unclear: 'Some current readings stand out, but the overall picture is unclear.',
     calm: 'The radar detects no widespread anomaly in current readings for this topic.',
     limited: 'No verdict on current conditions: comparable readings are missing.',
+    weak: 'No verdict on current conditions: the available readings do not add up to enough evidence.',
     other: 'No verdict on current conditions from these data.',
     scope: 'These readings do not confirm or disprove the historical claim.',
   },
@@ -60,6 +64,6 @@ const contextCopy = {
 export function historicalContextText(kind, lang) {
   const copy = lang === 'en' ? contextCopy.en : contextCopy.de;
   const key = kind === 'yes' ? 'current' : kind === 'no' ? 'calm' : kind === 'unclear' ? 'unclear'
-    : kind === 'limited' || kind === 'too-little' ? 'limited' : kind === 'unavailable' ? 'unavailable' : 'other';
+    : kind === 'weak-evidence' ? 'weak' : kind === 'limited' || kind === 'too-little' ? 'limited' : kind === 'unavailable' ? 'unavailable' : 'other';
   return `${copy[key]} ${copy.scope}`;
 }

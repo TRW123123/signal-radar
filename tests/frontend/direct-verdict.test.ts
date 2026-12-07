@@ -43,3 +43,15 @@ test('direct link cannot read synthetic or insufficient coverage as an all-clear
   assert.equal(verdict(frame({level:2,comparable:3,total:8,active:0})).kind, 'inconsistent');
   assert.equal(verdict(frame({level:2,comparable:3,total:8,active:1})).kind, 'unclear');
 });
+
+test('weak evidence blocks calm and high-severity verdicts despite wide area coverage', () => {
+  for (const level of [0, 3]) {
+    const f = frame({ level, active: level === 3 ? 3 : 0 });
+    for (const evidence of [{ confidence: 0.11 }, { confidence: 0.15, belowConfidenceFloor: true }]) {
+      Object.assign(f.scenarios[0], evidence);
+      assert.equal(verdict(f).kind, 'weak-evidence');
+    }
+    Object.assign(f.scenarios[0], { confidence: 0.15, belowConfidenceFloor: false });
+    assert.equal(verdict(f).kind, level === 3 ? 'yes' : 'no');
+  }
+});

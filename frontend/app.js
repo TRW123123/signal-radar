@@ -6,6 +6,7 @@ import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
 import { signalHistory, historyTimeline, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
+import { belowConfidenceFloor } from './js/evidence-floor.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -208,7 +209,7 @@ const scFrage = (sc) => (en() && EN.scenarios?.[sc.id]?.question) || sc.question
 // ---------- Ableitungen ----------
 const gebaut = (sigs) => sigs.filter((s) => s.status === 'active');
 const hatDaten = (d) => d.signals.some((s) => s.status === 'active' && s.fresh);
-const zuWenig = (sc) => (sc.coverage?.domainsWithData ?? 0) < 3;
+const zuWenig = (sc) => (sc.coverage?.domainsWithData ?? 0) < 3 || (!istDemo() && belowConfidenceFloor(sc));
 const linsenName = (sc) => L.linsenName[sc.id] ?? sc.title;
 // Gleiche Vergleichsgrundlage wie der Sammler; ein frischer Wert allein genügt
 // nicht, um eine Abweichung zu beurteilen. Keine historische Matrix neu bewerten.
@@ -557,7 +558,7 @@ function antwortTexte(sc, derzeit = aktuelleAussage()) {
   const namen = namenListe(ub.map((b) => dTitel(sc, b.d)));
   const mit = sc.coverage?.domainsWithData ?? sc.domains.filter(hatDaten).length;
   const alle = sc.coverage?.domainsTotal ?? sc.domains.length;
-  if (zuWenig(sc)) return { art: 'offen', wort: K.offen, satz: K.offenSatz, zusatz: K.zuWenig(mit, alle), k: 0, mit };
+  if (zuWenig(sc)) return { art: 'offen', wort: K.offen, satz: K.offenSatz, zusatz: mit >= 3 && belowConfidenceFloor(sc) ? K.schwacheMessbasis : K.zuWenig(mit, alle), k: 0, mit };
   const k = ub.length;
   if (sc.level <= 1 || k === 0) {
     if (begrenzteEntwarnung(sc)) return { art: 'offen', wort: K.offen, satz: K.abdeckungKeinUrteil, zusatz: k > 0 ? K.mehr(k, namen) : '', k, mit };

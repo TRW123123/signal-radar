@@ -13,6 +13,7 @@ import { evaluate, SENSITIVITY } from './anomaly.ts';
 import { banalDamp } from './banal.ts';
 import { clamp01, noisyOr, round } from './stats.ts';
 
+export const VERDICT_CONFIDENCE_FLOOR = 0.15;
 export const CLASS_WEIGHT: Record<EvidenceClass, number> = { A: 1, B: 0.8, C: 0, D: 1 };
 export const MANIP_FACTOR = { low: 1, medium: 0.8, high: 0.55 } as const;
 /** a domain counts as "active" for convergence from this score on */
@@ -167,7 +168,8 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
     id: scenario.id, title: scenario.title, question: scenario.question, tagline: scenario.tagline,
     score: round(score), level, levelLabel: LEVEL_LABELS[level],
     verdict: verdictOf(level, activeDomains, rumorGap, confidence, anomalies.length, domainsWithData),
-    attention: round(attention), rumorGap, confidence: round(confidence), coverage, activeDomains,
+    attention: round(attention), rumorGap, confidence: round(confidence),
+    belowConfidenceFloor: confidence < VERDICT_CONFIDENCE_FLOOR, coverage, activeDomains,
     domains: domainViews.sort((a, b) => b.score - a.score),
     attentionSignals: attentionViews.sort((a, b) => b.contribution - a.contribution).map(strip),
     anomalies,
@@ -178,7 +180,7 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
 /** One plain sentence for people who read nothing else. No drama, no probabilities. */
 export function verdictOf(level: number, activeDomains: number, gap: RumorGap, confidence: number, flagged: number, domainsWithData = 99): string {
   // convergence needs several independent domains; with fewer than three fed domains no statement is possible
-  if (confidence < 0.15 || domainsWithData < 3) return 'Noch zu wenig Messdaten für eine belastbare Aussage.';
+  if (confidence < VERDICT_CONFIDENCE_FLOOR || domainsWithData < 3) return 'Noch zu wenig Messdaten für eine belastbare Aussage.';
   if (gap === 'talk-no-data') return 'Viel Aufmerksamkeit im Netz, aber die Messwerte sind unauffällig.';
   if (gap === 'data-no-talk') return 'Messwerte weichen ab, obwohl kaum darüber gesprochen wird.';
   switch (level) {

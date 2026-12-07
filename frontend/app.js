@@ -6,6 +6,7 @@ import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
 import { signalHistory, historyTimeline, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
+import { frequencyWindowText } from './js/measurement-window.js';
 import { belowConfidenceFloor } from './js/evidence-floor.js';
 
 const params = new URLSearchParams(location.search);
@@ -1396,8 +1397,14 @@ function verlaufsKarte(s, band, aussen, selten) {
     hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC', timeZoneName: 'short' });
   const start = timing ? axisClock.format(timing.times[0]) : Number.isFinite(Date.parse(s.sparkStart)) ? kurz(s.sparkStart) : '';
   const end = timing ? axisClock.format(timing.times.at(-1)) : Number.isFinite(Date.parse(s.sparkEnd)) ? kurz(s.sparkEnd) : '';
-  const sampleText = (index) => H.messung(fmt.format(index + 1), fmt.format(values.length),
-    timing ? pointClock.format(timing.times[index]) : index === 0 ? start : index === values.length - 1 ? end : '');
+  const zeitpunkt = (index) => timing?.times[index] ??
+    (index === 0 ? Date.parse(s.sparkStart) : index === values.length - 1 ? Date.parse(s.sparkEnd) : NaN);
+  const windowLabel = (index) => frequencyWindowText(s.id, zeitpunkt(index), L.locale);
+  const sampleText = (index) => {
+    const window = windowLabel(index);
+    return H.messung(fmt.format(index + 1), fmt.format(values.length), window ? H.messfenster(window) :
+      timing ? pointClock.format(timing.times[index]) : index === 0 ? start : index === values.length - 1 ? end : '');
+  };
   const range = min === max ? exact(min) : `${exact(min, '')} – ${exact(max)}`;
   const count = values.length;
   const html = `<figure class="karte-verlauf" aria-labelledby="history-title">
@@ -1411,7 +1418,7 @@ function verlaufsKarte(s, band, aussen, selten) {
     <label class="history-label" for="history-scrubber"><span>${esc(H.auswahl)}</span><span data-history-value aria-hidden="true">${esc(exact(last))}</span></label>
     <input id="history-scrubber" class="history-scrubber" type="range" min="1" max="${count}" value="${count}" step="1" aria-valuetext="${esc(`${sampleText(count - 1)}: ${exact(last)}`)}" aria-describedby="history-position history-note">
     <p id="history-position" class="history-position">${esc(sampleText(count - 1))}</p>
-    <figcaption id="history-note">${esc(timing ? H.zeitabstand : H.reihenfolge)}${band ? ` ${esc(H.band)}` : ''}${aussen && !selten ? ` ${esc(L.karte.bandAussen(last > band[1]))}` : ''}</figcaption>
+    <figcaption id="history-note">${esc(timing ? H.zeitabstand : H.reihenfolge)}${windowLabel(count - 1) ? ` ${esc(H.stundenfenster)}` : ''}${band ? ` ${esc(H.band)}` : ''}${aussen && !selten ? ` ${esc(L.karte.bandAussen(last > band[1]))}` : ''}</figcaption>
   </figure>`;
   return { html, bind(parent) {
     const input = parent.querySelector('#history-scrubber');
@@ -1481,7 +1488,9 @@ function oeffneKarte(id, gruppe) {
   const rand = imBand ? K.bandRand(Number.isFinite(s.z) ? s.z >= 0 : letzter >= mitte) : '';
   const tsMs = Date.parse(s.ts ?? '');
   const alt = Number.isFinite(tsMs) && Date.now() - tsMs > 864e5;
-  const wannLabel = !s.ts ? esc(K.jetzt) : alt ? esc(K.wertVom(tag(tsMs))) : `${esc(K.jetzt)} <span class="karte-wann">${esc(kurz(s.ts))}</span>`;
+  const messfenster = frequencyWindowText(s.id, tsMs, L.locale);
+  const wannLabel = messfenster ? `${esc(K.jetzt)} <span class="karte-wann">${esc(K.messverlauf.messfenster(messfenster))}</span>`
+    : !s.ts ? esc(K.jetzt) : alt ? esc(K.wertVom(tag(tsMs))) : `${esc(K.jetzt)} <span class="karte-wann">${esc(kurz(s.ts))}</span>`;
   // The engine retains the last observation even when it is too old to score.
   // Show it as evidence, not as a current reading or a missing measurement.
   const alterWert = z === 'leer' && s.fresh === false && Number.isFinite(tsMs) && Number.isFinite(s.value);
@@ -1500,7 +1509,8 @@ function oeffneKarte(id, gruppe) {
     <p class="karte-zustand z-${z} l-${Math.max(1, sc.level)}"><i aria-hidden="true"></i>${esc(z === 'erhoeht' && Number.isFinite(s.baseline?.center) && s.value < s.baseline.center ? K.zustandTief : K.zustand[z])}</p>
     ${z !== 'leer' && Number.isFinite(s.value) && Number.isFinite(s.baseline?.center) ? `<p class="karte-ueblich">${esc(K.ueblich(nf(s.value), nf(rund(s.baseline.center))))}</p>` : ''}
     ${alterWert ? `<dl class="karte-werte karte-letzter-alt">
-      <div><dt>${esc(K.alterWert)} <time class="karte-wann" datetime="${esc(s.ts)}">${esc(alterWertZeit)}</time></dt><dd>${esc(zahlText(s, s.value))}</dd></div></dl>
+      <div><dt>${esc(K.alterWert)} ${messfenster ? `<span class="karte-wann">${esc(K.messverlauf.messfenster(messfenster))}</span>`
+        : `<time class="karte-wann" datetime="${esc(s.ts)}">${esc(alterWertZeit)}</time>`}</dt><dd>${esc(zahlText(s, s.value))}</dd></div></dl>
       <p class="karte-alt">${esc(K.alterWertGrenze)}</p>` : z === 'leer' ? `<p class="karte-alt">${esc(K.alt(s.ts ? kurz(s.ts) : ''))}</p>` : `<dl class="karte-werte">
       <div><dt>${wannLabel}</dt><dd>${esc(zahlText(s, s.value))}</dd></div>
       ${normal ? `<div><dt>${esc(K.normal)}</dt><dd${band || s.baseline?.mature ? '' : ' class="wort"'}>${esc(normal)}</dd></div>` : ''}</dl>

@@ -257,6 +257,12 @@ const collector: Collector = {
       if (!ok) throw new Error('kein Abschnitt lesbar');
     });
     if (failures === attempts) throw new Error('Blackout-Brücke: alle Abfragen fehlgeschlagen');
+    if (!observations.length) throw new Error('Blackout-Brücke: keine auswertbaren Messwerte');
+    // Keep valid space-weather observations, but they do not prove that any
+    // electrical source worked. Wait before retrying to limit upstream pressure.
+    if (observations.every(o => o.signalId === S_KP)) {
+      return { observations, partial: { reason: 'Nur Weltraumwetter, keine Stromnetzdaten', retryAfterMinutes: 30 } };
+    }
     return { observations };
   },
 };

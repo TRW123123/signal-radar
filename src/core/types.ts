@@ -173,6 +173,8 @@ export interface MapPoint {
 
 export interface CollectorResult {
   observations: Observation[];
+  /** Save useful supplemental data, but do not stamp this as a full success. */
+  partial?: { reason: string; retryAfterMinutes: number };
   context?: ContextItem[];
   /** map layers replace the stored layer with the same id */
   layers?: MapLayer[];

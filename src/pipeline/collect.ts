@@ -15,6 +15,7 @@ export interface CollectReport {
   id: string;
   ok: boolean;
   skipped?: string;
+  partial?: string;
   observations: number;
   added: number;
   ms: number;
@@ -37,6 +38,8 @@ export async function runCollectors(collectors: Collector[], store: Store, opts:
   const rawLog = opts.log ?? (() => {});
   const log = (m: string) => rawLog(redactText(m, secrets));
   const lastRun = (await store.getJson<Record<string, string>>('last-run')) ?? {};
+  const partialRetry = (await store.getJson<Record<string, string>>('partial-retry')) ?? {};
+  let partialRetryChanged = false;
   const queue = collectors.filter((c) => !opts.only || opts.only.includes(c.id));
   const reports: CollectReport[] = [];
   const newContext: ContextItem[] = [];
@@ -52,8 +55,10 @@ export async function runCollectors(collectors: Collector[], store: Store, opts:
         reports.push({ id: c.id, ok: true, skipped: `kein Key (${keys.join(', ')})`, observations: 0, added: 0, ms: 0 });
         continue;
       }
-      if (opts.respectIntervals && lastRun[c.id]) {
-        const due = Date.parse(lastRun[c.id]) + c.intervalMinutes * 60_000 * 0.9;
+      if (opts.respectIntervals) {
+        const regular = Date.parse(lastRun[c.id]) + c.intervalMinutes * 60_000 * 0.9;
+        const retry = Date.parse(partialRetry[c.id]);
+        const due = Math.max(Number.isFinite(regular) ? regular : -Infinity, Number.isFinite(retry) ? retry : -Infinity);
         if (opts.now.getTime() < due) {
           reports.push({ id: c.id, ok: true, skipped: 'noch nicht fällig', observations: 0, added: 0, ms: 0 });
           continue;
@@ -68,8 +73,23 @@ export async function runCollectors(collectors: Collector[], store: Store, opts:
           const points = layer.points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180).slice(0, 400);
           newLayers.push({ ...layer, points });
         }
-        lastRun[c.id] = opts.now.toISOString();
-        reports.push({ id: c.id, ok: true, observations: res.observations.length, added, ms: Date.now() - t0 });
+        let partial: string | undefined;
+        if (res.partial) {
+          partial = redactText(res.partial.reason, secrets).slice(0, 300);
+          const minutes = res.partial.retryAfterMinutes;
+          const boundedMinutes = Number.isFinite(minutes) && minutes > 0
+            ? Math.min(minutes, c.intervalMinutes) : c.intervalMinutes;
+          partialRetry[c.id] = new Date(opts.now.getTime() + boundedMinutes * 60_000).toISOString();
+          partialRetryChanged = true;
+        } else {
+          lastRun[c.id] = opts.now.toISOString();
+          if (Object.hasOwn(partialRetry, c.id)) {
+            delete partialRetry[c.id];
+            partialRetryChanged = true;
+          }
+        }
+        reports.push({ id: c.id, ok: true, ...(partial === undefined ? {} : { partial }),
+          observations: res.observations.length, added, ms: Date.now() - t0 });
       } catch (e) {
         reports.push({ id: c.id, ok: false, observations: 0, added: 0, ms: Date.now() - t0, error: redactText(String((e as Error).message ?? e), secrets).slice(0, 300) });
       }
@@ -78,6 +98,7 @@ export async function runCollectors(collectors: Collector[], store: Store, opts:
   await Promise.all(Array.from({ length: Math.max(1, opts.concurrency ?? 6) }, worker));
 
   await store.setJson('last-run', lastRun);
+  if (partialRetryChanged) await store.setJson('partial-retry', partialRetry);
   if (newLayers.length) {
     const all = (await store.getJson<Record<string, MapLayer>>('layers')) ?? {};
     for (const l of newLayers) all[l.id] = l;

@@ -62,7 +62,7 @@ if (cmd === 'run' || cmd === 'collect') {
     now, http, env: process.env, only: opt('only')?.split(','), respectIntervals: flag('respect-intervals'), log: (m) => console.error(m),
   });
   for (const r of reports) {
-    const state = r.skipped ? `übersprungen (${r.skipped})` : r.ok ? `ok, ${r.observations} Werte, ${r.added} neu` : `FEHLER ${r.error}`;
+    const state = r.skipped ? `übersprungen (${r.skipped})` : r.ok ? `${r.partial ? `teilweise (${r.partial})` : 'ok'}, ${r.observations} Werte, ${r.added} neu` : `FEHLER ${r.error}`;
     console.log(`${r.id.padEnd(34)} ${state}`);
   }
   const failed = reports.filter((r) => !r.ok).length;

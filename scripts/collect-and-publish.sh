@@ -14,10 +14,14 @@ git config user.email "signal-radar-bot@users.noreply.github.com"
 collect() {
   base="$(git rev-parse HEAD)"
   "$@"
-  if ! git diff --quiet HEAD -- frontend/data/snapshot.json; then
-    node "$script_dir/write-snapshot-freshness.mjs"
-    git add -- frontend/data/snapshot-freshness.json
+  # A non-due run may update local diagnostics without writing a snapshot.
+  # Never publish diagnostics alone as a live data update.
+  if git diff --quiet HEAD -- frontend/data/snapshot.json &&
+     { git cat-file -e HEAD:frontend/data/snapshot.json 2>/dev/null || [ ! -f frontend/data/snapshot.json ]; }; then
+    return 0
   fi
+  node "$script_dir/write-snapshot-freshness.mjs"
+  git add -- frontend/data/snapshot-freshness.json
   git add -- data frontend/data/snapshot.json
   if ! git diff --cached --quiet; then
     git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ) [skip netlify]"

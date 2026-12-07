@@ -55,6 +55,7 @@ if (existsSync(seedDir) && cmd !== 'snapshot') {
   if (seeded) console.error(`${seeded} Werte aus data-seed übernommen`);
 }
 
+let skipLivePublish = false;
 if (cmd === 'run' || cmd === 'collect') {
   const http = createHttp({ fixturesDir, mode, minHostIntervalMs: mode === 'replay' ? 0 : 1000 });
   const reports = await runCollectors(collectors, store, {
@@ -66,9 +67,20 @@ if (cmd === 'run' || cmd === 'collect') {
   }
   const failed = reports.filter((r) => !r.ok).length;
   console.log(`\n${reports.length} Collectors, ${failed} Fehler`);
+  if (cmd === 'run' && mode === 'network') {
+    const attempted = reports.filter((r) => !r.skipped);
+    if (attempted.length === 0) {
+      console.log('Keine Quelle abgefragt; Live-Snapshot unverändert.');
+      skipLivePublish = true;
+    } else if (attempted.every((r) => !r.ok)) {
+      console.error('Alle abgefragten Quellen fehlgeschlagen; Live-Snapshot unverändert.');
+      skipLivePublish = true;
+      process.exitCode = 1;
+    }
+  }
 }
 
-if ((cmd === 'run' || cmd === 'collect') && opt('prune-days')) {
+if (!skipLivePublish && (cmd === 'run' || cmd === 'collect') && opt('prune-days')) {
   const days = Number(opt('prune-days'));
   if (!Number.isFinite(days) || days <= 0) throw new Error('--prune-days braucht eine positive Zahl');
   const need = new Map(catalog.signals.map((s) => [s.id, s.status === 'retired' ? Infinity : (s.baseline?.windowDays ?? 0)]));
@@ -76,7 +88,7 @@ if ((cmd === 'run' || cmd === 'collect') && opt('prune-days')) {
   console.log(`Kürzen auf ${days} Tage: ${n} Reihen verkleinert`);
 }
 
-if (cmd === 'run' || cmd === 'snapshot') {
+if (!skipLivePublish && (cmd === 'run' || cmd === 'snapshot')) {
   const snap = await buildSnapshot(catalog, store, {
     now, sensitivity, mode: mode === 'replay' ? 'snapshot' : 'live',
     note: mode === 'replay' ? 'Momentaufnahme aus aufgezeichneten echten Antworten der Quellen. Kein Live-Betrieb.' : undefined,

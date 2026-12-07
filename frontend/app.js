@@ -647,12 +647,12 @@ function warumZeile(sc, a) {
 
 const istDemo = () => demo != null || zustand.snap?.mode === 'demo';
 
-/** Teilen-Inhalt: Frage (oder Gerücht) + Antwort + Stand; Adresse ist die Gerüchte-Seite, wenn eines zum Thema gehört */
+/** Der Hauptknopf teilt die aktuelle Linse. Datierte Behauptungen werden
+ * ausschließlich auf ihrer eigenen Faktencheck-Seite geteilt. */
 function teilInhalt() {
   const snap = zustand.snap;
   const sc = aktuell();
-  const r = aktuellesGeruecht(sc);
-  const frage = r ? `${String(rT(r, 'title')).replace(/[?.!]+$/, '')}?` : scFrage(sc);
+  const frage = scFrage(sc);
   const { veraltet, alterH } = snapshotStatus(snap);
   // Den aktuellen Zustand erneut prüfen, auch wenn seit dem letzten Minuten-Tick gealtert.
   const a = antwortTexte(sc);
@@ -661,17 +661,18 @@ function teilInhalt() {
   const abdeckung = aktuelleAussage() && (fehlt.length || vorlaeufig.length)
     ? K.abdeckungZaehler(mit, alle) +
       (vorlaeufig.length ? ' · ' + K.abdeckungVorlaeufig(vorlaeufig.length) : '') + '.' : '';
-  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, kurz(snap.generatedAt)), aktuelleAussage() ? quellenAbhaengigkeit(sc, a) : '', veraltet ? L.veraltet(Math.floor(alterH)) : '', abdeckung].filter(Boolean).join(' ');
-  const basis = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-  const url = r && /^[a-z0-9-]+$/.test(r.id) ? `${basis}g/${r.id}/${sprache === 'en' ? 'en/' : ''}` : `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
-  return { text, url };
+  const stand = new Intl.DateTimeFormat(L.locale, { year: 'numeric', month: 'short',
+    day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' }).format(new Date(snap.generatedAt));
+  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, stand), aktuelleAussage() ? quellenAbhaengigkeit(sc, a) : '', veraltet ? L.veraltet(Math.floor(alterH)) : '', abdeckung].filter(Boolean).join(' ');
+  const url = `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
+  return { title: K.titel(frage), text, url };
 }
 
 async function teilen() {
   if (istDemo()) { $('ansage').textContent = L.kopf.demoGesperrt; return; }
-  const { text, url } = teilInhalt();
+  const { title, text, url } = teilInhalt();
   if (navigator.share) {
-    try { await navigator.share({ title: document.title, text, url }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    try { await navigator.share({ title, text, url }); return; } catch (e) { if (e?.name === 'AbortError') return; }
   }
   try {
     await navigator.clipboard.writeText(`${text} ${url}`);

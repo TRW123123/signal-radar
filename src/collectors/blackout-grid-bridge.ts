@@ -179,13 +179,24 @@ const collector: Collector = {
       if (!ok) throw new Error('kein Abschnitt lesbar');
     });
     for (const c of LOAD_COUNTRIES) {
-      await tryPart(`Netzlast ${c.cc}`, async () => {
-        const addCountryRows = (body: PowerResp, end: number) => {
-          for (const r of parseTypeHourly(body, 'Load', end)) observations.push(obs(loadSignalId(c.cc), r.hour, Math.round(r.mw)));
-          if (c.cc === 'FR') {
-            try { for (const r of parseTypeHourly(body, 'Nuclear', end)) observations.push(obs(S_NUCLEAR_FR, r.hour, Math.round(r.mw))); }
-            catch (e) { ctx.log(`Kernkraft FR übersprungen: ${(e as Error).message}`); }
+      await tryPart(`Stromdaten ${c.cc}`, async () => {
+        const addCountryRows = (body: PowerResp, end: number, section = '') => {
+          const series = [
+            { type: 'Load', id: loadSignalId(c.cc), label: `Netzlast ${c.cc}` },
+            ...(c.cc === 'FR' ? [{ type: 'Nuclear', id: S_NUCLEAR_FR, label: 'Kernkraft FR' }] : []),
+          ];
+          let readable = 0;
+          for (const { type, id, label } of series) {
+            try {
+              const rows = parseTypeHourly(body, type, end);
+              readable++;
+              if (!rows.length) ctx.log(`${label}${section}: keine auswertbaren Stundenwerte`);
+              for (const r of rows) observations.push(obs(id, r.hour, Math.round(r.mw)));
+            } catch (e) {
+              ctx.log(`${label}${section}: Messreihe nicht auswertbar: ${(e as Error).message}`);
+            }
           }
+          if (!readable) throw new Error('keine Messreihe lesbar');
         };
         const country = c.cc.toLowerCase();
         const hours = LOAD_CHUNKS * POWER_WINDOW_H;
@@ -201,9 +212,9 @@ const collector: Collector = {
           const url = publicPowerUrl(country, end, POWER_WINDOW_H);
           try {
             const body = await ctx.http.json<PowerResp>(url, { fixture: chunkFixture(`energy-charts/public_power-${country}-${POWER_WINDOW_H}h`, 'json', i) });
-            addCountryRows(body, end);
+            addCountryRows(body, end, ` Abschnitt ${i}`);
             ok++;
-          } catch (e) { ctx.log(`Netzlast ${c.cc} Abschnitt ${i} übersprungen: ${(e as Error).message}`); }
+          } catch (e) { ctx.log(`Stromdaten ${c.cc} Abschnitt ${i} übersprungen: ${(e as Error).message}`); }
         }
         if (!ok) throw new Error('kein Abschnitt lesbar');
       });

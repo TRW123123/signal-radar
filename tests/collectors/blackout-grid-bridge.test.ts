@@ -154,3 +154,52 @@ test('Provider-Burst: 4 statt 11 Power- und 1 statt 5 Preisaufrufe, volle Messfe
   assert.equal(next.series(cyber).length, 6);
   assert.deepEqual(next.rows, (await run(true, false)).rows, 'unbegrenzt genau gleiche Beobachtungen je Zeitstempel und Signal');
 });
+
+test('Frankreich: fehlende oder kaputte Netzlast verwirft keine gültigen Kernkraftwerte', async () => {
+  for (const mode of ['network', 'replay']) {
+    for (const malformed of [false, true]) {
+      const { rows, logs, calls } = await frenchPartial(mode, body => ({
+        ...body, production_types: malformed
+          ? body.production_types.map(x => x.name === 'Load' ? { ...x, data: 'not an array' } : x)
+          : body.production_types.filter(x => x.name === 'Nuclear'),
+      }));
+      assert.equal(calls, mode === 'network' ? 1 : 2);
+      assert.deepEqual(rows.map(({ signalId, value }) => ({ signalId, value })),
+        Array.from({ length: 12 }, () => ({ signalId: S_NUCLEAR_FR, value: 40000 })));
+      assert.equal(new Set(rows.map(r => r.ts)).size, 12);
+      assert.ok(logs.some(m => /Netzlast FR.*Messreihe nicht auswertbar.*Load/.test(m)));
+    }
+  }
+});
+
+test('Frankreich: kaputte oder leere Kernkraftreihe lässt gültige Netzlast und meldet den Grund', async () => {
+  for (const [data, diagnostic] of [['not an array', /Kernkraft FR: Messreihe nicht auswertbar/], [[], /Kernkraft FR: keine auswertbaren Stundenwerte/]] as const) {
+    const { rows, logs, calls } = await frenchPartial('network', body => ({
+      ...body, production_types: body.production_types.map(x => x.name === 'Nuclear' ? { ...x, data } : x),
+    }));
+    assert.equal(calls, 1);
+    assert.equal(rows.length, 12);
+    assert.ok(rows.every(r => r.signalId === loadSignalId('FR')));
+    assert.ok(logs.some(m => diagnostic.test(m)));
+  }
+});
+
+async function frenchPartial(mode: string, transform: (body: ReturnType<typeof power>) => unknown) {
+  const now = new Date('2026-12-07T14:16:00Z');
+  const logs: string[] = [];
+  let calls = 0;
+  const http = { mode, json: async (url: string) => {
+    const u = new URL(url);
+    if (u.hostname === 'services.swpc.noaa.gov') return [{time_tag: '2026-12-07T12:00:00Z', Kp: 3}];
+    if (u.pathname !== '/public_power' || u.searchParams.get('country') !== 'fr') throw new Error('HTTP 503 (fixture)');
+    calls++;
+    const start = Date.parse(u.searchParams.get('start')!);
+    const stop = Date.parse(u.searchParams.get('end')!);
+    const body = power((stop - start) / 3600_000);
+    body.unix_seconds = body.unix_seconds.map((_, i) => start / 1000 + i * 900);
+    return transform(body);
+  }} as never;
+  const { observations: rows } = await collector.collect({ now, http, key: () => undefined, log: m => logs.push(m) });
+  assert.equal(rows.find(r => r.signalId === S_KP)?.value, 3);
+  return { rows: rows.filter(r => r.signalId !== S_KP), logs, calls };
+}

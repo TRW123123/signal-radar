@@ -1,0 +1,36 @@
+import { SNAPSHOT_STALE_MS } from '../js/snapshot-fallback.js';
+import { validSnapshot } from '../js/snapshot-refresh.js';
+
+export function usableSnapshot(snapshot, now = Date.now()) {
+  // The main app tolerates a small clock skew when loading; a direct link must
+  // not declare a current verdict from a timestamp that has not happened yet.
+  return validSnapshot(snapshot, now) && Date.parse(snapshot.generatedAt) <= now;
+}
+
+export function currentVerdict(snapshot, scenarioId, source, now = Date.now()) {
+  const unknown = { kind: 'unavailable' };
+  if (!usableSnapshot(snapshot, now)) return unknown;
+  const sc = snapshot.scenarios.find((x) => x.id === scenarioId);
+  if (!sc) return unknown;
+  const age = now - Date.parse(snapshot.generatedAt);
+  const stale = snapshot.mode === 'live' && age >= SNAPSHOT_STALE_MS;
+  const status = { age, stale, mode: snapshot.mode, fallback: source === 'fallback' };
+  if (snapshot.mode !== 'live' || stale || source !== 'primary') return { ...status, kind: 'not-current' };
+
+  const comparable = sc.domains.filter((d) => d.signals.some((s) => s.fresh && s.baseline)).length;
+  const reported = sc.coverage?.domainsWithData;
+  const mit = Number.isSafeInteger(reported) && reported >= 0 ? Math.min(reported, comparable) : 0;
+  const alle = sc.domains.length;
+  const coverage = { mit, alle };
+  if (mit < 3 || !Number.isInteger(sc.level) || sc.level < 0 || sc.level > 4)
+    return { ...status, ...coverage, kind: 'too-little' };
+
+  // Conservative counterpart of app.js: an active domain must actually
+  // contain a usable, unusually high reading after the same attenuation.
+  const measured = sc.domains.some((d) => d.active === true && d.signals.some((s) =>
+    s.status === 'active' && s.fresh && Number.isFinite(s.value)
+    && s.anomaly * (s.damp?.factor ?? 1) >= 0.25));
+  if (sc.level > 1 && !measured) return { ...status, ...coverage, kind: 'inconsistent' };
+  if (sc.level <= 1) return { ...status, ...coverage, kind: mit * 2 < alle ? 'limited' : 'no' };
+  return { ...status, ...coverage, kind: sc.level === 2 ? 'unclear' : 'yes' };
+}

@@ -1,13 +1,12 @@
 // Füllt auf den Gerüchte-Seiten (/g/<id>/) den Live-Satz aus dem Snapshot und richtet den Teilen-Knopf ein.
-// Texte und Stufenlogik wie auf der Startseite (js/texte.js, app.js antwortTexte); Adresse und Rückfall wie in app.js.
+// Gleiche Schwellen wie auf der Startseite; eine Ersatzkopie ist keine aktuelle Lage.
 import { T } from '../js/texte.js';
+import { currentVerdict, usableSnapshot } from './current-verdict.js';
 
 const SNAPSHOT_REMOTE = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const sprache = document.body.dataset.sprache === 'en' ? 'en' : 'de';
 const szenario = document.body.dataset.szenario;
 const L = T[sprache];
-
-const pruefe = (s) => !!s && s.schema === 1 && Array.isArray(s.scenarios) && s.scenarios.length > 0 && Number.isFinite(Date.parse(s.generatedAt));
 
 async function holeJson(url) {
   const ctrl = new AbortController();
@@ -22,35 +21,46 @@ async function holeJson(url) {
 async function laden() {
   const lokal = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
   const quellen = lokal ? ['/data/snapshot.json'] : [SNAPSHOT_REMOTE, '/data/snapshot.json'];
-  for (const url of quellen) {
-    try { const s = await holeJson(url); if (pruefe(s)) return s; } catch { /* nächste Quelle */ }
+  for (const [i, url] of quellen.entries()) {
+    try {
+      const snap = await holeJson(url);
+      if (usableSnapshot(snap)) return { snap, source: i === 0 ? 'primary' : 'fallback' };
+    } catch { /* nächste Quelle */ }
   }
   return null;
 }
 
-function satz(sc) {
+function satz(status) {
   const K = L.kopf;
-  const mit = sc.coverage?.domainsWithData ?? (sc.domains ?? []).length;
-  if (mit < 3) return `${K.offen} ${K.offenSatz}`;
-  if (sc.level <= 1) return `${K.nein} ${K.neinSatz[sc.id] ?? K.neinSatz._}`;
-  if (sc.level === 2) return `${K.unklar} ${K.unklarSatz}`;
-  return `${K.ja} ${K.jaSatz}`;
+  switch (status.kind) {
+    case 'inconsistent':
+    case 'not-current': return `${K.offen} ${K.keineLiveAussage}`;
+    case 'too-little': return `${K.offen} ${K.offenSatz}`;
+    case 'limited': return `${K.offen} ${K.abdeckungKeinUrteil}`;
+    case 'no': return `${K.nein} ${K.neinSatz[szenario] ?? K.neinSatz._}`;
+    case 'unclear': return `${K.unklar} ${K.unklarSatz}`;
+    case 'yes': return `${K.ja} ${K.jaSatz}`;
+    default: return L.fehler.titel;
+  }
 }
 
 async function live() {
   const el = document.getElementById('live-satz');
   const st = document.getElementById('live-stand');
   if (!el) return;
-  const snap = await laden();
-  const sc = snap?.scenarios.find((x) => x.id === szenario);
-  if (!sc) { el.textContent = L.fehler.titel; if (st) st.textContent = L.fehler.text; return; }
-  el.textContent = satz(sc);
-  if (st) {
-    const z = new Date(snap.generatedAt);
-    const zeit = new Intl.DateTimeFormat(L.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(z);
-    const alt = (Date.now() - z.getTime()) / 36e5;
-    st.textContent = L.stand(zeit) + (alt > 3 ? ` · ${L.veraltet(Math.round(alt))}` : '');
-  }
+  const data = await laden();
+  const status = data ? currentVerdict(data.snap, szenario, data.source) : { kind: 'unavailable' };
+  el.textContent = satz(status);
+  if (!st) return;
+  if (status.kind === 'unavailable') { st.textContent = L.fehler.text; return; }
+  const zeit = new Intl.DateTimeFormat(L.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data.snap.generatedAt));
+  const label = status.mode === 'demo' ? L.standDemo : status.mode === 'snapshot' ? L.standAufzeichnung : null;
+  st.textContent = [
+    label ? `${label} ${zeit}` : L.stand(zeit),
+    status.fallback ? L.ersatz : '',
+    status.stale ? L.veraltet(Math.floor(status.age / 3600_000)) : '',
+    Number.isInteger(status.mit) && status.mit < status.alle ? L.kopf.abdeckungZaehler(status.mit, status.alle) : '',
+  ].filter(Boolean).join(' · ');
 }
 
 function teilen() {

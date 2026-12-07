@@ -139,7 +139,7 @@ export function createHttp(opts: HttpOptions): HttpClient {
           body: method === 'GET' ? undefined : init?.body,
           headers: { 'user-agent': USER_AGENT, accept: 'application/json, text/plain;q=0.9, */*;q=0.5', ...(init?.headers ?? {}) },
           signal: AbortSignal.timeout(init?.timeoutMs ?? 20_000),
-          redirect: 'follow',
+          redirect: init?.redirect ?? 'follow',
         });
         if (res.status === 429 && energyCharts) {
           // The provider can lower its burst dynamically. Don't force a too-early retry within this run.

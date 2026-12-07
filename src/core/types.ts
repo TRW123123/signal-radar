@@ -113,6 +113,8 @@ export interface HttpInit {
   body?: string;
   headers?: Record<string, string>;
   timeoutMs?: number;
+  /** Optional fail-closed mode for source URLs discovered in documents. */
+  redirect?: 'error';
   /** stable name for the fixture file; defaults to a hash of the URL */
   fixture?: string;
   /**

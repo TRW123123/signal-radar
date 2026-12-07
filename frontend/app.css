@@ -618,7 +618,12 @@ button { font: inherit; color: inherit; }
 .vergleich-knopf:hover { border-color: var(--tinte); }
 .im-rueckblick .vergleich-knopf { display: none; }
 .rb-fazit { margin-top: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 8px; border-left: 3px solid var(--g-etwas); background: var(--grund); font-size: var(--t-14); line-height: 1.45; }
-.rb-fazit strong { display: block; margin-bottom: 0.25rem; }
+.rb-fazit p { margin: 0 0 0.5rem; }
+.rb-vergleich { display: grid; gap: 0.65rem; margin: 0 0 0.55rem; }
+.rb-vergleich dt { font-weight: 700; }
+.rb-vergleich dd { margin: 0; }
+.rb-vergleich-grenze { padding-bottom: 0.45rem; border-bottom: 1px solid var(--linie); }
+@media (min-width: 40rem) { .rb-vergleich { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rb-zurueck { display: flex; margin-top: 0.5rem; }
 .teilen:disabled { opacity: 0.45; cursor: not-allowed; }
 .zl-marken-wrap { position: relative; min-width: 0; max-width: 100%; }

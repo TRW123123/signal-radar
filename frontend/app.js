@@ -1042,13 +1042,13 @@ function vergleichKnopf(sc) {
   const ziel = zustand.snap.scenarios.find((x) => x.id === v.r.scenario);
   // Kurzer Text auf dem Globus; der volle Ereignisname steht im Fazit und im Vorlese-Text
   const voll = v.eigen || !ziel ? rbTitel(v.r) : `${rbTitel(v.r)}, ${linsenName(ziel)}`;
-  const text = G.vergleichKnopf();
+  const text = !v.eigen && ziel ? G.vergleichAndereLinse(linsenName(ziel)) : G.vergleichKnopf();
   return `<button type="button" class="vergleich-knopf" id="vergleich" data-vergleich="${esc(v.r.id)}" aria-label="${esc(`${text} (${voll})`)}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span>${esc(text)}</span></button>`;
 }
 
 /** Rückblick auf der Hauptbühne starten; `vergleich`: schneller Zeitraffer bis zum Höhepunkt mit Vergleichssatz */
 async function rueckblick(id, { vergleich = false } = {}) {
-  const heute = ungewoehnlicheBereiche(aktuell()).length;
+  const startLinse = aktuell();
   const R = L.rb, Z = L.zeitmaschine;
   const r = zustand.replays.find((x) => x.id === id);
   const steuer = $('zl-steuer');
@@ -1096,13 +1096,21 @@ async function rueckblick(id, { vergleich = false } = {}) {
   }
   const rbText = $('rb-text');
   const scR = zustand.snap.scenarios.find((x) => x.id === r.scenario);
-  const bereichName = (id) => { const d = scR?.domains.find((x) => x.id === id); return d ? dTitel(scR, d) : id; };
   function endText(f) {
-    const aktiv = Array.isArray(f.activeDomains) ? f.activeDomains : [];
-    const technik = L.globus.vergleichTechnik?.[r.id];
-    const vs = vergleich ? `${technik ? `<strong>${esc(L.globus.vergleichTechnikSatz(technik))}</strong> ` : ''}${aktuelleAussage() && Math.min(aktiv.length, 4) === Math.max(0, Math.min(4, Number(f.level) || 0)) ? `<strong>${esc(L.globus.vergleichSatz(heute, aktiv.length, namenListe(aktiv.map(bereichName))))}</strong> ` : ''}` : '';
-    return `<p class="rb-fazit" id="rb-fazit">${vs}<span>${esc(R.fazit)} ${esc(rbErgebnis(daten, frames))}</span>
-      <button type="button" class="knopf rb-zurueck" id="rb-zurueck">${esc(R.zurueck)}</button></p>`;
+    const C = L.globus.replayContext;
+    const H = zustand.snap.generatedAt;
+    const eventLens = scR ? linsenName(scR) : r.scenario;
+    const here = startLinse.id === r.scenario;
+    const { mit, alle } = lageAbdeckung(startLinse);
+    const date = (iso) => `<time datetime="${esc(iso)}">${esc(tagLang(iso))}</time>`;
+    // Archive excerpts can differ in method, topic, and recorded observations.
+    // They never imply a numeric change or confer a live "all clear".
+    const vs = vergleich ? `<dl class="rb-vergleich" aria-label="${esc(C.basis)}">
+      <div><dt>${esc(C.archiv)}: ${esc(eventLens)}</dt><dd>${date(f.t)}<br>${esc(C.archivWerte)}</dd></div>
+      <div><dt>${esc(C.aktuell)}: ${esc(linsenName(startLinse))}</dt><dd>${date(H)}<br>${esc(!aktuelleAussage() ? C.keinLive : C.aktuellWerte(mit, alle))}</dd></div>
+    </dl><p class="rb-vergleich-grenze">${esc(here ? C.nichtDirekt : C.andereLinse)}</p>` : '';
+    return `<div class="rb-fazit" id="rb-fazit">${vs}<p>${esc(R.fazit)} ${esc(rbErgebnis(daten, frames))}</p>
+      <button type="button" class="knopf rb-zurueck" id="rb-zurueck">${esc(R.zurueck)}</button></div>`;
   }
   function zeige(i) {
     z.i = i;

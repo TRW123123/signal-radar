@@ -6,12 +6,18 @@ set -euo pipefail
 [ "$(git branch --show-current)" = master ] || { echo "Refusing to publish outside master" >&2; exit 2; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "Refusing a dirty tracked checkout" >&2; exit 2; }
 
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 git config user.name "signal-radar-bot"
 git config user.email "signal-radar-bot@users.noreply.github.com"
 
 collect() {
   base="$(git rev-parse HEAD)"
   "$@"
+  if ! git diff --quiet HEAD -- frontend/data/snapshot.json; then
+    node "$script_dir/write-snapshot-freshness.mjs"
+    git add -- frontend/data/snapshot-freshness.json
+  fi
   git add -- data frontend/data/snapshot.json
   if ! git diff --cached --quiet; then
     git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ) [skip netlify]"
@@ -36,7 +42,7 @@ for backoff in 1 2 4 8 16; do
     exit 1
   fi
 
-  if git diff --quiet "$base" "$remote" -- data frontend/data/snapshot.json src catalog package.json; then
+  if git diff --quiet "$base" "$remote" -- data frontend/data/snapshot.json frontend/data/snapshot-freshness.json src catalog package.json scripts/write-snapshot-freshness.mjs; then
     # Nothing this run consumes or publishes changed. Preserve the existing
     # result, rebasing only its single data commit onto the current tip.
     if ! git rebase --onto "$remote" "$base"; then

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -53,7 +54,7 @@ elif [ "$mode" = unrelated ]; then
   git -C "$writer" push origin master
 fi
 echo $((count + 1)) > data/count
-printf '{"count":%s}\\n' "$((count + 1))" > frontend/data/snapshot.json
+printf '{"schema":1,"mode":"live","generatedAt":"2026-12-07T08:35:02Z","scenarios":[{"id":"test"}],"count":%s}\\n' "$((count + 1))" > frontend/data/snapshot.json
 `);
   const published = (file: string) => run(dir, 'git', '--git-dir=' + bare, 'show', 'master:' + file);
   const calls = () => readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n');
@@ -65,7 +66,12 @@ test('collection preserves and updates concurrently published data instead of pu
   run(f.runner, 'bash', script, 'bash', f.command, f.dir, 'data');
   assert.deepEqual(f.calls(), ['1', '41']);
   assert.equal(f.published('data/count'), '42');
-  assert.equal(f.published('frontend/data/snapshot.json'), '{"count":42}');
+  assert.equal(JSON.parse(f.published('frontend/data/snapshot.json')).count, 42);
+  const snapshot = f.published('frontend/data/snapshot.json') + '\n';
+  const marker = JSON.parse(f.published('frontend/data/snapshot-freshness.json'));
+  assert.equal(marker.generatedAt, '2026-12-07T08:35:02Z');
+  assert.equal(marker.snapshotBytes, Buffer.byteLength(snapshot));
+  assert.equal(marker.snapshotSha256, createHash('sha256').update(snapshot).digest('hex'));
   assert.match(run(f.dir, 'git', '--git-dir=' + f.bare, 'log', '-1', '--format=%s', 'master'), /\[skip netlify\]$/);
 });
 
@@ -74,7 +80,7 @@ test('unrelated concurrent commit is preserved without collecting a second time'
   run(f.runner, 'bash', script, 'bash', f.command, f.dir, 'unrelated');
   assert.deepEqual(f.calls(), ['1']);
   assert.equal(f.published('README.md'), 'contributor docs');
-  assert.equal(f.published('frontend/data/snapshot.json'), '{"count":2}');
+  assert.equal(JSON.parse(f.published('frontend/data/snapshot.json')).count, 2);
 });
 
 test('no changes produce no commit or push, and non-master cannot publish', { skip: !linux }, (t) => {

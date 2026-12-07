@@ -1,7 +1,7 @@
 const root = 'https://api.github.com/repos/TRW123123/signal-radar';
 const workflow = root + '/actions/workflows/collect.yml';
-const raw = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
-const site = 'https://site-signal-radar.safak-t.workers.dev/data/snapshot.json';
+const raw = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot-freshness.json';
+const site = 'https://site-signal-radar.safak-t.workers.dev/data/snapshot-freshness.json';
 const userAgent = 'Signal-Radar-Collect-Watchdog';
 const maxAgeMinutes = 45;
 const activeStates = new Set(['requested', 'waiting', 'pending', 'queued', 'in_progress']);
@@ -18,15 +18,43 @@ async function checkedJson(fetcher, url, headers) {
   return res.json();
 }
 
+// Even if an intermediary ignores the Range request or lies about Content-Length,
+ // stop reading after 1 KiB. No full-size snapshot should reach the Free cron.
+async function checkedMarker(fetcher, url, headers) {
+  const maxBytes = 1024;
+  const res = await fetcher(url, { ...options(), headers });
+  const reader = res.body?.getReader();
+  if (!reader) throw new Error('Missing marker body');
+  try {
+    if (!res.ok || (res.status !== 200 && res.status !== 206)
+      || (res.status === 206 && !/^bytes 0-\d+\/(\d+)$/.test(res.headers.get('Content-Range') ?? ''))
+      || Number(res.headers.get('Content-Length')) > maxBytes) throw new Error('Unverified marker');
+    const bytes = new Uint8Array(maxBytes);
+    let used = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (used + value.length > maxBytes) throw new Error('Oversized marker');
+      bytes.set(value, used);
+      used += value.length;
+    }
+    if (res.status === 206 && res.headers.get('Content-Range') !== `bytes 0-${used - 1}/${used}`) throw new Error('Partial marker');
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, used)));
+  } finally { await reader.cancel().catch(() => undefined); }
+}
+
 function ageMinutes(snapshot, now) {
   const ms = Date.parse(snapshot?.generatedAt);
-  return snapshot?.schema === 1 && snapshot?.mode === 'live' && Number.isFinite(ms) && ms <= now + 60_000
+  return snapshot?.schema === 1 && snapshot?.mode === 'live'
+    && Number.isSafeInteger(snapshot.snapshotBytes) && snapshot.snapshotBytes > 0
+    && typeof snapshot.snapshotSha256 === 'string' && /^[a-f0-9]{64}$/.test(snapshot.snapshotSha256)
+    && Number.isFinite(ms) && ms <= now + 60_000
     ? Math.max(0, Math.floor((now - ms) / 60_000)) : null;
 }
 
 export async function inspectAndRecover({ env, now = Date.now(), fetcher = fetch }) {
   // The checked primary and fallback are separate copies; the static fallback can never prove that collection is healthy.
-  const snapshot = (url) => checkedJson(fetcher, url + '?watchdog=' + Math.floor(now / 60_000), { 'Cache-Control': 'no-cache' })
+  const snapshot = (url) => checkedMarker(fetcher, url + '?watchdog=' + Math.floor(now / 600_000), { 'Cache-Control': 'no-cache', Range: 'bytes=0-1023' })
     .then((s) => ageMinutes(s, now), () => null);
   const [primaryMinutes, fallbackMinutes] = await Promise.all([snapshot(raw), snapshot(site)]);
   const result = { primaryMinutes, fallbackMinutes, checkedAt: new Date(now).toISOString() };

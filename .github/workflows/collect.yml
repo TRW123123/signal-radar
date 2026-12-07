@@ -8,7 +8,7 @@ on:
   # also after code or catalog changes, so new fields reach the live snapshot at once
   push:
     branches: [master]
-    paths: ['src/**', 'catalog/**', 'scripts/collect-and-publish.sh', '.github/workflows/collect.yml']
+    paths: ['src/**', 'catalog/**', 'scripts/collect-and-publish.sh', 'scripts/write-snapshot-freshness.mjs', '.github/workflows/collect.yml']
 permissions:
   contents: write
 concurrency:

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker, { inspectAndRecover } from '../ops/collect-watchdog/worker.mjs';
 
 const now = Date.parse('2026-12-04T20:00:00Z');
-const snapshot = (minutes: number, mode = 'live') => ({ schema: 1, mode, generatedAt: new Date(now - minutes * 60_000).toISOString() });
+const snapshot = (minutes: number, mode = 'live') => ({ schema: 1, mode, snapshotBytes: 925000, snapshotSha256: 'a'.repeat(64), generatedAt: new Date(now - minutes * 60_000).toISOString() });
 
 async function run({ minutes = 100, fallback = 250, token = true, runs = [], reject = 204, primaryStatus = 200, mode = 'live', malformed = false,
 }: { minutes?: number; fallback?: number; token?: boolean; runs?: object[]; reject?: number; primaryStatus?: number; mode?: string; malformed?: boolean } = {}) {
@@ -56,4 +56,20 @@ test('denied dispatch is never retried, public requests get no trigger', async (
   assert.equal(result.action, 'dispatch-rejected');
   assert.equal(calls.filter((c) => c.opts.method === 'POST').length, 1);
   assert.equal(worker.fetch().status, 404);
+});
+
+
+test('bounded manifest parsing stops on an oversized proxy response or incomplete Range and never dispatches', async () => {
+  for (const oversized of [
+    () => new Response('a'.repeat(2_000)),
+    () => Response.json(snapshot(100), {status:206, headers:{'content-range':'bytes 0-127/400'}})
+  ]) {
+    let dispatches = 0;
+    const fetcher = async (url: string, opts: RequestInit) => {
+      if (opts.method === 'POST') dispatches++;
+      return url.includes('raw.githubusercontent.com') ? oversized() : Response.json(snapshot(200));
+    };
+    assert.equal((await inspectAndRecover({env:{GITHUB_ACTIONS_TOKEN:'test'},now,fetcher})).action, 'primary-unverified');
+    assert.equal(dispatches, 0);
+  }
 });

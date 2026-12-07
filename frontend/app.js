@@ -82,13 +82,13 @@ let ersatzkopie = '';
 const snapshotCache = createSnapshotCache({ storage: () => globalThis.localStorage });
 let snapshotRefresh = null;
 
-async function holeJson(url) {
+async function holeJson(url, { timeoutMs = 15000, cache = 'no-cache' } = {}) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 15000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     let res;
     // Revalidate instead of discarding the browser's HTTP validators on each poll.
-    try { res = await fetch(url, { cache: 'no-cache', signal: ctrl.signal }); } catch { throw new LadeFehler('netz'); }
+    try { res = await fetch(url, { cache, signal: ctrl.signal }); } catch { throw new LadeFehler('netz'); }
     if (!res.ok) throw new LadeFehler('http', res.status);
     try { return await res.json(); } catch { throw new LadeFehler(ctrl.signal.aborted ? 'netz' : 'format'); }
   } finally { clearTimeout(timer); }
@@ -112,16 +112,13 @@ async function laden() {
 }
 
 /** Optionale Begleitdateien: fehlen sie, entfällt der Abschnitt ohne Lücke */
-async function ladeOptional(url) {
-  try {
-    const r = await fetch(url, { cache: 'no-store' });
-    return r.ok ? await r.json() : null;
-  } catch { return null; }
+async function ladeOptional(url, timeoutMs = 3000) {
+  try { return await holeJson(url, { timeoutMs, cache: 'no-store' }); } catch { return null; }
 }
 async function ladeEn() {
   if (EN || sprache !== 'en') return;
   const j = await ladeOptional('data/i18n-en.json');
-  EN = j && typeof j === 'object' ? j : {};
+  if (j && typeof j === 'object' && !Array.isArray(j)) EN = j;
 }
 
 // ---------- Daten-Texte (DE aus dem Snapshot, EN aus i18n-en.json) ----------
@@ -1088,7 +1085,7 @@ async function rueckblick(id, { vergleich = false } = {}) {
   document.querySelectorAll('.zl-marke').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rb === id)));
   steuer.hidden = false;
   steuer.innerHTML = `<p class="klein">${esc(Z.laedt)}</p>`;
-  const daten = await ladeOptional(`data/replays/${encodeURIComponent(id)}.json`);
+  const daten = await ladeOptional(`data/replays/${encodeURIComponent(id)}.json`, 12000);
   if (zustand.zm !== z) return;
   const frames = Array.isArray(daten?.frames) ? daten.frames.filter((f) => f && Number.isFinite(Date.parse(f.t))) : [];
   if (!frames.length) { steuer.innerHTML = `<p class="klein">${esc(Z.fehler)}</p>`; return; }
@@ -1666,9 +1663,11 @@ async function start() {
     zustand.id = snap.scenarios.some((s) => s.id === wunsch) ? wunsch : snap.scenarios[0].id;
     renderKopf();
     renderLinsen();
-    await renderLinse();
+    // The map loads after the radar is drawn; it must not gate refresh or links.
+    const ersteLinse = renderLinse();
     if (demo == null && snap.mode !== 'demo') starteSnapshotRefresh();
     window.addEventListener('hashchange', () => waehle(decodeURIComponent(location.hash.slice(1)), false));
+    await ersteLinse;
   } catch (e) {
     renderFehler(e);
   }

@@ -3,6 +3,7 @@
 import { T, ORTE_EN, QUELLEN_EN } from './js/texte.js';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
+import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
 import { signalHistory, historyUnit, sampleIndex } from './js/signal-history.js';
 
 const params = new URLSearchParams(location.search);
@@ -22,7 +23,7 @@ let EN = null; // englische Daten-Texte, nur bei Bedarf geladen
 const SIGNAL_AUF = 0.25; // Messung gilt als ungewöhnlich ab diesem Anteil (nach Abschwächung)
 const DOMAIN_ACTIVE = 0.25; // src/engine/score.ts
 const DEMOS = ['calm', 'rumor', 'single', 'elevated', 'acute', 'multi', 'sparse'];
-const STALE_H = 3;
+const STALE_H = SNAPSHOT_STALE_MS / 3600_000;
 const SNAPSHOT_REMOTE = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const SNAPSHOT_LOCAL = 'data/snapshot.json';
 const LOKAL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
@@ -78,7 +79,8 @@ const ersterSatz = (t) => String(t ?? '').split(/(?<![0-9])[.!?]\s+(?=[A-ZÄÖÜ
 // ---------- Laden ----------
 const demo = params.get('demo');
 class LadeFehler extends Error { constructor(art, status) { super(art); this.art = art; this.status = status; } }
-let ersatzkopie = false;
+let ersatzkopie = '';
+const snapshotCache = createSnapshotCache({ storage: () => globalThis.localStorage });
 let snapshotRefresh = null;
 
 async function holeJson(url) {
@@ -95,17 +97,19 @@ async function holeJson(url) {
 
 async function laden() {
   if (demo != null && !DEMOS.includes(demo)) throw new LadeFehler('demo');
-  // Live-Seite lädt den Snapshot direkt aus dem Repo; fällt die Quelle aus, gilt die mitgelieferte Kopie.
-  const quellen = demo ? [`data/demo-${demo}.json`] : LOKAL ? [SNAPSHOT_LOCAL] : [SNAPSHOT_PRIMARY, SNAPSHOT_LOCAL];
-  let letzter;
-  for (const url of quellen) {
-    try {
-      const snap = await holeJson(url);
-      if (validSnapshot(snap)) { ersatzkopie = !demo && !LOKAL && url === SNAPSHOT_LOCAL; return snap; }
-      letzter = new LadeFehler('format');
-    } catch (e) { letzter = e; }
+  if (demo || LOKAL) {
+    const snap = await holeJson(demo ? `data/demo-${demo}.json` : SNAPSHOT_LOCAL);
+    if (!validSnapshot(snap)) throw new LadeFehler('format');
+    return snap;
   }
-  throw letzter;
+  const { snap, source } = await loadPublicSnapshot({
+    readPrimary: () => holeJson(SNAPSHOT_PRIMARY),
+    readBundle: () => holeJson(SNAPSHOT_LOCAL),
+    cache: snapshotCache,
+    invalid: () => new LadeFehler('format'),
+  });
+  ersatzkopie = source === 'primary' ? '' : source;
+  return snap;
 }
 
 /** Optionale Begleitdateien: fehlen sie, entfällt der Abschnitt ohne Lücke */
@@ -294,7 +298,7 @@ function standText() {
 function snapshotStatus(snap, jetzt = Date.now(), ersatz = ersatzkopie) {
   const alterH = Math.max(0, (jetzt - Date.parse(snap.generatedAt)) / 3600000);
   const veraltet = snap.mode === 'live' && alterH >= STALE_H;
-  return { alterH, veraltet, live: snap.mode === 'live' && !veraltet && !ersatz };
+  return { alterH, veraltet, live: snap.mode === 'live' && Number.isFinite(alterH) && !veraltet && !ersatz };
 }
 
 function standMarke() {
@@ -317,10 +321,11 @@ function renderKopf() {
   if (!zustand.zm) $('stand').innerHTML = `${live ? `<span class="live-marke">${esc(L.live)}</span>` : ''}<time datetime="${esc(snap.generatedAt)}" title="${esc(zeit(snap.generatedAt))}">${esc(L.stand(standText()))}</time>`;
   $('stand').classList.toggle('stand-alt', veraltet);
   const marke = document.querySelector('#zl-jetzt span');
-  if (marke) marke.textContent = standMarke();
+  if (marke && !zustand.zm) marke.textContent = standMarke();
+  aktualisiereEinordnung();
   $('herkunft').innerHTML = herkunftHtml();
   $('herkunft').hidden = false;
-  const hinweis = [ersatzkopie ? L.ersatz : '', veraltet ? L.veraltet(Math.floor(alterH)) : ''].filter(Boolean).join(' ');
+  const hinweis = [ersatzkopie === 'browser' ? L.browserKopie : ersatzkopie === 'bundle' ? L.ersatz : '', veraltet ? L.veraltet(Math.floor(alterH)) : ''].filter(Boolean).join(' ');
   // Die aria-live-Region nur bei geänderter Meldung neu befüllen.
   if ($('hinweise').textContent !== hinweis) {
     $('hinweise').innerHTML = hinweis ? `<p class="hinweis">${esc(hinweis)}</p>` : '';
@@ -353,7 +358,7 @@ function applySnapshotUpdate() {
   if (vorher !== zustand.id && location.hash) {
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(zustand.id)}`);
   }
-  ersatzkopie = false;
+  ersatzkopie = '';
   signalAlle = null;
   renderLinsen();
   void renderLinse();
@@ -364,11 +369,15 @@ function applySnapshotUpdate() {
 
 function starteSnapshotRefresh() {
   snapshotRefresh = createSnapshotRefresh({
-    read: () => holeJson(SNAPSHOT_PRIMARY),
+    read: async () => {
+      const snap = await holeJson(SNAPSHOT_PRIMARY);
+      if (!LOKAL) snapshotCache.save(snap);
+      return snap;
+    },
     displayed: () => ({ snap: zustand.snap, fallback: ersatzkopie }),
     visible: () => document.visibilityState === 'visible',
     onChange: (event) => {
-      if (event === 'recovered') { ersatzkopie = false; renderKopf(); }
+      if (event === 'recovered') { ersatzkopie = ''; renderKopf(); }
       else renderSnapshotUpdate();
     },
   });
@@ -384,18 +393,72 @@ function starteSnapshotRefresh() {
 }
 
 // ---------- Linsen ----------
+const aktuelleAussage = () => istDemo() || snapshotStatus(zustand.snap).live;
+const linsenStufe = (sc, aktuell) => !aktuell || zuWenig(sc) ? 'x' : sc.level;
+const linsenText = (sc, aktuell) => aktuell ? stufenName(sc) : L.kopf.ohneAktuellenStand;
+
+function bindAntwort(root) {
+  root?.querySelector('#teilen')?.addEventListener('click', teilen);
+  root?.querySelector('[data-zu-geruecht]')?.addEventListener('click', springeZumGeruecht);
+}
+
+function springeZumGeruecht(e) {
+  e.preventDefault();
+  const ziel = $(`geruecht-${e.currentTarget.dataset.zuGeruecht}`);
+  if (!ziel) return;
+  const d = ziel.querySelector('details[data-oben]');
+  if (d) d.open = true;
+  ziel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  ziel.focus({ preventScroll: true });
+}
+
+// Eine offene Seite soll beim Altern der Daten dieselbe Einordnung zeigen wie ein Neuladen.
+// Dabei keine Messdetails schließen, keinen Rückblick zurücksetzen und keinen Tab-Fokus verlieren.
+function aktualisiereEinordnung() {
+  const derzeit = aktuelleAussage();
+  const nav = $('linsen');
+  if (nav.dataset.aktuelleAussage !== String(derzeit)) {
+    nav.dataset.aktuelleAussage = String(derzeit);
+    for (const sc of zustand.snap.scenarios) {
+      const t = $(`tab-${sc.id}`);
+      if (!t) continue;
+      t.classList.remove(...[0, 1, 2, 3, 4, 'x'].map((lv) => `z-l${lv}`));
+      t.classList.add(`z-l${linsenStufe(sc, derzeit)}`);
+      t.querySelector('.linse-statuswort').textContent = linsenText(sc, derzeit);
+    }
+    for (const el of document.querySelectorAll('[data-daten-geruecht]')) {
+      const lv = Number(el.dataset.datenGeruecht);
+      el.textContent = derzeit ? L.gehoert.daten(lv) : L.kopf.ohneAktuellenStand;
+      const li = el.closest('.ger');
+      li?.classList.toggle('ger-kein', derzeit && lv <= 1);
+      li?.classList.toggle('ger-teil', derzeit && lv > 1);
+    }
+  }
+  const kopf = $('antwort');
+  if (!kopf || zustand.zm || kopf.dataset.aktuelleAussage === String(derzeit)) return;
+  const fokus = document.activeElement?.id === 'teilen' ? '#teilen'
+    : kopf.contains(document.activeElement) ? '[data-zu-geruecht]' : null;
+  kopf.outerHTML = antwort(aktuell(), derzeit);
+  bindAntwort($('antwort'));
+  if (fokus) $('antwort').querySelector(fokus)?.focus({ preventScroll: true });
+  setzeMeta();
+  $('ansage').textContent = zustand.kurz;
+}
+
 function renderLinsen() {
   const nav = $('linsen');
+  const derzeit = aktuelleAussage();
+  nav.dataset.aktuelleAussage = String(derzeit);
   // Themen mit zu wenig Messungen nach hinten
   const scs = [...zustand.snap.scenarios].sort((a, b) => zuWenig(a) - zuWenig(b));
   nav.hidden = false;
   nav.innerHTML = `<p class="linsen-frage" id="linsen-frage">${esc(L.linsen)}</p>
     <div class="linsen-reihe" role="tablist" aria-labelledby="linsen-frage">${scs.map((sc) => {
       const an = sc.id === aktuell().id;
-      const lv = zuWenig(sc) ? 'x' : sc.level;
+      const lv = linsenStufe(sc, derzeit);
       return `<button type="button" role="tab" class="linse z-l${lv}" id="tab-${esc(sc.id)}" data-id="${esc(sc.id)}" aria-selected="${an}" aria-controls="antwort" tabindex="${an ? 0 : -1}">
         <span class="linse-name">${esc(linsenName(sc))}</span>
-        <span class="linse-zustand"><i class="lampe-klein" aria-hidden="true"></i>${esc(stufenName(sc))}</span>
+        <span class="linse-zustand"><i class="lampe-klein" aria-hidden="true"></i><span class="linse-statuswort">${esc(linsenText(sc, derzeit))}</span></span>
       </button>`;
     }).join('')}</div>
     <button type="button" class="linsen-mehr" id="linsen-mehr" tabindex="-1" aria-hidden="true">${esc(L.globus.mehrThemen)}&nbsp;→</button>`;
@@ -451,8 +514,9 @@ function waehle(id, nutzer) {
 }
 
 // ---------- Antwort (Ja/Nein in einem Satz) ----------
-function antwortTexte(sc) {
+function antwortTexte(sc, derzeit = aktuelleAussage()) {
   const K = L.kopf;
+  if (!derzeit) return { art: 'offen', wort: K.offen, satz: K.keineLiveAussage, zusatz: K.letzteMessungen };
   const ub = ungewoehnlicheBereiche(sc);
   const namen = namenListe(ub.map((b) => dTitel(sc, b.d)));
   const mit = sc.coverage?.domainsWithData ?? sc.domains.filter(hatDaten).length;
@@ -476,23 +540,23 @@ function aktuellesGeruecht(sc) {
 }
 const geruechtLevel = (r) => zustand.snap.scenarios.find((x) => x.id === r.scenario)?.level ?? 0;
 
-function antwort(sc) {
-  const a = antwortTexte(sc);
+function antwort(sc, derzeit = aktuelleAussage()) {
+  const a = antwortTexte(sc, derzeit);
   zustand.kurz = `${a.wort} ${a.satz}`;
-  const lv = zuWenig(sc) ? 'x' : sc.level;
+  const lv = linsenStufe(sc, derzeit);
   const r = istDemo() ? null : aktuellesGeruecht(sc);
   const aufl = r ? kuerze(ersterSatz(rT(r, 'factcheck') || rT(r, 'outcome') || ''), Math.max(30, 110 - String(rT(r, 'title') ?? '').length)) : '';
-  const zeile = r ? `<a class="gehoert lv-${geruechtLevel(r)}" href="#geruecht-${esc(r.id)}" data-zu-geruecht="${esc(r.id)}">
+  const zeile = r ? `<a class="gehoert lv-${derzeit ? geruechtLevel(r) : 'x'}" href="#geruecht-${esc(r.id)}" data-zu-geruecht="${esc(r.id)}">
       <span class="gehoert-wort">${esc(L.gehoert.wort)}${r.date && Number.isFinite(Date.parse(r.date)) ? ` · ${esc(tagJahr(Date.parse(r.date)))}` : ''}</span>
       <span class="gehoert-text"><strong>${esc(rT(r, 'title'))}?</strong> ${esc(aufl)}</span>
-      <span class="gehoert-daten">${esc(L.gehoert.daten(geruechtLevel(r)))} <span aria-hidden="true">→</span><span class="nur-vorleser"> ${esc(L.gehoert.mehr)}</span></span>
+      <span class="gehoert-daten">${esc(derzeit ? L.gehoert.daten(geruechtLevel(r)) : L.kopf.ohneAktuellenStand)} <span aria-hidden="true">→</span><span class="nur-vorleser"> ${esc(L.gehoert.mehr)}</span></span>
     </a>` : '';
-  return `<div class="antwort a-l${lv} art-${a.art}" id="antwort" role="tabpanel" aria-labelledby="tab-${esc(sc.id)}">
+  return `<div class="antwort a-l${lv} art-${a.art}" id="antwort" data-aktuelle-aussage="${derzeit}" role="tabpanel" aria-labelledby="tab-${esc(sc.id)}">
       <p class="antwort-frage">${esc(scFrage(sc))}</p>
       <h1 class="antwort-kopf"><span class="antwort-wort">${esc(a.wort)}</span> ${esc(a.satz)}</h1>
       ${a.zusatz ? `<p class="antwort-satz">${esc(a.zusatz)}</p>` : ''}
-      ${warumZeile(sc, a)}
-      <p class="antwort-stufe"><i class="lampe-klein" aria-hidden="true"></i>${esc(zuWenig(sc) ? L.zuWenig : L.kopf.stufe(stufenName(sc), a.k, a.mit))}
+      ${derzeit ? warumZeile(sc, a) : ''}
+      <p class="antwort-stufe"><i class="lampe-klein" aria-hidden="true"></i>${esc(!derzeit ? L.kopf.ohneAktuellenStand : zuWenig(sc) ? L.zuWenig : L.kopf.stufe(stufenName(sc), a.k, a.mit))}
         <button type="button" class="teilen" id="teilen"${istDemo() ? ` disabled title="${esc(L.kopf.demoGesperrt)}"` : ''}><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v10M6 7l4-4 4 4M4 12v4h12v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(L.kopf.teilen)}</button></p>
       ${zeile}
     </div>`;
@@ -527,7 +591,9 @@ function teilInhalt() {
   const r = aktuellesGeruecht(sc);
   const frage = r ? `${String(rT(r, 'title')).replace(/[?.!]+$/, '')}?` : scFrage(sc);
   const { veraltet, alterH } = snapshotStatus(snap);
-  const text = [L.kopf.teilText(frage, zustand.kurz, kurz(snap.generatedAt)), veraltet ? L.veraltet(Math.floor(alterH)) : ''].filter(Boolean).join(' ');
+  // Den aktuellen Zustand erneut prüfen, auch wenn seit dem letzten Minuten-Tick gealtert.
+  const a = antwortTexte(sc);
+  const text = [L.kopf.teilText(frage, `${a.wort} ${a.satz}`, kurz(snap.generatedAt)), veraltet ? L.veraltet(Math.floor(alterH)) : ''].filter(Boolean).join(' ');
   const basis = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
   const url = r && /^[a-z0-9-]+$/.test(r.id) ? `${basis}g/${r.id}/${sprache === 'en' ? 'en/' : ''}` : `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
   return { text, url };
@@ -755,6 +821,7 @@ function geruechte() {
   const G = L.geruechte;
   const sc = aktuell();
   const oben = aktuellesGeruecht(sc);
+  const derzeit = aktuelleAussage();
   const neu = (a, b) => String(b.date).localeCompare(String(a.date));
   const eigene = liste.filter((r) => r.scenario === sc.id).sort(neu);
   const andere = liste.filter((r) => r.scenario !== sc.id).sort(neu);
@@ -766,11 +833,11 @@ function geruechte() {
     const kurzText = r === oben ? '' : fc ? ersterSatz(fc) : '';
     const mehr = [fc ? `<p><strong>${esc(G.faktencheck)}:</strong> ${esc(fc)}</p>` : '', rT(r, 'outcome') ? `<p><strong>${esc(G.danach)}:</strong> ${esc(rT(r, 'outcome'))}</p>` : '', rT(r, 'claim') ? `<p><strong>${esc(G.behauptung)}:</strong> ${esc(rT(r, 'claim'))}</p>` : '',
       Array.isArray(r.sources) && r.sources.length ? `<p><strong>${esc(G.quellen)}:</strong></p><ul>${r.sources.filter((q) => q?.url).map((q) => `<li>${extern(q.url, esc(q.title || q.url))}</li>`).join('')}</ul>` : ''].join('');
-    return `<li class="ger ${lv <= 1 ? 'ger-kein' : 'ger-teil'}" id="geruecht-${esc(r.id)}" tabindex="-1">
+    return `<li class="ger ${derzeit ? (lv <= 1 ? 'ger-kein' : 'ger-teil') : ''}" id="geruecht-${esc(r.id)}" tabindex="-1">
           <p class="ger-kopf"><span class="ger-status">${esc(ziel ? linsenName(ziel) : '')}</span>${r.date && Number.isFinite(Date.parse(r.date)) ? `<time datetime="${esc(r.date)}">${esc(tagJahr(Date.parse(r.date)))}</time>` : ''}</p>
           <h3>${esc(rT(r, 'title'))}</h3>
           ${kurzText ? `<p class="ger-claim">${esc(kurzText)}</p>` : ''}
-          <p class="ger-daten">${esc(L.gehoert.daten(lv))}</p>
+          <p class="ger-daten" data-daten-geruecht="${esc(lv)}">${esc(derzeit ? L.gehoert.daten(lv) : L.kopf.ohneAktuellenStand)}</p>
           ${mehr ? `<details class="ger-quellen"${r === oben ? ' data-oben' : ''}><summary>${esc(G.mehr)}</summary>${mehr}</details>` : ''}
           ${ziel && ziel.id !== sc.id ? `<p><button type="button" class="text-knopf" data-linse="${esc(ziel.id)}">${esc(G.zurLinse(linsenName(ziel)))}</button></p>` : ''}
         </li>`;
@@ -1006,7 +1073,7 @@ async function rueckblick(id, { vergleich = false } = {}) {
   function endText(f) {
     const aktiv = Array.isArray(f.activeDomains) ? f.activeDomains : [];
     const technik = L.globus.vergleichTechnik?.[r.id];
-    const vs = vergleich ? `${technik ? `<strong>${esc(L.globus.vergleichTechnikSatz(technik))}</strong> ` : ''}${Math.min(aktiv.length, 4) === Math.max(0, Math.min(4, Number(f.level) || 0)) ? `<strong>${esc(L.globus.vergleichSatz(heute, aktiv.length, namenListe(aktiv.map(bereichName))))}</strong> ` : ''}` : '';
+    const vs = vergleich ? `${technik ? `<strong>${esc(L.globus.vergleichTechnikSatz(technik))}</strong> ` : ''}${aktuelleAussage() && Math.min(aktiv.length, 4) === Math.max(0, Math.min(4, Number(f.level) || 0)) ? `<strong>${esc(L.globus.vergleichSatz(heute, aktiv.length, namenListe(aktiv.map(bereichName))))}</strong> ` : ''}` : '';
     return `<p class="rb-fazit" id="rb-fazit">${vs}<span>${esc(R.fazit)} ${esc(rbErgebnis(daten, frames))}</span>
       <button type="button" class="knopf rb-zurueck" id="rb-zurueck">${esc(R.zurueck)}</button></p>`;
   }
@@ -1426,15 +1493,7 @@ async function renderLinse() {
     b.addEventListener('focus', () => { const m = signalIndex.get(b.dataset.sig); if (m?.s.geo) zustand.globus?.zuOrt(m.s.geo.lon, m.s.geo.lat); });
   });
   main.querySelectorAll('[data-linse]').forEach((b) => b.addEventListener('click', () => { waehle(b.dataset.linse, true); $(`tab-${b.dataset.linse}`)?.focus(); scrollTo({ top: 0 }); }));
-  main.querySelectorAll('[data-zu-geruecht]').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault();
-    const ziel = $(`geruecht-${a.dataset.zuGeruecht}`);
-    if (!ziel) return;
-    const d = ziel.querySelector('details[data-oben]');
-    if (d) d.open = true;
-    ziel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    ziel.focus({ preventScroll: true });
-  }));
+  bindAntwort($('antwort'));
   main.querySelectorAll('[data-schicht]').forEach((b) => b.addEventListener('click', () => {
     const an = b.getAttribute('aria-pressed') !== 'true';
     zustand.schichtWahl.set(`${sc.id}:${b.dataset.schicht}`, an);
@@ -1453,7 +1512,6 @@ async function renderLinse() {
     rueckblick(e.currentTarget.dataset.vergleich, { vergleich: true });
     $('antwort')?.scrollIntoView({ behavior: 'auto', block: 'start' });
   });
-  $('teilen')?.addEventListener('click', teilen);
   renderFuss();
   if (zustand.atlasFehler) return;
   try {

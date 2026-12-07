@@ -124,6 +124,10 @@ button { font: inherit; color: inherit; }
   .stand { text-align: right; }
 }
 .stand { grid-area: stand; font-size: var(--t-12); color: var(--grau); }
+.stand-zeile { display: block; overflow-wrap: anywhere; }
+.stand-zeile + .stand-zeile { margin-top: 0.15rem; }
+.stand-label { font-weight: 680; }
+.stand-zeile time { white-space: nowrap; }
 .live-marke { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.45rem; font-family: var(--mono); font-stretch: 87.5%; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinte); }
 .live-marke::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--l1); }
 

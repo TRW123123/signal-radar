@@ -66,7 +66,6 @@ function mitEinheit(v, unit, roh = unit) {
   const w = ZAEHL.test(String(roh ?? '')) && Number.isFinite(v) ? Math.round(v) : v;
   return `${nf(w)}${unit === 'x normal' ? (sprache === 'en' ? '× normal' : '-fach') : unit ? ' ' + unit : ''}`;
 }
-const zeit = (iso) => new Intl.DateTimeFormat(L.locale, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(iso));
 const kurz = (iso) => (iso ? new Intl.DateTimeFormat(L.locale, { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '–');
 /** Datum eines Gerüchts: 17.11.2026 bzw. 17 Nov 2026 */
 const tagJahr = (ms) => new Intl.DateTimeFormat(L.locale, sprache === 'en' ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(ms));
@@ -292,7 +291,7 @@ function seltenheit(s) {
 }
 
 // ---------- Zustand ----------
-const zustand = { schichtWahl: new Map(), snap: null, id: null, geruechte: [], erklaerung: null, replays: [], globus: null, zm: null, atlasFehler: false, karteVon: null, kurz: '' };
+const zustand = { schichtWahl: new Map(), snap: null, id: null, geruechte: [], erklaerung: null, replays: [], globus: null, zm: null, atlasFehler: false, karteVon: null, kurz: '', kopfStandHtml: null };
 const aktuell = () => zustand.snap.scenarios.find((x) => x.id === zustand.id) ?? zustand.snap.scenarios[0];
 const signalIndex = new Map();
 let signalAlle = null;
@@ -303,11 +302,37 @@ function alleSignale() {
 }
 
 // ---------- Kopf ----------
-function standText() {
-  const snap = zustand.snap;
-  const min = Math.max(0, (Date.now() - Date.parse(snap.generatedAt)) / 60000);
-  return min < 60 ? L.vorMin(Math.floor(min)) : L.vor(Math.floor(min / 60));
+const kopfZeitFormate = new Map(Object.values(T).map(({ locale }) => [locale, new Intl.DateTimeFormat(locale, {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  timeZone: 'UTC', timeZoneName: 'short',
+})]));
+const kopfZeit = (iso) => kopfZeitFormate.get(L.locale).format(new Date(iso));
+
+function kopfStand(snap, sc, live) {
+  const snapshotAt = Date.parse(snap.generatedAt);
+  const zeitHtml = (ts, cls) => `<time class="${cls}" datetime="${esc(ts)}">${esc(kopfZeit(ts))}</time>`;
+  const gesammelt = Number.isFinite(snapshotAt) ? zeitHtml(snap.generatedAt, 'stand-radar-zeit') : esc(L.standZeitUnbekannt);
+  if (istDemo()) return `<span class="stand-zeile">${esc(L.standDemo)} ${gesammelt}</span>`;
+  // Nur tatsächlich ausgewertete Werte und keine Zeitstempel nach Erstellung der Kopie.
+  let messwert = null;
+  let neueste = -Infinity;
+  for (const { s } of messungen(sc)) {
+    const ts = Date.parse(s.ts ?? '');
+    if (s.fresh && Number.isFinite(s.value) && Number.isFinite(ts) && ts <= snapshotAt && ts > neueste) {
+      neueste = ts;
+      messwert = s;
+    }
+  }
+  const q = messwert?.sourceName || (messwert && quellenEintrag(messwert)?.name);
+  const quelle = (en() && QUELLEN_EN[q]) || q;
+  const messung = messwert
+    ? `${zeitHtml(messwert.ts, 'stand-messung-zeit')}${quelle ? ` <span class="stand-quelle">· ${esc(quelle)}</span>` : ''}`
+    : esc(L.standMessungFehlt);
+  return `<span class="stand-zeile">${live ? `<span class="live-marke">${esc(L.live)}</span>` : ''}
+      <span class="stand-label">${esc(snap.mode === 'snapshot' ? L.standAufzeichnung : L.standRadar)}</span> ${gesammelt}</span>
+    <span class="stand-zeile"><span class="stand-label">${esc(L.standMessung)}</span> ${messung}</span>`;
 }
+
 function snapshotStatus(snap, jetzt = Date.now(), ersatz = ersatzkopie) {
   const alterH = Math.max(0, (jetzt - Date.parse(snap.generatedAt)) / 3600000);
   const veraltet = snap.mode === 'live' && alterH >= STALE_H;
@@ -331,7 +356,11 @@ function renderKopf() {
   if (!snap) return;
   const { live, veraltet, alterH } = snapshotStatus(snap);
   // Weder alte Daten noch eine gespeicherte Ersatzkopie als live kennzeichnen.
-  if (!zustand.zm) $('stand').innerHTML = `${live ? `<span class="live-marke">${esc(L.live)}</span>` : ''}<time datetime="${esc(snap.generatedAt)}" title="${esc(zeit(snap.generatedAt))}">${esc(L.stand(standText()))}</time>`;
+  if (!zustand.zm) {
+    const stand = $('stand');
+    const html = kopfStand(snap, aktuell(), live);
+    if (zustand.kopfStandHtml !== html) { stand.innerHTML = html; zustand.kopfStandHtml = html; }
+  }
   $('stand').classList.toggle('stand-alt', veraltet);
   const marke = document.querySelector('#zl-jetzt span');
   if (marke && !zustand.zm) marke.textContent = standMarke();
@@ -1135,6 +1164,7 @@ async function rueckblick(id, { vergleich = false } = {}) {
         if (el && z.gespielt) { const b = el.getBoundingClientRect(); if (b.top < 0 || b.bottom > innerHeight) el.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
       }
     }
+    zustand.kopfStandHtml = null; // Zurück zur aktuellen Linse: Kopf wieder zeichnen.
     $('stand').innerHTML = `<span class="rb-stand">${esc(R.stand(tagLang(f.t)))}</span>`;
     const g = zustand.globus;
     if (!g) return;
@@ -1509,7 +1539,7 @@ async function renderLinse() {
   zustand.globus = null;
   zmStopp();
   document.body.classList.remove('im-rueckblick');
-  renderKopf(); // Kopfzeile zurück auf „Live · Stand", Absender-Zahl zum Thema
+  renderKopf(); // Radar- und Messzeit des aktuell gewählten Themas anzeigen.
   const main = $('inhalt');
   main.setAttribute('aria-busy', 'false');
   main.innerHTML = `<section class="buehne">

@@ -6,6 +6,7 @@ import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
 import { signalHistory, historyTimeline, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
+import { sharedEvidenceCount } from './js/evidence-paths.js';
 import { frequencyWindowText } from './js/measurement-window.js';
 import { belowConfidenceFloor } from './js/evidence-floor.js';
 
@@ -596,6 +597,11 @@ function abdeckungZeile(sc) {
     ${fehlt.length ? `<p>${esc(K.abdeckungFehlt(namen(fehlt)))}</p>` : ''}</details>`;
 }
 
+function quellenAbhaengigkeit(sc, a) {
+  const count = istDemo() ? null : sharedEvidenceCount(a.k, sc.activeDomains);
+  return count == null ? '' : L.kopf.gemeinsameQuellen(a.k, count);
+}
+
 function antwort(sc, derzeit = aktuelleAussage()) {
   const a = antwortTexte(sc, derzeit);
   zustand.kurz = `${a.wort} ${a.satz}`;
@@ -611,6 +617,7 @@ function antwort(sc, derzeit = aktuelleAussage()) {
       <p class="antwort-frage">${esc(scFrage(sc))}</p>
       <h1 class="antwort-kopf"><span class="antwort-wort">${esc(a.wort)}</span> ${esc(a.satz)}</h1>
       ${a.zusatz ? `<p class="antwort-satz">${esc(a.zusatz)}</p>` : ''}
+      ${derzeit && quellenAbhaengigkeit(sc, a) ? `<p class="antwort-satz" id="quellen-abhaengigkeit">${esc(quellenAbhaengigkeit(sc, a))}</p>` : ''}
       ${derzeit ? abdeckungZeile(sc) + warumZeile(sc, a) : ''}
       <p class="antwort-stufe"><i class="lampe-klein" aria-hidden="true"></i>${esc(!derzeit ? L.kopf.ohneAktuellenStand : zuWenig(sc) ? L.zuWenig : L.kopf.stufe(stufenName(sc), a.k, a.mit))}
         <button type="button" class="teilen" id="teilen"${istDemo() ? ` disabled title="${esc(L.kopf.demoGesperrt)}"` : ''}><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v10M6 7l4-4 4 4M4 12v4h12v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(L.kopf.teilen)}</button></p>
@@ -654,7 +661,7 @@ function teilInhalt() {
   const abdeckung = aktuelleAussage() && (fehlt.length || vorlaeufig.length)
     ? K.abdeckungZaehler(mit, alle) +
       (vorlaeufig.length ? ' · ' + K.abdeckungVorlaeufig(vorlaeufig.length) : '') + '.' : '';
-  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, kurz(snap.generatedAt)), veraltet ? L.veraltet(Math.floor(alterH)) : '', abdeckung].filter(Boolean).join(' ');
+  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, kurz(snap.generatedAt)), aktuelleAussage() ? quellenAbhaengigkeit(sc, a) : '', veraltet ? L.veraltet(Math.floor(alterH)) : '', abdeckung].filter(Boolean).join(' ');
   const basis = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
   const url = r && /^[a-z0-9-]+$/.test(r.id) ? `${basis}g/${r.id}/${sprache === 'en' ? 'en/' : ''}` : `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
   return { text, url };

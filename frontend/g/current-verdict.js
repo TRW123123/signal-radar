@@ -34,3 +34,32 @@ export function currentVerdict(snapshot, scenarioId, source, now = Date.now()) {
   if (sc.level <= 1) return { ...status, ...coverage, kind: mit * 2 < alle ? 'limited' : 'no' };
   return { ...status, ...coverage, kind: sc.level === 2 ? 'unclear' : 'yes' };
 }
+
+// This is about the current scenario, never an adjudication of a dated claim.
+const contextCopy = {
+  de: {
+    unavailable: 'Aktuelle Messdaten konnten nicht geladen werden.',
+    current: 'In diesem Themenbereich zeigt das Radar derzeit ein auffälliges Muster.',
+    unclear: 'Einzelne aktuelle Messungen fallen auf, das Gesamtbild ist noch unklar.',
+    calm: 'In diesem Themenbereich zeigt das Radar derzeit keine breite Auffälligkeit.',
+    limited: 'Keine Aussage zur aktuellen Lage: Es fehlen vergleichbare Messdaten.',
+    other: 'Keine Aussage zur aktuellen Lage mit diesem Datenstand.',
+    scope: 'Diese Messdaten bestätigen oder widerlegen die damalige Behauptung nicht.',
+  },
+  en: {
+    unavailable: 'Current radar data could not be loaded.',
+    current: 'The radar detects a notable pattern in current readings for this topic.',
+    unclear: 'Some current readings stand out, but the overall picture is unclear.',
+    calm: 'The radar detects no widespread anomaly in current readings for this topic.',
+    limited: 'No verdict on current conditions: comparable readings are missing.',
+    other: 'No verdict on current conditions from these data.',
+    scope: 'These readings do not confirm or disprove the historical claim.',
+  },
+};
+
+export function historicalContextText(kind, lang) {
+  const copy = lang === 'en' ? contextCopy.en : contextCopy.de;
+  const key = kind === 'yes' ? 'current' : kind === 'no' ? 'calm' : kind === 'unclear' ? 'unclear'
+    : kind === 'limited' || kind === 'too-little' ? 'limited' : kind === 'unavailable' ? 'unavailable' : 'other';
+  return `${copy[key]} ${copy.scope}`;
+}

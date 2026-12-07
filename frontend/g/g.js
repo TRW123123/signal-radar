@@ -2,7 +2,7 @@
 // Gleiche Schwellen wie auf der Startseite; eine Ersatzkopie ist keine aktuelle Lage.
 import { T } from '../js/texte.js';
 import { SNAPSHOT_STALE_MS } from '../js/snapshot-fallback.js';
-import { currentVerdict, usableSnapshot } from './current-verdict.js';
+import { currentVerdict, historicalContextText, usableSnapshot } from './current-verdict.js';
 
 const SNAPSHOT_REMOTE = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const sprache = document.body.dataset.sprache === 'en' ? 'en' : 'de';
@@ -31,23 +31,9 @@ async function laden() {
   return null;
 }
 
-function satz(status) {
-  const K = L.kopf;
-  switch (status.kind) {
-    case 'inconsistent':
-    case 'not-current': return `${K.offen} ${K.keineLiveAussage}`;
-    case 'too-little': return `${K.offen} ${K.offenSatz}`;
-    case 'limited': return `${K.offen} ${K.abdeckungKeinUrteil}`;
-    case 'no': return `${K.nein} ${K.neinSatz[szenario] ?? K.neinSatz._}`;
-    case 'unclear': return `${K.unklar} ${K.unklarSatz}`;
-    case 'yes': return `${K.ja} ${K.jaSatz}`;
-    default: return L.fehler.titel;
-  }
-}
-
 function renderVerdict(el, st, data, now) {
   const status = data ? currentVerdict(data.snap, szenario, data.source, now) : { kind: 'unavailable' };
-  el.textContent = satz(status);
+  el.textContent = historicalContextText(status.kind, sprache);
   if (!st) return;
   if (status.kind === 'unavailable') { st.textContent = L.fehler.text; return; }
   const zeit = new Intl.DateTimeFormat(L.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data.snap.generatedAt));

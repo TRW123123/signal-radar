@@ -1482,6 +1482,13 @@ function oeffneKarte(id, gruppe) {
   const tsMs = Date.parse(s.ts ?? '');
   const alt = Number.isFinite(tsMs) && Date.now() - tsMs > 864e5;
   const wannLabel = !s.ts ? esc(K.jetzt) : alt ? esc(K.wertVom(tag(tsMs))) : `${esc(K.jetzt)} <span class="karte-wann">${esc(kurz(s.ts))}</span>`;
+  // The engine retains the last observation even when it is too old to score.
+  // Show it as evidence, not as a current reading or a missing measurement.
+  const alterWert = z === 'leer' && s.fresh === false && Number.isFinite(tsMs) && Number.isFinite(s.value);
+  const alterWertZeit = alterWert ? new Intl.DateTimeFormat(L.locale, {
+    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    second: '2-digit', timeZone: 'UTC', timeZoneName: 'short',
+  }).format(new Date(tsMs)) : '';
   const selten = seltenheit(s);
   const a = quellenEintrag(s);
   const verlauf = verlaufsKarte(s, band, aussen, selten);
@@ -1492,7 +1499,9 @@ function oeffneKarte(id, gruppe) {
     <p class="karte-ort"><span>${esc(s.geo ? ortName(s.geo) : L.globus.weltweit)}</span> · <span>${esc(K.bereich)}: ${esc(dTitel(sc, d))}</span></p>
     <p class="karte-zustand z-${z} l-${Math.max(1, sc.level)}"><i aria-hidden="true"></i>${esc(z === 'erhoeht' && Number.isFinite(s.baseline?.center) && s.value < s.baseline.center ? K.zustandTief : K.zustand[z])}</p>
     ${z !== 'leer' && Number.isFinite(s.value) && Number.isFinite(s.baseline?.center) ? `<p class="karte-ueblich">${esc(K.ueblich(nf(s.value), nf(rund(s.baseline.center))))}</p>` : ''}
-    ${z === 'leer' ? `<p class="karte-alt">${esc(K.alt(s.ts ? kurz(s.ts) : ''))}</p>` : `<dl class="karte-werte">
+    ${alterWert ? `<dl class="karte-werte karte-letzter-alt">
+      <div><dt>${esc(K.alterWert)} <time class="karte-wann" datetime="${esc(s.ts)}">${esc(alterWertZeit)}</time></dt><dd>${esc(zahlText(s, s.value))}</dd></div></dl>
+      <p class="karte-alt">${esc(K.alterWertGrenze)}</p>` : z === 'leer' ? `<p class="karte-alt">${esc(K.alt(s.ts ? kurz(s.ts) : ''))}</p>` : `<dl class="karte-werte">
       <div><dt>${wannLabel}</dt><dd>${esc(zahlText(s, s.value))}</dd></div>
       ${normal ? `<div><dt>${esc(K.normal)}</dt><dd${band || s.baseline?.mature ? '' : ' class="wort"'}>${esc(normal)}</dd></div>` : ''}</dl>
       ${rand ? `<p class="karte-selten">${esc(rand)}</p>` : ''}

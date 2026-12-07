@@ -1,6 +1,7 @@
 // Füllt auf den Gerüchte-Seiten (/g/<id>/) den Live-Satz aus dem Snapshot und richtet den Teilen-Knopf ein.
 // Gleiche Schwellen wie auf der Startseite; eine Ersatzkopie ist keine aktuelle Lage.
 import { T } from '../js/texte.js';
+import { SNAPSHOT_STALE_MS } from '../js/snapshot-fallback.js';
 import { currentVerdict, usableSnapshot } from './current-verdict.js';
 
 const SNAPSHOT_REMOTE = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
@@ -44,12 +45,8 @@ function satz(status) {
   }
 }
 
-async function live() {
-  const el = document.getElementById('live-satz');
-  const st = document.getElementById('live-stand');
-  if (!el) return;
-  const data = await laden();
-  const status = data ? currentVerdict(data.snap, szenario, data.source) : { kind: 'unavailable' };
+function renderVerdict(el, st, data, now) {
+  const status = data ? currentVerdict(data.snap, szenario, data.source, now) : { kind: 'unavailable' };
   el.textContent = satz(status);
   if (!st) return;
   if (status.kind === 'unavailable') { st.textContent = L.fehler.text; return; }
@@ -61,6 +58,36 @@ async function live() {
     status.stale ? L.veraltet(Math.floor(status.age / 3600_000)) : '',
     Number.isInteger(status.mit) && status.mit < status.alle ? L.kopf.abdeckungZaehler(status.mit, status.alle) : '',
   ].filter(Boolean).join(' · ');
+}
+
+async function live() {
+  const el = document.getElementById('live-satz');
+  const st = document.getElementById('live-stand');
+  if (!el) return;
+  const data = await laden();
+  const now = Date.now();
+  renderVerdict(el, st, data, now);
+  if (!data || data.source !== 'primary' || data.snap.mode !== 'live') return;
+  const expiresAt = Date.parse(data.snap.generatedAt) + SNAPSHOT_STALE_MS;
+  if (expiresAt <= now) return;
+
+  // Retire this displayed sample in place; tab restoration must not fetch
+  // again or revive a verdict that has already expired.
+  let timer;
+  function checkExpiry() {
+    clearTimeout(timer);
+    const currentTime = Date.now();
+    if (currentTime < expiresAt) {
+      timer = setTimeout(checkExpiry, expiresAt - currentTime);
+      return;
+    }
+    document.removeEventListener('visibilitychange', checkExpiry);
+    window.removeEventListener('pageshow', checkExpiry);
+    renderVerdict(el, st, data, currentTime);
+  }
+  timer = setTimeout(checkExpiry, expiresAt - now);
+  document.addEventListener('visibilitychange', checkExpiry);
+  window.addEventListener('pageshow', checkExpiry);
 }
 
 function teilen() {

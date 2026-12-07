@@ -213,7 +213,20 @@ const gebaut = (sigs) => sigs.filter((s) => s.status === 'active');
 const hatDaten = (d) => d.signals.some((s) => s.status === 'active' && s.fresh);
 const zuWenig = (sc) => (sc.coverage?.domainsWithData ?? 0) < 3;
 const linsenName = (sc) => L.linsenName[sc.id] ?? sc.title;
-const stufenName = (sc) => (zuWenig(sc) ? L.zuWenig : L.stufen[sc.level] ?? L.stufen[0]);
+// Gleiche Vergleichsgrundlage wie der Sammler; ein frischer Wert allein genügt
+// nicht, um eine Abweichung zu beurteilen. Keine historische Matrix neu bewerten.
+const vergleichbar = (d) => d.signals.some((s) => s.fresh && s.baseline);
+const lageAbdeckung = (sc) => {
+  const fehlt = sc.domains.filter((d) => !vergleichbar(d));
+  return { fehlt, mit: sc.domains.length - fehlt.length, alle: sc.domains.length };
+};
+const begrenzteEntwarnung = (sc) => {
+  if (istDemo() || zuWenig(sc) || (sc.level > 1 && sc.domains.some((d) => d.active))) return false;
+  const { mit, alle } = lageAbdeckung(sc);
+  return mit * 2 < alle;
+};
+const stufenName = (sc) => zuWenig(sc) ? L.zuWenig
+  : begrenzteEntwarnung(sc) ? L.kopf.abdeckungBegrenzt : (L.stufen[sc.level] ?? L.stufen[0]);
 const staerke = (s) => s.anomaly * (s.damp?.factor ?? 1);
 const ortName = (g) => (sprache === 'en' && ORTE_EN[g?.label]) || g?.label || '';
 const hatOrt = (s) => Number.isFinite(s.geo?.lat) && Number.isFinite(s.geo?.lon);
@@ -394,7 +407,7 @@ function starteSnapshotRefresh() {
 
 // ---------- Linsen ----------
 const aktuelleAussage = () => istDemo() || snapshotStatus(zustand.snap).live;
-const linsenStufe = (sc, aktuell) => !aktuell || zuWenig(sc) ? 'x' : sc.level;
+const linsenStufe = (sc, aktuell) => !aktuell || zuWenig(sc) || begrenzteEntwarnung(sc) ? 'x' : sc.level;
 const linsenText = (sc, aktuell) => aktuell ? stufenName(sc) : L.kopf.ohneAktuellenStand;
 
 function bindAntwort(root) {
@@ -427,11 +440,11 @@ function aktualisiereEinordnung() {
       t.querySelector('.linse-statuswort').textContent = linsenText(sc, derzeit);
     }
     for (const el of document.querySelectorAll('[data-daten-geruecht]')) {
-      const lv = Number(el.dataset.datenGeruecht);
-      el.textContent = derzeit ? L.gehoert.daten(lv) : L.kopf.ohneAktuellenStand;
+      const lv = el.dataset.datenGeruecht === 'x' ? 'x' : Number(el.dataset.datenGeruecht);
+      el.textContent = geruechtStatus(lv, derzeit);
       const li = el.closest('.ger');
-      li?.classList.toggle('ger-kein', derzeit && lv <= 1);
-      li?.classList.toggle('ger-teil', derzeit && lv > 1);
+      li?.classList.toggle('ger-kein', derzeit && lv !== 'x' && lv <= 1);
+      li?.classList.toggle('ger-teil', derzeit && lv !== 'x' && lv > 1);
     }
   }
   const kopf = $('antwort');
@@ -524,6 +537,7 @@ function antwortTexte(sc, derzeit = aktuelleAussage()) {
   if (zuWenig(sc)) return { art: 'offen', wort: K.offen, satz: K.offenSatz, zusatz: K.zuWenig(mit, alle), k: 0, mit };
   const k = ub.length;
   if (sc.level <= 1 || k === 0) {
+    if (begrenzteEntwarnung(sc)) return { art: 'offen', wort: K.offen, satz: K.abdeckungKeinUrteil, zusatz: k > 0 ? K.mehr(k, namen) : '', k, mit };
     return { art: 'nein', wort: K.nein, satz: K.neinSatz[sc.id] ?? K.neinSatz._, zusatz: k === 1 ? K.eins(namen) : k > 1 ? K.mehr(k, namen) : '', k, mit };
   }
   if (sc.level === 2) return { art: 'unklar', wort: K.unklar, satz: K.unklarSatz, zusatz: K.mehr(k, namen), k, mit };
@@ -538,7 +552,20 @@ function aktuellesGeruecht(sc) {
   const eigene = zustand.geruechte.filter((r) => r.scenario === sc.id && (!PASST[sc.id] || PASST[sc.id].test(String(r.title ?? ''))));
   return [...eigene].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] ?? null;
 }
-const geruechtLevel = (r) => zustand.snap.scenarios.find((x) => x.id === r.scenario)?.level ?? 0;
+const geruechtLevel = (r) => {
+  const sc = zustand.snap.scenarios.find((x) => x.id === r.scenario);
+  return !sc || zuWenig(sc) || begrenzteEntwarnung(sc) ? 'x' : sc.level;
+};
+const geruechtStatus = (lv, derzeit) => derzeit ? lv === 'x' ? L.kopf.abdeckungBegrenzt : L.gehoert.daten(lv) : L.kopf.ohneAktuellenStand;
+
+function abdeckungZeile(sc) {
+  const K = L.kopf;
+  if (istDemo()) return '';
+  const { fehlt, mit, alle } = lageAbdeckung(sc);
+  if (!fehlt.length) return '';
+  return `<details class="lage-abdeckung"><summary>${esc(K.abdeckungZaehler(mit, alle))}</summary>
+    <p>${esc(K.abdeckungFehlt(namenListe(fehlt.map((d) => dTitel(sc, d)))))}</p></details>`;
+}
 
 function antwort(sc, derzeit = aktuelleAussage()) {
   const a = antwortTexte(sc, derzeit);
@@ -549,13 +576,13 @@ function antwort(sc, derzeit = aktuelleAussage()) {
   const zeile = r ? `<a class="gehoert lv-${derzeit ? geruechtLevel(r) : 'x'}" href="#geruecht-${esc(r.id)}" data-zu-geruecht="${esc(r.id)}">
       <span class="gehoert-wort">${esc(L.gehoert.wort)}${r.date && Number.isFinite(Date.parse(r.date)) ? ` · ${esc(tagJahr(Date.parse(r.date)))}` : ''}</span>
       <span class="gehoert-text"><strong>${esc(rT(r, 'title'))}?</strong> ${esc(aufl)}</span>
-      <span class="gehoert-daten">${esc(derzeit ? L.gehoert.daten(geruechtLevel(r)) : L.kopf.ohneAktuellenStand)} <span aria-hidden="true">→</span><span class="nur-vorleser"> ${esc(L.gehoert.mehr)}</span></span>
+      <span class="gehoert-daten">${esc(geruechtStatus(geruechtLevel(r), derzeit))} <span aria-hidden="true">→</span><span class="nur-vorleser"> ${esc(L.gehoert.mehr)}</span></span>
     </a>` : '';
   return `<div class="antwort a-l${lv} art-${a.art}" id="antwort" data-aktuelle-aussage="${derzeit}" role="tabpanel" aria-labelledby="tab-${esc(sc.id)}">
       <p class="antwort-frage">${esc(scFrage(sc))}</p>
       <h1 class="antwort-kopf"><span class="antwort-wort">${esc(a.wort)}</span> ${esc(a.satz)}</h1>
       ${a.zusatz ? `<p class="antwort-satz">${esc(a.zusatz)}</p>` : ''}
-      ${derzeit ? warumZeile(sc, a) : ''}
+      ${derzeit ? abdeckungZeile(sc) + warumZeile(sc, a) : ''}
       <p class="antwort-stufe"><i class="lampe-klein" aria-hidden="true"></i>${esc(!derzeit ? L.kopf.ohneAktuellenStand : zuWenig(sc) ? L.zuWenig : L.kopf.stufe(stufenName(sc), a.k, a.mit))}
         <button type="button" class="teilen" id="teilen"${istDemo() ? ` disabled title="${esc(L.kopf.demoGesperrt)}"` : ''}><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v10M6 7l4-4 4 4M4 12v4h12v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(L.kopf.teilen)}</button></p>
       ${zeile}
@@ -577,7 +604,7 @@ function warumZeile(sc, a) {
       if (q) zahl.set(q, (zahl.get(q) ?? 0) + 1);
     }
     const top = [...zahl].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 3).map(([q]) => q.replace(/\s*\([^)]*\)/g, '').trim()).map((q) => (en() && QUELLEN_EN[q]) || q); // Zusätze in Klammern sind für Laien Ballast
-    text = K.warumNein(frisch.length, top);
+    text = !istDemo() && lageAbdeckung(sc).fehlt.length ? K.warumBeobachtet(lageAbdeckung(sc).mit) : K.warumNein(frisch.length, top);
   }
   return `<a class="warum" href="#quellen" data-quellen>${esc(text)} <span aria-hidden="true">→</span></a>`;
 }
@@ -593,7 +620,7 @@ function teilInhalt() {
   const { veraltet, alterH } = snapshotStatus(snap);
   // Den aktuellen Zustand erneut prüfen, auch wenn seit dem letzten Minuten-Tick gealtert.
   const a = antwortTexte(sc);
-  const text = [L.kopf.teilText(frage, `${a.wort} ${a.satz}`, kurz(snap.generatedAt)), veraltet ? L.veraltet(Math.floor(alterH)) : ''].filter(Boolean).join(' ');
+  const text = [L.kopf.teilText(frage, `${a.wort} ${a.satz}`, kurz(snap.generatedAt)), veraltet ? L.veraltet(Math.floor(alterH)) : '', aktuelleAussage() && lageAbdeckung(sc).fehlt.length ? L.kopf.abdeckungZaehler(lageAbdeckung(sc).mit, lageAbdeckung(sc).alle) + '.' : ''].filter(Boolean).join(' ');
   const basis = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
   const url = r && /^[a-z0-9-]+$/.test(r.id) ? `${basis}g/${r.id}/${sprache === 'en' ? 'en/' : ''}` : `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
   return { text, url };
@@ -800,14 +827,14 @@ function gerede(sc) {
   const att = (sc.attentionSignals ?? []).some((s) => s.status === 'active' && s.fresh);
   const netz = att ? G.netzWort(sc.attention ?? 0) : G.netzKeine;
   const k = ungewoehnlicheBereiche(sc).length;
-  const daten = zuWenig(sc) ? G.datenWenig : k === 0 ? G.daten0 : `${L.stufen[sc.level]}.`;
-  const luecke = att && !zuWenig(sc) ? G.luecke[sc.rumorGap] ?? '' : '';
+  const daten = zuWenig(sc) ? G.datenWenig : begrenzteEntwarnung(sc) ? L.kopf.abdeckungBegrenzt : k === 0 ? G.daten0 : `${L.stufen[sc.level]}.`;
+  const luecke = att && !zuWenig(sc) && !begrenzteEntwarnung(sc) ? G.luecke[sc.rumorGap] ?? '' : '';
   const viel = att && (sc.attention ?? 0) >= 0.35;
   return `<section class="gerede abschnitt" aria-labelledby="gerede-titel">
       <h2 id="gerede-titel" class="abschnitt-titel">${esc(G.titel)}</h2>
       <dl class="gerede-zeilen">
         <div class="gz gz-netz${viel ? ' viel' : ''}"><dt>${esc(G.netz)}</dt><dd>${esc(netz)}</dd></div>
-        <div class="gz gz-daten a-l${zuWenig(sc) ? 'x' : sc.level}"><dt>${esc(G.daten)}</dt><dd>${esc(daten)}</dd></div>
+        <div class="gz gz-daten a-l${linsenStufe(sc, true)}"><dt>${esc(G.daten)}</dt><dd>${esc(daten)}</dd></div>
       </dl>
       ${luecke ? `<p class="gerede-luecke">${esc(luecke)}</p>` : ''}
       <p class="gerede-hinweis">${esc(G.hinweis)}</p>
@@ -833,11 +860,11 @@ function geruechte() {
     const kurzText = r === oben ? '' : fc ? ersterSatz(fc) : '';
     const mehr = [fc ? `<p><strong>${esc(G.faktencheck)}:</strong> ${esc(fc)}</p>` : '', rT(r, 'outcome') ? `<p><strong>${esc(G.danach)}:</strong> ${esc(rT(r, 'outcome'))}</p>` : '', rT(r, 'claim') ? `<p><strong>${esc(G.behauptung)}:</strong> ${esc(rT(r, 'claim'))}</p>` : '',
       Array.isArray(r.sources) && r.sources.length ? `<p><strong>${esc(G.quellen)}:</strong></p><ul>${r.sources.filter((q) => q?.url).map((q) => `<li>${extern(q.url, esc(q.title || q.url))}</li>`).join('')}</ul>` : ''].join('');
-    return `<li class="ger ${derzeit ? (lv <= 1 ? 'ger-kein' : 'ger-teil') : ''}" id="geruecht-${esc(r.id)}" tabindex="-1">
+    return `<li class="ger ${derzeit && lv !== 'x' ? (lv <= 1 ? 'ger-kein' : 'ger-teil') : ''}" id="geruecht-${esc(r.id)}" tabindex="-1">
           <p class="ger-kopf"><span class="ger-status">${esc(ziel ? linsenName(ziel) : '')}</span>${r.date && Number.isFinite(Date.parse(r.date)) ? `<time datetime="${esc(r.date)}">${esc(tagJahr(Date.parse(r.date)))}</time>` : ''}</p>
           <h3>${esc(rT(r, 'title'))}</h3>
           ${kurzText ? `<p class="ger-claim">${esc(kurzText)}</p>` : ''}
-          <p class="ger-daten" data-daten-geruecht="${esc(lv)}">${esc(derzeit ? L.gehoert.daten(lv) : L.kopf.ohneAktuellenStand)}</p>
+          <p class="ger-daten" data-daten-geruecht="${esc(lv)}">${esc(geruechtStatus(lv, derzeit))}</p>
           ${mehr ? `<details class="ger-quellen"${r === oben ? ' data-oben' : ''}><summary>${esc(G.mehr)}</summary>${mehr}</details>` : ''}
           ${ziel && ziel.id !== sc.id ? `<p><button type="button" class="text-knopf" data-linse="${esc(ziel.id)}">${esc(G.zurLinse(linsenName(ziel)))}</button></p>` : ''}
         </li>`;

@@ -170,6 +170,9 @@ button { font: inherit; color: inherit; }
 .art-unklar .antwort-wort { color: var(--l2); }
 .art-ja .antwort-wort { color: var(--stufe); }
 .art-offen .antwort-wort { color: var(--grau); }
+.lage-abdeckung { color: var(--grau); font-size: var(--t-14); margin: .35rem 0; }
+.lage-abdeckung summary { cursor: pointer; color: var(--tinte); width: fit-content; max-width: 100%; }
+.lage-abdeckung p { margin: .3rem 0; max-width: 34rem; }
 .antwort-stufe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; font-size: var(--t-14); color: var(--grau); margin-top: 0.5rem; }
 .a-l0 .antwort-stufe .lampe-klein { background: var(--ok); }
 .a-l1 .antwort-stufe .lampe-klein, .a-l2 .antwort-stufe .lampe-klein, .a-l3 .antwort-stufe .lampe-klein, .a-l4 .antwort-stufe .lampe-klein { background: var(--stufe); }

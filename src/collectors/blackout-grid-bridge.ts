@@ -5,7 +5,7 @@
 // FR load and nuclear production come from the same published response; SMARD DE load may lag ~20 hours.
 import type { Collector, GeoRef, Observation } from '../core/types.ts';
 import { DAY_MS, expect, floorDay, floorHour, num, obs } from './_helpers.ts';
-import { FREQ_WINDOW_MIN, POWER_DE_FIXTURE, POWER_DE_WINDOW_H, POWER_WINDOW_H, byHour, germanPublicPower, parseFrequency, parseRenewables, publicPowerUrl, toSeries, useEnergyChartsWindow, type PowerResp } from './energy-charts.ts';
+import { POWER_DE_FIXTURE, POWER_DE_WINDOW_H, POWER_WINDOW_H, byHour, germanFrequency, germanPublicPower, parseRenewables, publicPowerUrl, toSeries, useEnergyChartsWindow, type PowerResp } from './energy-charts.ts';
 import { parseSeries, weekStarts } from './smard.ts';
 import { parseKp } from './noaa-swpc.ts';
 
@@ -154,10 +154,7 @@ const collector: Collector = {
     };
 
     await tryPart('Frequenz', async () => {
-      const start = new Date(before - FREQ_WINDOW_MIN * 60_000);
-      const url = `${BASE}/frequency?country=de&start=${enc(start)}&end=${enc(new Date(before))}`;
-      const body = await ctx.http.json<{ unix_seconds?: unknown; data?: unknown }>(url, { fixture: `energy-charts/frequency-${FREQ_WINDOW_MIN}m.json` });
-      for (const r of parseFrequency(body, before, FREQ_WINDOW_MIN * 60_000)) observations.push(obs(S_FREQ, r.hour, r.maxDevMHz, { samples: r.n }));
+      for (const r of await germanFrequency(ctx.http, before)) observations.push(obs(S_FREQ, r.hour, r.maxDevMHz, { samples: r.n }));
     });
     await tryPart('Einspeisung', async () => {
       if (useEnergyChartsWindow(ctx.http, POWER_DE_FIXTURE)) {

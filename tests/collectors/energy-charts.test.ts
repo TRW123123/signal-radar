@@ -77,3 +77,47 @@ test('collect: Frequenz 4 Minuten, Einspeisung 6 Stunden, neue Fixture-Namen', a
     ['https://api.energy-charts.info/public_power?country=de&start=2026-11-16T18%3A00Z&end=2026-11-17T00%3A00Z', 'energy-charts/public_power-6h.json'],
   ]);
 });
+
+import { germanFrequency, parseFrequencyTails } from '../../src/collectors/energy-charts.ts';
+const stop4 = Date.UTC(2026, 11, 7, 20);
+const S = 3600;
+const four = () => {
+  const start = stop4 / 1000 - 4 * S;
+  const unix_seconds = Array.from({ length: 4 * S + 240 }, (_, i) => start + i);
+  return { unix_seconds, data: unix_seconds.map((t) => t % S >= S - 240 ? 49.98 + (t % 9) / 1000 : 55) };
+};
+
+test('frequency recovery takes only the former four-minute tail of each completed hour', () => {
+  const body = four();
+  const actual = parseFrequencyTails(body, stop4);
+  assert.equal(actual.length, 4);
+  for (const row of actual) {
+    const s = row.hour / 1000 + S - 240;
+    const slice = body.unix_seconds.map((t, i) => ({t, v:body.data[i]})).filter(x => x.t >= s && x.t < s + 240);
+    const prev = parseFrequency({unix_seconds: slice.map(x=>x.t),data:slice.map(x=>x.v)}, row.hour + S * 1000, 240_000);
+    assert.deepEqual([row], prev);
+    assert.equal(row.n, 240);
+  }
+});
+
+test('missing samples, repeated seconds, and conflicting duplicates cannot create a recovered hour', () => {
+  const body = four(), stop = stop4 / 1000;
+  const keep = body.unix_seconds.map((t,i) => ({t,v:body.data[i]}))
+    .filter(x => !(x.t >= stop - 2*S - 50 && x.t < stop - 2*S));
+  keep.push(...Array(60).fill(keep.find(x => x.t === stop - 2*S - 240)!));
+  keep.push({t:stop - S - 1,v:50.5});
+  keep.reverse();
+  const actual = parseFrequencyTails({unix_seconds:keep.map(x=>x.t),data:keep.map(x=>x.v)},stop4);
+  assert.deepEqual(actual.map(r=>r.hour),[stop4 - 4*S*1000, stop4 - S*1000]);
+});
+test('both collectors can share one bounded frequency request per hour', async () => {
+  const urls: string[] = [];
+  const http = {mode:'network',json:async (url:string) => { urls.push(url);return four(); }} as never;
+  const a = germanFrequency(http, stop4), b = germanFrequency(http, stop4);
+  assert.equal(a,b);
+  assert.equal((await a).length,4);
+  assert.equal(urls.length,1);
+  const url = new URL(urls[0]);
+  assert.equal(url.pathname,'/frequency');
+  assert.equal(Date.parse(url.searchParams.get('end')!) - Date.parse(url.searchParams.get('start')!), (3*S+240)*1000);
+});

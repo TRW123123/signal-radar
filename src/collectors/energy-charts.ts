@@ -1,15 +1,11 @@
 // Netzfrequenz und Wind/PV-Einspeisung Deutschland (Evidenzklasse A: unabhängige Messung).
 // Quelle: Energy-Charts API, Fraunhofer ISE, https://api.energy-charts.info/ (Swagger-Doku dort), kein Key.
 // Lizenz: CC BY 4.0, Namensnennung "Energy-Charts, Fraunhofer ISE". Nur Leseabfragen mit kleinem Zeitfenster.
-// Gemessen: (1) Netzfrequenz (Hz, Sekundenauflösung): aus den letzten 4 Minuten der zuletzt abgeschlossenen UTC-Stunde (ca. 240 Werte,
-// ca. 4 500 Zeichen; ganze Stunden sind zu groß) maximale absolute Abweichung von 50 Hz und Standardabweichung in mHz, gemeldet für diese Stunde; (2) Summe Solar + Wind onshore + Wind offshore aus /public_power je abgeschlossener Stunde (MW),
-// abgefragt für die letzten 6 Stunden (24 Viertelstunden x 21 Erzeugungsarten, ca. 157 Zeichen je Viertelstunde, also ca. 4 000 Zeichen;
-// ein ganzer Tag waren 14 900 Zeichen). Grenze der Aufzeichnungs-Umgebung ca. 6 000 Zeichen.
+// Netzfrequenz: Maximum und Standardabweichung aus den letzten vier Minuten jeder abgeschlossenen UTC-Stunde.
+// Beim Live-Abruf repariert ein gemeinsames Fenster bis zu drei vorherige Lücken; Replay bleibt klein.
 // Harmlose Ursachen: Kraftwerks-/Leitungsausfälle, Handelsviertelstunden-Sprünge (Frequenz); Wolkenfronten, Sturmabschaltung,
 // Abregelung, Tageszeit (Einspeisung).
-// VERIFIED: teilweise (public_power: ja, 17.11.2026, echte Antwort { unix_seconds, production_types[{name,data}] }, 15-Minuten-Raster, Tag = lokaler
-// Kalendertag; frequency: Form { unix_seconds, data } in Sekunden bestätigt, aber Fenster von 3 h war 204 kB; neues 4-Minuten-Fenster und 6-Stunden-Fenster für public_power warten auf Aufzeichnung).
-// Zeitauflösung wird aus den Zeitstempeln abgeleitet, nicht angenommen.
+// Live /frequency liefert unix_seconds/data in Sekunden; /public_power bleibt hiervon unverändert.
 
 import type { Collector, HttpClient, Observation } from '../core/types.ts';
 import { expect, floorHour, num, obs } from './_helpers.ts';
@@ -17,6 +13,7 @@ import { expect, floorHour, num, obs } from './_helpers.ts';
 const BASE = 'https://api.energy-charts.info';
 // Sekundenauflösung: ca. 18,9 Zeichen je Sekunde (3 Stunden waren 204 kB); 4 Minuten ≈ 240 Werte ≈ 4 500 Zeichen.
 export const FREQ_WINDOW_MIN = 4;
+export const FREQ_RECOVERY_HOURS = 4;
 /** Fenster für /public_power in Stunden (die Läufe sind stündlich; Überlappung fängt ausgefallene Läufe auf). */
 export const POWER_WINDOW_H = 6;
 export const POWER_DE_WINDOW_H = 24;
@@ -105,6 +102,57 @@ export function parseFrequency(body: FreqResp, before: number, windowMs = HOUR):
   return out.sort((a, b) => a.hour - b.hour);
 }
 
+/** Read at most four historical tails of 240 seconds. Require the same 80%
+ * coverage as the old one-hour parser, counting each second once. Conflicting
+ * duplicate values, invalid units and explicit missing readings invalidate
+ * only the affected hour; other hours and the current incomplete hour are separate.
+ */
+export function parseFrequencyTails(body: FreqResp, before: number): ReturnType<typeof parseFrequency> {
+  const series = toSeries(body.unix_seconds, body.data, 'unix_seconds/data');
+  const first = before - FREQ_RECOVERY_HOURS * HOUR;
+  const window = FREQ_WINDOW_MIN * 60_000;
+  const tails = new Map<number, Map<number, number | null>>();
+  for (let i = 0; i < series.ts.length; i++) {
+    const t = series.ts[i];
+    if (!Number.isSafeInteger(t) || t % 1000 !== 0 || t < first || t >= before) continue;
+    const h = Math.floor(t / HOUR) * HOUR;
+    if (t < h + HOUR - window) continue;
+    const bucket = tails.get(h) ?? new Map<number, number | null>();
+    tails.set(h, bucket);
+    const v = series.values[i];
+    bucket.set(t, bucket.has(t) && bucket.get(t) !== v ? null : v);
+  }
+  const out: ReturnType<typeof parseFrequency> = [];
+  for (const [hour, tail] of [...tails].sort(([a], [b]) => a - b)) {
+    if (tail.size < Math.ceil(window / 1000 * 0.8)) continue;
+    const sorted = [...tail].sort(([a], [b]) => a - b);
+    const data = sorted.map(([, v]) => v);
+    if (data.some((v) => v == null || v < 40 || v > 60)) continue;
+    const dev = data.map((v) => (v! - 50) * 1000);
+    const mean = dev.reduce((a, b) => a + b, 0) / dev.length;
+    const std = Math.sqrt(dev.reduce((a, b) => a + (b - mean) ** 2, 0) / dev.length);
+    out.push({ hour, maxDevMHz: Math.max(...dev.map(Math.abs)), stdMHz: std, n: dev.length });
+  }
+  return out;
+}
+
+const deFrequency = new WeakMap<HttpClient, { before: number; inFlight: Promise<ReturnType<typeof parseFrequency>> }>();
+export function germanFrequency(http: HttpClient, before: number): Promise<ReturnType<typeof parseFrequency>> {
+  const prior = deFrequency.get(http);
+  if (prior?.before === before) return prior.inFlight;
+  const replay = http.mode === 'replay';
+  const start = before - FREQ_WINDOW_MIN * 60_000 - (replay ? 0 : (FREQ_RECOVERY_HOURS - 1) * HOUR);
+  const url = `${BASE}/frequency?country=de&start=${enc(new Date(start))}&end=${enc(new Date(before))}`;
+  const fixture = replay ? `energy-charts/frequency-${FREQ_WINDOW_MIN}m.json` : `energy-charts/frequency-${FREQ_RECOVERY_HOURS}tails.json`;
+  const inFlight = (async () => {
+    const body = await http.json<FreqResp>(url, { fixture });
+    return replay ? parseFrequency(body, before, FREQ_WINDOW_MIN * 60_000) : parseFrequencyTails(body, before);
+  })();
+  deFrequency.set(http, { before, inFlight });
+  return inFlight;
+}
+
+
 const RENEWABLES = ['Solar', 'Wind onshore', 'Wind offshore'];
 
 /** /public_power -> per complete hour: mean MW of Solar + Wind onshore + Wind offshore. Hours with a missing part are dropped. */
@@ -161,13 +209,9 @@ const collector: Collector = {
   async collect(ctx) {
     const observations: Observation[] = [];
     const before = floorHour(ctx.now).getTime();
-    const enc = (d: Date) => encodeURIComponent(d.toISOString().slice(0, 16) + 'Z');
-
     let failures = 0;
     try {
-      const start = new Date(before - FREQ_WINDOW_MIN * 60_000);
-      const url = `${BASE}/frequency?country=de&start=${enc(start)}&end=${enc(new Date(before))}`;
-      const rows = parseFrequency(await ctx.http.json<FreqResp>(url, { fixture: `energy-charts/frequency-${FREQ_WINDOW_MIN}m.json` }), before, FREQ_WINDOW_MIN * 60_000);
+      const rows = await germanFrequency(ctx.http, before);
       for (const r of rows) {
         observations.push(obs('cyber.physical.frequency_deviation_de', r.hour, r.maxDevMHz, { samples: r.n }));
         observations.push(obs('cyber.physical.frequency_stddev_de', r.hour, r.stdMHz, { samples: r.n }));

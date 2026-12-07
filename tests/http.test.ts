@@ -146,3 +146,29 @@ test('Netzwerkfehler: Ursache (cause) in der Meldung, Key geschwärzt', async ()
   await assert.rejects(h.text('https://example.test/x?api_key=SECRET1234'), (e: Error) =>
     /fetch failed \(Ursache: ECONNRESET read read ECONNRESET\)/.test(e.message) && !e.message.includes('SECRET1234'));
 });
+
+test('Energy-Charts 429 defer does not send an early follow-up or block a separate endpoint', async () => {
+  const calls: string[] = [];
+  const root = 'https://api.energy-charts.info';
+  const client = createHttp({
+    fixturesDir: '.', mode: 'network', minHostIntervalMs: 0,
+    fetchImpl: (async (input: string) => {
+      calls.push(input);
+      if (new URL(input).pathname === '/public_power') {
+        return new Response('rate limited', { status: 429, headers: { 'Retry-After': '120' } });
+      }
+      return new Response('{"ok":true}');
+    }) as typeof fetch,
+  });
+  await assert.rejects(client.json(root + '/public_power?country=de'), /429.*Retry-After/);
+  await assert.rejects(client.json(root + '/public_power?country=fr'), /429.*Retry-After/);
+  assert.deepEqual(await client.json(root + '/price'), {ok: true});
+  assert.deepEqual(calls, [root + '/public_power?country=de', root + '/price']);
+});
+
+test('Energy-Charts limited-window requests do not spend a second burst slot on an immediate 5xx retry', async () => {
+  const {impl, calls} = fakeFetch(() => new Response('temporarily unavailable', {status: 503}));
+  const client = createHttp({fixturesDir: '.', mode: 'network', minHostIntervalMs: 0, fetchImpl: impl});
+  await assert.rejects(client.json('https://api.energy-charts.info/price?bzn=DE-LU'), /503/);
+  assert.equal(calls.length, 1);
+});

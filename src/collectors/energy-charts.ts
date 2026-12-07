@@ -11,7 +11,7 @@
 // Kalendertag; frequency: Form { unix_seconds, data } in Sekunden bestätigt, aber Fenster von 3 h war 204 kB; neues 4-Minuten-Fenster und 6-Stunden-Fenster für public_power warten auf Aufzeichnung).
 // Zeitauflösung wird aus den Zeitstempeln abgeleitet, nicht angenommen.
 
-import type { Collector, Observation } from '../core/types.ts';
+import type { Collector, HttpClient, Observation } from '../core/types.ts';
 import { expect, floorHour, num, obs } from './_helpers.ts';
 
 const BASE = 'https://api.energy-charts.info';
@@ -19,12 +19,20 @@ const BASE = 'https://api.energy-charts.info';
 export const FREQ_WINDOW_MIN = 4;
 /** Fenster für /public_power in Stunden (die Läufe sind stündlich; Überlappung fängt ausgefallene Läufe auf). */
 export const POWER_WINDOW_H = 6;
+export const POWER_DE_WINDOW_H = 24;
+export const POWER_DE_FIXTURE = `energy-charts/public_power-de-${POWER_DE_WINDOW_H}h.json`;
+export const useEnergyChartsWindow = (http: HttpClient, name: string) => http.mode !== 'replay' || !!http.hasFixture?.(name);
 const HOUR = 3600_000;
+const enc = (d: Date) => encodeURIComponent(d.toISOString().slice(0, 16) + 'Z');
+
+export function publicPowerUrl(country: string, before: number, hours: number): string {
+  return `${BASE}/public_power?country=${country}&start=${enc(new Date(before - hours * HOUR))}&end=${enc(new Date(before))}`;
+}
 
 export interface Series { ts: number[]; values: (number | null)[] }
 
 interface FreqResp { unix_seconds?: unknown; data?: unknown }
-interface PowerResp { unix_seconds?: unknown; production_types?: { name?: string; data?: unknown }[] }
+export interface PowerResp { unix_seconds?: unknown; production_types?: { name?: string; data?: unknown }[] }
 
 export function toSeries(unix: unknown, data: unknown, what: string): Series {
   if (!Array.isArray(unix) || !Array.isArray(data)) throw new Error(`unerwartete Antwort: ${what} fehlt`);
@@ -38,6 +46,19 @@ export function toSeries(unix: unknown, data: unknown, what: string): Series {
     values.push(num(data[i]));
   }
   return { ts, values };
+}
+
+// Both lenses consume the same DE response. One shared HTTP client per run; only one request per completed hour.
+// A rejection is shared as well (don't immediately spend a second request on rate-limit/error); new runs try again.
+const dePower = new WeakMap<HttpClient, { before: number; inFlight: Promise<PowerResp> }>();
+export function germanPublicPower(http: HttpClient, before: number): Promise<PowerResp> {
+  const prior = dePower.get(http);
+  if (prior?.before === before) return prior.inFlight;
+  const inFlight = http.json<PowerResp>(publicPowerUrl('de', before, POWER_DE_WINDOW_H), {
+    fixture: POWER_DE_FIXTURE,
+  });
+  dePower.set(http, { before, inFlight });
+  return inFlight;
 }
 
 function median(a: number[]): number {
@@ -156,9 +177,13 @@ const collector: Collector = {
       ctx.log(`Frequenz übersprungen: ${(e as Error).message}`);
     }
     try {
-      const url = `${BASE}/public_power?country=de&start=${enc(new Date(before - POWER_WINDOW_H * HOUR))}&end=${enc(new Date(before))}`;
-      const rows = parseRenewables(await ctx.http.json<PowerResp>(url, { fixture: `energy-charts/public_power-${POWER_WINDOW_H}h.json` }), before);
-      for (const r of rows) observations.push(obs('cyber.physical.solar_wind_feedin_sudden_drop', r.hour, r.mw));
+      const body = !useEnergyChartsWindow(ctx.http, POWER_DE_FIXTURE)
+        ? await ctx.http.json<PowerResp>(publicPowerUrl('de', before, POWER_WINDOW_H), { fixture: `energy-charts/public_power-${POWER_WINDOW_H}h.json` })
+        : await germanPublicPower(ctx.http, before);
+      // The cyber view retains its previous 6-hour window, the blackout view uses the full day.
+      for (const r of parseRenewables(body, before)) {
+        if (r.hour >= before - POWER_WINDOW_H * HOUR) observations.push(obs('cyber.physical.solar_wind_feedin_sudden_drop', r.hour, r.mw));
+      }
     } catch (e) {
       failures++;
       ctx.log(`Einspeisung übersprungen: ${(e as Error).message}`);

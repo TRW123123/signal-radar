@@ -63,7 +63,7 @@ test('scenarioEntries/declare: Eintrag eines neuen Szenarios landet mit Szenario
   assert.equal(decl.id, 'blackout.connectivity.ooni_anomaly_share_es');
 });
 
-// Queue: genau die Requests, die der Collector für now = capturedAt stellt; bei den verkleinerten Requests maxChars höchstens 8000.
+// Historische Queue: Replay-Requests für now = capturedAt und alte kleine Aufzeichnungen; bei den verkleinerten Requests maxChars höchstens 8000.
 // gdelt-doc, statuspage und adsb-lol: Requests unverändert, maxChars alt (Antworten teils über 8000, siehe Kopfkommentare).
 const UNCHANGED = ['gdelt-doc', 'statuspage', 'adsb-lol'];
 const QUEUED = ['wikimedia-pageviews', 'hn-algolia', 'polymarket-gamma', 'yahoo-chart', 'ioda', 'ooni', 'ripe-stat', 'smard', 'energy-charts', 'chromiumdash'];
@@ -75,7 +75,7 @@ async function requests(c: Collector, now: Date): Promise<{ fixture: string; url
     if (url.includes('/outages/events')) return '{"data":[]}';
     throw new Error('offline');
   };
-  const http = { text: raw, json: async (u: string, i?: { fixture?: string }) => JSON.parse(await raw(u, i)) };
+  const http = { mode: 'replay', text: raw, json: async (u: string, i?: { fixture?: string }) => JSON.parse(await raw(u, i)) };
   try { await c.collect({ now, http, key: () => undefined, log: () => {} } as never); } catch { /* offline */ }
   return out;
 }

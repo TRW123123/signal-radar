@@ -111,6 +111,7 @@ export function fixtureName(url: string, init?: HttpInit): string {
 
 export function createHttp(opts: HttpOptions): HttpClient {
   const lastHit = new Map<string, number>();
+  const energyChartsDeferred = new Map<string, number>();
   const doFetch = opts.fetchImpl ?? fetch;
 
   async function request(url: string, init?: HttpInit): Promise<HttpResponse> {
@@ -120,11 +121,17 @@ export function createHttp(opts: HttpOptions): HttpClient {
       if (!existsSync(file)) throw new Error(`fixture missing: ${file} (url ${redactUrl(url)})`);
       return { status: 200, headers: {}, setCookie: [], cookie: '', body: readFileSync(file, 'utf8') };
     }
-    const host = new URL(url).hostname;
+    const {hostname: host, pathname} = new URL(url);
+    const energyCharts = host === 'api.energy-charts.info';
+    const burstLimited = energyCharts && (pathname === '/public_power' || pathname === '/price');
+    const deferredByProvider = () => energyCharts && (energyChartsDeferred.get(pathname) ?? 0) > Date.now();
+    const deferredError = () => new Error(`HTTP 429 ${redactUrl(url)} (Energy-Charts: Retry-After, Abfrage zurückgestellt)`);
+    if (deferredByProvider()) throw deferredError();
     const wait = (lastHit.get(host) ?? 0) + Math.max(opts.minHostIntervalMs ?? 1000, HOST_INTERVAL_MS[host] ?? 0) - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     let lastErr: unknown;
     for (let attempt = 0; attempt < 2; attempt++) {
+      if (deferredByProvider()) throw deferredError();
       lastHit.set(host, Date.now());
       try {
         const res = await doFetch(url, {
@@ -134,6 +141,16 @@ export function createHttp(opts: HttpOptions): HttpClient {
           signal: AbortSignal.timeout(init?.timeoutMs ?? 20_000),
           redirect: 'follow',
         });
+        if (res.status === 429 && energyCharts) {
+          // The provider can lower its burst dynamically. Don't force a too-early retry within this run.
+          const header = (res.headers.get('retry-after') ?? '').trim();
+          const seconds = /^\d+$/.test(header) ? Number(header) * 1000 : NaN;
+          const timestamp = header ? Date.parse(header) : NaN;
+          const delay = Number.isFinite(seconds) ? seconds : Number.isFinite(timestamp) ? timestamp - Date.now() : 60_000;
+          energyChartsDeferred.set(pathname, Math.max(energyChartsDeferred.get(pathname) ?? 0, Date.now() + Math.max(1000, delay)));
+          await res.body?.cancel();
+          throw Object.assign(deferredError(), { fatal: true });
+        }
         if (res.status === 429 || res.status >= 500) {
           const ra = Number(res.headers.get('retry-after'));
           throw Object.assign(new Error(`HTTP ${res.status} ${method === 'GET' ? '' : `${method} `}${redactUrl(url)}`), { retryAfterMs: res.status === 429 ? (Number.isFinite(ra) && ra > 0 ? Math.min(ra, 30) * 1000 : 6000) : undefined });
@@ -152,7 +169,7 @@ export function createHttp(opts: HttpOptions): HttpClient {
       } catch (e0) {
         const e = describeFetchError(e0, url, method);
         lastErr = e;
-        if ((e as { fatal?: boolean }).fatal) break;
+        if (burstLimited || (e as { fatal?: boolean }).fatal) break;
         await new Promise((r) => setTimeout(r, (e as { retryAfterMs?: number }).retryAfterMs ?? 1500));
       }
     }
@@ -160,6 +177,8 @@ export function createHttp(opts: HttpOptions): HttpClient {
   }
 
   return {
+    mode: opts.mode,
+    hasFixture: (name) => opts.mode === 'replay' && existsSync(join(opts.fixturesDir, name)),
     request,
     async text(url: string, init?: HttpInit): Promise<string> {
       return (await request(url, init)).body;

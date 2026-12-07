@@ -96,6 +96,10 @@ export interface CollectContext {
 }
 
 export interface HttpClient {
+  /** Exposed so a collector can replay its old small-window recordings offline. */
+  readonly mode?: 'network' | 'record' | 'replay';
+  /** Whether a named recording is available to this replay client. */
+  hasFixture?(name: string): boolean;
   json<T = unknown>(url: string, init?: HttpInit): Promise<T>;
   text(url: string, init?: HttpInit): Promise<string>;
   /** like text(), but also returns status and response headers (incl. Set-Cookie, ready to send back as `cookie`) */

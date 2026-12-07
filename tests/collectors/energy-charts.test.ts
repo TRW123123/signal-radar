@@ -70,7 +70,7 @@ test('collect: Frequenz 4 Minuten, Einspeisung 6 Stunden, neue Fixture-Namen', a
   assert.equal(POWER_WINDOW_H, 6);
   const calls: [string, string][] = [];
   const ctx = { now: new Date('2026-11-17T00:16:13Z'), key: () => undefined, log: () => {},
-    http: { text: async () => '', json: async (u: string, i: { fixture: string }) => { calls.push([u, i.fixture]); throw new Error('offline'); } } };
+    http: { mode: 'replay', text: async () => '', json: async (u: string, i: { fixture: string }) => { calls.push([u, i.fixture]); throw new Error('offline'); } } };
   await assert.rejects(collector.collect(ctx as never), /beide Abfragen/);
   assert.deepEqual(calls, [
     ['https://api.energy-charts.info/frequency?country=de&start=2026-11-16T23%3A56Z&end=2026-11-17T00%3A00Z', 'energy-charts/frequency-4m.json'],

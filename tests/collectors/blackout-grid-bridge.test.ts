@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import energyCharts from '../../src/collectors/energy-charts.ts';
 import collector, { parseDayAheadDaily, parseTypeHourly, chunkFixture, loadSignalId, LOAD_COUNTRIES, S_FREQ, S_FEEDIN, S_LOAD, S_KP, S_PRICE, S_NUCLEAR_FR } from '../../src/collectors/blackout-grid-bridge.ts';
 
 const FIX = join(import.meta.dirname, '..', '..', 'fixtures');
@@ -62,6 +63,7 @@ test('Sofort-Historie: Abschnitte für Einspeisung, Last je Land, Preis; Abschni
   const now = new Date('2026-11-17T00:16:13Z');
   const urls: string[] = [];
   const http = {
+    mode: 'replay',
     json: async (url: string) => {
       urls.push(url);
       if (url.includes('/public_power')) {
@@ -86,6 +88,7 @@ test('Replay gegen echte Aufzeichnungen: Frequenz, Einspeisung, Netzlast, Kp unt
   // Frequenz-Aufzeichnung endet 2026-11-17T09:59:52Z, also läuft der Collector "um 10:16"
   const now = new Date('2026-11-17T10:16:00Z');
   const http = {
+    mode: 'replay',
     json: async (url: string, i?: { fixture?: string }) => {
       const p = join(FIX, i!.fixture!);
       if (!existsSync(p)) throw new Error('keine Aufzeichnung');
@@ -98,4 +101,56 @@ test('Replay gegen echte Aufzeichnungen: Frequenz, Einspeisung, Netzlast, Kp unt
   for (const id of [S_KP, S_FREQ, S_FEEDIN]) assert.ok(ids.has(id), id);
   assert.ok(!ids.has('cyber.physical.frequency_deviation_de'));
   assert.ok(!r.observations.some((o) => Number.isNaN(o.value)));
+});
+
+test('Provider-Burst: 4 statt 11 Power- und 1 statt 5 Preisaufrufe, volle Messfenster beider Linsen', async () => {
+  const now = new Date('2026-12-07T14:16:00Z');
+  const cyber = 'cyber.physical.solar_wind_feedin_sudden_drop';
+  const powerIds = [S_FEEDIN, S_NUCLEAR_FR, ...LOAD_COUNTRIES.map(c => loadSignalId(c.cc))];
+  const minuteUrl = (u: URL, arg: string) => Date.parse(u.searchParams.get(arg)!);
+  async function run(replay: boolean, enforceLimits: boolean) {
+    const n = { power: 0, price: 0, limited: 0 };
+    const seen: string[] = [];
+    const http = { mode: replay ? 'replay' : 'network', json: async (url: string) => {
+      const u = new URL(url);
+      const start = minuteUrl(u, 'start');
+      const end = minuteUrl(u, 'end');
+      if (u.pathname === '/public_power') {
+        n.power++; seen.push(u.searchParams.get('country') ?? '');
+        if (enforceLimits && n.power > 4) { n.limited++; throw new Error('HTTP 429 public_power'); }
+        const hours = (end - start) / 3600_000;
+        const b = power(hours);
+        b.unix_seconds = b.unix_seconds.map((_, i) => start / 1000 + i * 900);
+        return { ...b, production_types: [...b.production_types.map(t => ({
+          ...t, data: b.unix_seconds.map(ts => (t.name === 'Nuclear' ? 35000 : 40000) + ts % 10000),
+        })), ...['Solar', 'Wind onshore', 'Wind offshore'].map(name => ({
+          name, data: b.unix_seconds.map(ts => 100 + ts % 100),
+        }))] };
+      }
+      if (u.pathname === '/price') {
+        n.price++;
+        if (enforceLimits && n.price > 2) { n.limited++; throw new Error('HTTP 429 price'); }
+        const b = sample((end - start) / 86400_000);
+        b.unix_seconds = b.unix_seconds.map((_, i) => start / 1000 + i * 900);
+        return b;
+      }
+      throw new Error('unrelated source intentionally offline');
+    }} as never;
+    const ctx = {now, http, key: () => undefined, log: () => {}};
+    const result = await Promise.all([collector.collect(ctx), energyCharts.collect(ctx)]);
+    const rows = result.flatMap(r => r.observations).sort((a,b) => a.signalId.localeCompare(b.signalId) || a.ts.localeCompare(b.ts));
+    return {n, seen, rows, series: (id: string) => rows.filter(r => r.signalId === id)};
+  }
+  const old = await run(true, true);
+  assert.deepEqual(old.n, {power: 11, price: 5, limited: 10});
+  assert.equal(old.series(loadSignalId('FR')).length + old.series(loadSignalId('ES')).length + old.series(loadSignalId('IT')).length, 0);
+  assert.equal(old.series(S_PRICE).length, 4);
+  const next = await run(false, true);
+  assert.deepEqual(next.n, {power: 4, price: 1, limited: 0});
+  assert.deepEqual(next.seen.sort(), ['de', 'es', 'fr', 'it']);
+  assert.equal(next.series(S_FEEDIN).length, 24);
+  for (const id of powerIds.filter(id=> id!==S_FEEDIN)) assert.equal(next.series(id).length, 12, id);
+  assert.equal(next.series(S_PRICE).length, 10);
+  assert.equal(next.series(cyber).length, 6);
+  assert.deepEqual(next.rows, (await run(true, false)).rows, 'unbegrenzt genau gleiche Beobachtungen je Zeitstempel und Signal');
 });

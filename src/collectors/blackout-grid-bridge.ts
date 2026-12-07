@@ -1,24 +1,11 @@
-// Blackout, Brücke: Netzfrequenz, Wind/PV-Einspeisung, Netzlast, Kp-Index und Day-Ahead-Strompreis unter blackout-IDs.
-// Warum eigener Collector: energy-charts, smard und noaa-swpc melden ihre Messwerte nur unter cyber-IDs. Diese Brücke stellt dieselben Requests
-// (gleiche URLs, gleiche Fixture-Namen, Aufzeichnungen vorhanden), nutzt deren exportierte Parser und meldet die Werte unter blackout.*-IDs.
-// Quellen und Lizenzen: Energy-Charts (Fraunhofer ISE, CC BY 4.0), SMARD (Bundesnetzagentur, CC BY 4.0), NOAA SWPC (gemeinfrei). Kein Key.
-// Neu und noch nicht gegen eine echte Antwort geprüft: /price?bzn=DE-LU (Day-Ahead, Form laut Energy-Charts-Doku { unix_seconds, price[], unit }),
-// Fenster = 2 volle UTC-Tage (bis 15-Minuten-Raster, ca. 4 500 Zeichen); je UTC-Tag Mittelwert, nur wenn der Tag lückenlos ist.
-// Harmlose Ursachen für Ausschläge: Handelsviertelstunden-Sprünge, Feiertage, Wetter, Gaspreis, Zeitumstellung, Sonnenstürme (Kp).
-// Sofort-Historie (24.11.2026): Einspeisung DE über 4 Abschnitte à 6 Stunden (24 Stundenwerte), Preis über 5 Abschnitte à 2 Tage (10 Tageswerte),
-// damit die Vergleichsbasis (mindestens 7 Werte) schon nach dem ersten Lauf steht. Abschnitte statt eines großen Fensters, weil jede Antwort
-// unter ca. 6 000 Zeichen bleiben soll (Aufzeichnungs-Umgebung). Abschnitt 0 ist jeweils die bisherige URL mit dem bisherigen Fixture-Namen.
-// Neu: Netzlast (production_types "Load") für Frankreich, Spanien, Italien aus /public_power?country=<cc>, je 2 Abschnitte à 6 Stunden;
-// aus der französischen Antwort zusätzlich die Kernkraft-Erzeugung ("Nuclear"), ohne weiteren Request. Netzfrequenz für weitere Länder ist
-// zwecklos: Kontinentaleuropa ist ein Synchrongebiet, die Frequenz ist überall gleich.
-// Netzlast SMARD erscheint mit bis zu ca. 20 Stunden Verzug, daher maxAgeHours 36.
-// Harmlose Ursachen (Last/Kernkraft): Feiertage, Wetter, Revisionen, Lastfolgebetrieb, Streiks in Frankreich.
-// VERIFIED: teilweise (Frequenz, Einspeisung, Netzlast, Kp: ja, Replay gegen echte Aufzeichnungen; Preis, Abschnitte 1 bis n, Netzlast FR/ES/IT,
-// Kernkraft FR: nein, Form wie public_power DE angenommen, Test nach Doku)
-
+// Blackout signals from Energy-Charts (Fraunhofer ISE), SMARD (Bundesnetzagentur) and NOAA SWPC.
+// Live/record: one power window per country (DE 24 h shared with Cyber, FR/ES/IT 12 h) and one price window (10 UTC days).
+// Energy-Charts defaults: 2 requests/min per IP/endpoint, with bursts of 4 for public_power and 2 for price.
+// Old six-hour/two-day fixture chunks stay replayable without another upstream request.
+// FR load and nuclear production come from the same published response; SMARD DE load may lag ~20 hours.
 import type { Collector, GeoRef, Observation } from '../core/types.ts';
 import { DAY_MS, expect, floorDay, floorHour, num, obs } from './_helpers.ts';
-import { FREQ_WINDOW_MIN, POWER_WINDOW_H, byHour, parseFrequency, parseRenewables, toSeries } from './energy-charts.ts';
+import { FREQ_WINDOW_MIN, POWER_DE_FIXTURE, POWER_DE_WINDOW_H, POWER_WINDOW_H, byHour, germanPublicPower, parseFrequency, parseRenewables, publicPowerUrl, toSeries, useEnergyChartsWindow, type PowerResp } from './energy-charts.ts';
 import { parseSeries, weekStarts } from './smard.ts';
 import { parseKp } from './noaa-swpc.ts';
 
@@ -33,7 +20,7 @@ export const S_KP = 'blackout.weather.geomagnetic_storm';
 export const S_PRICE = 'blackout.prices.day_ahead_de';
 export const S_NUCLEAR_FR = 'blackout.plants.nuclear_generation_fr_measured';
 /** Abschnitte für Sofort-Historie: Einspeisung DE (je POWER_WINDOW_H Stunden), Preis (je 2 Tage), Netzlast je Land (je POWER_WINDOW_H Stunden). */
-export const FEEDIN_CHUNKS = 4;
+export const FEEDIN_CHUNKS = POWER_DE_WINDOW_H / POWER_WINDOW_H;
 export const PRICE_CHUNKS = 5;
 export const LOAD_CHUNKS = 2;
 export const LOAD_COUNTRIES: { cc: string; label: string; lat: number; lon: number }[] = [
@@ -134,7 +121,9 @@ const collector: Collector = {
       ...common, id: S_PRICE, domain: 'prices', name: 'Strompreis Day-Ahead Deutschland (Tagesmittel)',
       plain: 'Was Strom für den nächsten Tag an der Börse im Mittel kostet; Preisspitzen zeigen Knappheit.',
       direction: 'up', weight: 0.6, unit: 'EUR/MWh', intervalMinutes: 1440, holdHours: 48, baseline: { method: 'rolling', windowDays: 28, minPoints: 14 },
-      thresholds: { relFloor: 0.1 }, independenceGroup: 'energy-charts', license: CCBY, sourceName: 'Energy-Charts (Fraunhofer ISE)', sourceUrl: 'https://api.energy-charts.info/',
+      thresholds: { relFloor: 0.1 }, independenceGroup: 'energy-charts',
+      license: 'CC BY 4.0 (Bundesnetzagentur | SMARD.de via Energy-Charts, Fraunhofer ISE)',
+      sourceName: 'Energy-Charts (Fraunhofer ISE)', sourceUrl: 'https://api.energy-charts.info/',
       banalCauses: ['Gaspreis', 'CO2-Preis', 'Windflaute im Winter', 'Feiertage'],
     },
     ...LOAD_COUNTRIES.map((c) => ({
@@ -171,11 +160,16 @@ const collector: Collector = {
       for (const r of parseFrequency(body, before, FREQ_WINDOW_MIN * 60_000)) observations.push(obs(S_FREQ, r.hour, r.maxDevMHz, { samples: r.n }));
     });
     await tryPart('Einspeisung', async () => {
+      if (useEnergyChartsWindow(ctx.http, POWER_DE_FIXTURE)) {
+        const body = await germanPublicPower(ctx.http, before);
+        for (const r of parseRenewables(body, before)) observations.push(obs(S_FEEDIN, r.hour, r.mw));
+        return;
+      }
       // Abschnitt 0 = jüngste 6 Stunden, ältere Abschnitte für die Sofort-Historie; Fehler je Abschnitt nur protokollieren.
       let ok = 0;
       for (let i = 0; i < FEEDIN_CHUNKS; i++) {
         const end = before - i * POWER_WINDOW_H * HOUR;
-        const url = `${BASE}/public_power?country=de&start=${enc(new Date(end - POWER_WINDOW_H * HOUR))}&end=${enc(new Date(end))}`;
+        const url = publicPowerUrl('de', end, POWER_WINDOW_H);
         try {
           const body = await ctx.http.json<Parameters<typeof parseRenewables>[0]>(url, { fixture: chunkFixture(`energy-charts/public_power-${POWER_WINDOW_H}h`, 'json', i) });
           for (const r of parseRenewables(body, end)) observations.push(obs(S_FEEDIN, r.hour, r.mw));
@@ -186,17 +180,28 @@ const collector: Collector = {
     });
     for (const c of LOAD_COUNTRIES) {
       await tryPart(`Netzlast ${c.cc}`, async () => {
+        const addCountryRows = (body: PowerResp, end: number) => {
+          for (const r of parseTypeHourly(body, 'Load', end)) observations.push(obs(loadSignalId(c.cc), r.hour, Math.round(r.mw)));
+          if (c.cc === 'FR') {
+            try { for (const r of parseTypeHourly(body, 'Nuclear', end)) observations.push(obs(S_NUCLEAR_FR, r.hour, Math.round(r.mw))); }
+            catch (e) { ctx.log(`Kernkraft FR übersprungen: ${(e as Error).message}`); }
+          }
+        };
+        const country = c.cc.toLowerCase();
+        const hours = LOAD_CHUNKS * POWER_WINDOW_H;
+        const fixture = `energy-charts/public_power-${country}-${hours}h.json`;
+        if (useEnergyChartsWindow(ctx.http, fixture)) {
+          const url = publicPowerUrl(country, before, hours);
+          addCountryRows(await ctx.http.json<PowerResp>(url, { fixture }), before);
+          return;
+        }
         let ok = 0;
         for (let i = 0; i < LOAD_CHUNKS; i++) {
           const end = before - i * POWER_WINDOW_H * HOUR;
-          const url = `${BASE}/public_power?country=${c.cc.toLowerCase()}&start=${enc(new Date(end - POWER_WINDOW_H * HOUR))}&end=${enc(new Date(end))}`;
+          const url = publicPowerUrl(country, end, POWER_WINDOW_H);
           try {
-            const body = await ctx.http.json<Parameters<typeof parseTypeHourly>[0]>(url, { fixture: chunkFixture(`energy-charts/public_power-${c.cc.toLowerCase()}-${POWER_WINDOW_H}h`, 'json', i) });
-            for (const r of parseTypeHourly(body, 'Load', end)) observations.push(obs(loadSignalId(c.cc), r.hour, Math.round(r.mw)));
-            if (c.cc === 'FR') {
-              try { for (const r of parseTypeHourly(body, 'Nuclear', end)) observations.push(obs(S_NUCLEAR_FR, r.hour, Math.round(r.mw))); }
-              catch (e) { ctx.log(`Kernkraft FR Abschnitt ${i} übersprungen: ${(e as Error).message}`); }
-            }
+            const body = await ctx.http.json<PowerResp>(url, { fixture: chunkFixture(`energy-charts/public_power-${country}-${POWER_WINDOW_H}h`, 'json', i) });
+            addCountryRows(body, end);
             ok++;
           } catch (e) { ctx.log(`Netzlast ${c.cc} Abschnitt ${i} übersprungen: ${(e as Error).message}`); }
         }
@@ -219,6 +224,15 @@ const collector: Collector = {
       for (const p of parseKp(body)) observations.push(obs(S_KP, p.ts, p.kp));
     });
     await tryPart('Strompreis', async () => {
+      const days = PRICE_CHUNKS * 2;
+      const fixture = `energy-charts/price-de-lu-${days}d.json`;
+      if (useEnergyChartsWindow(ctx.http, fixture)) {
+        const end = floorDay(ctx.now).getTime();
+        const url = `${BASE}/price?bzn=DE-LU&start=${enc(new Date(end - days * DAY_MS))}&end=${enc(new Date(end))}`;
+        const body = await ctx.http.json<PriceResp>(url, { fixture });
+        for (const r of parseDayAheadDaily(body, end)) observations.push(obs(S_PRICE, `${r.day}T00:00:00Z`, r.eurMwh));
+        return;
+      }
       let ok = 0;
       for (let i = 0; i < PRICE_CHUNKS; i++) {
         const end = floorDay(ctx.now).getTime() - i * 2 * DAY_MS;

@@ -264,6 +264,8 @@ export interface SignalView {
   /** ISO timestamps of the first and last spark point (points are in time order, spacing may be uneven) */
   sparkStart: string | null;
   sparkEnd: string | null;
+  /** Consecutive elapsed milliseconds aligned with spark, exclusive of the first measurement. */
+  sparkDeltasMs?: number[];
   /** place on the globe; absent for worldwide measurements */
   geo?: GeoRef;
   /**

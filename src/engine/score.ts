@@ -47,9 +47,11 @@ export interface ScoreInput {
   latest?: (signalId: string) => number | null;
 }
 
-function sparkOf(series: Observation[], now: number, n = 60): { v: number[]; start: string | null; end: string | null } {
+function sparkOf(series: Observation[], now: number, n = 60): { v: number[]; start: string | null; end: string | null; deltasMs?: number[] } {
   const s = series.filter((o) => Date.parse(o.ts) <= now).sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts)).slice(-n);
-  return { v: s.map((o) => round(o.value, 4)), start: s[0]?.ts ?? null, end: s[s.length - 1]?.ts ?? null };
+  const deltasMs = s.slice(1).map((o, i) => Date.parse(o.ts) - Date.parse(s[i].ts));
+  return { v: s.map((o) => round(o.value, 4)), start: s[0]?.ts ?? null, end: s[s.length - 1]?.ts ?? null,
+    ...(deltasMs.length && deltasMs.every((t) => Number.isSafeInteger(t) && t > 0) ? { deltasMs } : {}) };
 }
 
 export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> {
@@ -80,7 +82,7 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
         ? { center: round(r.baseline.center, 4), scale: round(r.baseline.scale, 4), n: Number.isFinite(r.baseline.n) ? r.baseline.n : -1, mature: r.baseline.mature }
         : null,
       z: r.z === null ? null : round(r.z, 2), anomaly: round(r.anomaly), damp, contribution: round(contribution),
-      spark: spark.v, sparkStart: spark.start, sparkEnd: spark.end, ...(def.geo ? { geo: def.geo } : {}),
+      spark: spark.v, sparkStart: spark.start, sparkEnd: spark.end, ...(spark.deltasMs ? { sparkDeltasMs: spark.deltasMs } : {}), ...(def.geo ? { geo: def.geo } : {}),
       rarity: r.rarity ? { share: round(r.rarity.share, 4), n: r.rarity.n } : null, sourceName: def.sourceName, sourceUrl: def.sourceUrl,
       license: def.license, collector: def.collector,
       def, flagged: r.flagged, potential,

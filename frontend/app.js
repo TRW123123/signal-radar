@@ -5,6 +5,7 @@ import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
 import { signalHistory, historyTimeline, historyUnit, sampleIndex } from './js/signal-history.js';
+import { coverageEvidence } from './js/coverage-evidence.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -211,11 +212,7 @@ const zuWenig = (sc) => (sc.coverage?.domainsWithData ?? 0) < 3;
 const linsenName = (sc) => L.linsenName[sc.id] ?? sc.title;
 // Gleiche Vergleichsgrundlage wie der Sammler; ein frischer Wert allein genügt
 // nicht, um eine Abweichung zu beurteilen. Keine historische Matrix neu bewerten.
-const vergleichbar = (d) => d.signals.some((s) => s.fresh && s.baseline);
-const lageAbdeckung = (sc) => {
-  const fehlt = sc.domains.filter((d) => !vergleichbar(d));
-  return { fehlt, mit: sc.domains.length - fehlt.length, alle: sc.domains.length };
-};
+const lageAbdeckung = (sc) => coverageEvidence(sc.domains);
 const begrenzteEntwarnung = (sc) => {
   if (istDemo() || zuWenig(sc) || (sc.level > 1 && sc.domains.some((d) => d.active))) return false;
   const { mit, alle } = lageAbdeckung(sc);
@@ -587,10 +584,14 @@ const geruechtStatus = (lv, derzeit) => derzeit ? lv === 'x' ? L.kopf.abdeckungB
 function abdeckungZeile(sc) {
   const K = L.kopf;
   if (istDemo()) return '';
-  const { fehlt, mit, alle } = lageAbdeckung(sc);
-  if (!fehlt.length) return '';
-  return `<details class="lage-abdeckung"><summary>${esc(K.abdeckungZaehler(mit, alle))}</summary>
-    <p>${esc(K.abdeckungFehlt(namenListe(fehlt.map((d) => dTitel(sc, d)))))}</p></details>`;
+  const { fehlt, vorlaeufig, mit, alle } = lageAbdeckung(sc);
+  if (!fehlt.length && !vorlaeufig.length) return '';
+  const namen = (ds) => namenListe(ds.map((d) => dTitel(sc, d)));
+  const summary = K.abdeckungZaehler(mit, alle) +
+    (vorlaeufig.length ? ' · ' + K.abdeckungVorlaeufig(vorlaeufig.length) : '');
+  return `<details class="lage-abdeckung"><summary>${esc(summary)}</summary>
+    ${vorlaeufig.length ? `<p>${esc(K.abdeckungVorlaeufigDetails(namen(vorlaeufig)))}</p>` : ''}
+    ${fehlt.length ? `<p>${esc(K.abdeckungFehlt(namen(fehlt)))}</p>` : ''}</details>`;
 }
 
 function antwort(sc, derzeit = aktuelleAussage()) {
@@ -646,7 +647,12 @@ function teilInhalt() {
   const { veraltet, alterH } = snapshotStatus(snap);
   // Den aktuellen Zustand erneut prüfen, auch wenn seit dem letzten Minuten-Tick gealtert.
   const a = antwortTexte(sc);
-  const text = [L.kopf.teilText(frage, `${a.wort} ${a.satz}`, kurz(snap.generatedAt)), veraltet ? L.veraltet(Math.floor(alterH)) : '', aktuelleAussage() && lageAbdeckung(sc).fehlt.length ? L.kopf.abdeckungZaehler(lageAbdeckung(sc).mit, lageAbdeckung(sc).alle) + '.' : ''].filter(Boolean).join(' ');
+  const { fehlt, vorlaeufig, mit, alle } = lageAbdeckung(sc);
+  const K = L.kopf;
+  const abdeckung = aktuelleAussage() && (fehlt.length || vorlaeufig.length)
+    ? K.abdeckungZaehler(mit, alle) +
+      (vorlaeufig.length ? ' · ' + K.abdeckungVorlaeufig(vorlaeufig.length) : '') + '.' : '';
+  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, kurz(snap.generatedAt)), veraltet ? L.veraltet(Math.floor(alterH)) : '', abdeckung].filter(Boolean).join(' ');
   const basis = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
   const url = r && /^[a-z0-9-]+$/.test(r.id) ? `${basis}g/${r.id}/${sprache === 'en' ? 'en/' : ''}` : `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
   return { text, url };

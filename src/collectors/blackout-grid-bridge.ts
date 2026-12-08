@@ -5,7 +5,7 @@
 // France uses RTE’s national real-time aggregates, with Energy-Charts as fallback. SMARD DE load may lag ~20 hours.
 import type { Collector, GeoRef, Observation } from '../core/types.ts';
 import { DAY_MS, expect, floorDay, floorHour, num, obs } from './_helpers.ts';
-import { POWER_DE_FIXTURE, POWER_DE_WINDOW_H, POWER_WINDOW_H, germanFrequency, germanPublicPower, parseRenewables, publicPowerUrl, toSeries, useEnergyChartsWindow, type PowerResp } from './energy-charts.ts';
+import { DE_FREQUENCY_GRID, POWER_DE_FIXTURE, POWER_DE_WINDOW_H, POWER_WINDOW_H, germanFrequency, germanPublicPower, parseRenewables, publicPowerUrl, toSeries, useEnergyChartsWindow, type PowerResp } from './energy-charts.ts';
 import { parseSeries, weekStarts } from './smard.ts';
 import { parseKp } from './noaa-swpc.ts';
 import { FR_LOAD, FR_NUCLEAR, RTE_PROVIDER } from '../core/power-provenance.ts';
@@ -14,7 +14,7 @@ const BASE = 'https://api.energy-charts.info';
 const HOUR = 3600_000;
 const DE: GeoRef = { lat: 51.2, lon: 10.4, label: 'Deutschland', kind: 'country', cc: 'DE' };
 
-export const S_FREQ = 'blackout.grid.frequency_de_deviation';
+export const S_FREQ = DE_FREQUENCY_GRID;
 export const S_FEEDIN = 'blackout.grid.wind_solar_infeed_de';
 export const S_LOAD = 'blackout.grid.net_load_de';
 export const S_KP = 'blackout.weather.geomagnetic_storm';
@@ -213,7 +213,7 @@ const collector: Collector = {
     };
 
     await tryPart('Frequenz', async () => {
-      for (const r of await germanFrequency(ctx.http, before)) observations.push(obs(S_FREQ, r.hour, r.maxDevMHz, { samples: r.n }));
+      for (const r of await germanFrequency(ctx.http, before, ctx.storedTimes)) observations.push(obs(S_FREQ, r.hour, r.maxDevMHz, { samples: r.n }));
     });
     await tryPart('Einspeisung', async () => {
       if (useEnergyChartsWindow(ctx.http, POWER_DE_FIXTURE)) {

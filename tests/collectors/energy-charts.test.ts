@@ -121,3 +121,38 @@ test('both collectors can share one bounded frequency request per hour', async (
   assert.equal(url.pathname,'/frequency');
   assert.equal(Date.parse(url.searchParams.get('end')!) - Date.parse(url.searchParams.get('start')!), (3*S+240)*1000);
 });
+
+test('frequency fills a missing completed hour across views without widening routine requests', async () => {
+  const full = Array.from({length: 13}, (_, i) => stop4 - (i + 1) * S * 1000);
+  const raw = full.flatMap(h => Array.from({length: 240}, (_, i) => h / 1000 + S - 240 + i)).reverse();
+  const body = {unix_seconds: raw, data: raw.map(() => 50.01)};
+  const calls: string[] = [];
+  const http = () => ({mode:'network',json:async (url:string) => { calls.push(url); return body; }}) as never;
+  const shared = http();
+  const missing = full[10];
+  const ask = async (id:string) => id.endsWith('frequency_stddev_de') ? full.filter(t => t !== missing) : full;
+  const a = germanFrequency(shared, stop4, ask);
+  assert.equal(germanFrequency(shared, stop4, ask), a);
+  assert.equal((await a)[0].hour, missing);
+  assert.equal((await a).length, 11);
+  assert.equal(calls.length, 1);
+  assert.equal((await germanFrequency(http(), stop4, async () => full)).length, 4);
+  assert.equal((await germanFrequency(http(), stop4, async () => [])).length, 13);
+  assert.equal((await germanFrequency(http(), stop4, async () => { throw Error('unreadable'); })).length, 4);
+  const widths = calls.map(u => new URL(u).searchParams)
+    .map(p => (Date.parse(p.get('end')!) - Date.parse(p.get('start')!)) / 1000);
+  assert.deepEqual(widths, [10*S+240, 3*S+240, 12*S+240, 3*S+240]);
+});
+
+test('older four-minute replay uses its exact original fixture and does not consult the storage', async () => {
+  let reads = 0;
+  let fixture = '';
+  const unix_seconds = Array.from({length: 240}, (_, i) => stop4/1000 - 240 + i);
+  const http = {mode:'replay',json:async (_url:string, init:{fixture:string}) => {
+    fixture = init.fixture;
+    return {unix_seconds, data: unix_seconds.map(() => 50)};
+  }} as never;
+  assert.equal((await germanFrequency(http, stop4, async () => { reads++; return []; }))[0].n, 240);
+  assert.equal(reads, 0);
+  assert.equal(fixture, 'energy-charts/frequency-4m.json');
+});

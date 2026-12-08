@@ -2,18 +2,22 @@
 // Quelle: Energy-Charts API, Fraunhofer ISE, https://api.energy-charts.info/ (Swagger-Doku dort), kein Key.
 // Lizenz: CC BY 4.0, Namensnennung "Energy-Charts, Fraunhofer ISE". Nur Leseabfragen mit kleinem Zeitfenster.
 // Netzfrequenz: Maximum und Standardabweichung aus den letzten vier Minuten jeder abgeschlossenen UTC-Stunde.
-// Beim Live-Abruf repariert ein gemeinsames Fenster bis zu drei vorherige Lücken; Replay bleibt klein.
+// Live wird nur bei gespeicherten Lücken das gemeinsame Abruffenster vergrößert; Replay bleibt unverändert.
 // Harmlose Ursachen: Kraftwerks-/Leitungsausfälle, Handelsviertelstunden-Sprünge (Frequenz); Wolkenfronten, Sturmabschaltung,
 // Abregelung, Tageszeit (Einspeisung).
 // Live /frequency liefert unix_seconds/data in Sekunden; /public_power bleibt hiervon unverändert.
 
-import type { Collector, HttpClient, Observation } from '../core/types.ts';
+import type { Collector, CollectContext, HttpClient, Observation } from '../core/types.ts';
 import { expect, floorHour, num, obs } from './_helpers.ts';
 
 const BASE = 'https://api.energy-charts.info';
 // Sekundenauflösung: ca. 18,9 Zeichen je Sekunde (3 Stunden waren 204 kB); 4 Minuten ≈ 240 Werte ≈ 4 500 Zeichen.
 export const FREQ_WINDOW_MIN = 4;
 export const FREQ_RECOVERY_HOURS = 4;
+export const FREQ_MAX_RECOVERY_HOURS = 13;
+export const DE_FREQUENCY_DEVIATION = 'cyber.physical.frequency_deviation_de';
+export const DE_FREQUENCY_VARIATION = 'cyber.physical.frequency_stddev_de';
+export const DE_FREQUENCY_GRID = 'blackout.grid.frequency_de_deviation';
 /** Fenster für /public_power in Stunden (die Läufe sind stündlich; Überlappung fängt ausgefallene Läufe auf). */
 export const POWER_WINDOW_H = 6;
 export const POWER_DE_WINDOW_H = 24;
@@ -102,14 +106,14 @@ export function parseFrequency(body: FreqResp, before: number, windowMs = HOUR):
   return out.sort((a, b) => a.hour - b.hour);
 }
 
-/** Read at most four historical tails of 240 seconds. Require the same 80%
+/** Read up to the requested number of historical tails of 240 seconds. Require the same 80%
  * coverage as the old one-hour parser, counting each second once. Conflicting
  * duplicate values, invalid units and explicit missing readings invalidate
  * only the affected hour; other hours and the current incomplete hour are separate.
  */
-export function parseFrequencyTails(body: FreqResp, before: number): ReturnType<typeof parseFrequency> {
+export function parseFrequencyTails(body: FreqResp, before: number, hours = FREQ_RECOVERY_HOURS): ReturnType<typeof parseFrequency> {
   const series = toSeries(body.unix_seconds, body.data, 'unix_seconds/data');
-  const first = before - FREQ_RECOVERY_HOURS * HOUR;
+  const first = before - hours * HOUR;
   const window = FREQ_WINDOW_MIN * 60_000;
   const tails = new Map<number, Map<number, number | null>>();
   for (let i = 0; i < series.ts.length; i++) {
@@ -136,17 +140,32 @@ export function parseFrequencyTails(body: FreqResp, before: number): ReturnType<
   return out;
 }
 
+/** Preserve the normal request; read extra seconds only for an unrecorded completed hour. */
+async function frequencyRecoveryHours(before: number, storedTimes?: CollectContext['storedTimes']): Promise<number> {
+  if (!storedTimes) return FREQ_RECOVERY_HOURS;
+  const since = before - FREQ_MAX_RECOVERY_HOURS * HOUR;
+  try {
+    const seen = await Promise.all([DE_FREQUENCY_DEVIATION, DE_FREQUENCY_VARIATION, DE_FREQUENCY_GRID]
+      .map(async id => new Set(await storedTimes(id, since))));
+    for (let h = FREQ_MAX_RECOVERY_HOURS; h > FREQ_RECOVERY_HOURS; h--) {
+      if (seen.some(s => !s.has(before - h * HOUR))) return h;
+    }
+  } catch { /* A storage read must not stop the regular source request. */ }
+  return FREQ_RECOVERY_HOURS;
+}
+
 const deFrequency = new WeakMap<HttpClient, { before: number; inFlight: Promise<ReturnType<typeof parseFrequency>> }>();
-export function germanFrequency(http: HttpClient, before: number): Promise<ReturnType<typeof parseFrequency>> {
+export function germanFrequency(http: HttpClient, before: number, storedTimes?: CollectContext['storedTimes']): Promise<ReturnType<typeof parseFrequency>> {
   const prior = deFrequency.get(http);
   if (prior?.before === before) return prior.inFlight;
   const replay = http.mode === 'replay';
-  const start = before - FREQ_WINDOW_MIN * 60_000 - (replay ? 0 : (FREQ_RECOVERY_HOURS - 1) * HOUR);
-  const url = `${BASE}/frequency?country=de&start=${enc(new Date(start))}&end=${enc(new Date(before))}`;
-  const fixture = replay ? `energy-charts/frequency-${FREQ_WINDOW_MIN}m.json` : `energy-charts/frequency-${FREQ_RECOVERY_HOURS}tails.json`;
   const inFlight = (async () => {
+    const hours = replay ? 1 : await frequencyRecoveryHours(before, storedTimes);
+    const start = before - FREQ_WINDOW_MIN * 60_000 - (hours - 1) * HOUR;
+    const url = `${BASE}/frequency?country=de&start=${enc(new Date(start))}&end=${enc(new Date(before))}`;
+    const fixture = replay ? `energy-charts/frequency-${FREQ_WINDOW_MIN}m.json` : `energy-charts/frequency-${hours}tails.json`;
     const body = await http.json<FreqResp>(url, { fixture });
-    return replay ? parseFrequency(body, before, FREQ_WINDOW_MIN * 60_000) : parseFrequencyTails(body, before);
+    return replay ? parseFrequency(body, before, FREQ_WINDOW_MIN * 60_000) : parseFrequencyTails(body, before, hours);
   })();
   deFrequency.set(http, { before, inFlight });
   return inFlight;
@@ -185,14 +204,14 @@ const collector: Collector = {
   intervalMinutes: 60,
   signals: [
     {
-      ...common, id: 'cyber.physical.frequency_deviation_de', name: 'Netzfrequenz-Abweichung (Maximum der letzten 4 Minuten je Stunde)',
+      ...common, id: DE_FREQUENCY_DEVIATION, name: 'Netzfrequenz-Abweichung (Maximum der letzten 4 Minuten je Stunde)',
       plain: 'Die Netzfrequenz soll bei 50 Hz bleiben; die größte Abweichung in einem 4-Minuten-Ausschnitt je Stunde zeigt, ob Erzeugung und Verbrauch aus dem Gleichgewicht geraten.',
       direction: 'up', kind: 'gauge', weight: 0.5, unit: 'mHz', holdHours: 6,
       baseline: { method: 'hour-of-week', windowDays: 28, minPoints: 48 },
       thresholds: { absFloor: 5 },
     },
     {
-      ...common, id: 'cyber.physical.frequency_stddev_de', name: 'Netzfrequenz-Unruhe (Standardabweichung, 4-Minuten-Ausschnitt je Stunde)',
+      ...common, id: DE_FREQUENCY_VARIATION, name: 'Netzfrequenz-Unruhe (Standardabweichung, 4-Minuten-Ausschnitt je Stunde)',
       plain: 'Wie stark die Netzfrequenz in einem 4-Minuten-Ausschnitt je Stunde schwankt; ein ruhiges Netz liegt eng bei 50 Hz.',
       direction: 'up', kind: 'gauge', weight: 0.3, unit: 'mHz', holdHours: 6,
       baseline: { method: 'hour-of-week', windowDays: 28, minPoints: 48 },
@@ -211,10 +230,10 @@ const collector: Collector = {
     const before = floorHour(ctx.now).getTime();
     let failures = 0;
     try {
-      const rows = await germanFrequency(ctx.http, before);
+      const rows = await germanFrequency(ctx.http, before, ctx.storedTimes);
       for (const r of rows) {
-        observations.push(obs('cyber.physical.frequency_deviation_de', r.hour, r.maxDevMHz, { samples: r.n }));
-        observations.push(obs('cyber.physical.frequency_stddev_de', r.hour, r.stdMHz, { samples: r.n }));
+        observations.push(obs(DE_FREQUENCY_DEVIATION, r.hour, r.maxDevMHz, { samples: r.n }));
+        observations.push(obs(DE_FREQUENCY_VARIATION, r.hour, r.stdMHz, { samples: r.n }));
       }
     } catch (e) {
       failures++;

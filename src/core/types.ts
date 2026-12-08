@@ -92,6 +92,8 @@ export interface CollectContext {
   http: HttpClient;
   /** API keys from environment, undefined when missing */
   key(name: string): string | undefined;
+  /** Optional persisted timestamps; used to request only the history needed to recover an actual gap. */
+  storedTimes?(signalId: string, since: number): Promise<number[]>;
   log(msg: string): void;
 }
 

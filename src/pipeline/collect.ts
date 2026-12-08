@@ -64,7 +64,11 @@ export async function runCollectors(collectors: Collector[], store: Store, opts:
           continue;
         }
       }
-      const ctx: CollectContext = { now: opts.now, http: opts.http, key: (n) => opts.env[n], log: (m) => log(`[${c.id}] ${m}`) };
+      const ctx: CollectContext = {
+        now: opts.now, http: opts.http, key: (n) => opts.env[n],
+        storedTimes: async (id, since) => (await store.read(id)).map(o => Date.parse(o.ts)).filter(ts => ts >= since),
+        log: (m) => log(`[${c.id}] ${m}`),
+      };
       try {
         const res = await c.collect(ctx);
         const added = await store.append(res.observations);

@@ -3,6 +3,7 @@
 // Wording marked "verbatim" is prescribed by the source and must not be translated or reworded.
 
 import type { SourceAttribution } from './types.ts';
+import { RTE_SOURCE } from './power-provenance.ts';
 
 export type { AttributionStatus, SourceAttribution } from './types.ts';
 
@@ -21,6 +22,12 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  {
+    id: 'rte-eco2mix', name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
+    attribution: 'RTE éCO₂mix', attributionUrl: RTE_SOURCE.sourceUrl, license: RTE_SOURCE.license,
+    footerNotices: ['Frankreich: nationale Stromdaten von RTE éCO₂mix (ODRÉ), Licence Ouverte 2.0. Viertelstundenwerte zu Stundenmitteln zusammengefasst.'],
+    status: 'active-collector',
+  },
   {
     id: 'rki', name: 'Robert Koch-Institut', collectors: ['rki-amelag-github', 'rki-are-github', 'rki-sari-github', 'rki-grippeweb-github', 'rki-intensivregister-github'],
     sourceNameHints: ['Robert Koch-Institut', 'RKI'],

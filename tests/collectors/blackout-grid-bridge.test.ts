@@ -231,3 +231,50 @@ async function frenchPartial(mode: string, transform: (body: ReturnType<typeof p
   assert.equal(rows.find(r => r.signalId === S_KP)?.value, 3);
   return { rows: rows.filter(r => r.signalId !== S_KP), logs, calls };
 }
+
+test('RTE: national measurements advance both French series, preserve zero, and retain fallback only for missing hours', async () => {
+  const { parseRteNational, rteNationalUrl } = await import('../../src/collectors/blackout-grid-bridge.ts');
+  const { RTE_PROVIDER, RTE_SOURCE, rteSourceFor } = await import('../../src/core/power-provenance.ts');
+  const { attributionsForSignals } = await import('../../src/core/attribution.ts');
+  const before = Date.parse('2026-12-08T02:00:00Z');
+  const valid = Array.from({length: 8}, (_, i) => ({
+    date_heure: new Date(before - 2*3600_000 + i*900_000).toISOString().replace('.000Z', '+00:00'),
+    nature: 'Données temps réel', consommation: 70000 + 4*i, nucleaire: 0,
+  }));
+  const partial = {results: valid.map((x, i) => i === 6 ? {...x, nucleaire:null} : x)};
+  const parsed = parseRteNational(partial, before);
+  assert.deepEqual(parsed.map(r=>r.value), [70006,70022,0]);
+  assert.ok(parsed.every(r=>r.meta?.provider===RTE_PROVIDER));
+  const parsedFull = parseRteNational({results: [...valid].reverse()}, before);
+  assert.equal(parsedFull.length, 4);
+  const old = [{...parsed[0], meta: undefined}];
+  assert.equal(rteSourceFor(loadSignalId('FR'), parsed[0].ts, old), undefined);
+  assert.equal(rteSourceFor(loadSignalId('DE'), parsed[0].ts, parsed), undefined);
+  assert.equal(rteSourceFor(loadSignalId('FR'), parsed[0].ts, parsed), RTE_SOURCE);
+  assert.equal(attributionsForSignals([{collector: 'blackout-grid-bridge', sourceName: RTE_SOURCE.sourceName}])[0].id, RTE_PROVIDER);
+  assert.equal(new URL(rteNationalUrl(before)).searchParams.get('limit'), '96');
+  assert.match(new URL(rteNationalUrl(before)).searchParams.get('where')!, /date_heure < '2026-12-08T02:00:00.000Z'/);
+
+  const fake = await (async (rte) => {
+    let calls = 0, mirror = 0;
+    const http = {mode:'network', json:async (url:string) => {
+      const u = new URL(url);
+      if (u.hostname === 'odre.opendatasoft.com') { calls++; return rte; }
+      if (u.pathname === '/public_power' && u.searchParams.get('country') === 'fr') {
+        mirror++;
+        return {unix_seconds: valid.map(x=>Date.parse(x.date_heure)/1000),
+          production_types:[{name:'Load', data:valid.map(()=>70100)},{name:'Nuclear',data:valid.map(()=>45000)}]};
+      }
+      throw new Error('test: other feeds offline');
+    }} as never;
+    const result = await collector.collect({now:new Date(before+10*60_000),http,key:()=>undefined,log:()=>{}});
+    return {calls,mirror, rows:result.observations.filter(o=>[loadSignalId('FR'),S_NUCLEAR_FR].includes(o.signalId))};
+  })(partial);
+  assert.equal(fake.calls, 1);
+  assert.equal(fake.mirror, 1);
+  assert.deepEqual(fake.rows.map(r=>r.value), [70006,70022,0,45000]);
+  assert.equal(fake.rows[3].meta, undefined);
+  assert.throws(()=>parseRteNational({results:null}, before), /results/);
+  const invalid = valid.map((x, i)=>i===1 ? {...x,nature:'Prévision'} : x);
+  assert.equal(parseRteNational({results:invalid}, before).length, 2);
+});

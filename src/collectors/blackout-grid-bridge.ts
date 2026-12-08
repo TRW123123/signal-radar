@@ -2,12 +2,13 @@
 // Live/record: one power window per country (DE 24 h shared with Cyber, FR/ES/IT 12 h) and one price window (10 UTC days).
 // Energy-Charts defaults: 2 requests/min per IP/endpoint, with bursts of 4 for public_power and 2 for price.
 // Old six-hour/two-day fixture chunks stay replayable without another upstream request.
-// FR load and nuclear production come from the same published response; SMARD DE load may lag ~20 hours.
+// France uses RTE’s national real-time aggregates, with Energy-Charts as fallback. SMARD DE load may lag ~20 hours.
 import type { Collector, GeoRef, Observation } from '../core/types.ts';
 import { DAY_MS, expect, floorDay, floorHour, num, obs } from './_helpers.ts';
 import { POWER_DE_FIXTURE, POWER_DE_WINDOW_H, POWER_WINDOW_H, germanFrequency, germanPublicPower, parseRenewables, publicPowerUrl, toSeries, useEnergyChartsWindow, type PowerResp } from './energy-charts.ts';
 import { parseSeries, weekStarts } from './smard.ts';
 import { parseKp } from './noaa-swpc.ts';
+import { FR_LOAD, FR_NUCLEAR, RTE_PROVIDER } from '../core/power-provenance.ts';
 
 const BASE = 'https://api.energy-charts.info';
 const HOUR = 3600_000;
@@ -18,7 +19,7 @@ export const S_FEEDIN = 'blackout.grid.wind_solar_infeed_de';
 export const S_LOAD = 'blackout.grid.net_load_de';
 export const S_KP = 'blackout.weather.geomagnetic_storm';
 export const S_PRICE = 'blackout.prices.day_ahead_de';
-export const S_NUCLEAR_FR = 'blackout.plants.nuclear_generation_fr_measured';
+export const S_NUCLEAR_FR = FR_NUCLEAR;
 /** Abschnitte für Sofort-Historie: Einspeisung DE (je POWER_WINDOW_H Stunden), Preis (je 2 Tage), Netzlast je Land (je POWER_WINDOW_H Stunden). */
 export const FEEDIN_CHUNKS = POWER_DE_WINDOW_H / POWER_WINDOW_H;
 export const PRICE_CHUNKS = 5;
@@ -65,6 +66,43 @@ export function parseTypeHourly(body: { unix_seconds?: unknown; production_types
     if (n === HOUR / step) out.push({ hour, mw: sum / n });
   }
   return out;
+}
+
+const RTE_API = 'https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/eco2mix-national-tr/records';
+const RTE_FIXTURE = 'rte/eco2mix-national.json';
+const RTE_LOOKBACK_H = 24;
+
+export function rteNationalUrl(before: number) {
+  const start = new Date(before - RTE_LOOKBACK_H * HOUR).toISOString();
+  const end = new Date(before).toISOString();
+  const q = new URLSearchParams({
+    select: 'date_heure,consommation,nucleaire,nature',
+    where: `date_heure >= '${start}' and date_heure < '${end}'`,
+    order_by: 'date_heure desc',
+    limit: String(RTE_LOOKBACK_H * 4),
+  });
+  return `${RTE_API}?${q}`;
+}
+
+export function parseRteNational(body: { results?: unknown }, before: number): Observation[] {
+  const rows = expect(Array.isArray(body?.results) ? body.results : null, 'RTE results');
+  const times: number[] = [];
+  const load: (number | null)[] = [], nuclear: (number | null)[] = [];
+  for (const row of rows) {
+    if (row?.nature !== 'Données temps réel' || typeof row.date_heure !== 'string'
+      || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(row.date_heure)) continue;
+    const t = Date.parse(row.date_heure);
+    if (!Number.isFinite(t) || t < before - RTE_LOOKBACK_H * HOUR || t >= before) continue;
+    times.push(t / 1000);
+    load.push(typeof row.consommation === 'number' ? row.consommation : null);
+    nuclear.push(typeof row.nucleaire === 'number' ? row.nucleaire : null);
+  }
+  const input = {
+    unix_seconds: times,
+    production_types: [{ name: 'Load', data: load }, { name: 'Nuclear', data: nuclear }],
+  };
+  return ([['Load', FR_LOAD], ['Nuclear', S_NUCLEAR_FR]] as const).flatMap(([name, id]) =>
+    parseTypeHourly(input, name, before).map(row => obs(id, row.hour, Math.round(row.mw), { provider: RTE_PROVIDER })));
 }
 
 interface PriceResp { unix_seconds?: unknown; price?: unknown }
@@ -198,6 +236,18 @@ const collector: Collector = {
     });
     for (const c of LOAD_COUNTRIES) {
       await tryPart(`Stromdaten ${c.cc}`, async () => {
+        const supplied = new Set<string>();
+        if (c.cc === 'FR' && (ctx.http.mode !== 'replay' || ctx.http.hasFixture?.(RTE_FIXTURE))) {
+          try {
+            const rows = parseRteNational(await ctx.http.json<Parameters<typeof parseRteNational>[0]>(
+              rteNationalUrl(before), { fixture: RTE_FIXTURE }), before);
+            observations.push(...rows);
+            for (const row of rows) supplied.add(`${row.signalId}:${Date.parse(row.ts)}`);
+            const newest = before - HOUR;
+            if ([FR_LOAD, S_NUCLEAR_FR].every(id => supplied.has(`${id}:${newest}`))) return;
+            ctx.log('RTE: jüngste Stunde unvollständig; Energy-Charts ergänzt fehlende Reihen/Stunden');
+          } catch (e) { ctx.log(`RTE nicht auswertbar: ${(e as Error).message}; Energy-Charts als Rückfall`); }
+        }
         const addCountryRows = (body: PowerResp, end: number, section = '') => {
           const series = [
             { type: 'Load', id: loadSignalId(c.cc), label: `Netzlast ${c.cc}` },
@@ -209,7 +259,7 @@ const collector: Collector = {
               const rows = parseTypeHourly(body, type, end);
               readable++;
               if (!rows.length) ctx.log(`${label}${section}: keine auswertbaren Stundenwerte`);
-              for (const r of rows) observations.push(obs(id, r.hour, Math.round(r.mw)));
+              for (const r of rows) if (!supplied.has(`${id}:${r.hour}`)) observations.push(obs(id, r.hour, Math.round(r.mw)));
             } catch (e) {
               ctx.log(`${label}${section}: Messreihe nicht auswertbar: ${(e as Error).message}`);
             }
@@ -221,7 +271,11 @@ const collector: Collector = {
         const fixture = `energy-charts/public_power-${country}-${hours}h.json`;
         if (useEnergyChartsWindow(ctx.http, fixture)) {
           const url = publicPowerUrl(country, before, hours);
-          addCountryRows(await ctx.http.json<PowerResp>(url, { fixture }), before);
+          try { addCountryRows(await ctx.http.json<PowerResp>(url, { fixture }), before); }
+          catch (e) {
+            if (!supplied.size) throw e;
+            ctx.log(`Energy-Charts FR nicht auswertbar: ${(e as Error).message}; gültige RTE-Werte bleiben erhalten`);
+          }
           return;
         }
         let ok = 0;

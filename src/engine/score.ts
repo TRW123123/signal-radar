@@ -9,6 +9,7 @@ import type {
   BanalRule, ContextItem, DomainView, EvidenceClass, Observation, RumorGap, ScenarioDef, ScenarioView, SignalDef,
   SignalView,
 } from '../core/types.ts';
+import { rteSourceFor } from '../core/power-provenance.ts';
 import { evaluate, SENSITIVITY } from './anomaly.ts';
 import { banalDamp } from './banal.ts';
 import { clamp01, noisyOr, round } from './stats.ts';
@@ -76,6 +77,7 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
     const maturity = r.baseline ? (r.baseline.mature ? 1 : 0.5) : 0;
     const contribution = potential * r.anomaly * (damp ? damp.factor : 1) * maturity;
     const spark = sparkOf(series, now);
+    const source = rteSourceFor(def.id, r.ts, series) ?? def;
     views.push({
       id: def.id, name: def.name, plain: def.plain, domain: def.domain, evidenceClass: def.evidenceClass,
       status: def.status, unit: def.unit, value: r.value === null ? null : round(r.value, 4), ts: r.ts, fresh: r.fresh,
@@ -85,8 +87,8 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
         : null,
       z: r.z === null ? null : round(r.z, 2), anomaly: round(r.anomaly), damp, contribution: round(contribution),
       spark: spark.v, sparkStart: spark.start, sparkEnd: spark.end, ...(spark.deltasMs ? { sparkDeltasMs: spark.deltasMs } : {}), ...(def.geo ? { geo: def.geo } : {}),
-      rarity: r.rarity ? { share: round(r.rarity.share, 4), n: r.rarity.n } : null, sourceName: def.sourceName, sourceUrl: def.sourceUrl,
-      license: def.license, collector: def.collector,
+      rarity: r.rarity ? { share: round(r.rarity.share, 4), n: r.rarity.n } : null, sourceName: source.sourceName, sourceUrl: source.sourceUrl,
+      license: source.license, collector: def.collector,
       def, flagged: r.flagged, potential,
     });
   }

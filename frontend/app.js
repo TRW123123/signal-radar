@@ -133,6 +133,23 @@ async function ladeEn() {
   if (j && typeof j === 'object' && !Array.isArray(j)) EN = j;
 }
 
+// The world overview needs only measured data. Fact checks, explanatory
+// data, translations for signal details and archives are loaded on demand.
+let themenZusaetze = null;
+let themenBereit = false;
+function ladeThemenZusaetze() {
+  if (!themenZusaetze) themenZusaetze = Promise.all([
+    ladeOptional('data/rumors.json'), ladeOptional('data/explain.json'),
+    ladeOptional('data/replays/index.json'), ladeEn()
+  ]).then(([ger, erkl, rep]) => {
+    zustand.geruechte = Array.isArray(ger) ? ger.filter(x => x && x.id && x.title) : [];
+    zustand.erklaerung = erkl && typeof erkl === 'object' ? erkl : null;
+    zustand.replays = Array.isArray(rep) ? rep : [];
+    themenBereit = true;
+  });
+  return themenZusaetze;
+}
+
 // ---------- Daten-Texte (DE aus dem Snapshot, EN aus i18n-en.json) ----------
 // Fachwörter aus dem Katalog für die Anzeige ersetzen (Wörterbuch im Auftrag)
 const klar = (t) => String(t ?? '').replace(/Telemetrie/g, 'Messdaten').replace(/Messreihen/g, 'Messungen').replace(/Messreihe/g, 'Messung')
@@ -602,6 +619,18 @@ function fokussiereThema(id) {
 function waehle(id, nutzer) {
   if (!zustand.snap.scenarios.some((s) => s.id === id) || (id === zustand.id && !zustand.welt)) return;
   const warWelt = zustand.welt;
+  if (warWelt && !themenBereit) {
+    const hint = $('world-topic-loading');
+    if (hint) { hint.hidden = false; hint.textContent = sprache === 'en' ? 'Loading topic…' : 'Thema lädt…'; }
+    const initialLanguage = sprache;
+    void ladeThemenZusaetze().then(async () => {
+      // The visitor may have switched languages while the first topic loads.
+      if (sprache !== initialLanguage) await ladeEn();
+      if (zustand.welt && readHash() === id) waehle(id, nutzer);
+      else if (hint?.isConnected) { hint.textContent = ''; hint.hidden = true; }
+    });
+    return;
+  }
   zustand.welt = false;
   zustand.id = id;
   if (warWelt) renderLinsen();
@@ -1863,7 +1892,7 @@ async function renderWelt() {
       <ul>${WORLD_TOPICS.flatMap(id => {
         const sc = zustand.snap.scenarios.find(x => x.id === id);
         return sc ? [`<li><a href="#${id}">${esc(linsenName(sc))}</a><span data-world-badge="${id}"></span></li>`] : [];
-      }).join('')}</ul></details>
+      }).join('')}</ul><p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p></details>
       <p><a href="/faelle/iberien-2025/${sprache === 'en' ? 'en/' : ''}">${esc(W.link)}</a></p>
     </div>
   </section>`;
@@ -1993,11 +2022,15 @@ async function setzeSprache(neu) {
   L = T[sprache];
   try { localStorage.setItem(SPRACHE_KEY, sprache); } catch { /* ignorieren */ }
   if (params.has('lang')) { params.set('lang', sprache); history.replaceState(null, '', `${location.pathname}?${params}${location.hash}`); }
+  if (zustand.welt) {
+    await renderWelt();
+    if (themenBereit) void ladeEn();
+    return;
+  }
   await ladeEn();
   renderKopf();
   if (!zustand.snap) return;
   const fall = zustand.zm?.direkt ? zustand.zm.id : null;
-  if (zustand.welt) { await renderWelt(); return; }
   renderLinsen();
   await renderLinse();
   if (fall && sprache === neu && aktuell().id === 'blackout' && new URLSearchParams(location.search).get('fall') === fall) {
@@ -2026,11 +2059,10 @@ async function start() {
   $('snapshot-apply').addEventListener('click', applySnapshotUpdate);
   renderKopf();
   try {
-    const [snap, ger, erkl, rep] = await Promise.all([laden(), ladeOptional('data/rumors.json'), ladeOptional('data/explain.json'), ladeOptional('data/replays/index.json'), ladeEn()]);
+    const erstWelt = !params.has('fall') && !demo && ['', 'welt'].includes(readHash());
+    const [snap] = await Promise.all([laden(), erstWelt ? null : ladeThemenZusaetze()]);
     zustand.snap = snap;
-    zustand.geruechte = Array.isArray(ger) ? ger.filter((x) => x && x.id && x.title) : [];
-    zustand.erklaerung = erkl && typeof erkl === 'object' ? erkl : null;
-    zustand.replays = Array.isArray(rep) ? rep : [];
+    if (!worldRoute(readHash()) || params.has('fall')) await ladeThemenZusaetze();
     const fall = linkedReplay(params, zustand.replays, snap.scenarios, istDemo());
     const wunsch = fall?.scenario ?? readHash();
     zustand.welt = !fall && worldRoute(wunsch);

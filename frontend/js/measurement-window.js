@@ -25,3 +25,27 @@ export function frequencyWindowText(id, hour, locale) {
   const crossDay = Math.floor(window.start / 86_400_000) !== Math.floor(window.end / 86_400_000);
   return `${date.format(window.start)}, ${time.format(window.start)}–${crossDay ? date.format(window.end) + ', ' : ''}${time.format(window.end)} UTC`;
 }
+
+// These are measured aggregates in scheduled UTC hour buckets, not market
+// series, forecasts or irregular event reports. Do not infer cadence for other IDs.
+const OTHER_HOURLY = new Set([
+  'blackout.grid.net_load_de', 'blackout.grid.wind_solar_infeed_de',
+  'blackout.grid.load_fr', 'blackout.grid.load_es', 'blackout.grid.load_it',
+  'blackout.plants.nuclear_generation_fr_measured',
+  'cyber.physical.solar_wind_feedin_sudden_drop',
+]);
+
+export function hourlyHistoryGaps(id, times) {
+  if ((!FREQUENCY_TAIL.has(id) && !OTHER_HOURLY.has(id)) || !Array.isArray(times) || times.length < 2 ||
+      times.some((t, i) => !Number.isSafeInteger(t) || t % HOUR_MS !== 0 || (i > 0 && t <= times[i - 1]))) return null;
+  const starts = new Set([0]);
+  let missingHours = 0;
+  for (let i = 1; i < times.length; i++) {
+    const step = (times[i] - times[i - 1]) / HOUR_MS;
+    if (step > 1) {
+      starts.add(i);
+      missingHours += step - 1;
+    }
+  }
+  return { starts, missingHours };
+}

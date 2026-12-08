@@ -7,7 +7,7 @@ import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js
 import { signalHistory, historyTimeline, historySources, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
 import { sharedEvidenceCount } from './js/evidence-paths.js';
-import { frequencyWindowText } from './js/measurement-window.js';
+import { frequencyWindowText, hourlyHistoryGaps } from './js/measurement-window.js';
 import { measurementFreshness } from './js/measurement-freshness.js';
 import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
@@ -1411,7 +1411,7 @@ function sparkBand(s) {
   const q = (p) => sortiert[Math.min(sortiert.length - 1, Math.max(0, Math.round(p * (sortiert.length - 1))))];
   return [q(0.05), q(0.95)];
 }
-function sparkChart(v, band, positions) {
+function sparkChart(v, band, positions, starts) {
   const w = 320, h = 64;
   let lo = Math.min(...v), hi = Math.max(...v);
   if (hi === lo) { hi += 1; lo -= 1; }
@@ -1419,10 +1419,13 @@ function sparkChart(v, band, positions) {
   const x = (i) => (positions?.[i] ?? i / (v.length - 1)) * (w - 16) + 8;
   const y = (z) => h - 4 - ((z - lo) / (hi - lo)) * (h - 8);
   const coords = v.map((z, i) => [x(i).toFixed(1), y(z).toFixed(1)]);
-  const d = coords.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+  const d = coords.map(([x, y], i) => `${i === 0 || starts?.has(i) ? 'M' : 'L'}${x} ${y}`).join(' ');
+  // A segment consisting of one measurement has no visible line; keep the point.
+  const isolated = starts ? [...starts].filter(i => i === coords.length - 1 || starts.has(i + 1))
+    .map(i => `<circle class="spark-isolated" cx="${coords[i][0]}" cy="${coords[i][1]}" r="2" fill="var(--tinte)"/>`).join('') : '';
   const bandRect = band ? `<rect class="spark-band" x="0" width="${w}" y="${y(band[1]).toFixed(1)}" height="${Math.max(2, y(band[0]) - y(band[1])).toFixed(1)}"/>` : '';
   const [cx, cy] = coords.at(-1);
-  return { coords, svg: `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${bandRect}<path class="spark-linie" d="${d}"/><line data-history-cursor class="spark-cursor" x1="${cx}" x2="${cx}" y1="0" y2="${h}"/><circle data-history-dot class="spark-punkt" cx="${cx}" cy="${cy}" r="4"/></svg>` };
+  return { coords, svg: `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${bandRect}<path class="spark-linie" d="${d}"/>${isolated}<line data-history-cursor class="spark-cursor" x1="${cx}" x2="${cx}" y1="0" y2="${h}"/><circle data-history-dot class="spark-punkt" cx="${cx}" cy="${cy}" r="4"/></svg>` };
 }
 
 function verlaufsKarte(s, band, aussen, selten) {
@@ -1430,7 +1433,8 @@ function verlaufsKarte(s, band, aussen, selten) {
   if (!history) return null;
   const { values, min, max, last, delta } = history;
   const timing = historyTimeline(s, values.length);
-  const { coords, svg } = sparkChart(values, band, timing?.positions);
+  const gaps = hourlyHistoryGaps(s.id, timing?.times);
+  const { coords, svg } = sparkChart(values, band, timing?.positions, gaps?.starts);
   const H = L.karte.messverlauf;
   const units = historyUnit(estrShare(s) ? '%' : s.unit, sUnit(s), sprache === 'en');
   const fmt = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 4 });
@@ -1468,7 +1472,7 @@ function verlaufsKarte(s, band, aussen, selten) {
     <label class="history-label" for="history-scrubber"><span>${esc(H.auswahl)}</span><span data-history-value aria-hidden="true">${esc(exact(last))}</span></label>
     <input id="history-scrubber" class="history-scrubber" type="range" min="1" max="${count}" value="${count}" step="1" aria-valuetext="${esc(`${sampleText(count - 1)}: ${exact(last)}`)}" aria-describedby="history-position history-note">
     <p id="history-position" class="history-position">${esc(sampleText(count - 1))}</p>
-    <figcaption id="history-note">${esc(timing ? H.zeitabstand : H.reihenfolge)}${windowLabel(count - 1) ? ` ${esc(H.stundenfenster)}` : ''}${multipleSources ? ` ${esc(H.quellenwechsel)}` : ''}${band ? ` ${esc(H.band)}` : ''}${aussen && !selten ? ` ${esc(L.karte.bandAussen(last > band[1]))}` : ''}</figcaption>
+    <figcaption id="history-note">${esc(timing ? H.zeitabstand : H.reihenfolge)}${windowLabel(count - 1) ? ` ${esc(H.stundenfenster)}` : ''}${multipleSources ? ` ${esc(H.quellenwechsel)}` : ''}${gaps?.missingHours ? ` ${esc(H.stundenluecken(gaps.missingHours))}` : ''}${band ? ` ${esc(H.band)}` : ''}${aussen && !selten ? ` ${esc(L.karte.bandAussen(last > band[1]))}` : ''}</figcaption>
   </figure>`;
   return { html, bind(parent) {
     const input = parent.querySelector('#history-scrubber');

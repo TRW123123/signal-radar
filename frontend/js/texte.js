@@ -48,6 +48,9 @@ export const T = {
     zaehl: {
       satz: (z) => `${z.alle} Messungen laufen gerade: ${z.mitOrt} mit festem Ort als Punkt auf der Kugel, ${z.weltweit} weltweit als Punktring außen. Zahl am Punkt = Messungen an diesem Ort.`,
       frisch: (z) => `Von den ${z.alle} Messungen liefern gerade ${z.frisch} frische Werte.`,
+      beimAbruf: (z) => `Beim angezeigten Radarstand waren ${z.freshAtSnapshot} von ${z.total} Messungen frisch.`,
+      abgelaufen: (n) => n === 1 ? 'Ein Wert davon ist inzwischen abgelaufen.' : `${n} dieser Werte sind inzwischen abgelaufen.`,
+      einordnung: 'Die Einordnung bezieht sich auf diesen Radarstand, nicht auf eine Neuberechnung.',
     },
     vergleich: { wie: 'etwa wie sonst', hoeher: 'höher als sonst', tiefer: 'niedriger als sonst' },
     herkunft: {
@@ -417,6 +420,9 @@ export const T = {
     zaehl: {
       satz: (z) => `${z.alle} measurements are running: ${z.mitOrt} with a fixed place as dots on the globe, ${z.weltweit} worldwide as the outer ring of dots. Number on a dot = measurements at that place.`,
       frisch: (z) => `Of the ${z.alle} measurements, ${z.frisch} deliver fresh values right now.`,
+      beimAbruf: (z) => `At the displayed radar update, ${z.freshAtSnapshot} of ${z.total} measurements were fresh.`,
+      abgelaufen: (n) => n === 1 ? 'One of those values has since expired.' : `${n} of those values have since expired.`,
+      einordnung: 'The assessment is from that update and has not been recalculated.',
     },
     vergleich: { wie: 'about as usual', hoeher: 'higher than usual', tiefer: 'lower than usual' },
     herkunft: {

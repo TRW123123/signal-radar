@@ -8,6 +8,7 @@ import { signalHistory, historyTimeline, historyUnit, sampleIndex } from './js/s
 import { coverageEvidence } from './js/coverage-evidence.js';
 import { sharedEvidenceCount } from './js/evidence-paths.js';
 import { frequencyWindowText } from './js/measurement-window.js';
+import { measurementFreshness } from './js/measurement-freshness.js';
 import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
@@ -432,6 +433,11 @@ function starteSnapshotRefresh() {
   const tick = () => {
     if (document.visibilityState !== 'visible') return;
     renderKopf();
+    const frische = $('messfrische');
+    if (frische && !zustand.zm) {
+      const text = messfrischeText(messungen(aktuell()));
+      if (frische.textContent !== text) frische.textContent = text;
+    }
     const p = $('puls-zeile');
     if (p && !zustand.zm) p.innerHTML = pulsText(aktuell());
     void snapshotRefresh.check();
@@ -739,6 +745,13 @@ function ortKnopf(sc, m, mitSelten) {
   return `<button type="button" class="ort z-${m.zustand}" data-sig="${esc(m.s.id)}"><i aria-hidden="true"></i><span class="ort-mess">${m.s.geo ? `<span class="ort-name">${esc(ortName(m.s.geo))}</span> · ` : ''}${esc(alltag(m.s))}</span> <span class="ort-zustand">${esc(wert)} · ${esc(L.globus.zustand[m.zustand])}</span>${mitSelten && seltenheit(m.s) ? `<span class="ort-selten">${esc(seltenheit(m.s))}</span>` : ''}</button>`;
 }
 
+function messfrischeText(ms) {
+  const snap = zustand.snap;
+  if (istDemo()) return L.zaehl.frisch(zaehlung(aktuell())) + ' ' + L.antwort.keineVorhersage;
+  const frische = measurementFreshness(ms.map((m) => m.s), snap.generatedAt, Date.now());
+  return [L.zaehl.beimAbruf(frische), snap.mode === 'live' && frische.expiredSince ? L.zaehl.abgelaufen(frische.expiredSince) : '', L.zaehl.einordnung].filter(Boolean).join(' ');
+}
+
 function listeBlock(sc, ms) {
   const Li = L.liste;
   const ub = ungewoehnlicheBereiche(sc);
@@ -758,7 +771,7 @@ function listeBlock(sc, ms) {
         ${etwas.length ? `<p class="liste-etwas">${esc(Li.etwas)}</p><ul class="etwas-liste">${etwas.map((m) => `<li>${ortKnopf(sc, m, false)}</li>`).join('')}</ul>` : ''}
       </section>
       <details class="ortsliste"><summary>${esc(Li.alle(ms.length))}</summary><ul class="alle-orte">${alle}</ul></details>
-      <p class="antwort-klein">${esc(L.zaehl.frisch(zaehlung(sc)))} ${esc(L.antwort.keineVorhersage)}</p>
+      <p class="antwort-klein" id="messfrische">${esc(messfrischeText(ms))}</p>
     </div>`;
 }
 

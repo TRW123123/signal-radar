@@ -604,11 +604,13 @@ button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 .globus-erkl { max-width: 36rem; margin: 0 auto; padding: 0.6rem var(--rand) 0; color: var(--tinte); font-size: var(--t-14); line-height: 1.35; text-align: center; }
 .linsen { position: relative; }
-.linsen-mehr { display: none; }
+.linsen-mobil { display: none; }
 @media (max-width: 59.99rem) {
-  .linsen-reihe.hat-mehr { mask-image: linear-gradient(90deg, #000 70%, transparent 92%); -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent 92%); }
-  .linsen-mehr { position: absolute; right: 0; bottom: 6px; display: inline-flex; align-items: center; min-height: 2.4rem; padding: 0 0.1rem 0 1.6rem; border: 0; background: linear-gradient(90deg, transparent, var(--grund) 40%); color: var(--tinte); font-size: var(--t-12); font-weight: 700; cursor: pointer; }
-  .linsen-mehr[hidden] { display: none !important; }
+  .linsen-reihe, .linsen-frage { display: none; }
+  .linsen-mobil { display: flex; align-items: center; gap: .65rem; }
+  .linsen-mobil label { color: var(--grau); font-size: var(--t-14); }
+  .linsen-mobil select { min-width: 0; min-height: 2.75rem; width: min(100%, 16rem); padding: .3rem .6rem; font: inherit; font-weight: 700; color: var(--tinte); background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); }
+  .linsen-mobil select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 }
 .karte-wann { font-weight: 400; color: var(--grau); font-size: var(--t-12); }
 .herkunft { overflow-wrap: anywhere; }

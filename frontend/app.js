@@ -430,7 +430,7 @@ function applySnapshotUpdate() {
   renderLinsen();
   void renderLinse();
   zeigeAktivenReiter();
-  if (fokus) $(`tab-${zustand.id}`)?.focus({ preventScroll: true });
+  if (fokus) fokussiereThema(zustand.id);
   $('snapshot-update-status').textContent = fallback ? L.aktualisierung.ersatzAngewendet : L.aktualisierung.angewendet;
 }
 
@@ -515,6 +515,21 @@ function aktualisiereEinordnung() {
       li?.classList.toggle('ger-teil', derzeit && lv !== 'x' && lv > 1);
     }
   }
+  const ansageRegel = $('regel-stand');
+  if (ansageRegel) ansageRegel.hidden = derzeit;
+  const lampen = $('regel-lampen');
+  if (lampen) lampen.hidden = !derzeit;
+  for (const marke of document.querySelectorAll('#regel-titel ~ .leiter [data-regel-marke]')) {
+    const n = Number(marke.dataset.regelStufe);
+    const k = ungewoehnlicheBereiche(aktuell()).length;
+    const an = derzeit && Math.min(k, 4) === n;
+    marke.classList.toggle('an', an);
+    marke.classList.toggle('erreicht', derzeit && k >= n);
+    if (an) marke.setAttribute('aria-current', 'true');
+    else marke.removeAttribute('aria-current');
+  }
+  const vergleich = $('gerede-vergleich');
+  if (vergleich) vergleich.hidden = !derzeit;
   const kopf = $('antwort');
   if (!kopf || zustand.zm || kopf.dataset.aktuelleAussage === String(derzeit)) return;
   const fokus = document.activeElement?.id === 'teilen' ? '#teilen'
@@ -533,7 +548,10 @@ function renderLinsen() {
   // Themen mit zu wenig Messungen nach hinten
   const scs = [...zustand.snap.scenarios].sort((a, b) => zuWenig(a) - zuWenig(b));
   nav.hidden = false;
-  nav.innerHTML = `<p class="linsen-frage" id="linsen-frage">${esc(L.linsen)}</p>
+  nav.innerHTML = `<div class="linsen-mobil"><label for="themenwahl">${esc(L.kompakt.thema)}</label>
+      <select id="themenwahl">${scs.map(sc => `<option value="${esc(sc.id)}"${sc.id === aktuell().id ? ' selected' : ''}>${esc(linsenName(sc))}</option>`).join('')}</select>
+    </div>
+    <p class="linsen-frage" id="linsen-frage">${esc(L.linsen)}</p>
     <div class="linsen-reihe" role="tablist" aria-labelledby="linsen-frage">${scs.map((sc) => {
       const an = sc.id === aktuell().id;
       const lv = linsenStufe(sc, derzeit);
@@ -541,22 +559,8 @@ function renderLinsen() {
         <span class="linse-name">${esc(linsenName(sc))}</span>
         <span class="linse-zustand"><i class="lampe-klein" aria-hidden="true"></i><span class="linse-statuswort">${esc(linsenText(sc, derzeit))}</span></span>
       </button>`;
-    }).join('')}</div>
-    <button type="button" class="linsen-mehr" id="linsen-mehr" tabindex="-1" aria-hidden="true">${esc(L.globus.mehrThemen)}&nbsp;→</button>`;
-  // Handy: Hinweis, dass rechts weitere Themen liegen; verschwindet am Ende der Reihe
-  const reihe = nav.querySelector('.linsen-reihe');
-  const mehr = $('linsen-mehr');
-  const pruefeMehr = () => {
-    if (!reihe.isConnected) return removeEventListener('resize', pruefeMehr);
-    const rest = reihe.scrollWidth - reihe.clientWidth - reihe.scrollLeft;
-    const zeigen = reihe.scrollWidth > reihe.clientWidth + 4 && rest > 8;
-    mehr.hidden = !zeigen;
-    reihe.classList.toggle('hat-mehr', zeigen);
-  };
-  reihe.addEventListener('scroll', pruefeMehr, { passive: true });
-  addEventListener('resize', pruefeMehr, { passive: true });
-  mehr.addEventListener('click', () => reihe.scrollBy({ left: reihe.clientWidth * 0.7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-  requestAnimationFrame(pruefeMehr);
+    }).join('')}</div>`;
+  $('themenwahl').addEventListener('change', (e) => waehle(e.currentTarget.value, true));
   const tabs = [...nav.querySelectorAll('[role="tab"]')];
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => waehle(tab.dataset.id, true));
@@ -580,6 +584,12 @@ function zeigeAktivenReiter() {
 }
 window.addEventListener('load', () => setTimeout(zeigeAktivenReiter, 600));
 
+function fokussiereThema(id) {
+  const feld = $('themenwahl');
+  const ziel = feld?.getClientRects().length ? feld : $(`tab-${id}`);
+  ziel?.focus({ preventScroll: true });
+}
+
 function waehle(id, nutzer) {
   if (!zustand.snap.scenarios.some((s) => s.id === id) || id === zustand.id) return;
   zustand.id = id;
@@ -590,6 +600,8 @@ function waehle(id, nutzer) {
     t.setAttribute('aria-selected', String(an));
     t.tabIndex = an ? 0 : -1;
   }
+  const wahl = $('themenwahl');
+  if (wahl && wahl.value !== id) wahl.value = id;
   zeigeAktivenReiter();
   renderLinse();
   if (nutzer) $('ansage').textContent = zustand.kurz;
@@ -913,18 +925,20 @@ function warum() {
 function regel(sc) {
   const R = L.regel;
   const k = ungewoehnlicheBereiche(sc).length;
+  const jetzt = aktuelleAussage();
   const lampen = sc.domains.map((d) => {
     const z = !hatDaten(d) ? 'leer' : d.active && !zuWenig(sc) ? 'auf' : 'ruhig';
     return `<li class="lampe z-${z}"><i aria-hidden="true"></i><span>${esc(dTitel(sc, d))}</span><span class="nur-vorleser"> ${esc(L.globus.zustand[z])}</span></li>`;
   }).join('');
   const leiter = [1, 2, 3, 4].map((n) => {
-    const an = Math.min(k, 4) === n;
-    return `<li class="sprosse${an ? ' an' : ''}${k >= n ? ' erreicht' : ''} s-${n}"${an ? ' aria-current="true"' : ''}><span class="sprosse-zahl">${esc(R.stufe(n))}</span><span class="sprosse-stufe">${esc(R.hoechstens(L.stufen[n]))}</span></li>`;
+    const an = jetzt && Math.min(k, 4) === n;
+    return `<li class="sprosse${an ? ' an' : ''}${jetzt && k >= n ? ' erreicht' : ''} s-${n}" data-regel-marke data-regel-stufe="${n}"${an ? ' aria-current="true"' : ''}><span class="sprosse-zahl">${esc(R.stufe(n))}</span><span class="sprosse-stufe">${esc(R.hoechstens(L.stufen[n]))}</span></li>`;
   }).join('');
   return `<section class="regel abschnitt l-${Math.max(1, sc.level)}" aria-labelledby="regel-titel">
       <h2 id="regel-titel" class="abschnitt-titel">${esc(R.titel)}</h2>
       <p class="regel-satz">${esc(R.satz)}</p>
-      <ul class="lampen" aria-label="${esc(R.lampen)}">${lampen}</ul>
+      <p class="klein" id="regel-stand"${jetzt ? ' hidden' : ''}>${esc(L.kopf.keineLiveAussage)}</p>
+      <ul class="lampen" id="regel-lampen" aria-label="${esc(R.lampen)}"${jetzt ? '' : ' hidden'}>${lampen}</ul>
       <ol class="leiter" aria-label="${esc(R.leiter)}">${leiter}</ol>
       ${warum()}
     </section>`;
@@ -934,12 +948,13 @@ function regel(sc) {
 function gerede(sc) {
   const G = L.gerede;
   const att = (sc.attentionSignals ?? []).some((s) => s.status === 'active' && s.fresh);
-  const netz = att ? G.netzWort(sc.attention ?? 0) : G.netzKeine;
+  if (!att) return '';
+  const netz = G.netzWort(sc.attention ?? 0);
   const k = ungewoehnlicheBereiche(sc).length;
   const daten = zuWenig(sc) ? G.datenWenig : begrenzteEntwarnung(sc) ? L.kopf.abdeckungBegrenzt : k === 0 ? G.daten0 : `${L.stufen[sc.level]}.`;
   const luecke = att && !zuWenig(sc) && !begrenzteEntwarnung(sc) ? G.luecke[sc.rumorGap] ?? '' : '';
   const viel = att && (sc.attention ?? 0) >= 0.35;
-  return `<section class="gerede abschnitt" aria-labelledby="gerede-titel">
+  return `<section class="gerede abschnitt" id="gerede-vergleich" aria-labelledby="gerede-titel"${aktuelleAussage() ? '' : ' hidden'}>
       <h2 id="gerede-titel" class="abschnitt-titel">${esc(G.titel)}</h2>
       <dl class="gerede-zeilen">
         <div class="gz gz-netz${viel ? ' viel' : ''}"><dt>${esc(G.netz)}</dt><dd>${esc(netz)}</dd></div>
@@ -1765,7 +1780,7 @@ async function renderLinse() {
     b.addEventListener('click', () => oeffneKarte(b.dataset.sig));
     b.addEventListener('focus', () => { const m = signalIndex.get(b.dataset.sig); if (m?.s.geo) zustand.globus?.zuOrt(m.s.geo.lon, m.s.geo.lat); });
   });
-  main.querySelectorAll('[data-linse]').forEach((b) => b.addEventListener('click', () => { waehle(b.dataset.linse, true); $(`tab-${b.dataset.linse}`)?.focus(); scrollTo({ top: 0 }); }));
+  main.querySelectorAll('[data-linse]').forEach((b) => b.addEventListener('click', () => { waehle(b.dataset.linse, true); fokussiereThema(b.dataset.linse); scrollTo({ top: 0 }); }));
   bindAntwort($('antwort'));
   main.querySelectorAll('[data-schicht]').forEach((b) => b.addEventListener('click', () => {
     const an = b.getAttribute('aria-pressed') !== 'true';

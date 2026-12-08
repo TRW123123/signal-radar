@@ -156,3 +156,21 @@ test('older four-minute replay uses its exact original fixture and does not cons
   assert.equal(reads, 0);
   assert.equal(fixture, 'energy-charts/frequency-4m.json');
 });
+
+test('wind/solar hourly means require all three exact quarter-hour sequences; no duplicate or shifted substitute', () => {
+  const offset = [[0, 900, 1800, 2700, 2700], [0, 900, 1800, 1800], [0, 960, 1800, 2700], [0, 900, 1800, 2700, 2700], [0, 900, 1800, 2700]];
+  const unix_seconds = offset.flatMap((xs, i) => xs.map(t => H0 + 3600*i + t));
+  const types = [
+    mk('Solar', offset.flatMap(xs=>xs.map(()=>0))),
+    mk('Wind onshore', offset.flatMap((xs,i)=>xs.map((_,j)=>i===0&&j===4?2010:i===3&&j===4?null:i===4?-2:2000))),
+    mk('Wind offshore', offset.flatMap(xs=>xs.map(()=>100))),
+  ];
+  assert.deepEqual(parseRenewables({unix_seconds,production_types:types},(H0+5*3600)*1000),[
+    {hour:(H0+4*3600)*1000,mw:98},
+  ]);
+  const same = [...types[1].data];
+  same[4] = same[3]; // A repeated identical reading counts once, not as an extra quarter.
+  assert.deepEqual(parseRenewables({unix_seconds,production_types:[types[0],mk('Wind onshore',same),types[2]]},(H0+5*3600)*1000),[
+    {hour:H0*1000,mw:2100}, {hour:(H0+4*3600)*1000,mw:98},
+  ]);
+});

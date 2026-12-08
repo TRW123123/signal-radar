@@ -172,21 +172,54 @@ export function germanFrequency(http: HttpClient, before: number, storedTimes?: 
 }
 
 
+/** A full hourly mean requires one unambiguous reading at each quarter-hour. */
+export function completeQuarterHours(series: Series, before: number, minMw = 0): { hour: number; mw: number }[] {
+  // Never infer a coarser cadence from missing rows. Source timestamps mark
+  // interval starts; a full hour requires :00, :15, :30 and :45.
+  const step = 15 * 60_000;
+  const samples = new Map<number, number | null>();
+  for (let i = 0; i < series.ts.length; i++) {
+    const ts = series.ts[i];
+    if (!Number.isSafeInteger(ts) || ts % step !== 0) continue;
+    const value = series.values[i];
+    const valid = value !== null && value >= minMw && value <= 500_000 ? value : null;
+    samples.set(ts, samples.has(ts) && samples.get(ts) !== valid ? null : valid);
+  }
+  const hours = [...new Set([...samples.keys()].map(ts => Math.floor(ts / HOUR) * HOUR))].sort((a, b) => a - b);
+  const out: { hour: number; mw: number }[] = [];
+  for (const hour of hours) {
+    if (hour + HOUR > before) continue;
+    let sum = 0;
+    let n = 0;
+    for (let ts = hour; ts < hour + HOUR; ts += step) {
+      const value = samples.get(ts);
+      if (value == null) break;
+      sum += value;
+      n++;
+    }
+    if (n === HOUR / step) out.push({ hour, mw: sum / n });
+  }
+  return out;
+}
+
 const RENEWABLES = ['Solar', 'Wind onshore', 'Wind offshore'];
 
 /** /public_power -> per complete hour: mean MW of Solar + Wind onshore + Wind offshore. Hours with a missing part are dropped. */
 export function parseRenewables(body: PowerResp, before: number): { hour: number; mw: number }[] {
   const types = expect(body.production_types, 'production_types');
-  const perType: Map<number, number[]>[] = [];
+  const perType: Map<number, number>[] = [];
   for (const name of RENEWABLES) {
     const t = types.find((x) => x.name === name);
     if (!t) throw new Error(`unerwartete Antwort: Reihe ${name} fehlt`);
-    perType.push(byHour(toSeries(body.unix_seconds, t.data, name), before));
+    // Net generation from this provider can be signed; do not zero or reject
+    // real small negatives. The common physical magnitude check still applies.
+    perType.push(new Map(completeQuarterHours(toSeries(body.unix_seconds, t.data, name), before, -500_000)
+      .map(row => [row.hour, row.mw])));
   }
   const out: { hour: number; mw: number }[] = [];
   for (const hour of perType[0].keys()) {
     if (!perType.every((m) => m.has(hour))) continue;
-    const mw = perType.reduce((sum, m) => { const v = m.get(hour)!; return sum + v.reduce((a, b) => a + b, 0) / v.length; }, 0);
+    const mw = perType.reduce((sum, m) => sum + m.get(hour)!, 0);
     out.push({ hour, mw });
   }
   return out.sort((a, b) => a.hour - b.hour);

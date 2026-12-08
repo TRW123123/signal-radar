@@ -5,7 +5,7 @@
 // France uses RTE’s national real-time aggregates, with Energy-Charts as fallback. SMARD DE load may lag ~20 hours.
 import type { Collector, GeoRef, Observation } from '../core/types.ts';
 import { DAY_MS, expect, floorDay, floorHour, num, obs } from './_helpers.ts';
-import { DE_FREQUENCY_GRID, POWER_DE_FIXTURE, POWER_DE_WINDOW_H, POWER_WINDOW_H, germanFrequency, germanPublicPower, parseRenewables, publicPowerUrl, toSeries, useEnergyChartsWindow, type PowerResp } from './energy-charts.ts';
+import { DE_FREQUENCY_GRID, POWER_DE_FIXTURE, POWER_DE_WINDOW_H, POWER_WINDOW_H, completeQuarterHours, germanFrequency, germanPublicPower, parseRenewables, publicPowerUrl, toSeries, useEnergyChartsWindow, type PowerResp } from './energy-charts.ts';
 import { parseSeries, weekStarts } from './smard.ts';
 import { parseKp } from './noaa-swpc.ts';
 import { FR_LOAD, FR_NUCLEAR, RTE_PROVIDER } from '../core/power-provenance.ts';
@@ -38,34 +38,7 @@ export function parseTypeHourly(body: { unix_seconds?: unknown; production_types
   const types = expect(Array.isArray(body?.production_types) ? body.production_types : null, 'production_types');
   const t = types.find((x) => x?.name === name);
   if (!t) throw new Error(`unerwartete Antwort: Reihe ${name} fehlt`);
-  // The FR/ES/IT public_power inputs use a 15-minute reporting grid.
-  // Never infer a coarser cadence from missing rows. Source timestamps mark
-  // interval starts; a full hour requires :00, :15, :30 and :45.
-  const step = 15 * 60_000;
-  const series = toSeries(body.unix_seconds, t.data, name);
-  const samples = new Map<number, number | null>();
-  for (let i = 0; i < series.ts.length; i++) {
-    const ts = series.ts[i];
-    if (!Number.isSafeInteger(ts) || ts % step !== 0) continue;
-    const value = series.values[i];
-    const valid = value !== null && value >= 0 && value <= 500_000 ? value : null;
-    samples.set(ts, samples.has(ts) && samples.get(ts) !== valid ? null : valid);
-  }
-  const hours = [...new Set([...samples.keys()].map(ts => Math.floor(ts / HOUR) * HOUR))].sort((a, b) => a - b);
-  const out: { hour: number; mw: number }[] = [];
-  for (const hour of hours) {
-    if (hour + HOUR > before) continue;
-    let sum = 0;
-    let n = 0;
-    for (let ts = hour; ts < hour + HOUR; ts += step) {
-      const value = samples.get(ts);
-      if (value == null) break;
-      sum += value;
-      n++;
-    }
-    if (n === HOUR / step) out.push({ hour, mw: sum / n });
-  }
-  return out;
+  return completeQuarterHours(toSeries(body.unix_seconds, t.data, name), before);
 }
 
 const RTE_API = 'https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/eco2mix-national-tr/records';

@@ -6,6 +6,7 @@ import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
 import { snapshotAvailability } from './js/snapshot-availability.js';
+import { worldCountryAge } from './js/world-country-age.js';
 import { signalHistory, historyTimeline, historySources, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
 import { sharedEvidenceCount } from './js/evidence-paths.js';
@@ -408,7 +409,7 @@ function renderKopf() {
   const marke = document.querySelector('#zl-jetzt span');
   if (marke && !zustand.zm) marke.textContent = standMarke();
   aktualisiereEinordnung();
-  if (zustand.welt) refreshWorld();
+  if (zustand.welt) { refreshWorld(); refreshWorldCountryAge(); }
   $('herkunft').innerHTML = herkunftHtml();
   $('herkunft').hidden = false;
   const hinweis = [ersatzkopie === 'browser' ? L.browserKopie : ersatzkopie === 'bundle' ? L.ersatz : '', veraltet ? L.veraltet(Math.floor(alterH)) : verspaetet ? L.abrufVerspaetet : ''].filter(Boolean).join(' ');
@@ -1931,16 +1932,25 @@ function worldAggregate(id) {
   zeigeKarte(null);
   return true;
 }
+function refreshWorldCountryAge() {
+  const node = $('world-country-age');
+  if (!node || !$('karte')?.open) return;
+  const text = worldCountryAge({mode:node.dataset.mode,generatedAt:node.dataset.at},L.locale,Date.now(),node.dataset.fallback === 'true');
+  if (node.textContent !== text) node.textContent = text;
+  node.hidden = !text;
+}
 function worldCountry(cc) {
   const p = worldRegionCountries(zustand.snap, zustand.region).find(c => c.code === cc);
   const rows = worldCountryReadings(zustand.snap, cc);
   if (!p || !rows.length) return;
   const W = worldWords[sprache];
   const old = !snapshotStatus(zustand.snap).live;
+  const ageText = worldCountryAge(zustand.snap,L.locale,Date.now(),Boolean(ersatzkopie));
   const suggestOriginal = cc === 'DE' && old;
   const suggestFrance = cc === 'FR' && old;
   const scope = cc === 'US' ? (en() ? 'Lower 48 states only' : '48 zusammenhängende Bundesstaaten') : '';
   $('karte-inhalt').innerHTML = `<h2 id="karte-titel">${esc(p[sprache])}</h2><p class="klein">${esc(scope ? W.spot+' · '+scope : W.spot)}</p>
+    <p id="world-country-age" class="klein karte-alt" role="status" data-mode="${esc(zustand.snap.mode)}" data-at="${esc(zustand.snap.generatedAt)}" data-fallback="${Boolean(ersatzkopie)}" ${ageText ? '' : 'hidden'}>${esc(ageText)}</p>
     <ul class="world-country-values">${rows.map(s => {
       const source = !lizenzOffen(s) && worldReadingSource(s, sprache);
       const t = Date.parse(s.ts);

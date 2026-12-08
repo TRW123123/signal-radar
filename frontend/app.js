@@ -1835,11 +1835,11 @@ const regionCopy = {
   de: {choose:'Region wählen', eu:'Europäische Union', us:'USA', none:'Keine Strommessung für diese Ansicht verfügbar.',
     euCoverage:n=>'Stromdaten aus '+n+' von 27 EU-Ländern. Keine EU-weite Aussage.',
     usCoverage:'Stromlast in den 48 zusammenhängenden Bundesstaaten.',
-    limited:'Ausgewählte Messwerte, keine regionale Lagebewertung.', legend:'Farben stehen für Themen, nicht für Alarmstufen.', noneScope:'Keine Messwerte für diese Ansicht verfügbar.', aggregate:'Weitere Messwerte', transport:'Verkehr und Handel', coverageGap:'Für diese beiden Themen hat das Radar noch keinen laufenden Datenfeed.', topics:'Themen vertiefen', archive:'Was ist belegt?', historical:'Fall aus dem Archiv', iberia:'Stromausfall in Spanien und Portugal', brazil:'Stromausfall in Brasilien', archiveNote:'Ein auffälliger Messwert ist noch kein Beweis.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
+    limited:'Ausgewählte Messwerte, keine regionale Lagebewertung.', legend:'Farben stehen für Themen, nicht für Alarmstufen.', noneScope:'Keine Messwerte für diese Ansicht verfügbar.', aggregate:'Weitere Messwerte', transport:'Verkehr und Handel', coverageGap:'Hormus: noch kein laufender Datenfeed. Flugverkehr: Monatsstatistik nur für die EU.', topics:'Themen vertiefen', archive:'Was ist belegt?', historical:'Fall aus dem Archiv', iberia:'Stromausfall in Spanien und Portugal', brazil:'Stromausfall in Brasilien', archiveNote:'Ein auffälliger Messwert ist noch kein Beweis.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
   en: {choose:'Choose region', eu:'European Union', us:'United States', none:'No electricity readings available for this view.',
     euCoverage:n=>'Electricity readings from '+n+' of 27 EU countries. Not an EU-wide assessment.',
     usCoverage:'Electricity demand in the Lower 48 states.',
-    limited:'Selected readings, not a regional assessment.', legend:'Colours identify topics, not alert levels.', noneScope:'No readings available for this view.', aggregate:'Other readings', transport:'Transport and trade', coverageGap:'The radar does not yet have a running data feed for these two topics.', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
+    limited:'Selected readings, not a regional assessment.', legend:'Colours identify topics, not alert levels.', noneScope:'No readings available for this view.', aggregate:'Other readings', transport:'Transport and trade', coverageGap:'Hormuz: no running data feed. Aviation: monthly figures for the EU only.', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
 };
 function updateWorldRegion(recenter = false) {
   const group = $('world-regions');
@@ -1989,7 +1989,7 @@ async function renderWelt() {
       <details class="radar-extra world-transport"><summary>${esc(C.transport)}</summary>
         <p>${esc(C.coverageGap)}</p>
         <p>${extern('https://www.eia.gov/todayinenergy/detail.php?id=68485',en()?'Hormuz · EIA trade statistics':'Hormus · EIA-Handelsstatistik')} ·
-           ${extern('https://ec.europa.eu/eurostat/databrowser/view/avia_tf_cm/default/table',en()?'Commercial flights · Eurostat':'Kommerzielle Flüge · Eurostat')}</p>
+           <a href="/originale/fluege-eu/?lang=${sprache}">${en()?'EU commercial flights by month':'Kommerzielle Flüge in der EU'}</a></p>
       </details>
     </section>
     <section class="world-actions world-evidence" aria-labelledby="world-evidence-title">

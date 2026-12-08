@@ -1988,7 +1988,9 @@ async function renderWelt() {
       <p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p>
       <details class="radar-extra world-transport"><summary>${esc(C.transport)}</summary>
         <p>${esc(C.coverageGap)}</p>
-        <p>${extern('https://www.eia.gov/todayinenergy/detail.php?id=68485',en()?'Hormuz · EIA trade statistics':'Hormus · EIA-Handelsstatistik')} ·
+        <p><strong>${en()?'Strait of Hormuz: 9.1 million barrels of oil per day':'Straße von Hormus: 9,1 Mio. Barrel Öl pro Tag'}</strong></p>
+        <p>${en()?'July–September 2026 average, about 57% below the same quarter a year earlier (21.4 million). EIA estimate includes crude oil, condensate and petroleum products; excludes LNG. Historical figures, not a live status.':'Durchschnitt Juli bis September 2026, rund 57 % weniger als im Vorjahresquartal (21,4 Mio.). EIA-Schätzung für Rohöl, Kondensat und Ölprodukte; ohne Flüssigerdgas. Rückblick, kein aktueller Lagebericht.'}</p>
+        <p>${extern('https://www.eia.gov/outlooks/steo/report/energysecurity/article.php',en()?'EIA · November 2026, table 4':'EIA · November 2026, Tabelle 4')} ·
            <a href="/originale/fluege-eu/?lang=${sprache}">${en()?'EU commercial flights by month':'Kommerzielle Flüge in der EU'}</a></p>
       </details>
     </section>

@@ -1,5 +1,6 @@
 // Signal Radar – Globus-Fassung. Statisch, kein Build, keine Anfragen an fremde Hosts außer dem Snapshot-Abruf.
 // Datenvertrag: Snapshot aus src/core/types.ts. Oberflächen-Texte: js/texte.js. Englische Daten-Texte: data/i18n-en.json.
+import { linkedReplay, replayLink, caseStartFrame } from './js/replay-link.js';
 import { T, ORTE_EN, QUELLEN_EN } from './js/texte.js';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
@@ -562,7 +563,8 @@ window.addEventListener('load', () => setTimeout(zeigeAktivenReiter, 600));
 function waehle(id, nutzer) {
   if (!zustand.snap.scenarios.some((s) => s.id === id) || id === zustand.id) return;
   zustand.id = id;
-  history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`);
+  const query = ohneFall();
+  history.replaceState(null, '', `${location.pathname}${query}#${encodeURIComponent(id)}`);
   for (const t of document.querySelectorAll('.linse')) {
     const an = t.dataset.id === id;
     t.setAttribute('aria-selected', String(an));
@@ -1126,14 +1128,14 @@ function vergleichKnopf(sc) {
 }
 
 /** Rückblick auf der Hauptbühne starten; `vergleich`: schneller Zeitraffer bis zum Höhepunkt mit Vergleichssatz */
-async function rueckblick(id, { vergleich = false } = {}) {
+async function rueckblick(id, { vergleich = false, direkt = false } = {}) {
   const startLinse = aktuell();
   const R = L.rb, Z = L.zeitmaschine;
   const r = zustand.replays.find((x) => x.id === id);
   const steuer = $('zl-steuer');
   if (!r || !steuer) return;
   zmStopp();
-  const z = { timer: 0, i: 0, id, r, frames: [], daten: null };
+  const z = { timer: 0, i: 0, id, r, frames: [], daten: null, direkt };
   zustand.zm = z;
   document.querySelectorAll('.zl-marke').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rb === id)));
   steuer.hidden = false;
@@ -1159,6 +1161,7 @@ async function rueckblick(id, { vergleich = false } = {}) {
   steuer.innerHTML = `<div class="zl-knoepfe">
         <button type="button" class="knopf zl-spiel" id="zm-spiel"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span>${esc(Z.abspielen)}</span></button>
         <p id="zm-datum" class="zl-datum" aria-live="off"></p>
+        ${replayLink(location.href, id, sprache) ? `<button type="button" class="knopf" id="zm-falllink">${esc(Z.fallLink)}</button>` : ''}
       </div>
       <div class="zl-bahn">
         <svg class="zm-streifen" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">${streifen}${ev != null ? `<line class="zm-ereignis" x1="${ev.toFixed(1)}" x2="${ev.toFixed(1)}" y1="0" y2="44"/>` : ''}<line id="zm-marke" class="zm-marke" x1="0" x2="0" y1="0" y2="44"/></svg>
@@ -1191,6 +1194,8 @@ async function rueckblick(id, { vergleich = false } = {}) {
     return `<div class="rb-fazit" id="rb-fazit">${vs}<p>${esc(R.fazit)} ${esc(rbErgebnis(daten, frames))}</p>
       <button type="button" class="knopf rb-zurueck" id="rb-zurueck">${esc(R.zurueck)}</button></div>`;
   }
+  const direktZeit = direkt ? new Intl.DateTimeFormat(L.locale, {timeZone:'UTC',
+    year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', timeZoneName:'short'}) : null;
   function zeige(i) {
     z.i = i;
     const f = frames[i];
@@ -1198,7 +1203,8 @@ async function rueckblick(id, { vergleich = false } = {}) {
     $('zm-regler').value = String(i);
     const mx = x(Date.parse(f.t));
     $('zm-marke').setAttribute('x1', mx.toFixed(1)); $('zm-marke').setAttribute('x2', mx.toFixed(1));
-    $('zm-datum').textContent = tagLang(f.t);
+    const messdatum = direktZeit?.format(Date.parse(f.t)) ?? tagLang(f.t);
+    $('zm-datum').textContent = messdatum;
     const aktiv = Array.isArray(f.activeDomains) ? f.activeDomains : [];
     const satz = rbSatz(daten, f);
     if (kopf && rbText) {
@@ -1215,7 +1221,7 @@ async function rueckblick(id, { vergleich = false } = {}) {
       }
     }
     zustand.kopfStandHtml = null; // Zurück zur aktuellen Linse: Kopf wieder zeichnen.
-    $('stand').innerHTML = `<span class="rb-stand">${esc(R.stand(tagLang(f.t)))}</span>`;
+    $('stand').innerHTML = `<span class="rb-stand">${esc(R.stand(messdatum))}</span>`;
     const g = zustand.globus;
     if (!g) return;
     const farbe = farbeVon(lv);
@@ -1263,6 +1269,24 @@ async function rueckblick(id, { vergleich = false } = {}) {
     startI = Math.max(0, Math.min(a - 2, endI - 8));
   }
   if (vergleich) takt = Math.max(120, Math.min(1500, 12000 / Math.max(1, endI - startI)));
+  $('zm-falllink')?.addEventListener('click', async () => {
+    const url = replayLink(location.href, id, sprache);
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      $('ansage').textContent = Z.fallLinkKopiert;
+      const button = $('zm-falllink');
+      if (button) button.textContent = Z.fallLinkKopiert;
+    } catch {
+      const field = document.createElement('input');
+      field.type = 'url';
+      field.readOnly = true;
+      field.setAttribute('aria-label', Z.fallLink);
+      field.value = url;
+      $('zm-falllink')?.replaceWith(field);
+      field.select();
+    }
+  });
   spiel.addEventListener('click', () => {
     if (z.timer) return halt();
     if (z.i >= endI) zeige(startI);
@@ -1271,8 +1295,9 @@ async function rueckblick(id, { vergleich = false } = {}) {
   $('zm-regler').addEventListener('input', (e) => { halt(); z.gespielt = false; zeige(Number(e.target.value)); });
   const g = zustand.globus;
   if (g) { g.drehen(false); const [lon, lat] = rbOrt(daten, frames); g.zuOrt(lon, lat); }
-  zeige(startI);
-  los();
+  zeige(direkt ? caseStartFrame(frames, evT, startI) : startI);
+  if (!direkt) los();
+  else document.title = L.kopf.titel(`${R.marke}: ${rbTitel(r)}`);
   $('ansage').textContent = R.ansage(rbTitel(r));
 }
 
@@ -1283,10 +1308,20 @@ function zmStopp() {
   zustand.zm = null;
 }
 
+function ohneFall() {
+  const such = new URLSearchParams(location.search);
+  such.delete('fall');
+  params.delete('fall');
+  return such.size ? `?${such}` : '';
+}
+
 /** Rückblick beenden: Bühne zeigt wieder die Gegenwart */
 function zurueckZuJetzt() {
   if (!zustand.zm && !document.body.classList.contains('im-rueckblick')) return;
   const y = scrollY;
+  if (new URLSearchParams(location.search).has('fall')) {
+    history.replaceState(null, '', `${location.pathname}${ohneFall()}${location.hash}`);
+  }
   renderLinse().then(() => { scrollTo({ top: y }); $('zl-jetzt')?.focus({ preventScroll: true }); });
 }
 
@@ -1771,8 +1806,12 @@ async function setzeSprache(neu) {
   await ladeEn();
   renderKopf();
   if (!zustand.snap) return;
+  const fall = zustand.zm?.direkt ? zustand.zm.id : null;
   renderLinsen();
-  renderLinse();
+  await renderLinse();
+  if (fall && sprache === neu && aktuell().id === 'blackout' && new URLSearchParams(location.search).get('fall') === fall) {
+    await rueckblick(fall, { direkt: true });
+  }
 }
 
 // ---------- Start ----------
@@ -1801,7 +1840,8 @@ async function start() {
     zustand.geruechte = Array.isArray(ger) ? ger.filter((x) => x && x.id && x.title) : [];
     zustand.erklaerung = erkl && typeof erkl === 'object' ? erkl : null;
     zustand.replays = Array.isArray(rep) ? rep : [];
-    const wunsch = decodeURIComponent(location.hash.slice(1));
+    const fall = linkedReplay(params, zustand.replays, snap.scenarios, istDemo());
+    const wunsch = fall?.scenario ?? decodeURIComponent(location.hash.slice(1));
     zustand.id = snap.scenarios.some((s) => s.id === wunsch) ? wunsch : snap.scenarios[0].id;
     renderKopf();
     renderLinsen();
@@ -1810,6 +1850,11 @@ async function start() {
     if (demo == null && snap.mode !== 'demo') starteSnapshotRefresh();
     window.addEventListener('hashchange', () => waehle(decodeURIComponent(location.hash.slice(1)), false));
     await ersteLinse;
+    if (fall && zustand.id === fall.scenario && new URLSearchParams(location.search).get('fall') === fall.id) {
+      await rueckblick(fall.id, { direkt: true });
+      // If the historical file failed, leave a normal radar view instead of a half-open case.
+      if (zustand.zm?.direkt && !zustand.zm.frames.length) zurueckZuJetzt();
+    }
   } catch (e) {
     renderFehler(e);
   }

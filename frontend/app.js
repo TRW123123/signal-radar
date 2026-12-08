@@ -10,6 +10,7 @@ import { sharedEvidenceCount } from './js/evidence-paths.js';
 import { frequencyWindowText } from './js/measurement-window.js';
 import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
+import { electricityOutageEvidence } from './js/outage-evidence.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -206,7 +207,8 @@ const lizenzOffen = (s) => /unklar|klären|inoffiziell/i.test(`${s.license ?? ''
 const quellName = (s) => String(s.sourceName || s.sourceUrl || '').replace(/\s*\([^)]*\)/g, '').trim();
 /** Bereichsnamen aufzählen; enthält ein Name selbst Kommas ("Strom, Verkehr, Funk"), mit "; " trennen, damit die Zahl der Namen zur Zählung passt */
 const namenListe = (a) => a.join(a.some((n) => String(n).includes(',')) ? '; ' : ', ');
-const dTitel = (sc, d) => klarEn(en() && EN.scenarios?.[sc.id]?.domains?.[d.id]?.title) || klar(d.title);
+const dTitel = (sc, d) => sc.id === 'blackout' && d.id === 'outages'
+  ? L.kopf.stromausfallBereich : klarEn(en() && EN.scenarios?.[sc.id]?.domains?.[d.id]?.title) || klar(d.title);
 const scFrage = (sc) => (en() && EN.scenarios?.[sc.id]?.question) || sc.question;
 
 // ---------- Ableitungen ----------
@@ -603,6 +605,12 @@ function quellenAbhaengigkeit(sc, a) {
   return count == null ? '' : L.kopf.gemeinsameQuellen(a.k, count);
 }
 
+function stromausfallHinweis(sc) {
+  if (istDemo()) return '';
+  const evidence = electricityOutageEvidence(sc);
+  return evidence ? L.kopf.stromausfallIndiz(evidence.measurements) : '';
+}
+
 function antwort(sc, derzeit = aktuelleAussage()) {
   const a = antwortTexte(sc, derzeit);
   zustand.kurz = `${a.wort} ${a.satz}`;
@@ -619,6 +627,7 @@ function antwort(sc, derzeit = aktuelleAussage()) {
       <h1 class="antwort-kopf"><span class="antwort-wort">${esc(a.wort)}</span> ${esc(a.satz)}</h1>
       ${a.zusatz ? `<p class="antwort-satz">${esc(a.zusatz)}</p>` : ''}
       ${derzeit && quellenAbhaengigkeit(sc, a) ? `<p class="antwort-satz" id="quellen-abhaengigkeit">${esc(quellenAbhaengigkeit(sc, a))}</p>` : ''}
+      ${derzeit && stromausfallHinweis(sc) ? `<p class="antwort-satz" id="stromausfall-indiz">${esc(stromausfallHinweis(sc))}</p>` : ''}
       ${derzeit ? abdeckungZeile(sc) + warumZeile(sc, a) : ''}
       <p class="antwort-stufe"><i class="lampe-klein" aria-hidden="true"></i>${esc(!derzeit ? L.kopf.ohneAktuellenStand : zuWenig(sc) ? L.zuWenig : L.kopf.stufe(stufenName(sc), a.k, a.mit))}
         <button type="button" class="teilen" id="teilen"${istDemo() ? ` disabled title="${esc(L.kopf.demoGesperrt)}"` : ''}><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v10M6 7l4-4 4 4M4 12v4h12v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(L.kopf.teilen)}</button></p>
@@ -664,7 +673,7 @@ function teilInhalt() {
       (vorlaeufig.length ? ' · ' + K.abdeckungVorlaeufig(vorlaeufig.length) : '') + '.' : '';
   const stand = new Intl.DateTimeFormat(L.locale, { year: 'numeric', month: 'short',
     day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' }).format(new Date(snap.generatedAt));
-  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, stand), aktuelleAussage() ? quellenAbhaengigkeit(sc, a) : '', veraltet ? L.veraltet(Math.floor(alterH)) : '', abdeckung].filter(Boolean).join(' ');
+  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, stand), aktuelleAussage() ? quellenAbhaengigkeit(sc, a) : '', aktuelleAussage() ? stromausfallHinweis(sc) : '', veraltet ? L.veraltet(Math.floor(alterH)) : '', abdeckung].filter(Boolean).join(' ');
   const url = `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
   return { title: K.titel(frage), text, url };
 }

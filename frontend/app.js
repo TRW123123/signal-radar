@@ -1998,6 +1998,7 @@ async function renderWelt() {
       }).join('')}</ul>
       <p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p>
       <p class="klein"><a href="/originale/fluege-eu/?lang=${sprache}">${esc(C.flights)}</a> · ${esc(C.flightSource)}</p>
+      <p class="klein"><a href="/originale/arbeitsmarkt-eu/${sprache === 'en' ? 'en/' : ''}">${sprache === 'en' ? 'Unemployment in the EU and euro area' : 'Arbeitslosenquote in EU und Euroraum'}</a> · ${sprache === 'en' ? 'Eurostat · October 2026' : 'Eurostat · Oktober 2026'}</p>
       <details class="radar-extra world-transport"><summary>${esc(C.transport)}</summary>
         <p>${esc(C.coverageGap)}</p>
         <p><strong>${sprache==='en'?'Strait of Hormuz: 9.1 million barrels of oil per day':'Straße von Hormus: 9,1 Mio. Barrel Öl pro Tag'}</strong></p>

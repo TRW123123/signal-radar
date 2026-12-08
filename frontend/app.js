@@ -1898,7 +1898,7 @@ async function renderWelt() {
         const sc = zustand.snap.scenarios.find(x => x.id === id);
         return sc ? [`<li><a href="#${id}">${esc(linsenName(sc))}</a><span data-world-badge="${id}"></span></li>`] : [];
       }).join('')}</ul><p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p></details>
-      <p><a href="/faelle/iberien-2025/${sprache === 'en' ? 'en/' : ''}">${esc(W.link)}</a></p>
+      <p><a href="/faelle/iberien-2025/${sprache === 'en' ? 'en/' : ''}">${esc(W.link)}</a> · <a href="/faelle/brasilien-2023/${sprache === 'en' ? 'en/' : ''}">${en() ? 'Brazil 2023' : 'Brasilien 2023'}</a></p>
     </div>
   </section>`;
   refreshWorld();

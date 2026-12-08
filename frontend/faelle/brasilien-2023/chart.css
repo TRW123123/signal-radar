@@ -1,0 +1,15 @@
+figure { margin: .55rem 0 .75rem; }
+figure svg { display: block; width: 100%; max-height: 20rem; overflow: visible; }
+.raster path { stroke: var(--linie); }
+.raster text { fill: var(--grau); font: 13px var(--sans); }
+.legende { display: flex; gap: .9rem; flex-wrap: wrap; font-size: .88rem; }
+.legende span::before { content: ''; display: inline-block; vertical-align: middle; width: 1.4rem; margin-right: .4rem; border-top: 3px solid var(--l3); }
+.legende .vor::before { border-color: var(--l1); border-top-style: dashed; }
+polyline { fill: none; stroke-width: 2.8; stroke-linejoin: round; }
+polyline.vor { stroke: var(--l1); stroke-dasharray: 6 4; }
+polyline.tag { stroke: var(--l3); }
+figcaption { font-size: .88rem; color: var(--grau); }
+summary { cursor: pointer; color: var(--l1); min-height: 2.75rem; padding: .5rem 0; }
+summary:focus-visible { outline: 3px solid var(--l1); }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .35rem; border-bottom: 1px solid var(--linie); text-align: left; }

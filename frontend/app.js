@@ -33,6 +33,7 @@ const DEMOS = ['calm', 'rumor', 'single', 'elevated', 'acute', 'multi', 'sparse'
 const STALE_H = SNAPSHOT_STALE_MS / 3600_000;
 const SNAPSHOT_REMOTE = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const SNAPSHOT_LOCAL = 'data/snapshot.json';
+const SNAPSHOT_FRESHNESS_LOCAL = 'data/snapshot-freshness.json';
 const LOKAL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
 const SNAPSHOT_PRIMARY = LOKAL ? SNAPSHOT_LOCAL : SNAPSHOT_REMOTE;
 
@@ -394,12 +395,14 @@ function renderSnapshotUpdate() {
   const button = $('snapshot-apply');
   if (button.textContent !== L.aktualisierung.anzeigen) button.textContent = L.aktualisierung.anzeigen;
   const status = $('snapshot-update-status');
-  if (pending && status.textContent !== L.aktualisierung.verfuegbar) status.textContent = L.aktualisierung.verfuegbar;
+  const hint = snapshotRefresh?.pendingFallback() ? L.aktualisierung.ersatzVerfuegbar : L.aktualisierung.verfuegbar;
+  if (pending && status.textContent !== hint) status.textContent = hint;
 }
 
 function applySnapshotUpdate() {
-  const snap = snapshotRefresh?.take();
-  if (!snap) return;
+  const offer = snapshotRefresh?.take();
+  if (!offer) return;
+  const { snap, fallback } = offer;
   const fokus = document.activeElement === $('snapshot-apply');
   const vorher = zustand.id;
   zustand.snap = snap;
@@ -407,13 +410,13 @@ function applySnapshotUpdate() {
   if (vorher !== zustand.id && location.hash) {
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(zustand.id)}`);
   }
-  ersatzkopie = '';
+  ersatzkopie = fallback;
   signalAlle = null;
   renderLinsen();
   void renderLinse();
   zeigeAktivenReiter();
   if (fokus) $(`tab-${zustand.id}`)?.focus({ preventScroll: true });
-  $('snapshot-update-status').textContent = L.aktualisierung.angewendet;
+  $('snapshot-update-status').textContent = fallback ? L.aktualisierung.ersatzAngewendet : L.aktualisierung.angewendet;
 }
 
 function starteSnapshotRefresh() {
@@ -423,6 +426,15 @@ function starteSnapshotRefresh() {
       if (!LOKAL) snapshotCache.save(snap);
       return snap;
     },
+    // A small same-origin marker avoids repeatedly downloading a full reserve during an outage.
+    readBundle: LOKAL ? undefined : async (minimum) => {
+      const marker = await holeJson(SNAPSHOT_FRESHNESS_LOCAL, { timeoutMs: 4000 });
+      const stamp = Date.parse(marker?.generatedAt);
+      if (marker?.schema !== 1 || marker.mode !== 'live' || !Number.isFinite(stamp) || stamp <= minimum) return null;
+      const backup = await holeJson(SNAPSHOT_LOCAL);
+      return backup?.generatedAt === marker.generatedAt ? backup : null;
+    },
+    maxAgeMs: SNAPSHOT_STALE_MS,
     displayed: () => ({ snap: zustand.snap, fallback: ersatzkopie }),
     visible: () => document.visibilityState === 'visible',
     onChange: (event) => {

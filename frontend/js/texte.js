@@ -33,6 +33,8 @@ export const T = {
       verfuegbar: 'Neuere Messdaten sind verfügbar.',
       anzeigen: 'Neuere Messdaten anzeigen',
       angewendet: 'Neuere Messdaten werden angezeigt.',
+      ersatzVerfuegbar: 'Eine neuere Ersatzkopie ist verfügbar. Sie zeigt keine Live-Lage.',
+      ersatzAngewendet: 'Die neuere Ersatzkopie wird angezeigt, keine Live-Lage.',
     },
     nurDeutsch: 'Hinweis: Namen und Beschreibungen der Messungen gibt es vorerst nur auf Deutsch.',
     fehler: {
@@ -409,6 +411,8 @@ export const T = {
       verfuegbar: 'Newer measurements are available.',
       anzeigen: 'Show newer measurements',
       angewendet: 'Now showing newer measurements.',
+      ersatzVerfuegbar: 'A newer fallback copy is available. It is not live.',
+      ersatzAngewendet: 'Now showing the newer fallback copy, not live data.',
     },
     nurDeutsch: 'Note: some names and descriptions of measurements are only available in German for now.',
     fehler: {

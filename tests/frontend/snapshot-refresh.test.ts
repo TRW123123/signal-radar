@@ -10,7 +10,7 @@ const snap = (offset = 0, mode = 'live') => ({
   scenarios: [{ id: 'ai', domains: [{ id: 'updates', signals: [{ id: 'sample' }] }] }],
 });
 
-function harness({ fallback = false, initial = snap() } = {}) {
+function harness({ fallback = false, initial = snap(), readBundle, maxAgeMs } = {}) {
   let clock = START, foreground = true, readCount = 0, next = async () => initial;
   const events = [];
   const refresh = createSnapshotRefresh({
@@ -18,6 +18,7 @@ function harness({ fallback = false, initial = snap() } = {}) {
     visible: () => foreground,
     displayed: () => ({ snap: initial, fallback }),
     read: () => { readCount++; return next(); },
+    readBundle, maxAgeMs,
     onChange: (event) => {
       events.push(event);
       if (event === 'recovered') fallback = false;
@@ -31,10 +32,11 @@ function harness({ fallback = false, initial = snap() } = {}) {
     reads: () => readCount,
     apply: () => {
       const newer = refresh.take();
-      if (newer) { initial = newer; fallback = false; }
-      return newer;
+      if (newer) { initial = newer.snap; fallback = newer.fallback; }
+      return newer?.snap ?? null;
     },
     displayed: () => initial,
+    fallback: () => fallback,
   };
 }
 
@@ -136,4 +138,57 @@ test('non-live stored snapshot can upgrade only on a strictly newer live respons
   x.advance();
   await x.refresh.check();
   assert.equal(x.apply()?.mode, 'live');
+});
+
+test('open tab offers a newer reserve during primary outage without marking it as live', async () => {
+  const reserve = snap(1000);
+  const seen: number[] = [];
+  const x = harness({readBundle: async (after: number) => { seen.push(after); return reserve; }});
+  x.next(async () => { throw Error('offline'); });
+  x.advance();
+  await x.refresh.check();
+  assert.equal(x.displayed().generatedAt, snap().generatedAt);
+  assert.equal(x.refresh.pendingFallback(), 'bundle');
+  x.advance();
+  await x.refresh.check();
+  assert.deepEqual(seen, [START, START+1000]);
+  assert.deepEqual(x.events, ['available']);
+  assert.equal(x.apply(), reserve);
+  assert.equal(x.fallback(), 'bundle');
+  x.next(async () => reserve);
+  x.advance();
+  await x.refresh.check();
+  assert.equal(x.fallback(), false);
+  assert.deepEqual(x.events, ['available','recovered']);
+  assert.equal(seen.length, 2);
+});
+
+test('older primary and conflicting fallback never replace a newer valid offer; primary wins matching pending', async () => {
+  let reserve = snap(2000);
+  const x = harness({readBundle: async () => reserve, maxAgeMs: 10*60_000});
+  x.next(async () => snap());
+  x.advance(20*60_000);
+  await x.refresh.check();
+  assert.equal(x.refresh.pendingFallback(), 'bundle');
+  reserve = snap(1900);
+  x.advance();
+  await x.refresh.check();
+  assert.equal(x.refresh.pendingFallback(), 'bundle');
+  x.next(async () => snap(2000));
+  x.advance();
+  await x.refresh.check();
+  assert.equal(x.refresh.pendingFallback(), '');
+  assert.equal(x.apply()?.generatedAt, snap(2000).generatedAt);
+  assert.equal(x.fallback(), '');
+});
+
+test('background tabs and healthy primary never read the bundled marker', async () => {
+  let reads = 0;
+  const x = harness({readBundle: async () => { reads++; return snap(1); }});
+  x.foreground(false);
+  x.advance();
+  await x.refresh.check();
+  x.foreground(true);
+  await x.refresh.check();
+  assert.equal(reads, 0);
 });

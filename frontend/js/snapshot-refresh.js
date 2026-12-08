@@ -1,4 +1,4 @@
-// Poll only the primary aggregate snapshot. Never replace the displayed view automatically.
+// Poll the primary aggregate first. Never replace the displayed view automatically.
 export const SNAPSHOT_REFRESH_MS = 5 * 60_000;
 const ALLOWED_CLOCK_SKEW_MS = 5 * 60_000;
 
@@ -13,7 +13,8 @@ export function validSnapshot(snap, now = Date.now()) {
         && d.signals.every((s) => typeof s?.id === 'string')));
 }
 
-export function createSnapshotRefresh({ read, displayed, visible, onChange, now = Date.now, intervalMs = SNAPSHOT_REFRESH_MS }) {
+export function createSnapshotRefresh({ read, readBundle, displayed, visible, onChange,
+  now = Date.now, intervalMs = SNAPSHOT_REFRESH_MS, maxAgeMs = Infinity }) {
   let lastStarted = now();
   let active = false;
   let pending = null;
@@ -25,17 +26,29 @@ export function createSnapshotRefresh({ read, displayed, visible, onChange, now 
     active = true;
     lastStarted = started;
     try {
-      let candidate;
-      try { candidate = await read(); } catch { return; } // Keep the last known data on a failed check.
-      if (!validSnapshot(candidate, now()) || candidate.mode !== 'live') return;
-      const stamp = Date.parse(candidate.generatedAt);
-      const { snap, fallback } = displayed();
-      const shown = Date.parse(snap.generatedAt);
-      if (stamp === shown && fallback && snap.mode === 'live') onChange('recovered');
-      if (stamp > shown && (!pending || stamp > Date.parse(pending.generatedAt))) {
-        pending = candidate;
-        onChange('available');
+      const validated = (candidate) => candidate?.mode === 'live' && validSnapshot(candidate, now());
+      const shown = () => Date.parse(displayed().snap.generatedAt);
+      const pendingStamp = () => pending ? Date.parse(pending.snap.generatedAt) : -Infinity;
+      const offer = (candidate, fallback) => {
+        const stamp = Date.parse(candidate.generatedAt);
+        if (stamp > shown() && (stamp > pendingStamp() || (stamp === pendingStamp() && pending.fallback && !fallback))) {
+          pending = { snap: candidate, fallback };
+          onChange('available');
+        }
+      };
+      let primary;
+      try { primary = await read(); } catch { /* The same-origin reserve may still be reachable. */ }
+      if (validated(primary)) {
+        const { snap, fallback } = displayed();
+        const stamp = Date.parse(primary.generatedAt);
+        if (stamp === shown() && fallback && snap.mode === 'live') onChange('recovered');
+        offer(primary, '');
+        if (now() - stamp < maxAgeMs) return;
       }
+      if (!readBundle) return;
+      let backup;
+      try { backup = await readBundle(Math.max(shown(), pendingStamp())); } catch { return; }
+      if (validated(backup)) offer(backup, 'bundle');
     } finally {
       active = false;
     }
@@ -44,6 +57,7 @@ export function createSnapshotRefresh({ read, displayed, visible, onChange, now 
   return {
     check,
     hasPending: () => pending !== null,
+    pendingFallback: () => pending?.fallback ?? '',
     take() {
       const candidate = pending;
       pending = null;

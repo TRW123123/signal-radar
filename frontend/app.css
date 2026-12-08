@@ -759,3 +759,7 @@ body:has(.radar-kompakt) .linsen { margin-bottom:.45rem; }
 @media (max-width:38rem) {
   .karte:has(.karte-kompakt) { position:fixed; inset:auto 0 0; width:100%; max-width:none; margin:0; border-radius:20px 20px 0 0; padding-bottom:max(1rem,env(safe-area-inset-bottom)); }
 }
+
+.karte-messart { display:block; font-weight:650; }
+.karte-quelle-direkt { margin:0; font-size:var(--t-14); overflow-wrap:anywhere; }
+.karte-quelle-direkt a { display:inline-flex; min-height:2.75rem; align-items:center; }

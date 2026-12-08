@@ -14,6 +14,7 @@ import { measurementFreshness } from './js/measurement-freshness.js';
 import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
+import { nationalGridCard } from './js/national-grid-cards.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -806,7 +807,8 @@ function globusBlock(sc, ms, schichten, alt) {
 
 function ortKnopf(sc, m, mitSelten) {
   const wert = wertText(m.s);
-  return `<button type="button" class="ort z-${m.zustand}" data-sig="${esc(m.s.id)}"><i aria-hidden="true"></i><span class="ort-mess">${m.s.geo ? `<span class="ort-name">${esc(ortName(m.s.geo))}</span> · ` : ''}${esc(alltag(m.s))}</span> <span class="ort-zustand">${esc(wert)} · ${esc(L.globus.zustand[m.zustand])}</span>${mitSelten && seltenheit(m.s) ? `<span class="ort-selten">${esc(seltenheit(m.s))}</span>` : ''}</button>`;
+  const kompakt = nationalGridCard(m.s, sprache);
+  return `<button type="button" class="ort z-${m.zustand}" data-sig="${esc(m.s.id)}"><i aria-hidden="true"></i><span class="ort-mess">${m.s.geo ? `<span class="ort-name">${esc(ortName(m.s.geo))}</span> · ` : ''}${esc(kompakt?.list ?? alltag(m.s))}</span> <span class="ort-zustand">${esc(wert)} · ${esc(L.globus.zustand[m.zustand])}</span>${mitSelten && seltenheit(m.s) ? `<span class="ort-selten">${esc(seltenheit(m.s))}</span>` : ''}</button>`;
 }
 
 function messfrischeText(ms) {
@@ -1702,17 +1704,21 @@ function oeffneKarte(id, gruppe) {
     ? K.zustandTief : K.zustand[z];
   const kurzWert = Number.isFinite(s.value) && (z !== 'leer' || alterWert);
   const kompaktZeit = Number.isFinite(tsMs) ? (messfenster || kopfZeit(s.ts)) : '';
+  const kompakt = nationalGridCard(s, sprache);
+  const primaer = !istDemo() && kurzWert && kompaktZeit && !lizenzOffen(s) ? kompakt?.source : null;
   $('karte-inhalt').innerHTML = `
     <div class="karte-kompakt">
-    <h2 id="karte-titel">${esc(sName(s) || alltag(s))}</h2>
+    <h2 id="karte-titel">${esc(kompakt?.label ?? (sName(s) || alltag(s)))}</h2>
     ${kurzWert ? `<dl class="karte-werte karte-hauptwert">
-      <div><dt><span data-zeitwort>${esc(C.letzter)}</span> <span class="karte-wann" data-kartenzeit>${esc(kompaktZeit)}</span></dt>
+      <div><dt>${kompakt?.dimension ? `<span class="karte-messart">${esc(kompakt.dimension)}</span> ` : ''}<span data-zeitwort>${esc(C.letzter)}</span> <span class="karte-wann" data-kartenzeit>${esc(kompaktZeit)}</span></dt>
         <dd>${esc(zahlText(s, s.value))}</dd></div></dl>` : `<p class="karte-keinwert">${esc(C.keinwert)}</p>`}
     <p class="karte-zustand z-${z} l-${Math.max(1, sc.level)}"><i aria-hidden="true"></i><span data-kartenlage>${esc(alterWert ? C.messungAlt : statusText)}</span></p>
     <div role="status" aria-atomic="true" data-kartenalter></div>
+    ${primaer ? `<p class="karte-roh karte-quelle-direkt">${extern(primaer.href, esc(primaer.label))}</p>` : ''}
     ${verlauf ? `<details class="radar-extra"><summary>${esc(C.verlauf)}</summary>${verlauf.html}</details>` : ''}
     <details class="radar-extra">
       <summary>${esc(C.methode)}</summary>
+      ${kompakt ? `<p class="karte-ort">${esc(sName(s))}</p>` : ''}
       <p class="karte-plain">${esc(alltag(s))}</p>
       <p class="karte-ort">${esc(s.geo ? ortName(s.geo) : L.globus.weltweit)} · ${esc(dTitel(sc, d))}</p>
       ${alterWert ? `<p class="karte-alt">${esc(K.alterWertGrenze)}</p>` : ''}
@@ -1721,7 +1727,7 @@ function oeffneKarte(id, gruppe) {
       ${selten ? `<p class="karte-selten">${esc(selten)}</p>` : ''}
       ${s.damp ? `<p class="karte-daempf">${esc(K.daempf(s.damp.reason))}</p>` : ''}
       <p class="karte-art"><span>${esc(K.art)}:</span> ${esc(K.klasse[s.evidenceClass] ?? s.evidenceClass)}</p>
-      ${s.sourceUrl && !lizenzOffen(s) ? `<p class="karte-roh">${extern(s.sourceUrl, `${esc(K.roh)}: ${esc(quellName(s))}`)}</p>` : ''}
+      ${!primaer && s.sourceUrl && !lizenzOffen(s) ? `<p class="karte-roh">${extern(s.sourceUrl, `${esc(K.roh)}: ${esc(quellName(s))}`)}</p>` : ''}
       ${a && s.ts ? `<p class="karte-pflicht">${esc(K.pflicht)} ${quellenLink(a)}</p>` : ''}
     </details></div>`;
   $('karte-zu').setAttribute('aria-label', K.schliessen);

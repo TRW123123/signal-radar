@@ -7,6 +7,7 @@ import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
 import { snapshotAvailability } from './js/snapshot-availability.js';
 import { worldCountryAge } from './js/world-country-age.js';
+import { errorOriginalSources } from './js/error-original-sources.js';
 import { signalHistory, historyTimeline, historySources, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
 import { sharedEvidenceCount } from './js/evidence-paths.js';
@@ -2136,16 +2137,21 @@ function renderFuss() {
 }
 
 // ---------- Fehler ----------
-function renderFehler(e) {
+let renderedLoadError;
+function renderFehler(e, log = true) {
+  renderedLoadError = { error:e };
   const F = L.fehler;
+  const sources = errorOriginalSources(sprache);
   const main = $('inhalt');
   main.setAttribute('aria-busy', 'false');
   $('linsen').hidden = true;
   const grund = e instanceof LadeFehler ? (e.art === 'http' ? F.http(e.status) : F[e.art] ?? F.format) : F.format;
   main.innerHTML = `<section class="fehler" role="alert"><h1>${esc(F.titel)}</h1><p>${esc(grund)} ${esc(F.text)}</p>
-    <p class="fehler-aktionen"><button type="button" id="erneut" class="knopf">${esc(F.erneut)}</button> <a href="?demo=calm">${esc(F.zurDemo)}</a></p></section>`;
+    <p class="fehler-aktionen"><button type="button" id="erneut" class="knopf">${esc(F.erneut)}</button> <a href="?demo=calm">${esc(F.zurDemo)}</a></p></section>
+    <section class="world-actions" aria-labelledby="outage-source-heading"><h2 id="outage-source-heading">${esc(sources.title)}</h2>
+      <p>${esc(sources.note)}</p><ul>${sources.links.map(link => `<li><a href="${esc(link.href)}">${esc(link.label)}</a></li>`).join('')}</ul></section>`;
   $('erneut').addEventListener('click', () => location.reload());
-  if (!(e instanceof LadeFehler)) console.warn(e);
+  if (log && !(e instanceof LadeFehler)) console.warn(e);
 }
 
 // ---------- Sprache umschalten ----------
@@ -2158,6 +2164,11 @@ async function setzeSprache(neu) {
   if (zustand.welt) {
     await renderWelt();
     if (themenBereit) void ladeEn();
+    return;
+  }
+  if (renderedLoadError) {
+    renderKopf();
+    renderFehler(renderedLoadError.error, false);
     return;
   }
   await ladeEn();

@@ -287,7 +287,9 @@ export const T = {
     neugierig: {
       titel: 'Für Neugierige',
       spuren: 'Verlauf je Bereich, letzte 14 Tage',
-      spurenErkl: 'Jede Zeile ein Bereich. Ausgefüllt heißt: in dieser Zeit ungewöhnlich. Rechts ist jetzt.',
+      spurenErkl: 'Jede Zeile ein Bereich. Farbe heißt ungewöhnlich. Eine Lücke bedeutet: kein belastbarer Vergleichswert, nicht Entwarnung. Rechts ist der letzte Abruf.',
+      spurenAlt: 'Der alte Datenstand unterscheidet im Verlauf noch nicht zwischen fehlenden Daten und ruhigen Werten.',
+      spurAbdeckung: (n, gesamt) => `Vergleichswerte an ${n} von ${gesamt} Zeitpunkten`,
       alle: 'Alle Messungen mit Rohdaten',
       rechnen: 'So rechnen wir',
       rechnenText: [
@@ -652,7 +654,9 @@ export const T = {
     neugierig: {
       titel: 'For the curious',
       spuren: 'History per area, last 14 days',
-      spurenErkl: 'One row per area. Filled means unusual at that time. Right is now.',
+      spurenErkl: 'One row per area. Color means unusual. A gap means there was no usable comparison, not that conditions were normal. The last update is on the right.',
+      spurenAlt: 'This older snapshot does not distinguish missing readings from quiet values in the history.',
+      spurAbdeckung: (n, total) => `Usable comparisons at ${n} of ${total} points`,
       alle: 'All measurements with raw data',
       rechnen: 'How we calculate',
       rechnenText: [

@@ -333,6 +333,8 @@ export interface HistoryPoint {
   activeDomains: number;
   /** domain score per domain id */
   d: Record<string, number>;
+  /** Domains with fresh measurements and a comparison baseline at this point. Older snapshots omit it. */
+  coveredDomains?: string[];
   /** sub-threshold unrest per domain id (display only) */
   u: Record<string, number>;
 }

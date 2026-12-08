@@ -9,6 +9,7 @@ import { coverageEvidence } from './js/coverage-evidence.js';
 import { sharedEvidenceCount } from './js/evidence-paths.js';
 import { frequencyWindowText } from './js/measurement-window.js';
 import { belowConfidenceFloor } from './js/evidence-floor.js';
+import { domainHistory } from './js/domain-history.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -1307,28 +1308,35 @@ function zeitmaschine(sc) {
 // ---------- Für Neugierige ----------
 const SW = 1000, SH = 40;
 function spurSvg(hist, id) {
-  const t = hist.map((h) => Date.parse(h.t));
-  const t0 = t[0], t1 = t[t.length - 1];
-  const x = (ms) => (t1 > t0 ? ((ms - t0) / (t1 - t0)) * SW : SW);
-  const y = (v) => SH - Math.min(Math.max(v, 0), 1) * (SH - 4);
-  let rects = '';
-  let line = `M0 ${SH}`;
-  for (let i = 1; i < hist.length; i++) {
-    const s = hist[i].d?.[id] ?? 0;
-    const v = Math.max(s, DOMAIN_ACTIVE * (hist[i].u?.[id] ?? 0));
-    const x0 = x(t[i - 1]), x1 = x(t[i]);
-    line += ` L${x0.toFixed(1)} ${y(v).toFixed(1)} L${x1.toFixed(1)} ${y(v).toFixed(1)}`;
-    if (s >= DOMAIN_ACTIVE) rects += `<rect class="sp-auf f-l${Math.max(1, hist[i].level ?? 1)}" x="${x0.toFixed(1)}" y="${y(s).toFixed(1)}" width="${(x1 - x0 + 0.5).toFixed(1)}" height="${(SH - y(s)).toFixed(1)}"/>`;
+  const view = domainHistory(hist, id, DOMAIN_ACTIVE);
+  const N = L.neugierig;
+  if (!view.count) return `<span class="spur-leer">${esc(N.ohneDaten)}</span>`;
+  const x = (p) => Math.min(Math.max(p.x, 0), 1) * SW;
+  const y = (v) => SH - 2 - Math.min(Math.max(v, 0), 1) * (SH - 6);
+  const fmt = (n) => n.toFixed(2);
+  const label = view.known ? N.spurAbdeckung(view.count, view.total) : N.spurenAlt;
+  const paths = [], colors = [];
+  for (const { from, to } of view.pieces) {
+    const x0 = x(from), x1 = x(to);
+    const y0 = y(from.v);
+    if (from.score >= DOMAIN_ACTIVE) colors.push(`<rect class="sp-auf f-l${from.level}" x="${fmt(x0)}" y="${fmt(y0)}" width="${fmt(x1 - x0)}" height="${fmt(SH-y0)}"/>`);
+    paths.push(`M${fmt(x0)} ${fmt(y0)} H${fmt(x1)} V${fmt(y(to.v))}`);
   }
-  return `<svg viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <line class="sp-grenze" x1="0" x2="${SW}" y1="${y(DOMAIN_ACTIVE).toFixed(1)}" y2="${y(DOMAIN_ACTIVE).toFixed(1)}"/>${rects}<path class="sp-linie" d="${line}"/></svg>`;
+  for (const m of view.islands) {
+    const x0 = Math.max(x(m)-2,0), x1 = Math.min(x(m)+2,SW), y0 = y(m.v);
+    if (m.score >= DOMAIN_ACTIVE) colors.push(`<rect class="sp-auf f-l${m.level}" x="${fmt(x0)}" y="${fmt(y0)}" width="${fmt(x1-x0)}" height="${fmt(SH-y0)}"/>`);
+    paths.push(`M${fmt(x0)} ${fmt(y0)} H${fmt(x1)}`);
+  }
+  return `<svg viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}" focusable="false">
+    <line class="sp-grenze" x1="0" x2="${SW}" y1="${fmt(y(DOMAIN_ACTIVE))}" y2="${fmt(y(DOMAIN_ACTIVE))}"/>${colors.join('')}<path class="sp-linie" d="${paths.join(' ')}"/></svg>`;
 }
 
 function neugierig(sc, ms) {
   const N = L.neugierig;
   const hist = (sc.history ?? []).filter((h) => Number.isFinite(Date.parse(h.t)));
-  const spuren = hist.length > 1 ? `<div class="spuren"><p class="klein">${esc(N.spurenErkl)}</p>
-      <ul>${sc.domains.map((d) => `<li class="spur${d.active ? ' aktiv' : ''}"><span class="spur-name">${esc(dTitel(sc, d))}</span>${hatDaten(d) ? spurSvg(hist, d.id) : `<span class="spur-leer">${esc(N.ohneDaten)}</span>`}</li>`).join('')}</ul>
+  const bekannteAbdeckung = hist.some((p) => Array.isArray(p.coveredDomains));
+  const spuren = hist.length > 1 ? `<div class="spuren"><p class="klein">${esc(bekannteAbdeckung ? N.spurenErkl : N.spurenAlt)}</p>
+      <ul>${sc.domains.map((d) => `<li class="spur${d.active ? ' aktiv' : ''}"><span class="spur-name">${esc(dTitel(sc, d))}</span>${bekannteAbdeckung || hatDaten(d) ? spurSvg(hist, d.id) : `<span class="spur-leer">${esc(N.ohneDaten)}</span>`}</li>`).join('')}</ul>
       <p class="spur-achse" aria-hidden="true"><span>${esc(tag(Date.parse(hist[0].t)))}</span><span>${esc(tag(Date.parse(hist[hist.length - 1].t)))}</span></p></div>`
     : `<p>${esc(N.keinVerlauf)}</p>`;
   const geplant = sc.domains.flatMap((d) => d.signals).filter((s) => s.status !== 'active' && s.status !== 'retired').length;

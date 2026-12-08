@@ -47,13 +47,15 @@ export async function buildSnapshot(catalog: Catalog, store: Store, opts: Snapsh
     const point = (t: number, h: Omit<ScenarioView, 'history'>) => ({
       t: new Date(t).toISOString(), score: h.score, level: h.level, attention: h.attention, activeDomains: h.activeDomains,
       d: Object.fromEntries(h.domains.map((x) => [x.id, x.score])),
+      coveredDomains: h.domains.filter((d) => d.signals.some((s) => s.fresh && s.baseline)).map((d) => d.id),
       u: Object.fromEntries(h.domains.map((x) => [x.id, x.unrest])),
     });
     const days = opts.historyDays ?? 14;
     const step = (opts.historyStepHours ?? 3) * 3600_000;
     for (let t = now - days * 86400_000; t < now; t += step) {
       const h = scoreScenario({ ...base, now: t });
-      if (h.coverage.fresh > 0) history.push(point(t, h));
+      // Keep the time slot even if coverage is zero: a hole is not a quiet result.
+      history.push(point(t, h));
     }
     history.push(point(now, view));
     scenarios.push({ ...view, history });

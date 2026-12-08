@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { netlifyZuCloudflare } from './netlify-regeln.mjs';
+import { SMARD_PREFIX } from '../frontend/js/smard-original.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HIER, '..');
@@ -29,7 +30,18 @@ const textHeader = fs.readdirSync(dist, { recursive: true })
   .map((f) => `/${f}\n  Content-Type: text/plain; charset=utf-8\n`).join('');
 const regeln = netlifyZuCloudflare(path.join(REPO, 'netlify.toml'), { extraHeaders: vorschauNoindex + textHeader });
 fs.writeFileSync(path.join(dist, '_redirects'), regeln.redirects);
-fs.writeFileSync(path.join(dist, '_headers'), regeln.headers);
+const basisCsp = regeln.headers.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
+if (!basisCsp?.includes("connect-src 'self' https://raw.githubusercontent.com;")) {
+  console.error('Keine erwartete CSP für die getrennte SMARD-Ansicht');
+  process.exit(1);
+}
+const smardCsp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  `connect-src 'self' ${SMARD_PREFIX};`);
+const smardHeaders = `/originale/strom/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${smardCsp}
+`;
+fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders);
 for (const w of regeln.warnungen) console.log('WARNUNG', w);
 const dateien = fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
 console.log(`${dateien} Dateien, ${regeln.anzahl} Weiterleitungen`);

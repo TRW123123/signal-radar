@@ -1,0 +1,18 @@
+@font-face {
+  font-family: 'Atkinson';
+  src: url('/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root { color-scheme: dark; --bg: #0a0e13; --panel: #151e28; --text: #ebe8e1; --focus: #8dd3f7; }
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: light; --bg: #f7f7f5; --panel: #e7eef4; --text: #172230; --focus: #234f73; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.55 'Atkinson', Arial, sans-serif; }
+a { color: inherit; text-underline-offset: .2em; }
+.smard-page { max-width: 39rem; margin-inline: auto; padding: 2rem 1.25rem 3rem; }
+.smard-page h1 { font-size: clamp(1.7rem, 5vw, 2.8rem); margin-block: 1.2rem .75rem; line-height: 1.13; }
+.smard-page button { font: inherit; font-weight: 650; color: inherit; background: var(--panel); padding: .5rem .85rem; border: 1px solid currentColor; border-radius: .45rem; cursor: pointer; }
+.smard-page :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.smard-reading { min-height: 2.5rem; font-weight: 650; }

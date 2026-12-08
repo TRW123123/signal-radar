@@ -1681,6 +1681,7 @@ async function renderLinse() {
   main.setAttribute('aria-busy', 'false');
   main.innerHTML = `<section class="buehne">
       ${antwort(sc)}
+      ${sc.id === 'blackout' && !istDemo() ? `<p class="messfrische"><a href="/originale/strom/?lang=${sprache}">${esc(L.smardOriginal)}</a></p>` : ''}
       ${globusBlock(sc, ms, schichten)}
       ${listeBlock(sc, ms)}
     </section>

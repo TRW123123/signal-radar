@@ -772,6 +772,7 @@ function globusBlock(sc, ms, schichten) {
           <summary>${esc(L.kompakt.rueckblicke)}</summary>
           ${vergleichKnopf(sc)}
           ${zeitleiste(sc)}
+          ${sc.id === 'blackout' && !istDemo() ? `<p><a href="/faelle/iberien-2025/${sprache === 'en' ? 'en/' : ''}">${sprache === 'en' ? 'Case study: Spain and Portugal 2025' : 'Fallstudie: Spanien und Portugal 2025'}</a></p>` : ''}
         </details>
       </figcaption>
     </figure>`;

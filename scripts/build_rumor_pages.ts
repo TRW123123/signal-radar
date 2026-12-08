@@ -200,6 +200,7 @@ export function baue(): { seiten: string[] } {
   schreibe(join(g, 'index.html'), liste(rumors, 'de'));
   schreibe(join(g, 'en', 'index.html'), liste(rumors, 'en'));
   urls.push(`${BASE}/g/en/`);
+  urls.push(`${BASE}/faelle/iberien-2025/`, `${BASE}/faelle/iberien-2025/en/`);
   const lastmod = rumors.map((r) => r.date).sort().pop();
   schreibe(join(FE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   const robots = join(FE, 'robots.txt');

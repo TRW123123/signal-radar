@@ -2,10 +2,8 @@
 # "site-signal-radar" (nur Dateien, workers.dev). Pull Requests werden nur vorbereitet (kein Deploy).
 # Kein Build-Schritt: frontend/ wird so ausgeliefert, wie es eingecheckt ist.
 #
-# Daten-Commits ("data: ...", alle 15 Minuten durch collect.yml) lösen KEINEN Lauf aus: die Seite lädt den
-# Snapshot zur Laufzeit von raw.githubusercontent.com (siehe docs/DEPLOY.md). Dafür sorgt der paths-Filter;
-# frontend/data/snapshot.json ist ausgenommen. Ein neuerer Push bricht einen laufenden, noch nicht fertigen
-# Lauf ab (concurrency).
+# Das Frontend liest GitHub Raw; nach erfolgreichen Sammelläufen darf eine deutlich
+# neuere, verifizierte Ersatzkopie auf demselben Worker gelegentlich mitveröffentlicht werden.
 name: Deploy Cloudflare
 
 on:
@@ -28,28 +26,61 @@ on:
       - 'cloudflare/**'
       - '.github/workflows/deploy-cloudflare.yml'
   workflow_dispatch:
-
-concurrency:
-  group: deploy-cloudflare-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_run:
+    workflows: ['collect']
+    branches: [master]
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
+  mirror-check:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      eligible: ${{ steps.check.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ersatzkopie mit öffentlicher Originaldatei vergleichen
+        id: check
+        run: node cloudflare/mirror-check.mjs
+
   deploy:
+    needs: mirror-check
+    if: always() && !cancelled() && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/master' && (github.event_name != 'workflow_run' || needs.mirror-check.outputs.eligible == 'true')))
+    # Serialize actual production deployments only; the secret-free comparison
+    # does not enter this queue. Never cancel an active upload or app release.
+    concurrency:
+      group: deploy-cloudflare-${{ github.ref }}
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'master' }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22  # wrangler 4 braucht Node 22
+      - name: Ersatzkopie nach Eintritt in die Deploy-Warteschlange erneut prüfen
+        id: mirror
+        if: github.event_name == 'workflow_run'
+        run: node cloudflare/mirror-check.mjs
       - name: Regeln übersetzen und Worker vorbereiten
         run: node cloudflare/baue-ci.mjs --nur-bauen
       - name: Zugang zu Cloudflare prüfen
         id: zugang
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || steps.mirror.outputs.eligible == 'true')
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_KONTO: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -69,3 +100,6 @@ jobs:
       - name: Gate (Stichprobe)
         if: steps.zugang.outputs.ok == 'true'
         run: node cloudflare/gate.mjs
+      - name: Genau dieses Snapshot-Paar öffentlich zurücklesen
+        if: steps.zugang.outputs.ok == 'true' && github.event_name == 'workflow_run'
+        run: node cloudflare/mirror-check.mjs --verify

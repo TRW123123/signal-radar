@@ -72,6 +72,8 @@ Netlify liefert den Ordner `frontend/` statisch aus. Es gibt keinen Build-Schrit
 
 Warum so: Der Bot committet alle 15 Minuten. Mit Git-Verbindung wäre jeder Commit ein Netlify-Deploy, bis zu 96 am Tag. Der Weg über `raw.githubusercontent.com` hält die Zahl der Deploys bei den echten Code-Änderungen, kostet kein Netlify-Kontingent, und die Daten sind ohnehin öffentlich und nachprüfbar. Preis: Besucher-Anfragen gehen an GitHub (nur lesend, kein Cookie), der Cache dort beträgt 5 Minuten, und das Repo muss öffentlich bleiben. Zusätzlich überspringt Netlify Builds, wenn sich unter `frontend/` (außer `frontend/data/snapshot.json`) und in `netlify.toml` nichts geändert hat (`ignore` in `netlify.toml`).
 
+**Cloudflare-Ersatzkopie:** Nach erfolgreichem `collect` auf dem vertrauenswürdigen `master` prüft der bestehende Cloudflare-Workflow, ob der veröffentlichte Snapshot mindestens zwei Stunden neuer als die ausgelieferte Kopie und noch hinreichend frisch ist. Nur in diesem Fall wird auf demselben Worker aktualisiert. Ungültige Paare, gleiche oder ältere Daten und fehlender Zugriff ändern die Kopie nicht. Die Prüfung kontrolliert Zeitstempel und SHA-256 und liest nach dem Deploy die tatsächlich ausgelieferten Bytes zurück. Das Frontend lädt weiter direkt von GitHub; die Ersatzkopie bleibt im Ausfallfall als solche gekennzeichnet.
+
 ### Einrichtung (so wurde es gemacht)
 
 ```

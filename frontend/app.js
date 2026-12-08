@@ -1860,7 +1860,9 @@ function worldCountry(cc) {
   const rows = worldCountryReadings(zustand.snap, cc);
   if (!p || !rows.length) return;
   const W = worldWords[sprache];
-  const suggestOriginal = cc === 'DE' && !snapshotStatus(zustand.snap).live;
+  const old = !snapshotStatus(zustand.snap).live;
+  const suggestOriginal = cc === 'DE' && old;
+  const suggestFrance = cc === 'FR' && old;
   const scope = cc === 'US' ? (en() ? 'Lower 48 states only' : '48 zusammenhängende Bundesstaaten') : '';
   $('karte-inhalt').innerHTML = `<h2 id="karte-titel">${esc(p[sprache])}</h2><p class="klein">${esc(scope ? W.spot+' · '+scope : W.spot)}</p>
     <ul class="world-country-values">${rows.map(s => {
@@ -1875,6 +1877,7 @@ function worldCountry(cc) {
       return `<li><strong>${esc(zahlText(s, s.value))}</strong><span>${esc(name?.dimension || name?.list || short || sName(s))}</span><small>${esc(time)}${source ? ` <span aria-hidden="true">·</span> ${extern(source.href,esc(source.label))}` : ''}</small></li>`;
     }).join('')}</ul><div class="world-country-actions">
     ${suggestOriginal ? `<a href="/originale/strom/?lang=${sprache}" id="world-power-original">${esc(W.original)}</a>` : ''}
+    ${suggestFrance ? `<a href="/originale/strom-fr/?lang=${sprache}" id="world-power-fr">${en() ? 'Check demand at RTE' : 'Stromverbrauch bei RTE prüfen'}</a>` : ''}
     ${cc === 'US' ? '' : `<a href="#blackout" id="world-power">${esc(W.show)}</a>`}</div>`;
   $('karte-zu').setAttribute('aria-label', L.karte.schliessen);
   $('world-power')?.addEventListener('click', karteZu);

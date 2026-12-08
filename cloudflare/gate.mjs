@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SMARD_PREFIX } from '../frontend/js/smard-original.js';
+import { RTE_NATIONAL_ENDPOINT } from '../frontend/js/rte-original.js';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(fs.readFileSync(path.join(HIER, 'seite.json'), 'utf8'));
@@ -12,6 +13,8 @@ const toml = fs.readFileSync(path.join(HIER, '..', 'netlify.toml'), 'utf8');
 const csp = toml.match(/Content-Security-Policy\s*=\s*"([^"]+)"/)?.[1];
 const smardCsp = csp?.replace("connect-src 'self' https://raw.githubusercontent.com;",
   `connect-src 'self' ${SMARD_PREFIX};`);
+const rteCsp = csp?.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  `connect-src 'self' ${RTE_NATIONAL_ENDPOINT};`);
 const schrift = fs.readdirSync(path.join(dist, 'assets/fonts')).find((f) => f.endsWith('.woff2'));
 const nr = String(process.env.GITHUB_RUN_ID || Date.now());
 const get = async (p) => {
@@ -25,6 +28,9 @@ const pruefungen = [
   ['Separater SMARD-Abruf hat enge CSP', '/originale/strom/', ({ res, text }) =>
     res.status === 200 && smardCsp !== csp && res.headers.get('content-security-policy') === smardCsp
       && /Bundesnetzagentur \| SMARD.de/.test(text)],
+  ['Separater RTE-Abruf hat enge CSP', '/originale/strom-fr/', ({ res, text }) =>
+    res.status === 200 && rteCsp !== csp && res.headers.get('content-security-policy') === rteCsp
+      && /RTE éCO₂mix/.test(text)],
   ['nosniff und Referrer-Policy gesetzt', '/', ({ res }) => res.headers.get('x-content-type-options') === 'nosniff' && res.headers.get('referrer-policy') === 'no-referrer'],
   ['app.js 200', '/app.js', ({ res }) => res.status === 200 && /javascript/.test(res.headers.get('content-type') || '')],
   ['app.css 200', '/app.css', ({ res }) => res.status === 200],

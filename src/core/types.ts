@@ -268,6 +268,8 @@ export interface SignalView {
   sparkEnd: string | null;
   /** Consecutive elapsed milliseconds aligned with spark, exclusive of the first measurement. */
   sparkDeltasMs?: number[];
+  /** Optional start indices of data-source runs aligned with spark, not independent confirmations. */
+  sparkSourceRuns?: [number, string][];
   /** place on the globe; absent for worldwide measurements */
   geo?: GeoRef;
   /**

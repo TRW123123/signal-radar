@@ -4,7 +4,7 @@ import { T, ORTE_EN, QUELLEN_EN } from './js/texte.js';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
-import { signalHistory, historyTimeline, historyUnit, sampleIndex } from './js/signal-history.js';
+import { signalHistory, historyTimeline, historySources, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
 import { sharedEvidenceCount } from './js/evidence-paths.js';
 import { frequencyWindowText } from './js/measurement-window.js';
@@ -1445,10 +1445,15 @@ function verlaufsKarte(s, band, aussen, selten) {
   const zeitpunkt = (index) => timing?.times[index] ??
     (index === 0 ? Date.parse(s.sparkStart) : index === values.length - 1 ? Date.parse(s.sparkEnd) : NaN);
   const windowLabel = (index) => frequencyWindowText(s.id, zeitpunkt(index), L.locale);
+  const sources = historySources(s, values.length);
+  const sourceName = (code) => ({ 'energy-charts': 'Energy-Charts (Fraunhofer ISE)', rte: 'RTE éCO₂mix', unknown: H.quelleUnbekannt })[code];
+  const multipleSources = sources && new Set(sources.filter((s) => s !== 'unknown')).size > 1;
   const sampleText = (index) => {
     const window = windowLabel(index);
-    return H.messung(fmt.format(index + 1), fmt.format(values.length), window ? H.messfenster(window) :
-      timing ? pointClock.format(timing.times[index]) : index === 0 ? start : index === values.length - 1 ? end : '');
+    const when = window ? H.messfenster(window) :
+      timing ? pointClock.format(timing.times[index]) : index === 0 ? start : index === values.length - 1 ? end : '';
+    return H.messung(fmt.format(index + 1), fmt.format(values.length),
+      [when, sources ? H.quellenwert(sourceName(sources[index])) : ''].filter(Boolean).join(' · '));
   };
   const range = min === max ? exact(min) : `${exact(min, '')} – ${exact(max)}`;
   const count = values.length;
@@ -1463,7 +1468,7 @@ function verlaufsKarte(s, band, aussen, selten) {
     <label class="history-label" for="history-scrubber"><span>${esc(H.auswahl)}</span><span data-history-value aria-hidden="true">${esc(exact(last))}</span></label>
     <input id="history-scrubber" class="history-scrubber" type="range" min="1" max="${count}" value="${count}" step="1" aria-valuetext="${esc(`${sampleText(count - 1)}: ${exact(last)}`)}" aria-describedby="history-position history-note">
     <p id="history-position" class="history-position">${esc(sampleText(count - 1))}</p>
-    <figcaption id="history-note">${esc(timing ? H.zeitabstand : H.reihenfolge)}${windowLabel(count - 1) ? ` ${esc(H.stundenfenster)}` : ''}${band ? ` ${esc(H.band)}` : ''}${aussen && !selten ? ` ${esc(L.karte.bandAussen(last > band[1]))}` : ''}</figcaption>
+    <figcaption id="history-note">${esc(timing ? H.zeitabstand : H.reihenfolge)}${windowLabel(count - 1) ? ` ${esc(H.stundenfenster)}` : ''}${multipleSources ? ` ${esc(H.quellenwechsel)}` : ''}${band ? ` ${esc(H.band)}` : ''}${aussen && !selten ? ` ${esc(L.karte.bandAussen(last > band[1]))}` : ''}</figcaption>
   </figure>`;
   return { html, bind(parent) {
     const input = parent.querySelector('#history-scrubber');

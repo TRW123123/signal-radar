@@ -9,7 +9,7 @@ import type {
   BanalRule, ContextItem, DomainView, EvidenceClass, Observation, RumorGap, ScenarioDef, ScenarioView, SignalDef,
   SignalView,
 } from '../core/types.ts';
-import { rteSourceFor } from '../core/power-provenance.ts';
+import { frenchPowerHistorySource, rteSourceFor } from '../core/power-provenance.ts';
 import { evaluate, SENSITIVITY } from './anomaly.ts';
 import { banalDamp } from './banal.ts';
 import { clamp01, noisyOr, round } from './stats.ts';
@@ -49,11 +49,17 @@ export interface ScoreInput {
   latest?: (signalId: string) => number | null;
 }
 
-function sparkOf(series: Observation[], now: number, n = 60): { v: number[]; start: string | null; end: string | null; deltasMs?: number[] } {
+function sparkOf(id: string, series: Observation[], now: number, n = 60): { v: number[]; start: string | null; end: string | null; deltasMs?: number[]; sourceRuns?: [number, string][] } {
   const s = series.filter((o) => Date.parse(o.ts) <= now).sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts)).slice(-n);
   const deltasMs = s.slice(1).map((o, i) => Date.parse(o.ts) - Date.parse(s[i].ts));
+  const sourceRuns: [number, string][] = [];
+  for (const [index, o] of s.entries()) {
+    const source = frenchPowerHistorySource(id, o);
+    if (source && source !== sourceRuns.at(-1)?.[1]) sourceRuns.push([index, source]);
+  }
   return { v: s.map((o) => round(o.value, 4)), start: s[0]?.ts ?? null, end: s[s.length - 1]?.ts ?? null,
-    ...(deltasMs.length && deltasMs.every((t) => Number.isSafeInteger(t) && t > 0) ? { deltasMs } : {}) };
+    ...(deltasMs.length && deltasMs.every((t) => Number.isSafeInteger(t) && t > 0) ? { deltasMs } : {}),
+    ...(sourceRuns.length ? { sourceRuns } : {}) };
 }
 
 export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> {
@@ -76,7 +82,7 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
     // immature baselines count half: we do not know yet what "normal" looks like
     const maturity = r.baseline ? (r.baseline.mature ? 1 : 0.5) : 0;
     const contribution = potential * r.anomaly * (damp ? damp.factor : 1) * maturity;
-    const spark = sparkOf(series, now);
+    const spark = sparkOf(def.id, series, now);
     const source = rteSourceFor(def.id, r.ts, series) ?? def;
     views.push({
       id: def.id, name: def.name, plain: def.plain, domain: def.domain, evidenceClass: def.evidenceClass,
@@ -86,7 +92,8 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
         ? { center: round(r.baseline.center, 4), scale: round(r.baseline.scale, 4), n: Number.isFinite(r.baseline.n) ? r.baseline.n : -1, mature: r.baseline.mature }
         : null,
       z: r.z === null ? null : round(r.z, 2), anomaly: round(r.anomaly), damp, contribution: round(contribution),
-      spark: spark.v, sparkStart: spark.start, sparkEnd: spark.end, ...(spark.deltasMs ? { sparkDeltasMs: spark.deltasMs } : {}), ...(def.geo ? { geo: def.geo } : {}),
+      spark: spark.v, sparkStart: spark.start, sparkEnd: spark.end, ...(spark.deltasMs ? { sparkDeltasMs: spark.deltasMs } : {}),
+      ...(spark.sourceRuns ? { sparkSourceRuns: spark.sourceRuns } : {}), ...(def.geo ? { geo: def.geo } : {}),
       rarity: r.rarity ? { share: round(r.rarity.share, 4), n: r.rarity.n } : null, sourceName: source.sourceName, sourceUrl: source.sourceUrl,
       license: source.license, collector: def.collector,
       def, flagged: r.flagged, potential,

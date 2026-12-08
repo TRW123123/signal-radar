@@ -47,3 +47,23 @@ export function historyUnit(unit, normal, english) {
     delta: percentage ? (english ? 'percentage points' : 'Prozentpunkte') : normal,
   };
 }
+
+/** Recover explicit source runs; old or malformed snapshots get no inferred labels. */
+export function historySources(signal, count) {
+  const values = signal?.spark, runs = signal?.sparkSourceRuns;
+  if (!Array.isArray(values) || values.length !== count || !values.every(Number.isFinite)
+      || !Array.isArray(runs) || count < 2 || count > 60 || runs.length < 1 || runs.length > count) return null;
+  let previous = -1;
+  for (const [i, run] of runs.entries()) {
+    if (!Array.isArray(run) || run.length !== 2) return null;
+    const [start, code] = run;
+    if (!Number.isSafeInteger(start) || (i === 0 && start !== 0) || start <= previous || start >= count ||
+        !['rte','energy-charts','unknown'].includes(code)) return null;
+    previous = start;
+  }
+  const sources = [];
+  for (const [i, [start, code]] of runs.entries()) {
+    for (let j = start; j < (runs[i + 1]?.[0] ?? count); j++) sources[j] = code;
+  }
+  return sources;
+}

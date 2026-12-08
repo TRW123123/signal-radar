@@ -7,8 +7,8 @@
 // Abruf: eine Serie je Request (Sammelabfrage mit '+' lief in den Timeout), je lastNObservations=90, format=csvdata, detail=dataonly (ca. 5 kB).
 // VERIFIED: ja (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel)
 
-import type { Collector, Observation } from '../core/types.ts';
-import { expect, num, obs, parseCsv } from './_helpers.ts';
+import type { CollectContext, Collector, Observation } from '../core/types.ts';
+import { num, obs, parseCsv } from './_helpers.ts';
 
 // ECB SDMX: VL = share of volume of the five largest active banks (%); TT = total volume (EUR million).
 // Keep the original public signal ID for continuity; stored VL observations are already percentages.
@@ -35,18 +35,42 @@ export function parseEstCsv(text: string): Map<string, Map<string, number>> {
   return out;
 }
 
-/** Observations for both signals from the parsed series. Only days where every needed series exists. */
+/** Spread requires both percentiles on the same day. VL is independent. */
 export function buildObservations(series: Map<string, Map<string, number>>): Observation[] {
-  const r25 = expect(series.get('R25'), 'Serie R25');
-  const r75 = expect(series.get('R75'), 'Serie R75');
-  const vl = expect(series.get('VL'), 'Serie VL');
+  const r25 = series.get('R25');
+  const r75 = series.get('R75');
+  const vl = series.get('VL');
   const out: Observation[] = [];
-  for (const [day, hi] of r75) {
-    const lo = r25.get(day);
+  for (const [day, hi] of r75 ?? []) {
+    const lo = r25?.get(day);
     if (lo !== undefined) out.push(obs('cyber.finance.estr_percentile_spread', `${day}T00:00:00Z`, Math.round((hi - lo) * 10000) / 100));
   }
-  for (const [day, v] of vl) out.push(obs('cyber.finance.estr_volume', `${day}T00:00:00Z`, v));
+  for (const [day, v] of vl ?? []) out.push(obs('cyber.finance.estr_volume', `${day}T00:00:00Z`, v));
   return out;
+}
+
+/** Separate requests keep a failed series from blocking the other measures. */
+export async function collectEstr(ctx: CollectContext): Promise<{ observations: Observation[]; unavailable: string[] }> {
+  const merged = new Map<string, Map<string, number>>();
+  const unavailable: string[] = [];
+  for (const code of SERIES) {
+    try {
+      const url = `https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.${code}?lastNObservations=90&detail=dataonly&format=csvdata`;
+      const text = await ctx.http.text(url, { fixture: `ecb/est-${code.toLowerCase()}.csv` });
+      const series = parseEstCsv(text).get(code);
+      if (!series?.size) throw new Error('keine Werte für die angefragte Reihe');
+      merged.set(code, series);
+    } catch (e) {
+      unavailable.push(code);
+      ctx.log(`€STR ${code} übersprungen: ${(e as Error).message}`);
+    }
+  }
+  const observations = buildObservations(merged);
+  if (merged.has('R25') && merged.has('R75') &&
+      !observations.some((o) => o.signalId === 'cyber.finance.estr_percentile_spread')) {
+    unavailable.push('R25/R75 ohne gemeinsame Tage');
+  }
+  return { observations, unavailable };
 }
 
 const common = {
@@ -75,14 +99,12 @@ const collector: Collector = {
     },
   ].map((s) => ({ weight: 0.5, ...s })),
   async collect(ctx) {
-    // Eine Serie je Request (Sammelabfrage lief in den Timeout); lastNObservations=90 ≈ 4 Monate Werktage; detail=dataonly = kleine Antwort.
-    const merged = new Map<string, Map<string, number>>();
-    for (const code of SERIES) {
-      const url = `https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.${code}?lastNObservations=90&detail=dataonly&format=csvdata`;
-      const text = await ctx.http.text(url, { fixture: `ecb/est-${code.toLowerCase()}.csv` });
-      for (const [k, v] of parseEstCsv(text)) merged.set(k, v);
-    }
-    return { observations: buildObservations(merged) };
+    const { observations, unavailable } = await collectEstr(ctx);
+    if (!observations.length) throw new Error(`Keine €STR-Messung: ${unavailable.join(', ')}`);
+    return {
+      observations,
+      ...(unavailable.length ? { partial: { reason: `€STR unvollständig: ${unavailable.join(', ')}`, retryAfterMinutes: 120 } } : {}),
+    };
   },
 };
 

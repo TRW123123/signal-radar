@@ -24,12 +24,12 @@ test('Normalfall', () => {
 });
 test('leere Antwort', () => {
   assert.equal(parseEstCsv('').size, 0);
-  assert.throws(() => buildObservations(parseEstCsv('')), /fehlt/);
+  assert.deepEqual(buildObservations(parseEstCsv('')), []);
 });
 test('fehlendes Feld', () => {
   assert.throws(() => parseEstCsv('KEY,OBS_VALUE\nx,1\n'), /Spalten/);
   const partial = SAMPLE.split('\n').filter((l) => !l.includes('.R75,')).join('\n');
-  assert.throws(() => buildObservations(parseEstCsv(partial)), /R75/);
+  assert.deepEqual(buildObservations(parseEstCsv(partial)).map(o => o.value), [54.1, 55.3]);
 });
 test('the ECB VL series is the five most active banks’ percentage share, not total turnover', () => {
   const csv = `KEY,TIME_PERIOD,OBS_VALUE

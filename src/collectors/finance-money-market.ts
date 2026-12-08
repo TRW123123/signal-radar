@@ -1,6 +1,5 @@
 // Geldmarkt- und Stablecoin-Stress für das Szenario Finanzkrise (Klasse A). Dünne Hülle um vorhandene Collectors:
-//   stellt dieselben Requests mit denselben Fixture-Namen wie `nyfed-markets`, `ecb-data` und `defillama` (diese sind nicht
-//   konfigurationsgesteuert und bleiben unverändert), nutzt deren exportierte Parser und meldet die Werte unter finance.*-IDs.
+//   nutzt die Abrufe oder Parser von nyfed-markets, ecb-data und defillama und meldet die Werte unter finance.*-IDs.
 // Quellen: NY Fed Markets API (SOFR, Lizenz: NY Fed Terms of Use), EZB Data Portal (€STR, Quelle: EZB), DefiLlama (Stablecoin-Preise, Quellenangabe DefiLlama). Kein Key.
 // Gemessen: SOFR-Streuung (99. Perzentil minus Satz, Basispunkte) und SOFR-Volumen; €STR-Streuung (75. minus 25. Perzentil) und €STR-Handelsanteil der fünf aktivsten Banken (VL, Prozent);
 //   größte Abweichung von USDT, USDC und DAI vom Dollar (Prozent).
@@ -13,7 +12,7 @@ import type { Collector, Observation } from '../core/types.ts';
 import { daysAgo, floorDay } from './_helpers.ts';
 import { obs } from './_helpers.ts';
 import { parseSofr } from './nyfed-markets.ts';
-import { buildObservations, parseEstCsv } from './ecb-data.ts';
+import { collectEstr } from './ecb-data.ts';
 import { COINS, parseChart, parseCurrent } from './defillama.ts';
 
 const ID = {
@@ -29,7 +28,6 @@ const RENAME: Record<string, string> = {
   'cyber.finance.estr_percentile_spread': ID.estrSpread,
   'cyber.finance.estr_volume': ID.estrVolume,
 };
-const ESTR_SERIES = ['VL', 'R25', 'R75'] as const;
 
 /** Benennt Beobachtungen der Quell-Collectors auf finance.*-IDs um; unbekannte IDs entfallen. */
 export function rename(list: Observation[]): Observation[] {
@@ -88,21 +86,20 @@ const collector: Collector = {
   ],
   async collect(ctx) {
     const observations: Observation[] = [];
+    const unavailable: string[] = [];
     // SOFR (Fixture wie nyfed-markets)
-    const sofr = await ctx.http.json<Parameters<typeof parseSofr>[0]>('https://markets.newyorkfed.org/api/rates/secured/sofr/last/60.json', { fixture: 'nyfed/sofr-last60.json' });
-    observations.push(...rename(parseSofr(sofr)));
-    // €STR (Fixtures wie ecb-data), Teilausfall melden und weitermachen
     try {
-      const merged = new Map<string, Map<string, number>>();
-      for (const code of ESTR_SERIES) {
-        const url = `https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.${code}?lastNObservations=90&detail=dataonly&format=csvdata`;
-        const text = await ctx.http.text(url, { fixture: `ecb/est-${code.toLowerCase()}.csv` });
-        for (const [k, v] of parseEstCsv(text)) merged.set(k, v);
-      }
-      observations.push(...rename(buildObservations(merged)));
+      const sofr = await ctx.http.json<Parameters<typeof parseSofr>[0]>('https://markets.newyorkfed.org/api/rates/secured/sofr/last/60.json', { fixture: 'nyfed/sofr-last60.json' });
+      const values = rename(parseSofr(sofr));
+      if (!values.length) throw new Error('keine SOFR-Werte');
+      observations.push(...values);
     } catch (e) {
-      ctx.log(`€STR übersprungen: ${(e as Error).message}`);
+      unavailable.push('SOFR');
+      ctx.log(`SOFR übersprungen: ${(e as Error).message}`);
     }
+    const estr = await collectEstr(ctx);
+    observations.push(...rename(estr.observations));
+    unavailable.push(...estr.unavailable.map((series) => `€STR ${series}`));
     // Stablecoin-Peg (Fixtures wie defillama)
     const ids = COINS.join(',');
     try {
@@ -122,7 +119,11 @@ const collector: Collector = {
     } catch (e) {
       ctx.log(`Peg aktuell übersprungen: ${(e as Error).message}`);
     }
-    return { observations };
+    if (!observations.length) throw new Error(`Keine Geldmarkt- oder Stablecoin-Messung: ${unavailable.join(', ')}`);
+    return {
+      observations,
+      ...(unavailable.length ? { partial: { reason: `Geldmarkt unvollständig: ${unavailable.join(', ')}`, retryAfterMinutes: 120 } } : {}),
+    };
   },
 };
 

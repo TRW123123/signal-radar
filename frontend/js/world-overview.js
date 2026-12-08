@@ -1,5 +1,6 @@
 import { snapshotAvailability } from './snapshot-availability.js';
 import { measurementFreshness } from './measurement-freshness.js';
+import { nationalGridCard } from './national-grid-cards.js';
 
 const UTC_DAY_MS = 86_400_000;
 
@@ -46,6 +47,22 @@ const COUNTRY_SIGS = {
   ES:['blackout.grid.load_es'],
   IT:['blackout.grid.load_it'],
 };
+const EXTRA_FRAUNHOFER = new Set([
+  'blackout.grid.wind_solar_infeed_de','blackout.grid.load_es','blackout.grid.load_it',
+]);
+
+/** Use the provenance on this observation, never catalog or collector guesses. */
+export function worldReadingSource(signal, lang) {
+  const known = nationalGridCard(signal, lang)?.source;
+  if (known) return known;
+  if (EXTRA_FRAUNHOFER.has(signal?.id) && signal.unit === 'MW' &&
+      signal.sourceName === 'Energy-Charts (Fraunhofer ISE)' &&
+      signal.sourceUrl === 'https://api.energy-charts.info/') {
+    return { label:'Fraunhofer ISE · Energy-Charts', href:'https://api.energy-charts.info/' };
+  }
+  return null;
+}
+
 export function worldCountryReadings(snap, cc) {
   const ids = COUNTRY_SIGS[cc];
   if (!ids || !WORLD_COUNTRIES.some(x => x.code === cc)) return [];

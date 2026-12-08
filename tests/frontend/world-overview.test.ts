@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { worldOverview, worldCountryReadings, worldUpdateTime } from '../../frontend/js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource } from '../../frontend/js/world-overview.js';
 test('world update time distinguishes previous UTC days and years without lengthening same-day time', () => {
  const stamp = Date.parse('2026-12-08T23:59:00Z');
  for (const locale of ['de-DE','en-GB']) {
@@ -10,6 +10,21 @@ test('world update time distinguishes previous UTC days and years without length
    assert.match(worldUpdateTime(stamp, Date.parse('2027-01-01T00:00:00Z'), locale), /2026.*23:59 UTC/);
  }
  assert.equal(worldUpdateTime(NaN, stamp,'de-DE'), '');
+});
+test('world cards credit the exact source and refuse mismatched or unrecognized provenance', () => {
+ const ec={unit:'MW',sourceName:'Energy-Charts (Fraunhofer ISE)',sourceUrl:'https://api.energy-charts.info/'};
+ const smard={unit:'MW',sourceName:'SMARD (Bundesnetzagentur)',sourceUrl:'https://www.smard.de/'};
+ assert.equal(worldReadingSource({...smard,id:'blackout.grid.net_load_de'},'de')?.label,'Bundesnetzagentur | SMARD.de');
+ assert.equal(worldReadingSource({...ec,id:'blackout.grid.net_load_de'},'de')?.label,'Fraunhofer ISE · Energy-Charts');
+ assert.equal(worldReadingSource({id:'blackout.grid.load_fr',unit:'MW',sourceName:'RTE éCO₂mix (France)',
+  sourceUrl:'https://odre.opendatasoft.com/explore/dataset/eco2mix-national-tr/information/'},'en')?.label,'RTE éCO₂mix');
+ for(const id of ['blackout.grid.wind_solar_infeed_de','blackout.grid.load_es','blackout.grid.load_it']){
+  assert.equal(worldReadingSource({...ec,id},'en')?.href,ec.sourceUrl);
+  assert.equal(worldReadingSource({...ec,id,sourceUrl:'https://example.net/'},'en'),null);
+  assert.equal(worldReadingSource({...ec,id,sourceName:'Other provider'},'de'),null);
+  assert.equal(worldReadingSource({...smard,id},'de'),null);
+ }
+ assert.equal(worldReadingSource({...ec,id:'other-series'},'de'),null);
 });
 const at=Date.parse('2026-12-08T10:00:00Z');
 const reading={status:'active',fresh:true,value:10,ts:'2026-12-08T09:00:00Z',freshUntilMs:at+120*60_000};

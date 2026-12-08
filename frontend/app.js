@@ -15,7 +15,7 @@ import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
-import { worldOverview, worldCountryReadings, worldUpdateTime, WORLD_TOPICS, WORLD_COUNTRIES } from './js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, WORLD_TOPICS, WORLD_COUNTRIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -1863,12 +1863,13 @@ function worldCountry(cc) {
   const suggestOriginal = cc === 'DE' && !snapshotStatus(zustand.snap).live;
   $('karte-inhalt').innerHTML = `<h2 id="karte-titel">${esc(p[sprache])}</h2><p class="klein">${esc(W.spot)}</p>
     <ul class="world-country-values">${rows.map(s => {
+      const source = !lizenzOffen(s) && worldReadingSource(s, sprache);
       const t = Date.parse(s.ts);
       const time = frequencyWindowText(s.id, t, L.locale) || kopfZeit(s.ts);
       const name = nationalGridCard(s, sprache);
       const short = s.id === 'blackout.grid.wind_solar_infeed_de' ? (sprache === 'en' ? 'Wind + solar' : 'Wind + Solar')
         : /blackout\.grid\.load_(es|it)$/.test(s.id) ? (sprache === 'en' ? 'Electricity demand' : 'Stromverbrauch') : '';
-      return `<li><strong>${esc(zahlText(s, s.value))}</strong><span>${esc(name?.dimension || name?.list || short || sName(s))}</span><small>${esc(time)}</small></li>`;
+      return `<li><strong>${esc(zahlText(s, s.value))}</strong><span>${esc(name?.dimension || name?.list || short || sName(s))}</span><small>${esc(time)}${source ? ` <span aria-hidden="true">·</span> ${extern(source.href,esc(source.label))}` : ''}</small></li>`;
     }).join('')}</ul><div class="world-country-actions">
     ${suggestOriginal ? `<a href="/originale/strom/?lang=${sprache}" id="world-power-original">${esc(W.original)}</a>` : ''}
     <a href="#blackout" id="world-power">${esc(W.show)}</a></div>`;

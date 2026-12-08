@@ -380,6 +380,7 @@ function renderKopf() {
       const k = kompaktLage(snap, aktuell());
       if (kurz.textContent !== k.text) kurz.textContent = k.text;
       kurz.classList.toggle('radar-kurzlage-alt', k.archived);
+      aktualisiereKartenzeit(k.archived);
     }
     const details = $('radar-zeitdetails');
     if (details && details.innerHTML !== html) details.innerHTML = html;
@@ -758,13 +759,26 @@ function pulsText(sc) {
   return `<i aria-hidden="true"></i>${esc((latest.window ? L.globus.pulsWindow : L.globus.puls)(wann, was, L.globus.zustand[m.zustand]))}`;
 }
 
-function globusBlock(sc, ms, schichten) {
+function aktualisiereKartenzeit(alt) {
+  const K = L.kompakt;
+  const text = ($id, value) => { const el = $($id); if (el && el.textContent !== value) el.textContent = value; };
+  text('karten-messungen-label', alt ? K.letzteMessungen : K.messungen);
+  text('karten-abweichung-label', alt ? K.letzteAbweichungen : L.liste.titel);
+  const g = $('globus');
+  if (g?.dataset.lage && !zustand.zm) {
+    const label = alt ? K.karteAlter + ' ' + g.dataset.lage : g.dataset.lage;
+    if (g.getAttribute('aria-label') !== label) g.setAttribute('aria-label', label);
+  }
+}
+
+function globusBlock(sc, ms, schichten, alt) {
   const G = L.globus;
   const z = zaehlung(sc);
   const auf = ms.filter((m) => m.zustand === 'auf').length;
+  const label = G.label(z.mitOrt, auf);
   return `<figure class="globus-feld">
       <div class="globus-rahmen">
-        <canvas id="globus" class="globus" role="img" aria-label="${esc(G.label(z.mitOrt, auf))}"></canvas>
+        <canvas id="globus" class="globus" role="img" data-lage="${esc(label)}" aria-label="${esc(alt ? L.kompakt.karteAlter + ' ' + label : label)}"></canvas>
       </div>
       <figcaption class="radar-kartenoptionen">
         <details class="radar-extra">
@@ -802,7 +816,7 @@ function messfrischeText(ms) {
   return [L.zaehl.beimAbruf(frische), snap.mode === 'live' && frische.expiredSince ? L.zaehl.abgelaufen(frische.expiredSince) : '', L.zaehl.einordnung].filter(Boolean).join(' ');
 }
 
-function listeBlock(sc, ms) {
+function listeBlock(sc, ms, alt) {
   const Li = L.liste;
   const ub = ungewoehnlicheBereiche(sc);
   const etwas = ms.filter((m) => m.zustand === 'erhoeht').sort((a, b) => staerke(b.s) - staerke(a.s));
@@ -814,10 +828,10 @@ function listeBlock(sc, ms) {
     const g = ms.filter((m) => m.d.id === d.id);
     return g.length ? `<li><p class="alle-bereich">${esc(dTitel(sc, d))}</p><ul>${g.map((m) => `<li>${ortKnopf(sc, m, false)}</li>`).join('')}</ul></li>` : '';
   }).join('');
-  return `<div class="globus-neben">
-      <details class="ortsliste"><summary>${esc(L.kompakt.messungen)} <span class="zahl">${ms.length}</span></summary><ul class="alle-orte">${alle}</ul></details>
+  return `<div class="globus-neben" id="globus-messungen">
+      <details class="ortsliste"><summary><span id="karten-messungen-label">${esc(alt ? L.kompakt.letzteMessungen : L.kompakt.messungen)}</span> <span class="zahl">${ms.length}</span></summary><ul class="alle-orte">${alle}</ul></details>
       <details class="abweichung radar-extra">
-        <summary id="ab-titel">${esc(Li.titel)} <span class="zahl">${ub.length}</span></summary>
+        <summary id="ab-titel"><span id="karten-abweichung-label">${esc(alt ? L.kompakt.letzteAbweichungen : Li.titel)}</span> <span class="zahl">${ub.length}</span></summary>
         ${bereiche}
         ${etwas.length ? `<p class="liste-etwas">${esc(Li.etwas)}</p><ul class="etwas-liste">${etwas.map((m) => `<li>${ortKnopf(sc, m, false)}</li>`).join('')}</ul>` : ''}
       <p class="antwort-klein" id="messfrische">${esc(messfrischeText(ms))}</p>
@@ -1199,6 +1213,8 @@ async function rueckblick(id, { vergleich = false, direkt = false } = {}) {
   const evT = Date.parse(daten.eventStart ?? '');
   const ev = Number.isFinite(evT) ? x(evT) : null;
   document.body.classList.add('im-rueckblick');
+  const liste = $('globus-messungen');
+  if (liste) liste.hidden = true;
   const bericht = $('radar-bericht');
   if (bericht) bericht.open = true;
   const historie = $('radar-vergleiche');
@@ -1270,6 +1286,7 @@ async function rueckblick(id, { vergleich = false, direkt = false } = {}) {
     }
     zustand.kopfStandHtml = null; // Zurück zur aktuellen Linse: Kopf wieder zeichnen.
     $('stand').innerHTML = `<span class="rb-stand">${esc(R.stand(messdatum))}</span>`;
+    $('globus')?.setAttribute('aria-label', R.stand(messdatum));
     const g = zustand.globus;
     if (!g) return;
     const farbe = farbeVon(lv);
@@ -1761,8 +1778,8 @@ async function renderLinse() {
   const kurz = kompaktLage(zustand.snap, sc);
   main.innerHTML = `<section class="buehne radar-kompakt">
       <p class="radar-kurzlage${kurz.archived ? ' radar-kurzlage-alt' : ''}" id="radar-kurzlage" role="status">${esc(kurz.text)}</p>
-      ${globusBlock(sc, ms, schichten)}
-      ${listeBlock(sc, ms)}
+      ${globusBlock(sc, ms, schichten, kurz.archived)}
+      ${listeBlock(sc, ms, kurz.archived)}
       <details class="radar-bericht radar-extra" id="radar-bericht">
         <summary>${esc(L.kompakt.belege)}</summary>
         <div class="radar-zeitdetails" id="radar-zeitdetails">${kopfStand(zustand.snap, sc, snapshotStatus(zustand.snap).live)}</div>

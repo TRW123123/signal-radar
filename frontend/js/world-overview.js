@@ -29,6 +29,21 @@ export function worldUpdateTime(at, now, locale) {
   }).format(at);
 }
 
+/** Distinguish the Radar collection clock from the dates of individual readings. */
+export function worldCollectionLabel(snap, now, locale, lang, fallback = false) {
+  const de = lang === 'de';
+  const at = Date.parse(snap?.generatedAt);
+  if (!Number.isFinite(now) || !Number.isFinite(at) || at > now || !['live','snapshot'].includes(snap?.mode)) return '';
+  const time = worldUpdateTime(at,now,locale);
+  const title = snap.mode === 'snapshot' ? (de ? 'Stand der Aufzeichnung' : 'Recording timestamp')
+    : (de ? 'Radar-Abruf' : 'Radar collection');
+  const {age, live} = snapshotAvailability(snap,now,fallback);
+  if (snap.mode !== 'live' || live || age < 60_000) return title+': '+time;
+  const [scale, unit] = age >= UTC_DAY_MS ? [UTC_DAY_MS,'day'] : age >= UTC_HOUR_MS ? [UTC_HOUR_MS,'hour'] : [60_000,'minute'];
+  const elapsed = new Intl.RelativeTimeFormat(locale,{style:'short',numeric:'always'}).format(-Math.floor(age/scale),unit);
+  return title+': '+time+' ('+elapsed+')';
+}
+
 export const WORLD_TOPICS = ['blackout','cyber','war','finance','ai','nuclear','bio'];
 export function worldOverview(snap, flags, now = Date.now(), fallback = false) {
   const age = snapshotAvailability(snap, now, fallback);

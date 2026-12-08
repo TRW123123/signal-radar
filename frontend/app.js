@@ -17,7 +17,7 @@ import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
-import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries, worldPublicReadings, WORLD_PUBLIC_CATEGORIES } from './js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldCollectionLabel, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries, worldPublicReadings, WORLD_PUBLIC_CATEGORIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -1822,12 +1822,12 @@ function worldStatus() {
   const flags = Object.fromEntries(scs.map(sc => [sc.id, ({ja:'yes',nein:'no'})[antwortTexte(sc, true).art]]));
   const now = Date.now();
   const result = worldOverview(zustand.snap, flags, now, Boolean(ersatzkopie));
-  const utc = worldUpdateTime(Date.parse(zustand.snap.generatedAt), now, L.locale);
+  const collection = worldCollectionLabel(zustand.snap, now, L.locale, sprache, Boolean(ersatzkopie));
   const W = worldWords[sprache];
-  if (!result.current) return {text:kompaktLage(zustand.snap, aktuell(), utc).text, live:false, kinds:{}};
+  if (!result.current) return {text:kompaktLage(zustand.snap, aktuell(), collection).text, live:false, kinds:{}};
   const text = result.multiple ? W.more(result.multiple) : result.note ? W.single :
     result.covered === 0 ? W.noCheck : result.covered < WORLD_TOPICS.length ? W.limited(result.covered) : W.quiet;
-  return {text:text+' · '+utc, live:true, kinds:Object.fromEntries(result.items.map(x => [x.id,x.kind]))};
+  return {text:[text,collection].filter(Boolean).join(' · '), collection, live:true, kinds:Object.fromEntries(result.items.map(x => [x.id,x.kind]))};
 }
 const landingTopics = {
   de: {blackout:'Strom', cyber:'Cyber', war:'Krieg', finance:'Finanzen', ai:'KI', nuclear:'Atom', bio:'Gesundheit'},
@@ -1914,7 +1914,7 @@ function refreshWorld() {
   if (!status || !zustand.welt) return;
   const scoped = zustand.region !== 'world';
   const base = worldStatus();
-  const info = scoped ? {text:base.live ? regionCopy[sprache].limited : base.text, live:base.live, kinds:{}} : base;
+  const info = scoped ? {text:base.live ? [regionCopy[sprache].limited,base.collection].filter(Boolean).join(' · ') : base.text, live:base.live, kinds:{}} : base;
   if (status.textContent !== info.text) status.textContent = info.text;
   status.classList.toggle('radar-kurzlage-alt', !info.live);
   const links = $('world-findings');

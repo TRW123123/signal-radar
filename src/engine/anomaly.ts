@@ -109,6 +109,7 @@ export interface AnomalyResult {
   /** z of the latest point reached the flag threshold */
   flagged: boolean;
   fresh: boolean;
+  freshUntilMs?: number;
   /** share of the last n comparison values at least as extreme as the latest one (display only) */
   rarity: { share: number; n: number } | null;
 }
@@ -130,6 +131,7 @@ export function evaluate(def: SignalDef, series: Observation[], now: number, sen
   // daily and slower series get two extra days: business-day sources pause over the weekend
   const maxAge = def.maxAgeHours ? def.maxAgeHours * HOUR : Math.max(cadence * 3 + (cadence >= 20 * HOUR ? 2 * DAY : 0), HOUR);
   const fresh = now - lastT <= maxAge;
+  const freshUntilMs = Math.floor(lastT + maxAge);
   const z0 = def.thresholds?.z0 ?? sens.z0;
   const z1 = def.thresholds?.z1 ?? sens.z1;
   const hold = (def.holdHours ?? Math.max(6, (cadence / HOUR) * 2)) * HOUR;
@@ -180,5 +182,6 @@ export function evaluate(def: SignalDef, series: Observation[], now: number, sen
     anomaly: fresh ? best : 0,
     flagged: fresh && lastZ !== null && lastZ >= sens.flagZ,
     fresh,
+    ...(Number.isFinite(freshUntilMs) ? { freshUntilMs } : {}),
   };
 }

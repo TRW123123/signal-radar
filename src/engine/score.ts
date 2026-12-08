@@ -69,7 +69,7 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
   for (const def of mine) {
     const series = input.series.get(def.id) ?? [];
     const r = def.status === 'active' ? evaluate(def, series, now, sens)
-      : { value: null, ts: null, baseline: null, z: null, anomaly: 0, flagged: false, fresh: false, rarity: null };
+      : { value: null, ts: null, baseline: null, z: null, anomaly: 0, flagged: false, fresh: false, rarity: null, freshUntilMs: undefined };
     const damp = r.anomaly > 0 || r.flagged ? banalDamp(rules, def.id, now, { latest }) : null;
     const potential = clamp01(def.weight) * CLASS_WEIGHT[def.evidenceClass] * MANIP_FACTOR[def.manipulability];
     // immature baselines count half: we do not know yet what "normal" looks like
@@ -79,6 +79,7 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
     views.push({
       id: def.id, name: def.name, plain: def.plain, domain: def.domain, evidenceClass: def.evidenceClass,
       status: def.status, unit: def.unit, value: r.value === null ? null : round(r.value, 4), ts: r.ts, fresh: r.fresh,
+      ...(r.fresh && r.freshUntilMs !== undefined ? { freshUntilMs: r.freshUntilMs } : {}),
       baseline: r.baseline
         ? { center: round(r.baseline.center, 4), scale: round(r.baseline.scale, 4), n: Number.isFinite(r.baseline.n) ? r.baseline.n : -1, mature: r.baseline.mature }
         : null,

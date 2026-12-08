@@ -253,6 +253,8 @@ export interface SignalView {
   value: number | null;
   ts: string | null;
   fresh: boolean;
+  /** Inclusive UTC epoch deadline used by the scoring engine, when a measurement exists. */
+  freshUntilMs?: number;
   baseline: { center: number; scale: number; n: number; mature: boolean } | null;
   z: number | null;
   /** 0..1 after hold/decay, before damping */

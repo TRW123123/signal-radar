@@ -1467,7 +1467,51 @@ function oeffneGruppe(ids) {
   zeigeKarte(null);
 }
 
+let kartenUhr = null;
+
+function stoppeKartenUhr() {
+  kartenUhr?.abort();
+  kartenUhr = null;
+}
+
+function beobachteKartenAlter(s, tsMs) {
+  stoppeKartenUhr();
+  const bis = s.freshUntilMs;
+  const abruf = Date.parse(zustand.snap?.generatedAt ?? '');
+  const dlg = $('karte');
+  const hinweis = dlg.querySelector('[data-kartenalter]');
+  if (istDemo() || !hinweis || s.fresh !== true || !Number.isFinite(s.value) ||
+      !Number.isFinite(tsMs) || !Number.isFinite(abruf) || !Number.isSafeInteger(bis) ||
+      tsMs > abruf || bis < abruf) return;
+  const controller = new AbortController();
+  const { signal } = controller;
+  kartenUhr = controller;
+  let timer;
+  const pruefe = () => {
+    clearTimeout(timer);
+    if (!hinweis.isConnected || !dlg.open) return stoppeKartenUhr();
+    const rest = bis - Date.now();
+    if (rest < 0) {
+      hinweis.textContent = L.karte.inzwischenAlt;
+      hinweis.classList.add('karte-alt');
+      const lage = dlg.querySelector('[data-kartenlage]');
+      if (lage) lage.textContent = L.karte.abrufStatus(lage.textContent);
+      dlg.querySelector('[data-zeitwort]')?.replaceChildren(L.karte.abrufWert);
+      const zeit = dlg.querySelector('[data-kartenzeit]');
+      if (zeit) zeit.hidden = false;
+      stoppeKartenUhr();
+    } else {
+      timer = setTimeout(pruefe, Math.min(rest + 1, 2_147_483_647));
+    }
+  };
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+  document.addEventListener('visibilitychange', pruefe, { signal });
+  window.addEventListener('pageshow', pruefe, { signal });
+  pruefe();
+}
+
 function zeigeKarte(id) {
+  stoppeKartenUhr();
   const dlg = $('karte');
   if (!dlg.open) zustand.karteVon = document.activeElement;
   if (id) zustand.globus?.waehle(id);
@@ -1497,8 +1541,9 @@ function oeffneKarte(id, gruppe) {
   const tsMs = Date.parse(s.ts ?? '');
   const alt = Number.isFinite(tsMs) && Date.now() - tsMs > 864e5;
   const messfenster = frequencyWindowText(s.id, tsMs, L.locale);
-  const wannLabel = messfenster ? `${esc(K.jetzt)} <span class="karte-wann">${esc(K.messverlauf.messfenster(messfenster))}</span>`
-    : !s.ts ? esc(K.jetzt) : alt ? esc(K.wertVom(tag(tsMs))) : `${esc(K.jetzt)} <span class="karte-wann">${esc(kurz(s.ts))}</span>`;
+  const zeitwort = `<span data-zeitwort>${esc(K.jetzt)}</span>`;
+  const wannLabel = messfenster ? `${zeitwort} <span class="karte-wann">${esc(K.messverlauf.messfenster(messfenster))}</span>`
+    : !s.ts ? zeitwort : alt ? `<span data-zeitwort>${esc(K.wertVom(tag(tsMs)))}</span> <time class="karte-wann" datetime="${esc(s.ts)}" data-kartenzeit hidden>${esc(kurz(s.ts))}</time>` : `${zeitwort} <span class="karte-wann">${esc(kurz(s.ts))}</span>`;
   // The engine retains the last observation even when it is too old to score.
   // Show it as evidence, not as a current reading or a missing measurement.
   const alterWert = z === 'leer' && s.fresh === false && Number.isFinite(tsMs) && Number.isFinite(s.value);
@@ -1514,7 +1559,7 @@ function oeffneKarte(id, gruppe) {
     <h2 id="karte-titel">${esc(alltag(s))}</h2>
     <p class="karte-fach">${esc(K.fachname)}: ${esc(sName(s))}</p>
     <p class="karte-ort"><span>${esc(s.geo ? ortName(s.geo) : L.globus.weltweit)}</span> · <span>${esc(K.bereich)}: ${esc(dTitel(sc, d))}</span></p>
-    <p class="karte-zustand z-${z} l-${Math.max(1, sc.level)}"><i aria-hidden="true"></i>${esc(z === 'erhoeht' && Number.isFinite(s.baseline?.center) && s.value < s.baseline.center ? K.zustandTief : K.zustand[z])}</p>
+    <p class="karte-zustand z-${z} l-${Math.max(1, sc.level)}"><i aria-hidden="true"></i><span data-kartenlage>${esc(z === 'erhoeht' && Number.isFinite(s.baseline?.center) && s.value < s.baseline.center ? K.zustandTief : K.zustand[z])}</span></p>
     ${z !== 'leer' && Number.isFinite(s.value) && Number.isFinite(s.baseline?.center) ? `<p class="karte-ueblich">${esc(K.ueblich(nf(s.value), nf(rund(s.baseline.center))))}</p>` : ''}
     ${alterWert ? `<dl class="karte-werte karte-letzter-alt">
       <div><dt>${esc(K.alterWert)} ${messfenster ? `<span class="karte-wann">${esc(K.messverlauf.messfenster(messfenster))}</span>`
@@ -1524,6 +1569,7 @@ function oeffneKarte(id, gruppe) {
       ${normal ? `<div><dt>${esc(K.normal)}</dt><dd${band || s.baseline?.mature ? '' : ' class="wort"'}>${esc(normal)}</dd></div>` : ''}</dl>
       ${rand ? `<p class="karte-selten">${esc(rand)}</p>` : ''}
       ${selten ? `<p class="karte-selten">${esc(selten)}</p>` : ''}`}
+    <div role="status" aria-atomic="true" data-kartenalter></div>
     ${verlauf?.html ?? ''}
     ${s.damp ? `<p class="karte-daempf">${esc(K.daempf(s.damp.reason))}</p>` : ''}
     <p class="karte-art"><span>${esc(K.art)}:</span> ${esc(K.klasse[s.evidenceClass] ?? s.evidenceClass)}</p>
@@ -1532,6 +1578,7 @@ function oeffneKarte(id, gruppe) {
   $('karte-zu').setAttribute('aria-label', K.schliessen);
   verlauf?.bind($('karte-inhalt'));
   zeigeKarte(id);
+  beobachteKartenAlter(s, tsMs);
 }
 
 function karteZu() {
@@ -1684,6 +1731,7 @@ async function start() {
   dlg.addEventListener('pointerdown', (e) => { druckAufHintergrund = e.target === dlg; });
   dlg.addEventListener('click', (e) => { if (e.target === dlg && druckAufHintergrund) karteZu(); druckAufHintergrund = false; });
   dlg.addEventListener('close', () => {
+    stoppeKartenUhr();
     zustand.globus?.waehle(null);
     zustand.globus?.weiter();
     const z = zustand.karteVon;

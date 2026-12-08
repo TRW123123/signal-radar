@@ -256,3 +256,28 @@ test('snapshot preserves weak evidence that rounds to the public 0.150 boundary'
   assert.equal(result.belowConfidenceFloor, true);
   assert.match(result.verdict, /zu wenig Messdaten/);
 });
+
+test('freshness metadata follows the engine until the exact inclusive deadline', () => {
+  const d = sig('cyber.routing.expiry', { maxAgeHours: 1.25 });
+  const samples = series(d.id, 100, 1, 0, 1);
+  samples.push({ signalId: d.id, ts: new Date(NOW + 2 * H).toISOString(), value: 999 });
+  const deadline = NOW + 1.25 * H;
+  for (const n of [deadline - 1, deadline, deadline + 1]) {
+    const r = evaluate(d, samples, n, SENSITIVITY.high);
+    assert.equal(r.ts, new Date(NOW).toISOString());
+    assert.equal(r.freshUntilMs, deadline);
+    assert.equal(r.fresh, n <= deadline);
+    const v = run([d], [samples], [], n).domains.flatMap(domain => domain.signals)[0];
+    assert.equal(v.freshUntilMs, n <= deadline ? deadline : undefined);
+  }
+  assert.equal(evaluate(d, [], NOW, SENSITIVITY.high).freshUntilMs, undefined);
+});
+
+test('freshness deadline honors observed cadence and a daily weekend buffer', () => {
+  const d = sig('cyber.routing.daily', { intervalMinutes: 10 });
+  const observations = [3, 2, 1, 0].map((days) => ({
+    signalId: d.id, ts: new Date(NOW - days * 24 * H).toISOString(), value: 10,
+  }));
+  assert.equal(evaluate(d, observations, NOW, SENSITIVITY.high).freshUntilMs, NOW + 5 * 24 * H);
+  assert.equal(evaluate(d, observations.slice(-1), NOW, SENSITIVITY.high).freshUntilMs, NOW + H);
+});

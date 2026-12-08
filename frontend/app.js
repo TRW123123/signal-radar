@@ -1849,14 +1849,29 @@ function updateWorldCoverageRegion(regionId) {
   for (const card of section.querySelectorAll('[data-coverage-eu]')) card.hidden = regionId === 'us';
   for (const card of section.querySelectorAll('[data-coverage-us]')) card.hidden = regionId === 'eu';
 }
+function worldReadingDates(rows, locale, lang) {
+  const de = lang === 'de';
+  const times = rows.map(r => typeof r.ts === 'number' ? r.ts : Date.parse(r.ts))
+    .filter(t => Number.isFinite(t) && Math.abs(t) <= 8.64e15);
+  if (!times.length) return de ? 'Keine Radar-Messwerte auf dieser Karte.' : 'No radar readings on this map.';
+  const from = Math.min(...times), to = Math.max(...times);
+  const day = new Intl.DateTimeFormat(locale,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+  const dates = day.format(from) === day.format(to) ? day.format(from) : (typeof day.formatRange === 'function' ? day.formatRange(from,to) : day.format(from)+' – '+day.format(to));
+  const n = times.length;
+  return de ? n+' '+(n === 1 ? 'Radar-Messwert' : 'Radar-Messwerte')+' · Messdatum: '+dates+' (UTC)'
+    : n+' '+(n === 1 ? 'radar reading' : 'radar readings')+' · Measurement date: '+dates+' (UTC)';
+}
 function updateWorldRegion(recenter = false) {
   const group = $('world-regions');
   if (!group || !zustand.welt) return;
   const region = WORLD_REGIONS.find(x => x.id === zustand.region);
   const C = regionCopy[sprache];
   const W = worldWords[sprache];
-  const countries = worldRegionCountries(zustand.snap, region.id);
-  const aggregates = worldPublicReadings(zustand.snap, region.id);
+  const now = Date.now();
+  const countries = worldRegionCountries(zustand.snap, region.id, now);
+  const aggregates = worldPublicReadings(zustand.snap, region.id, now);
+  const measurements = countries.flatMap(c => worldCountryReadings(zustand.snap,c.code,now)).concat(aggregates);
+  $('world-measured-coverage').textContent = worldReadingDates(measurements,L.locale,sprache);
   for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.worldRegion === region.id));
   const heading = $('world-heading');
   heading.textContent = region.id === 'world' ? W.title : C[region.id];
@@ -1995,6 +2010,7 @@ async function renderWelt() {
     <div class="globus-rahmen" id="world-globe-frame" hidden><canvas id="globus" class="globus" role="img" aria-label="${esc(W.map)}"></canvas></div>
     <div class="world-legend" id="world-legend" hidden></div>
     <p class="klein world-scope" id="world-scope" hidden></p>
+    <p class="klein world-scope" id="world-measured-coverage" role="status" title="${en() ? 'Counts only map readings. Monthly figures and original sources are listed separately below.' : 'Erfasst sind nur die Messwerte auf der Karte. Monatszahlen und Originalquellen stehen separat unten.'}"></p>
     <div class="world-countries" id="world-countries" role="group" aria-label="${esc(W.country)}" hidden></div>
     <div class="world-countries" id="world-aggregates" role="group" aria-label="${esc(C.aggregate)}" hidden></div>
     <div class="world-findings" id="world-findings" hidden></div>
@@ -2008,7 +2024,7 @@ async function renderWelt() {
     </section>
     <section class="world-actions world-evidence" id="world-source-coverage" aria-labelledby="world-coverage-title">
       <h2 id="world-coverage-title" tabindex="-1">${sprache === 'en' ? 'Which data is available?' : 'Welche Daten gibt es?'}</h2>
-      <p>${sprache === 'en' ? 'Readings cover different regions and periods. A gap does not mean all is well.' : 'Die Messwerte decken verschiedene Regionen und Zeiträume ab. Fehlende Daten sind keine Entwarnung.'}</p>
+      <p>${sprache === 'en' ? 'Monthly figures and on-demand sources have their own dates. A gap does not mean all is well.' : 'Monatszahlen und Quellen zum Selbstabruf haben ihre eigenen Zeiträume. Fehlende Daten sind keine Entwarnung.'}</p>
       <ul>
         <li data-coverage-eu><a href="/originale/strom/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in Germany' : 'Stromverbrauch in Deutschland'}</strong><small>${sprache === 'en' ? 'Germany · SMARD · Load on demand' : 'Deutschland · SMARD · Abruf per Klick'}</small></a></li>
         <li data-coverage-eu><a href="/originale/strom-fr/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in France' : 'Stromverbrauch in Frankreich'}</strong><small>${sprache === 'en' ? 'France · RTE · Compare on demand' : 'Frankreich · RTE · Vergleich per Klick'}</small></a></li>

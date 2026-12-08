@@ -57,6 +57,34 @@ test('public_power: Stundenmittel je Art, unveröffentlichte Viertelstunden (nul
   assert.deepEqual(parseTypeHourly({ unix_seconds: [], production_types: [{ name: 'Load', data: [] }] }, 'Load', before), []);
 });
 
+test('public_power: only complete hourly samples, duplicate and invalid measurements never create a value', () => {
+  const before = Date.UTC(2026, 10, 17);
+  const original = power(6);
+  const expected = parseTypeHourly(original, 'Load', before);
+  const missing = power(6);
+  missing.unix_seconds[6] = missing.unix_seconds[5]; // same reading duplicated; 19:30 is missing
+  for (const t of missing.production_types) t.data[6] = t.data[5];
+  assert.deepEqual(parseTypeHourly(missing, 'Load', before), expected.filter((_, i) => i !== 1));
+
+  const duplicate = power(6);
+  duplicate.unix_seconds.splice(11, 0, duplicate.unix_seconds[10]);
+  for (const t of duplicate.production_types) t.data.splice(11, 0, t.data[10]);
+  assert.deepEqual(parseTypeHourly(duplicate, 'Load', before), expected);
+  duplicate.production_types[0].data[11] = 100;
+  assert.deepEqual(parseTypeHourly(duplicate, 'Load', before), expected.filter((_, i) => i !== 2));
+  assert.deepEqual(parseTypeHourly(duplicate, 'Nuclear', before), parseTypeHourly(original, 'Nuclear', before));
+
+  const sparse = power(6);
+  sparse.unix_seconds = sparse.unix_seconds.filter((_, i) => i % 2 === 0);
+  for (const t of sparse.production_types) t.data = t.data.filter((_, i) => i % 2 === 0);
+  assert.deepEqual(parseTypeHourly(sparse, 'Load', before), []);
+
+  const invalid = power(6);
+  invalid.production_types[0].data[13] = -1;
+  assert.deepEqual(parseTypeHourly(invalid, 'Load', before), expected.filter((_, i) => i !== 3));
+  assert.equal(parseTypeHourly({...original, production_types: [{name:'Load', data: original.unix_seconds.map(() => 0)}]}, 'Load', before).at(-1)?.mw, 0);
+});
+
 test('Sofort-Historie: Abschnitte für Einspeisung, Last je Land, Preis; Abschnitt 0 behält den alten Fixture-Namen', async () => {
   assert.equal(chunkFixture('energy-charts/price-de-lu-2d', 'json', 0), 'energy-charts/price-de-lu-2d.json');
   assert.equal(chunkFixture('energy-charts/price-de-lu-2d', 'json', 3), 'energy-charts/price-de-lu-2d-3.json');

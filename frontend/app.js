@@ -15,6 +15,7 @@ import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
+import { worldOverview, worldCountryReadings, WORLD_TOPICS, WORLD_COUNTRIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -302,7 +303,7 @@ function seltenheit(s) {
 }
 
 // ---------- Zustand ----------
-const zustand = { schichtWahl: new Map(), snap: null, id: null, geruechte: [], erklaerung: null, replays: [], globus: null, zm: null, atlasFehler: false, karteVon: null, kurz: '', kopfStandHtml: null };
+const zustand = { schichtWahl: new Map(), snap: null, id: null, welt: false, geruechte: [], erklaerung: null, replays: [], globus: null, zm: null, atlasFehler: false, karteVon: null, kurz: '', kopfStandHtml: null };
 const aktuell = () => zustand.snap.scenarios.find((x) => x.id === zustand.id) ?? zustand.snap.scenarios[0];
 const signalIndex = new Map();
 let signalAlle = null;
@@ -390,6 +391,7 @@ function renderKopf() {
   const marke = document.querySelector('#zl-jetzt span');
   if (marke && !zustand.zm) marke.textContent = standMarke();
   aktualisiereEinordnung();
+  if (zustand.welt) refreshWorld();
   $('herkunft').innerHTML = herkunftHtml();
   $('herkunft').hidden = false;
   const hinweis = [ersatzkopie === 'browser' ? L.browserKopie : ersatzkopie === 'bundle' ? L.ersatz : '', veraltet ? L.veraltet(Math.floor(alterH)) : verspaetet ? L.abrufVerspaetet : ''].filter(Boolean).join(' ');
@@ -429,10 +431,15 @@ function applySnapshotUpdate() {
   }
   ersatzkopie = fallback;
   signalAlle = null;
-  renderLinsen();
-  void renderLinse();
-  zeigeAktivenReiter();
-  if (fokus) fokussiereThema(zustand.id);
+  if (zustand.welt) {
+    void renderWelt();
+    if (fokus) $('world-topics')?.querySelector('summary')?.focus({ preventScroll: true });
+  } else {
+    renderLinsen();
+    void renderLinse();
+    zeigeAktivenReiter();
+    if (fokus) fokussiereThema(zustand.id);
+  }
   $('snapshot-update-status').textContent = fallback ? L.aktualisierung.ersatzAngewendet : L.aktualisierung.angewendet;
 }
 
@@ -550,7 +557,7 @@ function renderLinsen() {
   // Themen mit zu wenig Messungen nach hinten
   const scs = [...zustand.snap.scenarios].sort((a, b) => zuWenig(a) - zuWenig(b));
   nav.hidden = false;
-  nav.innerHTML = `<div class="linsen-mobil"><label for="themenwahl">${esc(L.kompakt.thema)}</label>
+  nav.innerHTML = `${istDemo() ? '' : `<a href="#welt" class="world-back">${esc(worldWords[sprache].page)}</a>`}<div class="linsen-mobil"><label for="themenwahl">${esc(L.kompakt.thema)}</label>
       <select id="themenwahl">${scs.map(sc => `<option value="${esc(sc.id)}"${sc.id === aktuell().id ? ' selected' : ''}>${esc(linsenName(sc))}</option>`).join('')}</select>
     </div>
     <p class="linsen-frage" id="linsen-frage">${esc(L.linsen)}</p>
@@ -593,8 +600,11 @@ function fokussiereThema(id) {
 }
 
 function waehle(id, nutzer) {
-  if (!zustand.snap.scenarios.some((s) => s.id === id) || id === zustand.id) return;
+  if (!zustand.snap.scenarios.some((s) => s.id === id) || (id === zustand.id && !zustand.welt)) return;
+  const warWelt = zustand.welt;
+  zustand.welt = false;
   zustand.id = id;
+  if (warWelt) renderLinsen();
   const query = ohneFall();
   history.replaceState(null, '', `${location.pathname}${query}#${encodeURIComponent(id)}`);
   for (const t of document.querySelectorAll('.linse')) {
@@ -606,6 +616,7 @@ function waehle(id, nutzer) {
   if (wahl && wahl.value !== id) wahl.value = id;
   zeigeAktivenReiter();
   renderLinse();
+  if (warWelt) { scrollTo({top:0}); fokussiereThema(id); }
   if (nutzer) $('ansage').textContent = zustand.kurz;
 }
 
@@ -1611,13 +1622,15 @@ function oeffneGruppe(ids) {
   const ort = ms.find((m) => m.s.geo)?.s.geo;
   const zahl = {};
   for (const m of ms) zahl[m.zustand] = (zahl[m.zustand] ?? 0) + 1;
-  const teile = ['auf', 'erhoeht', 'ruhig', 'leer'].filter((k) => zahl[k]).map((k) => `${zahl[k]} ${L.globus.zustand[k]}`).join(', ');
+  const W = worldWords[sprache];
+  const kartenZaehler = [(zahl.auf ?? 0)+(zahl.erhoeht ?? 0), zahl.ruhig ?? 0, zahl.leer ?? 0];
   const rang = { auf: 0, erhoeht: 1, ruhig: 2, leer: 3 };
   $('karte-inhalt').innerHTML = `
-    <p class="karte-frage">${esc(K.frage)}</p>
-    <h2 id="karte-titel">${esc(K.gruppe(ms.length, ort ? ortName(ort) : L.globus.weltweit))}</h2>
-    <p class="karte-ort">${esc(teile)}</p>
-    <ul class="gruppe-liste">${[...ms].sort((a, b) => rang[a.zustand] - rang[b.zustand]).map((m) => `<li>${ortKnopf(sc, m, false)}</li>`).join('')}</ul>`;
+    <h2 id="karte-titel">${esc(ort ? ortName(ort) : L.globus.weltweit)}</h2>
+    <p class="karte-ort">${esc(W.groupCount(ms.length))} · ${esc(W.at)}</p>
+    <ul class="world-country-values world-counts">${kartenZaehler.map((n,i) => `<li><strong>${n}</strong><span>${esc(W.counts[i])}</span></li>`).join('')}</ul>
+    <details class="radar-extra"><summary>${esc(W.all)}</summary>
+    <ul class="gruppe-liste">${[...ms].sort((a, b) => rang[a.zustand] - rang[b.zustand]).map((m) => `<li>${ortKnopf(sc, m, false)}</li>`).join('')}</ul></details>`;
   $('karte-zu').setAttribute('aria-label', K.schliessen);
   zeigeKarte(null);
 }
@@ -1768,6 +1781,106 @@ function mehrHinweis(reihe, mehr) {
   new ResizeObserver(pruefe).observe(reihe.firstElementChild ?? reihe);
 }
 
+const worldWords = {
+  de: {title:'Was fällt auf der Welt auf?', page:'Weltübersicht', sub:'Öffentliche Messdaten. Keine Vorhersage.', map:'Weltkugel. Länder mit ausgewählten Strommessungen sind unten auch als Liste erreichbar.', country:'Länder ansehen', spot:'Messwerte zum letzten Stand', topics:'Alle Themen', link:'Was kann das Radar sehen?', noCheck:'Zu wenige auswertbare Daten', limited:n=>'Daten für '+n+' von 7 Themen', more:n=>n===1?'Häufung in einem Thema':'Häufung in '+n+' Themen', single:'Einzelne Hinweise', quiet:'Keine Häufung in den Messdaten', badges:{multiple:'Auffälligkeiten',note:'Einzelner Hinweis',no:'Keine Häufung',missing:'Keine Einordnung'}, show:'Strom-Thema öffnen', all:'Messliste öffnen', groupCount:n=>n+(n===1?' Messung':' Messungen'), counts:['Abweichend','Unauffällig','Ohne Messwert'], at:'Letzter Abruf'},
+  en: {title:'What stands out around the world?', page:'World overview', sub:'Public data. Not a forecast.', map:'Globe. Countries with selected electricity readings are also listed below.', country:'View countries', spot:'Latest available readings', topics:'All topics', link:'What can the radar see?', noCheck:'Too little data to assess', limited:n=>'Data for '+n+' of 7 topics', more:n=>n===1?'Several signals in one topic':'Several signals in '+n+' topics', single:'Isolated signals', quiet:'No cluster in the readings', badges:{multiple:'Signals cluster',note:'Isolated signal',no:'No cluster',missing:'No assessment'}, show:'Open electricity topic', all:'View full list', groupCount:n=>n+(n===1?' reading':' readings'), counts:['Unusual','Unremarkable','No reading'], at:'Last update'}
+};
+
+function worldStatus() {
+  const scs = zustand.snap.scenarios;
+  const flags = Object.fromEntries(scs.map(sc => [sc.id, ({ja:'yes',nein:'no'})[antwortTexte(sc, true).art]]));
+  const result = worldOverview(zustand.snap, flags, Date.now(), Boolean(ersatzkopie));
+  const W = worldWords[sprache];
+  if (!result.current) return {text:kompaktLage(zustand.snap, aktuell()).text, live:false, kinds:{}};
+  const text = result.multiple ? W.more(result.multiple) : result.note ? W.single :
+    result.covered === 0 ? W.noCheck : result.covered < WORLD_TOPICS.length ? W.limited(result.covered) : W.quiet;
+  const utc = new Intl.DateTimeFormat(L.locale,{hour:'2-digit',minute:'2-digit',timeZone:'UTC',timeZoneName:'short',hourCycle:'h23'}).format(Date.parse(zustand.snap.generatedAt));
+  return {text:text+' · '+utc, live:true, kinds:Object.fromEntries(result.items.map(x => [x.id,x.kind]))};
+}
+function refreshWorld() {
+  const status = $('world-status');
+  if (!status || !zustand.welt) return;
+  const info = worldStatus();
+  if (status.textContent !== info.text) status.textContent = info.text;
+  status.classList.toggle('radar-kurzlage-alt', !info.live);
+  const links = $('world-findings');
+  if (links) {
+    const ids = ['multiple','note'].flatMap(kind=>WORLD_TOPICS.filter(id=>info.kinds[id] === kind)).slice(0,2);
+    const key = ids.join(',');
+    if (links.dataset.key !== key) {
+      links.dataset.key = key;
+      links.hidden = !ids.length;
+      links.innerHTML = ids.map(id => {
+        const name = linsenName(zustand.snap.scenarios.find(x=>x.id === id));
+        return `<a href="#${id}" class="knopf">${esc(name)} · ${esc(worldWords[sprache].badges[info.kinds[id]])}</a>`;
+      }).join('');
+    }
+  }
+  for (const badge of document.querySelectorAll('[data-world-badge]')) {
+    const label = worldWords[sprache].badges[info.kinds[badge.dataset.worldBadge] ?? 'missing'];
+    if (badge.textContent !== label) badge.textContent = label;
+  }
+}
+function worldRoute(hash) {
+  return !istDemo() && (hash === 'welt' || !hash);
+}
+function readHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
+function worldCountry(cc) {
+  const p = WORLD_COUNTRIES.find(c => c.code === cc);
+  const rows = worldCountryReadings(zustand.snap, cc);
+  if (!p || !rows.length) return;
+  const W = worldWords[sprache];
+  $('karte-inhalt').innerHTML = `<h2 id="karte-titel">${esc(p[sprache])}</h2><p class="klein">${esc(W.spot)}</p>
+    <ul class="world-country-values">${rows.map(s => {
+      const t = Date.parse(s.ts);
+      const time = frequencyWindowText(s.id, t, L.locale) || kopfZeit(s.ts);
+      const name = nationalGridCard(s, sprache);
+      const short = s.id === 'blackout.grid.wind_solar_infeed_de' ? (sprache === 'en' ? 'Wind + solar' : 'Wind + Solar')
+        : /blackout\.grid\.load_(es|it)$/.test(s.id) ? (sprache === 'en' ? 'Electricity demand' : 'Stromverbrauch') : '';
+      return `<li><strong>${esc(zahlText(s, s.value))}</strong><span>${esc(name?.dimension || name?.list || short || sName(s))}</span><small>${esc(time)}</small></li>`;
+    }).join('')}</ul><a href="#blackout" id="world-power">${esc(W.show)}</a>`;
+  $('karte-zu').setAttribute('aria-label', L.karte.schliessen);
+  $('world-power')?.addEventListener('click', karteZu);
+  zeigeKarte(null);
+}
+async function renderWelt() {
+  const W = worldWords[sprache];
+  const main = $('inhalt');
+  zustand.globus?.zerstoere();
+  zustand.globus = null;
+  zmStopp();
+  document.body.classList.remove('im-rueckblick');
+  $('linsen').hidden = true;
+  main.setAttribute('aria-busy','false');
+  const countries = WORLD_COUNTRIES.filter(c => worldCountryReadings(zustand.snap,c.code).length);
+  main.innerHTML = `<section class="radar-kompakt world">
+    <header class="world-title"><h1>${esc(W.title)}</h1><p>${esc(W.sub)}</p></header>
+    <p class="radar-kurzlage" id="world-status" role="status"></p>
+    <div class="globus-rahmen" id="world-globe-frame" hidden><canvas id="globus" class="globus" role="img" aria-label="${esc(W.map)}"></canvas></div>
+    ${countries.length ? `<div class="world-countries" role="group" aria-label="${esc(W.country)}">${countries.map(c => `<button type="button" class="knopf" data-world-country="${c.code}">${esc(c[sprache])}</button>`).join('')}</div>` : ''}
+    <div class="world-findings" id="world-findings" hidden></div>
+    <div class="world-actions"><details class="radar-extra" id="world-topics"><summary>${esc(W.topics)}</summary>
+      <ul>${WORLD_TOPICS.flatMap(id => {
+        const sc = zustand.snap.scenarios.find(x => x.id === id);
+        return sc ? [`<li><a href="#${id}">${esc(linsenName(sc))}</a><span data-world-badge="${id}"></span></li>`] : [];
+      }).join('')}</ul></details>
+      <p><a href="/faelle/iberien-2025/${sprache === 'en' ? 'en/' : ''}">${esc(W.link)}</a></p>
+    </div>
+  </section>`;
+  refreshWorld();
+  renderKopf();
+  main.querySelectorAll('[data-world-country]').forEach(b => b.addEventListener('click', () => worldCountry(b.dataset.worldCountry)));
+  renderFuss();
+  document.title = `${W.page} · Signal Radar`;
+  const frame = $('world-globe-frame');
+  try { await ladeAtlas(); } catch { return; }
+  if (!frame.isConnected || !zustand.welt) return;
+  frame.hidden = false;
+  zustand.globus = erstelleGlobus($('globus'), {onPick:worldCountry, start:[12,22], beschriften:0});
+  zustand.globus.setze({punkte:countries.map(c => ({id:c.code, lon:c.lon, lat:c.lat, titel:c[sprache], marke:c[sprache], zustand:'ruhig', farbe:'#72b9d1', staerke:0})),
+    laender:new Map(countries.map(c => [c.iso,{auf:false,farbe:'#72b9d1'}]))});
+}
+
 async function renderLinse() {
   const sc = aktuell();
   const ms = messungen(sc);
@@ -1853,6 +1966,10 @@ function oeffneQuellen(e) {
   d.querySelector('summary')?.focus({ preventScroll: true });
 }
 function renderFuss() {
+  if (zustand.welt) {
+    $('fuss').innerHTML = `<p>${extern(REPO, esc(L.herkunft.code))}</p><p>${esc(L.projekt)}</p>`;
+    return;
+  }
   $('fuss').innerHTML = `<p>${herkunftHtml()}</p><p>${esc(L.projekt)}</p>${sprache === 'en' ? `<p>${esc(L.nurDeutsch)}</p>` : ''}`;
 }
 
@@ -1880,6 +1997,7 @@ async function setzeSprache(neu) {
   renderKopf();
   if (!zustand.snap) return;
   const fall = zustand.zm?.direkt ? zustand.zm.id : null;
+  if (zustand.welt) { await renderWelt(); return; }
   renderLinsen();
   await renderLinse();
   if (fall && sprache === neu && aktuell().id === 'blackout' && new URLSearchParams(location.search).get('fall') === fall) {
@@ -1914,14 +2032,26 @@ async function start() {
     zustand.erklaerung = erkl && typeof erkl === 'object' ? erkl : null;
     zustand.replays = Array.isArray(rep) ? rep : [];
     const fall = linkedReplay(params, zustand.replays, snap.scenarios, istDemo());
-    const wunsch = fall?.scenario ?? decodeURIComponent(location.hash.slice(1));
+    const wunsch = fall?.scenario ?? readHash();
+    zustand.welt = !fall && worldRoute(wunsch);
     zustand.id = snap.scenarios.some((s) => s.id === wunsch) ? wunsch : snap.scenarios[0].id;
     renderKopf();
-    renderLinsen();
+    if (!zustand.welt) renderLinsen();
     // The map loads after the radar is drawn; it must not gate refresh or links.
-    const ersteLinse = renderLinse();
+    const ersteLinse = zustand.welt ? renderWelt() : renderLinse();
     if (demo == null && snap.mode !== 'demo') starteSnapshotRefresh();
-    window.addEventListener('hashchange', () => waehle(decodeURIComponent(location.hash.slice(1)), false));
+    window.addEventListener('hashchange', () => {
+      const id = readHash();
+      if (worldRoute(id)) {
+        if (zustand.welt) return;
+        zustand.welt = true;
+        void renderWelt();
+        scrollTo({top:0});
+        $('inhalt').focus({preventScroll:true});
+      } else {
+        waehle(id, false);
+      }
+    });
     await ersteLinse;
     if (fall && zustand.id === fall.scenario && new URLSearchParams(location.search).get('fall') === fall.id) {
       await rueckblick(fall.id, { direkt: true });

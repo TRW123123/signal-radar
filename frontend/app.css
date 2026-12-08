@@ -763,3 +763,30 @@ body:has(.radar-kompakt) .linsen { margin-bottom:.45rem; }
 .karte-messart { display:block; font-weight:650; }
 .karte-quelle-direkt { margin:0; font-size:var(--t-14); overflow-wrap:anywhere; }
 .karte-quelle-direkt a { display:inline-flex; min-height:2.75rem; align-items:center; }
+
+/* World landing: one status, one globe, optional paths. */
+.world-title { order:-4; text-align:center; }
+.world-title h1 { margin:.12rem 0 .11rem; font-size:clamp(1.38rem,4vw,2.1rem); line-height:1.13; text-wrap:balance; }
+.world-title p { margin:0; color:var(--grau); font-size:.87rem; }
+.world .radar-kurzlage { order:-3; margin:.1rem 0; }
+.world .globus-rahmen { max-width:min(100%,30rem,calc(100svh - 12rem)); min-height:0; }
+.world-countries { display:flex; flex-wrap:wrap; gap:.35rem; justify-content:center; }
+.world-countries .knopf { min-height:2.75rem; }
+.world-actions { margin:.35rem auto; width:min(100%,40rem); }
+.world-actions p { padding:.35rem .25rem; margin:.2rem 0; }
+.world-actions ul { list-style:none; margin:0; padding:0 .25rem .4rem; }
+.world-actions li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.35rem; padding:.4rem 0; border-top:1px solid var(--linie); }
+.world-actions li a { display:inline-flex; min-height:2.1rem; align-items:center; }
+.world-actions li span { color:var(--grau); font-size:.86rem; }
+.world-back { display:inline-flex; align-items:center; min-height:1.8rem; font-size:.83rem; }
+.world-country-values { display:grid; gap:.45rem; margin:.6rem 0 .85rem; padding:0; list-style:none; }
+.world-country-values li { min-width:0; display:grid; gap:.12rem; padding:.55rem .65rem; border:1px solid var(--linie); border-radius:var(--radius); }
+.world-country-values strong { font-size:1.24rem; }
+.world-country-values small { color:var(--grau); }
+.world-counts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.world-counts li { overflow-wrap:anywhere; padding:.5rem .3rem; text-align:center; font-size:clamp(.65rem,2.8vw,.94rem); }
+.world-countries .knopf { font-size:.86rem; padding:.4rem .63rem; background:var(--flaeche); color:var(--tinte); border:1px solid var(--linie); }
+.world-countries .knopf:hover { border-color:currentColor; }
+.seite:has(.world) .marke, .seite:has(.world) .sprachwahl button { font-family:var(--sans); }
+.world-findings { display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem; }
+.world-findings a { min-height:2.75rem; font-size:.84rem; padding:.35rem .7rem; }

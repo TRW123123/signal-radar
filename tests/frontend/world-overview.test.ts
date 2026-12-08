@@ -1,0 +1,35 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { worldOverview, worldCountryReadings } from '../../frontend/js/world-overview.js';
+const at=Date.parse('2026-12-08T10:00:00Z');
+const reading={status:'active',fresh:true,value:10,ts:'2026-12-08T09:00:00Z',freshUntilMs:at+120*60_000};
+const topic=(id,level,s=reading)=>({id,level,domains:[{signals:[s]}]});
+const production={mode:'live',generatedAt:new Date(at).toISOString(),
+  scenarios:[topic('blackout',1),topic('finance',2),topic('war',4)]};
+test('overview reports topic coverage but does not add severities or infer crisis probabilities',()=>{
+ const info=worldOverview(production,{blackout:'no',finance:'yes',war:'offen'},at+20*60_000);
+ assert.equal(info.covered,2);
+ assert.equal(info.multiple,1);
+ assert.equal(info.note,1);
+ assert.deepEqual(info.items,[{id:'blackout',kind:'note'},{id:'finance',kind:'multiple'}]);
+});
+test('fallback, missing evidence, recordings, demo, expired and future values never imply current coverage',()=>{
+ assert.equal(worldOverview(production,{blackout:'no'},at+59*60_000).covered,1);
+ for(const [snap,now,fallback] of [[production,at+60*60_000,false],[production,at+2*60_000,true],[production,at-1,false],[{...production,mode:'demo'},at,false],[{...production,mode:'snapshot'},at,false]] as const) {
+  const x = worldOverview(snap,{blackout:'no'},now,fallback);
+  assert.equal(x.covered,0); assert.equal(x.current,false);
+ }
+ const expired={...production,scenarios:[topic('blackout',2,{...reading,freshUntilMs:at+20*60_000})]};
+ assert.equal(worldOverview(expired,{blackout:'yes'},at+30*60_000).covered,0);
+});
+test('country cards only select allowlisted active national grid aggregates with a valid timestamp',()=>{
+ const snap={...production,scenarios:[{id:'blackout',domains:[{signals:[
+  {...reading,id:'blackout.grid.frequency_de_deviation'},
+  {...reading,id:'blackout.grid.net_load_de',ts:'2026-12-09T10:00:00Z'},
+  {...reading,id:'blackout.grid.load_fr',value:null},
+  {...reading,id:'not-a-country-aggregate'},
+ ]}]}]};
+ assert.deepEqual(worldCountryReadings(snap,'DE').map(x=>x.id),['blackout.grid.frequency_de_deviation']);
+ assert.deepEqual(worldCountryReadings(snap,'FR'),[]);
+ assert.deepEqual(worldCountryReadings(snap,'__proto__'),[]);
+});

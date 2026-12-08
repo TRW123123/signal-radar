@@ -1,6 +1,20 @@
 import { snapshotAvailability } from './snapshot-availability.js';
 import { measurementFreshness } from './measurement-freshness.js';
 
+const UTC_DAY_MS = 86_400_000;
+
+/** Keep same-day timestamps short, but never let a previous day's clock time
+ * look like today's update. UTC date and displayed clock use the same zone. */
+export function worldUpdateTime(at, now, locale) {
+  if (!Number.isFinite(at) || !Number.isFinite(now)) return '';
+  const olderDay = Math.floor(at / UTC_DAY_MS) !== Math.floor(now / UTC_DAY_MS);
+  const oldYear = new Date(at).getUTCFullYear() !== new Date(now).getUTCFullYear();
+  return new Intl.DateTimeFormat(locale, {
+    hour:'2-digit', minute:'2-digit', timeZone:'UTC', timeZoneName:'short', hourCycle:'h23',
+    ...(olderDay ? {day:'numeric', month:'short', ...(oldYear ? {year:'numeric'} : {})} : {}),
+  }).format(at);
+}
+
 export const WORLD_TOPICS = ['blackout','cyber','war','finance','ai','nuclear','bio'];
 export function worldOverview(snap, flags, now = Date.now(), fallback = false) {
   const age = snapshotAvailability(snap, now, fallback);

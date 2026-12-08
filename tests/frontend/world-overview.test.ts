@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { worldOverview, worldCountryReadings } from '../../frontend/js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime } from '../../frontend/js/world-overview.js';
+test('world update time distinguishes previous UTC days and years without lengthening same-day time', () => {
+ const stamp = Date.parse('2026-12-08T23:59:00Z');
+ for (const locale of ['de-DE','en-GB']) {
+   assert.equal(worldUpdateTime(stamp, stamp+59_999, locale), '23:59 UTC');
+   assert.match(worldUpdateTime(stamp, stamp+60_000, locale), /8.*De[cz].*23:59 UTC/);
+   assert.doesNotMatch(worldUpdateTime(stamp, stamp+60_000, locale), /2026/);
+   assert.match(worldUpdateTime(stamp, Date.parse('2027-01-01T00:00:00Z'), locale), /2026.*23:59 UTC/);
+ }
+ assert.equal(worldUpdateTime(NaN, stamp,'de-DE'), '');
+});
 const at=Date.parse('2026-12-08T10:00:00Z');
 const reading={status:'active',fresh:true,value:10,ts:'2026-12-08T09:00:00Z',freshUntilMs:at+120*60_000};
 const topic=(id,level,s=reading)=>({id,level,domains:[{signals:[s]}]});

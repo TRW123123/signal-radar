@@ -15,7 +15,7 @@ import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
-import { worldOverview, worldCountryReadings, WORLD_TOPICS, WORLD_COUNTRIES } from './js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime, WORLD_TOPICS, WORLD_COUNTRIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -367,15 +367,15 @@ function standMarke() {
   return sprache === 'en' ? 'Latest available data' : 'Letzter verfügbarer Stand';
 }
 
-function kompaktLage(snap, sc) {
+function kompaktLage(snap, sc, shownTime) {
   const { veraltet, verspaetet, live } = snapshotStatus(snap);
   const K = L.kompakt;
   const status = istDemo() ? K.demo : veraltet ? K.alt : ersatzkopie ? K.ersatz :
     verspaetet ? K.verspaetet : snap.mode === 'snapshot' ? K.aufzeichnung :
     !live ? K.unbekannt : antwortTexte(sc, true).art === 'offen' ? K.begrenzt : stufenName(sc);
   const at = Date.parse(snap.generatedAt);
-  const zeit = Number.isFinite(at) ? new Intl.DateTimeFormat(L.locale, { hour:'2-digit',
-    minute:'2-digit', timeZone:'UTC', timeZoneName:'short', hourCycle:'h23' }).format(at) : '';
+  const zeit = shownTime ?? (Number.isFinite(at) ? new Intl.DateTimeFormat(L.locale, { hour:'2-digit',
+    minute:'2-digit', timeZone:'UTC', timeZoneName:'short', hourCycle:'h23' }).format(at) : '');
   return { text: zeit ? `${status} · ${zeit}` : status, archived: !live && !istDemo() };
 }
 
@@ -1811,19 +1811,20 @@ function mehrHinweis(reihe, mehr) {
 }
 
 const worldWords = {
-  de: {title:'Was fällt auf der Welt auf?', page:'Weltübersicht', sub:'Öffentliche Messdaten. Keine Vorhersage.', map:'Weltkugel. Länder mit ausgewählten Strommessungen sind unten auch als Liste erreichbar.', country:'Länder ansehen', spot:'Messwerte zum letzten Stand', topics:'Alle Themen', link:'Was kann das Radar sehen?', noCheck:'Zu wenige auswertbare Daten', limited:n=>'Daten für '+n+' von 7 Themen', more:n=>n===1?'Häufung in einem Thema':'Häufung in '+n+' Themen', single:'Einzelne Hinweise', quiet:'Keine Häufung in den Messdaten', badges:{multiple:'Auffälligkeiten',note:'Einzelner Hinweis',no:'Keine Häufung',missing:'Keine Einordnung'}, show:'Strom-Thema öffnen', all:'Messliste öffnen', groupCount:n=>n+(n===1?' Messung':' Messungen'), counts:['Abweichend','Unauffällig','Ohne Messwert'], at:'Letzter Abruf'},
-  en: {title:'What stands out around the world?', page:'World overview', sub:'Public data. Not a forecast.', map:'Globe. Countries with selected electricity readings are also listed below.', country:'View countries', spot:'Latest available readings', topics:'All topics', link:'What can the radar see?', noCheck:'Too little data to assess', limited:n=>'Data for '+n+' of 7 topics', more:n=>n===1?'Several signals in one topic':'Several signals in '+n+' topics', single:'Isolated signals', quiet:'No cluster in the readings', badges:{multiple:'Signals cluster',note:'Isolated signal',no:'No cluster',missing:'No assessment'}, show:'Open electricity topic', all:'View full list', groupCount:n=>n+(n===1?' reading':' readings'), counts:['Unusual','Unremarkable','No reading'], at:'Last update'}
+  de: {title:'Was fällt auf der Welt auf?', page:'Weltübersicht', sub:'Öffentliche Messdaten. Keine Vorhersage.', map:'Weltkugel. Länder mit ausgewählten Strommessungen sind unten auch als Liste erreichbar.', country:'Länder ansehen', spot:'Messwerte zum letzten Stand', topics:'Alle Themen', link:'Was kann das Radar sehen?', noCheck:'Zu wenige auswertbare Daten', limited:n=>'Daten für '+n+' von 7 Themen', more:n=>n===1?'Häufung in einem Thema':'Häufung in '+n+' Themen', single:'Einzelne Hinweise', quiet:'Keine Häufung in den Messdaten', badges:{multiple:'Auffälligkeiten',note:'Einzelner Hinweis',no:'Keine Häufung',missing:'Keine Einordnung'}, show:'Strom-Thema öffnen', all:'Messliste öffnen', groupCount:n=>n+(n===1?' Messung':' Messungen'), counts:['Abweichend','Unauffällig','Ohne Messwert'], original:'Stromverbrauch bei SMARD prüfen'},
+  en: {title:'What stands out around the world?', page:'World overview', sub:'Public data. Not a forecast.', map:'Globe. Countries with selected electricity readings are also listed below.', country:'View countries', spot:'Latest available readings', topics:'All topics', link:'What can the radar see?', noCheck:'Too little data to assess', limited:n=>'Data for '+n+' of 7 topics', more:n=>n===1?'Several signals in one topic':'Several signals in '+n+' topics', single:'Isolated signals', quiet:'No cluster in the readings', badges:{multiple:'Signals cluster',note:'Isolated signal',no:'No cluster',missing:'No assessment'}, show:'Open electricity topic', all:'View full list', groupCount:n=>n+(n===1?' reading':' readings'), counts:['Unusual','Unremarkable','No reading'], original:'Check demand at SMARD'}
 };
 
 function worldStatus() {
   const scs = zustand.snap.scenarios;
   const flags = Object.fromEntries(scs.map(sc => [sc.id, ({ja:'yes',nein:'no'})[antwortTexte(sc, true).art]]));
-  const result = worldOverview(zustand.snap, flags, Date.now(), Boolean(ersatzkopie));
+  const now = Date.now();
+  const result = worldOverview(zustand.snap, flags, now, Boolean(ersatzkopie));
+  const utc = worldUpdateTime(Date.parse(zustand.snap.generatedAt), now, L.locale);
   const W = worldWords[sprache];
-  if (!result.current) return {text:kompaktLage(zustand.snap, aktuell()).text, live:false, kinds:{}};
+  if (!result.current) return {text:kompaktLage(zustand.snap, aktuell(), utc).text, live:false, kinds:{}};
   const text = result.multiple ? W.more(result.multiple) : result.note ? W.single :
     result.covered === 0 ? W.noCheck : result.covered < WORLD_TOPICS.length ? W.limited(result.covered) : W.quiet;
-  const utc = new Intl.DateTimeFormat(L.locale,{hour:'2-digit',minute:'2-digit',timeZone:'UTC',timeZoneName:'short',hourCycle:'h23'}).format(Date.parse(zustand.snap.generatedAt));
   return {text:text+' · '+utc, live:true, kinds:Object.fromEntries(result.items.map(x => [x.id,x.kind]))};
 }
 function refreshWorld() {
@@ -1859,6 +1860,7 @@ function worldCountry(cc) {
   const rows = worldCountryReadings(zustand.snap, cc);
   if (!p || !rows.length) return;
   const W = worldWords[sprache];
+  const suggestOriginal = cc === 'DE' && !snapshotStatus(zustand.snap).live;
   $('karte-inhalt').innerHTML = `<h2 id="karte-titel">${esc(p[sprache])}</h2><p class="klein">${esc(W.spot)}</p>
     <ul class="world-country-values">${rows.map(s => {
       const t = Date.parse(s.ts);
@@ -1867,7 +1869,9 @@ function worldCountry(cc) {
       const short = s.id === 'blackout.grid.wind_solar_infeed_de' ? (sprache === 'en' ? 'Wind + solar' : 'Wind + Solar')
         : /blackout\.grid\.load_(es|it)$/.test(s.id) ? (sprache === 'en' ? 'Electricity demand' : 'Stromverbrauch') : '';
       return `<li><strong>${esc(zahlText(s, s.value))}</strong><span>${esc(name?.dimension || name?.list || short || sName(s))}</span><small>${esc(time)}</small></li>`;
-    }).join('')}</ul><a href="#blackout" id="world-power">${esc(W.show)}</a>`;
+    }).join('')}</ul><div class="world-country-actions">
+    ${suggestOriginal ? `<a href="/originale/strom/?lang=${sprache}" id="world-power-original">${esc(W.original)}</a>` : ''}
+    <a href="#blackout" id="world-power">${esc(W.show)}</a></div>`;
   $('karte-zu').setAttribute('aria-label', L.karte.schliessen);
   $('world-power')?.addEventListener('click', karteZu);
   zeigeKarte(null);

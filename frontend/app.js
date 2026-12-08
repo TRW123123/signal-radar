@@ -1915,7 +1915,7 @@ function refreshWorld() {
   }
 }
 function worldRoute(hash) {
-  return !istDemo() && (hash === 'welt' || !hash);
+  return !istDemo() && (hash === 'welt' || hash === 'world-coverage-title' || !hash);
 }
 function readHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
 function worldAggregate(id) {
@@ -1982,6 +1982,7 @@ async function renderWelt() {
   const C = regionCopy[sprache];
   main.innerHTML = `<section class="radar-kompakt world">
     <header class="world-title"><h1 id="world-heading">${esc(W.title)}</h1><p>${esc(W.sub)}</p></header>
+    <p class="klein"><a href="#world-coverage-title">${sprache === 'en' ? 'Which data is available?' : 'Welche Daten gibt es?'}</a></p>
     <div class="world-regions" id="world-regions" role="group" aria-label="${esc(C.choose)}">${WORLD_REGIONS.map(r => `<button type="button" class="knopf" aria-pressed="${r.id === zustand.region}" data-world-region="${r.id}">${esc(r[sprache])}</button>`).join('')}</div>
     <p class="radar-kurzlage" id="world-status" role="status"></p>
     <div class="globus-rahmen" id="world-globe-frame" hidden><canvas id="globus" class="globus" role="img" aria-label="${esc(W.map)}"></canvas></div>
@@ -1997,14 +1998,17 @@ async function renderWelt() {
         return sc ? [`<li><a href="#${id}"><strong>${esc(landingTopics[sprache][id])}</strong><small data-world-badge="${id}" hidden></small></a></li>`] : [];
       }).join('')}</ul>
       <p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p>
-      <p class="klein"><a href="/originale/fluege-eu/?lang=${sprache}">${esc(C.flights)}</a> · ${esc(C.flightSource)}</p>
-      <p class="klein"><a href="/originale/arbeitsmarkt-eu/${sprache === 'en' ? 'en/' : ''}">${sprache === 'en' ? 'Unemployment in the EU and euro area' : 'Arbeitslosenquote in EU und Euroraum'}</a> · ${sprache === 'en' ? 'Eurostat · October 2026' : 'Eurostat · Oktober 2026'}</p>
-      <details class="radar-extra world-transport"><summary>${esc(C.transport)}</summary>
-        <p>${esc(C.coverageGap)}</p>
-        <p><strong>${sprache==='en'?'Strait of Hormuz: 9.1 million barrels of oil per day':'Straße von Hormus: 9,1 Mio. Barrel Öl pro Tag'}</strong></p>
-        <p>${sprache==='en'?'July–September 2026 average, about 57% below the same quarter a year earlier (21.4 million). EIA estimate includes crude oil, condensate and petroleum products; excludes LNG. Historical figures, not a live status.':'Durchschnitt Juli bis September 2026, rund 57 % weniger als im Vorjahresquartal (21,4 Mio.). EIA-Schätzung für Rohöl, Kondensat und Ölprodukte; ohne Flüssigerdgas. Rückblick, kein aktueller Lagebericht.'}</p>
-        <p>${extern('https://www.eia.gov/outlooks/steo/report/energysecurity/article.php',sprache==='en'?'EIA · November 2026, table 4':'EIA · November 2026, Tabelle 4')}</p>
-      </details>
+    </section>
+    <section class="world-actions world-evidence" aria-labelledby="world-coverage-title">
+      <h2 id="world-coverage-title" tabindex="-1">${sprache === 'en' ? 'Which data is available?' : 'Welche Daten gibt es?'}</h2>
+      <p>${sprache === 'en' ? 'Readings cover different regions and periods. A gap does not mean all is well.' : 'Die Messwerte decken verschiedene Regionen und Zeiträume ab. Fehlende Daten sind keine Entwarnung.'}</p>
+      <ul>
+        <li><a href="/originale/strom/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in Germany' : 'Stromverbrauch in Deutschland'}</strong><small>${sprache === 'en' ? 'Germany · SMARD · Load on demand' : 'Deutschland · SMARD · Abruf per Klick'}</small></a></li>
+        <li><a href="/originale/strom-fr/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in France' : 'Stromverbrauch in Frankreich'}</strong><small>${sprache === 'en' ? 'France · RTE · Compare on demand' : 'Frankreich · RTE · Vergleich per Klick'}</small></a></li>
+        <li><a href="/originale/fluege-eu/?lang=${sprache}"><strong>${esc(C.flights)}</strong><small>${sprache === 'en' ? 'EU · Eurostat · Monthly figures on demand' : 'EU · Eurostat · Monatszahlen per Klick'}</small></a></li>
+        <li><a href="/originale/arbeitsmarkt-eu/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'Unemployment in the EU and euro area' : 'Arbeitslosenquote in EU und Euroraum'}</strong><small>${sprache === 'en' ? 'EU and euro area · Eurostat · October 2026' : 'EU und Euroraum · Eurostat · Oktober 2026'}</small></a></li>
+        ${zustand.snap.scenarios.some(x => x.id === 'finance') ? `<li><a href="#finance"><strong>${sprache === 'en' ? 'Financial markets in the radar' : 'Finanzmärkte im Radar'}</strong><small>${sprache === 'en' ? 'Multiple sources · Dates shown with readings' : 'Mehrere Quellen · Stand bei den Messwerten'}</small></a></li>` : ''}
+      </ul>
     </section>
     <section class="world-actions world-evidence" aria-labelledby="world-evidence-title">
       <h2 id="world-evidence-title">${esc(C.archive)}</h2>
@@ -2013,6 +2017,12 @@ async function renderWelt() {
         <li><a href="/faelle/iberien-2025/${en() ? 'en/' : ''}"><strong>${esc(C.iberia)}</strong><small>${esc(C.historical)} · 2025</small></a></li>
         <li><a href="/faelle/brasilien-2023/${en() ? 'en/' : ''}"><strong>${esc(C.brazil)}</strong><small>${esc(C.historical)} · 2023</small></a></li>
       </ul>
+      <details class="radar-extra world-transport"><summary>${esc(C.transport)}</summary>
+        <p>${esc(C.coverageGap)}</p>
+        <p><strong>${sprache==='en'?'Strait of Hormuz: 9.1 million barrels of oil per day':'Straße von Hormus: 9,1 Mio. Barrel Öl pro Tag'}</strong></p>
+        <p>${sprache==='en'?'July–September 2026 average, about 57% below the same quarter a year earlier (21.4 million). EIA estimate includes crude oil, condensate and petroleum products; excludes LNG. Historical figures, not a live status.':'Durchschnitt Juli bis September 2026, rund 57 % weniger als im Vorjahresquartal (21,4 Mio.). EIA-Schätzung für Rohöl, Kondensat und Ölprodukte; ohne Flüssigerdgas. Rückblick, kein aktueller Lagebericht.'}</p>
+        <p>${extern('https://www.eia.gov/outlooks/steo/report/energysecurity/article.php',sprache==='en'?'EIA · November 2026, table 4':'EIA · November 2026, Tabelle 4')}</p>
+      </details>
       <details class="radar-extra"><summary>${esc(W.link)}</summary>
         <p>${en() ? 'The radar compares selected public readings. A gap does not mean all is well, and an unusual value does not tell us the cause.' : 'Das Radar vergleicht ausgewählte öffentliche Messwerte. Fehlende Daten bedeuten keine Entwarnung. Ein auffälliger Wert zeigt noch nicht die Ursache.'}</p>
       </details>
@@ -2204,7 +2214,7 @@ async function start() {
   $('snapshot-apply').addEventListener('click', applySnapshotUpdate);
   renderKopf();
   try {
-    const erstWelt = !params.has('fall') && !demo && ['', 'welt'].includes(readHash());
+    const erstWelt = !params.has('fall') && !demo && ['', 'welt', 'world-coverage-title'].includes(readHash());
     const [snap] = await Promise.all([laden(), erstWelt ? null : ladeThemenZusaetze()]);
     zustand.snap = snap;
     if (!worldRoute(readHash()) || params.has('fall')) await ladeThemenZusaetze();
@@ -2230,6 +2240,7 @@ async function start() {
       }
     });
     await ersteLinse;
+    if (zustand.welt && readHash() === 'world-coverage-title') $('world-coverage-title')?.scrollIntoView();
     if (fall && zustand.id === fall.scenario && new URLSearchParams(location.search).get('fall') === fall.id) {
       await rueckblick(fall.id, { direkt: true });
       // If the historical file failed, leave a normal radar view instead of a half-open case.

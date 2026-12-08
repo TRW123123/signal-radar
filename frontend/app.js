@@ -1837,11 +1837,11 @@ const regionCopy = {
   de: {choose:'Region wählen', eu:'Europäische Union', us:'USA', none:'Keine Strommessung für diese Ansicht verfügbar.',
     euCoverage:n=>'Stromdaten aus '+n+' von 27 EU-Ländern. Keine EU-weite Aussage.',
     usCoverage:'Stromlast in den 48 zusammenhängenden Bundesstaaten.',
-    limited:'Ausgewählte Messwerte, keine regionale Lagebewertung.', legend:'Farben stehen für Themen, nicht für Alarmstufen.', noneScope:'Keine Messwerte für diese Ansicht verfügbar.', aggregate:'Weitere Messwerte', transport:'Verkehr und Handel', coverageGap:'Hormus: noch kein laufender Datenfeed. Flugverkehr: Monatsstatistik nur für die EU.', topics:'Themen vertiefen', archive:'Was ist belegt?', historical:'Fall aus dem Archiv', iberia:'Stromausfall in Spanien und Portugal', brazil:'Stromausfall in Brasilien', archiveNote:'Ein auffälliger Messwert ist noch kein Beweis.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
+    limited:'Ausgewählte Messwerte, keine regionale Lagebewertung.', legend:'Farben stehen für Themen, nicht für Alarmstufen.', noneScope:'Keine Messwerte für diese Ansicht verfügbar.', aggregate:'Weitere Messwerte', transport:'Öltransporte durch die Straße von Hormus · Rückblick', coverageGap:'Kein laufender Datenfeed zur Straße von Hormus.', flights:'EU-Flugverkehr nach Monat', flightSource:'Eurostat · Monatsstatistik', topics:'Themen vertiefen', archive:'Was ist belegt?', historical:'Fall aus dem Archiv', iberia:'Stromausfall in Spanien und Portugal', brazil:'Stromausfall in Brasilien', archiveNote:'Ein auffälliger Messwert ist noch kein Beweis.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
   en: {choose:'Choose region', eu:'European Union', us:'United States', none:'No electricity readings available for this view.',
     euCoverage:n=>'Electricity readings from '+n+' of 27 EU countries. Not an EU-wide assessment.',
     usCoverage:'Electricity demand in the Lower 48 states.',
-    limited:'Selected readings, not a regional assessment.', legend:'Colours identify topics, not alert levels.', noneScope:'No readings available for this view.', aggregate:'Other readings', transport:'Transport and trade', coverageGap:'Hormuz: no running data feed. Aviation: monthly figures for the EU only.', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
+    limited:'Selected readings, not a regional assessment.', legend:'Colours identify topics, not alert levels.', noneScope:'No readings available for this view.', aggregate:'Other readings', transport:'Oil shipments through the Strait of Hormuz · Historical figures', coverageGap:'No running data feed for the Strait of Hormuz.', flights:'EU commercial flights by month', flightSource:'Eurostat · Monthly statistics', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
 };
 function updateWorldRegion(recenter = false) {
   const group = $('world-regions');
@@ -1997,12 +1997,12 @@ async function renderWelt() {
         return sc ? [`<li><a href="#${id}"><strong>${esc(landingTopics[sprache][id])}</strong><small data-world-badge="${id}" hidden></small></a></li>`] : [];
       }).join('')}</ul>
       <p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p>
+      <p class="klein"><a href="/originale/fluege-eu/?lang=${sprache}">${esc(C.flights)}</a> · ${esc(C.flightSource)}</p>
       <details class="radar-extra world-transport"><summary>${esc(C.transport)}</summary>
         <p>${esc(C.coverageGap)}</p>
-        <p><strong>${en()?'Strait of Hormuz: 9.1 million barrels of oil per day':'Straße von Hormus: 9,1 Mio. Barrel Öl pro Tag'}</strong></p>
-        <p>${en()?'July–September 2026 average, about 57% below the same quarter a year earlier (21.4 million). EIA estimate includes crude oil, condensate and petroleum products; excludes LNG. Historical figures, not a live status.':'Durchschnitt Juli bis September 2026, rund 57 % weniger als im Vorjahresquartal (21,4 Mio.). EIA-Schätzung für Rohöl, Kondensat und Ölprodukte; ohne Flüssigerdgas. Rückblick, kein aktueller Lagebericht.'}</p>
-        <p>${extern('https://www.eia.gov/outlooks/steo/report/energysecurity/article.php',en()?'EIA · November 2026, table 4':'EIA · November 2026, Tabelle 4')} ·
-           <a href="/originale/fluege-eu/?lang=${sprache}">${en()?'EU commercial flights by month':'Kommerzielle Flüge in der EU'}</a></p>
+        <p><strong>${sprache==='en'?'Strait of Hormuz: 9.1 million barrels of oil per day':'Straße von Hormus: 9,1 Mio. Barrel Öl pro Tag'}</strong></p>
+        <p>${sprache==='en'?'July–September 2026 average, about 57% below the same quarter a year earlier (21.4 million). EIA estimate includes crude oil, condensate and petroleum products; excludes LNG. Historical figures, not a live status.':'Durchschnitt Juli bis September 2026, rund 57 % weniger als im Vorjahresquartal (21,4 Mio.). EIA-Schätzung für Rohöl, Kondensat und Ölprodukte; ohne Flüssigerdgas. Rückblick, kein aktueller Lagebericht.'}</p>
+        <p>${extern('https://www.eia.gov/outlooks/steo/report/energysecurity/article.php',sprache==='en'?'EIA · November 2026, table 4':'EIA · November 2026, Tabelle 4')}</p>
       </details>
     </section>
     <section class="world-actions world-evidence" aria-labelledby="world-evidence-title">

@@ -37,7 +37,24 @@ test('Maskierung: Sonderzeichen in Daten werden maskiert', () => {
 
 test('Sitemap listet Startseite und alle Gerüchte-Seiten, robots verweist darauf', () => {
   const sm = readFileSync('frontend/sitemap.xml', 'utf8');
-  assert.ok(sm.includes('<loc>https://signal-radar.safak-t.workers.dev/</loc>'));
+  assert.ok(sm.includes('<loc>https://site-signal-radar.safak-t.workers.dev/</loc>'));
   for (const r of rumors) assert.ok(sm.includes(`/g/${r.id}/</loc>`), r.id);
-  assert.match(readFileSync('frontend/robots.txt', 'utf8'), /^Sitemap: https:\/\/signal-radar\.safak-t\.workers\.dev\/sitemap\.xml$/m);
+  assert.match(readFileSync('frontend/robots.txt', 'utf8'), /^Sitemap: https:\/\/site-signal-radar\.safak-t\.workers\.dev\/sitemap\.xml$/m);
+});
+
+test('Öffentliche Vorschauen und Canonicals verwenden den ausgelieferten Cloudflare-Host', () => {
+  const host = 'https://site-signal-radar.safak-t.workers.dev';
+  const sitemap = readFileSync('frontend/sitemap.xml', 'utf8');
+  const pages = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (m) => new URL(m[1]));
+  assert.ok(pages.length > 4);
+  for (const url of pages) {
+    assert.equal(url.origin, host);
+    const html = readFileSync('frontend' + url.pathname + 'index.html', 'utf8');
+    assert.ok(html.includes('rel="canonical" href="' + url.href + '"'), url.href);
+    assert.ok(!html.includes('https://signal-radar.safak-t.workers.dev'));
+    if (html.includes('property="og:image"')) {
+      assert.ok(html.includes('property="og:image" content="' + host + '/assets/og.png"'), url.href);
+    }
+  }
+  assert.ok(existsSync('frontend/assets/og.png'));
 });

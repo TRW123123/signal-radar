@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FE = join(ROOT, 'frontend');
-const BASE = 'https://signal-radar.safak-t.workers.dev';
+const BASE = 'https://site-signal-radar.safak-t.workers.dev';
 
 type Quelle = { title: string; url: string };
 type Rumor = {

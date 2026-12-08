@@ -86,3 +86,50 @@ test('read restrictions, disabled storage and quota failures do not hide valid n
     assert.deepEqual(await load(cache, async () => recent, fail), { snap: recent, source: 'primary' });
   }
 });
+
+test('a fresh same-origin reserve opens the radar while primary remains unresolved', async () => {
+  const { cache } = h();
+  let resolve!: (value: ReturnType<typeof snap>) => void;
+  let calls = 0;
+  const stored = snap(5000);
+  const primary = new Promise<ReturnType<typeof snap>>(r => { resolve = r; });
+  try {
+    const result = await loadPublicSnapshot({
+      cache, now: () => NOW, invalid: () => new Error('invalid'), backupAfterMs: 0,
+      readPrimary: () => primary,
+      readBundle: async () => { calls++; return stored; },
+    });
+    assert.deepEqual(result, { snap: stored, source: 'bundle' });
+    assert.equal(calls, 1);
+    resolve(snap(1));
+    await primary;
+    assert.deepEqual(cache.load(), snap(1));
+  } finally { resolve(snap(1)); }
+});
+
+test('a fresh browser reserve renders without a second full download after primary stalls', async () => {
+  const { cache } = h();
+  const cached = snap(20_000);
+  cache.save(cached);
+  const result = await loadPublicSnapshot({
+    cache, now: () => NOW, invalid: () => new Error('invalid'), backupAfterMs: 0,
+    readPrimary: () => new Promise(() => {}),
+    readBundle: () => { assert.fail('cached path fetched the reserve'); },
+  });
+  assert.deepEqual(result, { snap: cached, source: 'browser' });
+});
+
+test('a stale, demo or failed hedge waits for primary and does not download the reserve twice', async () => {
+  for (const backup of [snap(SNAPSHOT_STALE_MS), snap(0, 'demo'), null]) {
+    const { cache } = h();
+    let calls = 0;
+    const recent = snap(10_000);
+    const result = await loadPublicSnapshot({
+      cache, now: () => NOW, invalid: () => new Error('invalid'), backupAfterMs: 0,
+      readPrimary: () => new Promise(r => setTimeout(() => r(recent), 20)),
+      readBundle: async () => { calls++; if (!backup) throw Error('unavailable'); return backup; },
+    });
+    assert.deepEqual(result, { snap: recent, source: 'primary' });
+    assert.equal(calls, 1);
+  }
+});

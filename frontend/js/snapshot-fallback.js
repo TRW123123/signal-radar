@@ -30,29 +30,54 @@ export function createSnapshotCache({ storage, now = Date.now }) {
 }
 
 /**
- * Prefer the current primary on ties, otherwise keep the newest valid observation.
- * Check the bundled file only on an unavailable or stale primary; avoid a second
- * large network download on a healthy load. No demo can enter the public live path.
+ * Prefer primary on ties. If primary stalls, start the reserve after a short
+ * grace period. A genuinely fresh reserve may open the page; an old one must
+ * still wait for primary so it cannot hide a newer result.
  */
-export async function loadPublicSnapshot({ readPrimary, readBundle, cache, now = Date.now, invalid }) {
-  let best = null, lastError;
-  const consider = (snap, source) => {
-    if (!best || stamp(snap) > stamp(best.snap)) best = { snap, source };
+export async function loadPublicSnapshot({ readPrimary, readBundle, cache, now = Date.now, invalid,
+  backupAfterMs = Infinity }) {
+  const fresh = (snap) => now() - stamp(snap) < SNAPSHOT_STALE_MS;
+  let bundle, timer;
+  const startBundle = () => bundle ??= Promise.resolve().then(async () => {
+    try {
+      const snap = await readBundle();
+      if (!validSnapshot(snap, now()) || snap.mode === 'demo') throw invalid();
+      return { result: { snap, source: 'bundle' } };
+    } catch (error) { return { error }; }
+  });
+  const primary = Promise.resolve().then(async () => {
+    try {
+      const snap = await readPrimary();
+      if (snap?.mode !== 'live' || !validSnapshot(snap, now())) throw invalid();
+      cache.save(snap);
+      return { result: { snap, source: 'primary' } };
+    } catch (error) { return { error }; }
+  });
+  const browser = () => {
+    const snap = cache.load();
+    return snap ? { snap, source: 'browser' } : null;
   };
+  const newest = (...options) => options.reduce((best, candidate) =>
+    candidate && (!best || stamp(candidate.snap) > stamp(best.snap)) ? candidate : best, null);
+
   try {
-    const snap = await readPrimary();
-    if (snap?.mode !== 'live' || !validSnapshot(snap, now())) throw invalid();
-    consider(snap, 'primary');
-    cache.save(snap);
-  } catch (error) { lastError = error; }
-  const cached = cache.load();
-  if (cached) consider(cached, 'browser');
-  if (best?.source === 'primary' && now() - stamp(best.snap) < SNAPSHOT_STALE_MS) return best;
-  try {
-    const snap = await readBundle();
-    if (!validSnapshot(snap, now()) || snap.mode === 'demo') throw invalid();
-    consider(snap, 'bundle');
-  } catch (error) { lastError = error; }
-  if (best) return best;
-  throw lastError;
+    let first = await (Number.isFinite(backupAfterMs) ? Promise.race([
+      primary, new Promise(resolve => { timer = setTimeout(resolve, backupAfterMs); }),
+    ]) : primary);
+    if (!first) {
+      // Start only once, whether the deadline or primary failure arrives first.
+      const cached = browser();
+      if (cached && fresh(cached.snap)) return cached;
+      const hedge = startBundle();
+      const winner = await Promise.race([primary.then(value => ({ value })), hedge.then(value => ({ backup: value }))]);
+      if (winner.backup?.result?.snap.mode === 'live' && fresh(winner.backup.result.snap)) return winner.backup.result;
+      first = winner.value ?? await primary;
+    }
+    const best = newest(first.result, browser());
+    if (best?.source === 'primary' && fresh(best.snap)) return best;
+    const reserve = await startBundle();
+    const result = newest(best, reserve.result);
+    if (result) return result;
+    throw reserve.error ?? first.error;
+  } finally { clearTimeout(timer); }
 }

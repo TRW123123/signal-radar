@@ -18,7 +18,10 @@ export function frequencyWindow(id, hour) {
 
 export function frequencyWindowText(id, hour, locale) {
   const window = frequencyWindow(id, hour);
-  if (!window) return '';
+  return window ? formatUtcWindow(window, locale) : '';
+}
+
+export function formatUtcWindow(window, locale) {
   const localeOpts = { timeZone: 'UTC' };
   const time = new Intl.DateTimeFormat(locale, { ...localeOpts, hour: '2-digit', minute: '2-digit' });
   const date = new Intl.DateTimeFormat(locale, { ...localeOpts, day: 'numeric', month: 'short', year: 'numeric' });
@@ -34,6 +37,32 @@ const OTHER_HOURLY = new Set([
   'blackout.plants.nuclear_generation_fr_measured',
   'cyber.physical.solar_wind_feedin_sudden_drop',
 ]);
+
+/** Show a period only for known hourly aggregates; other timestamps are points. */
+export function observationWindow(id, start) {
+  const frequency = frequencyWindow(id, start);
+  if (frequency) return frequency;
+  if (!OTHER_HOURLY.has(id) || !Number.isSafeInteger(start) || start % HOUR_MS !== 0
+      || !Number.isFinite(new Date(start + HOUR_MS).getTime())) return null;
+  return { start, end: start + HOUR_MS };
+}
+
+/** Select the newest completed evidence, not the latest hour-start label. */
+export function latestAnalysedObservation(rows, snapshotAt) {
+  if (!Number.isFinite(snapshotAt)) return null;
+  let latest = null;
+  for (const row of rows) {
+    const s = row.s;
+    const point = Date.parse(s?.ts);
+    if (!s?.fresh || !Number.isFinite(s.value) || !Number.isFinite(point)) continue;
+    const window = observationWindow(s.id, point);
+    const end = window?.end ?? point;
+    const start = window?.start ?? point;
+    if (end > snapshotAt || (latest && (end < latest.end || (end === latest.end && start <= latest.start)))) continue;
+    latest = { row, start, end, window };
+  }
+  return latest;
+}
 
 export function hourlyHistoryGaps(id, times) {
   if ((!FREQUENCY_TAIL.has(id) && !OTHER_HOURLY.has(id)) || !Array.isArray(times) || times.length < 2 ||

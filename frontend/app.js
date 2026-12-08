@@ -7,7 +7,7 @@ import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js
 import { signalHistory, historyTimeline, historySources, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
 import { sharedEvidenceCount } from './js/evidence-paths.js';
-import { frequencyWindowText, hourlyHistoryGaps } from './js/measurement-window.js';
+import { frequencyWindowText, formatUtcWindow, hourlyHistoryGaps, latestAnalysedObservation } from './js/measurement-window.js';
 import { measurementFreshness } from './js/measurement-freshness.js';
 import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
@@ -113,6 +113,7 @@ async function laden() {
     readPrimary: () => holeJson(SNAPSHOT_PRIMARY),
     readBundle: () => holeJson(SNAPSHOT_LOCAL),
     cache: snapshotCache,
+    backupAfterMs: 2000,
     invalid: () => new LadeFehler('format'),
   });
   ersatzkopie = source === 'primary' ? '' : source;
@@ -321,24 +322,18 @@ function kopfStand(snap, sc, live) {
   const zeitHtml = (ts, cls) => `<time class="${cls}" datetime="${esc(ts)}">${esc(kopfZeit(ts))}</time>`;
   const gesammelt = Number.isFinite(snapshotAt) ? zeitHtml(snap.generatedAt, 'stand-radar-zeit') : esc(L.standZeitUnbekannt);
   if (istDemo()) return `<span class="stand-zeile">${esc(L.standDemo)} ${gesammelt}</span>`;
-  // Nur tatsächlich ausgewertete Werte und keine Zeitstempel nach Erstellung der Kopie.
-  let messwert = null;
-  let neueste = -Infinity;
-  for (const { s } of messungen(sc)) {
-    const ts = Date.parse(s.ts ?? '');
-    if (s.fresh && Number.isFinite(s.value) && Number.isFinite(ts) && ts <= snapshotAt && ts > neueste) {
-      neueste = ts;
-      messwert = s;
-    }
-  }
+  // An hourly bucket begins before the readings it summarizes.
+  const neueste = latestAnalysedObservation(messungen(sc), snapshotAt);
+  const messwert = neueste?.row.s;
   const q = messwert?.sourceName || (messwert && quellenEintrag(messwert)?.name);
   const quelle = (en() && QUELLEN_EN[q]) || q;
-  const messung = messwert
-    ? `${zeitHtml(messwert.ts, 'stand-messung-zeit')}${quelle ? ` <span class="stand-quelle">· ${esc(quelle)}</span>` : ''}`
-    : esc(L.standMessungFehlt);
+  const datierung = !messwert ? esc(L.standMessungFehlt) : neueste.window
+    ? `<span class="stand-messung-zeit">${esc(formatUtcWindow(neueste.window, L.locale))}</span>`
+    : zeitHtml(messwert.ts, 'stand-messung-zeit');
+  const messung = datierung + (quelle ? ` <span class="stand-quelle">· ${esc(quelle)}</span>` : '');
   return `<span class="stand-zeile">${live ? `<span class="live-marke">${esc(L.live)}</span>` : ''}
       <span class="stand-label">${esc(snap.mode === 'snapshot' ? L.standAufzeichnung : L.standRadar)}</span> ${gesammelt}</span>
-    <span class="stand-zeile"><span class="stand-label">${esc(L.standMessung)}</span> ${messung}</span>`;
+    <span class="stand-zeile"><span class="stand-label">${esc(neueste?.window ? L.standMessfenster : L.standMessung)}</span> ${messung}</span>`;
 }
 
 function snapshotStatus(snap, jetzt = Date.now(), ersatz = ersatzkopie) {
@@ -719,14 +714,15 @@ async function teilen() {
 }
 
 // ---------- Globus und Liste ----------
-/** „Letzte Messung vor 2 Minuten: …" aus dem jüngsten Zeitstempel der Linse */
+/** Be consistent with the header: a completed window does not end at its bucket label. */
 function pulsText(sc) {
-  const ms = messungen(sc).filter((m) => m.s.fresh && Number.isFinite(Date.parse(m.s.ts ?? '')));
-  if (!ms.length) return '';
-  const m = ms.reduce((a, b) => (Date.parse(b.s.ts) > Date.parse(a.s.ts) ? b : a));
-  const min = Math.max(0, Math.floor((Date.now() - Date.parse(m.s.ts)) / 60000));
+  const latest = latestAnalysedObservation(messungen(sc), Date.parse(zustand.snap.generatedAt));
+  if (!latest) return '';
+  const m = latest.row;
+  const min = Math.max(0, Math.floor((Date.now() - latest.end) / 60000));
   const wann = min < 60 ? L.vorMin(min) : L.vor(Math.floor(min / 60));
-  return `<i aria-hidden="true"></i>${esc(L.globus.puls(wann, `${alltag(m.s)}${m.s.geo ? ` (${ortName(m.s.geo)})` : ''}`, L.globus.zustand[m.zustand]))}`;
+  const was = `${alltag(m.s)}${m.s.geo ? ` (${ortName(m.s.geo)})` : ''}`;
+  return `<i aria-hidden="true"></i>${esc((latest.window ? L.globus.pulsWindow : L.globus.puls)(wann, was, L.globus.zustand[m.zustand]))}`;
 }
 
 function globusBlock(sc, ms, schichten) {

@@ -3,6 +3,19 @@ import { measurementFreshness } from './measurement-freshness.js';
 import { nationalGridCard } from './national-grid-cards.js';
 
 const UTC_DAY_MS = 86_400_000;
+const UTC_HOUR_MS = 3_600_000;
+const US48 = 'cyber.physical.us_demand_balancing_authorities';
+const EIA = 'U.S. Energy Information Administration (EIA)';
+const EIA_MONITOR = 'https://www.eia.gov/electricity/gridmonitor/';
+const isUS48 = s => s?.id === US48 && s.collector === 'eia' && s.unit === 'MW' &&
+  s.sourceName === EIA && s.sourceUrl === EIA_MONITOR;
+
+// EIA uses hour-ending UTC timestamps for this aggregate.
+export function worldUs48Window(s) {
+  const end = Date.parse(s?.ts);
+  return isUS48(s) && Number.isFinite(end) && end % UTC_HOUR_MS === 0 ?
+    { start:end - UTC_HOUR_MS, end } : null;
+}
 
 /** Keep same-day timestamps short, but never let a previous day's clock time
  * look like today's update. UTC date and displayed clock use the same zone. */
@@ -39,7 +52,8 @@ export const WORLD_COUNTRIES = [
   { code:'DE', iso:'276', de:'Deutschland', en:'Germany', lon:10.4, lat:51.1 },
   { code:'FR', iso:'250', de:'Frankreich', en:'France', lon:2.4, lat:46.5 },
   { code:'ES', iso:'724', de:'Spanien', en:'Spain', lon:-3.7, lat:40.4 },
-  { code:'IT', iso:'380', de:'Italien', en:'Italy', lon:12.5, lat:42.8 }
+  { code:'IT', iso:'380', de:'Italien', en:'Italy', lon:12.5, lat:42.8 },
+  { code:'US', iso:'840', de:'USA', en:'United States', lon:-98, lat:39 }
 ];
 const COUNTRY_SIGS = {
   DE:['blackout.grid.frequency_de_deviation','blackout.grid.net_load_de','blackout.grid.wind_solar_infeed_de'],
@@ -53,6 +67,7 @@ const EXTRA_FRAUNHOFER = new Set([
 
 /** Use the provenance on this observation, never catalog or collector guesses. */
 export function worldReadingSource(signal, lang) {
+  if (isUS48(signal)) return {label:EIA,href:EIA_MONITOR};
   const known = nationalGridCard(signal, lang)?.source;
   if (known) return known;
   if (EXTRA_FRAUNHOFER.has(signal?.id) && signal.unit === 'MW' &&
@@ -63,7 +78,19 @@ export function worldReadingSource(signal, lang) {
   return null;
 }
 
-export function worldCountryReadings(snap, cc) {
+export function worldCountryReadings(snap, cc, now = Date.now()) {
+  if (cc === 'US') {
+    // One allowlisted public grid-wide reading; never expose the source
+    // scenario, related readings, locations, scores, or an implied incident.
+    const all = snap?.scenarios?.find(x => x.id === 'cyber')?.domains?.flatMap(d => d.signals ?? []) ?? [];
+    const s = all.find(x => x.id === US48);
+    const window = worldUs48Window(s);
+    const at = Date.parse(snap?.generatedAt);
+    if (!window || !Number.isFinite(at) || !Number.isFinite(now) || window.end > Math.min(at,now) ||
+        now-window.end > 48*UTC_HOUR_MS || s.status !== 'active' || !Number.isFinite(s.value) || s.value <= 0) return [];
+    const {id,collector,unit,ts,value,sourceName,sourceUrl,license} = s;
+    return [{id,collector,unit,ts,value,sourceName,sourceUrl,license}];
+  }
   const ids = COUNTRY_SIGS[cc];
   if (!ids || !WORLD_COUNTRIES.some(x => x.code === cc)) return [];
   const readings = snap?.scenarios?.find(x => x.id === 'blackout')?.domains?.flatMap(d => d.signals ?? []) ?? [];

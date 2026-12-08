@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource } from '../../frontend/js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window } from '../../frontend/js/world-overview.js';
 test('world update time distinguishes previous UTC days and years without lengthening same-day time', () => {
  const stamp = Date.parse('2026-12-08T23:59:00Z');
  for (const locale of ['de-DE','en-GB']) {
@@ -25,6 +25,26 @@ test('world cards credit the exact source and refuse mismatched or unrecognized 
   assert.equal(worldReadingSource({...smard,id},'de'),null);
  }
  assert.equal(worldReadingSource({...ec,id:'other-series'},'de'),null);
+});
+test('US48 displays an hour-ending national demand point only, with original EIA provenance and an age bound',()=>{
+ const s={id:'cyber.physical.us_demand_balancing_authorities',collector:'eia',unit:'MW',ts:'2026-12-08T07:00:00Z',
+  value:449017,status:'active',sourceName:'U.S. Energy Information Administration (EIA)',
+  sourceUrl:'https://www.eia.gov/electricity/gridmonitor/',geo:{ lat:20 },anomaly:1};
+ const series=(reading:object)=>({generatedAt:'2026-12-08T10:44:00Z',scenarios:[{id:'cyber',domains:[{signals:[
+  reading,{...s,id:'elsewhere',value:1}
+ ]}]}]});
+ const now=Date.parse('2026-12-08T16:00:00Z');
+ const rows=worldCountryReadings(series(s),'US',now);
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].value,449017);
+ assert.ok(!('geo' in rows[0]) && !('anomaly' in rows[0]));
+ assert.deepEqual(worldUs48Window(rows[0]),{start:Date.parse('2026-12-08T06:00:00Z'),end:Date.parse(s.ts)});
+ assert.equal(worldReadingSource(rows[0],'en')?.href,s.sourceUrl);
+ for(const x of [{...s,collector:'other'}, {...s,sourceUrl:'https://example.net/'}, {...s,ts:'2026-12-08T07:15:00Z'},
+   {...s,id:'elsewhere'}, {...s,value:0}, {...s,status:'quiet'}, {...s,ts:'2026-12-08T12:00:00Z'}]){
+   assert.deepEqual(worldCountryReadings(series(x),'US',now),[]);
+ }
+ assert.deepEqual(worldCountryReadings(series(s),'US',Date.parse('2026-12-11T00:00:00Z')),[]);
 });
 const at=Date.parse('2026-12-08T10:00:00Z');
 const reading={status:'active',fresh:true,value:10,ts:'2026-12-08T09:00:00Z',freshUntilMs:at+120*60_000};

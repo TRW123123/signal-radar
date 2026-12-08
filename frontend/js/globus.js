@@ -291,7 +291,11 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
         const wkl = off + (i / ring.length) * 2 * Math.PI;
         const x = cx + R * Math.cos(wkl), y = cy + R * Math.sin(wkl);
         p.xy = [x, y];
-        if (p.zustand === 'auf') leuchtpunkt(x, y, pr * 0.8, farben.auf || p.farbe, t, p.ph, false);
+        if (p.themaFarbe) {
+          ctx.fillStyle = p.themaFarbe; ctx.strokeStyle = farben.zahl; ctx.lineWidth = 2;
+          kreis(x,y,pr*1.35); ctx.fill(); ctx.stroke();
+        }
+        else if (p.zustand === 'auf') leuchtpunkt(x, y, pr * 0.8, farben.auf || p.farbe, t, p.ph, false);
         else if (p.zustand === 'erhoeht') { ctx.fillStyle = farben.etwas; ctx.globalAlpha = 0.95; kreis(x, y, pr * 0.7); ctx.fill(); ctx.strokeStyle = farben.etwas; ctx.lineWidth = 1; kreis(x, y, pr * 1.2); ctx.stroke(); }
         else if (p.zustand === 'leer') { ctx.strokeStyle = farben.ruhig; ctx.lineWidth = 1; ctx.globalAlpha = 0.6; kreis(x, y, pr * 0.5); ctx.stroke(); }
         else { const a = welle(p.ph, 1500); ctx.fillStyle = farben.ruhig; ctx.globalAlpha = 0.55 + 0.25 * a; kreis(x, y, pr * (0.42 + 0.08 * a)); ctx.fill(); }

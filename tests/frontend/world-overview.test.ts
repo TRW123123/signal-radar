@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window, worldRegionCountries } from '../../frontend/js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window, worldRegionCountries, worldPublicReadings } from '../../frontend/js/world-overview.js';
 test('world update time distinguishes previous UTC days and years without lengthening same-day time', () => {
  const stamp = Date.parse('2026-12-08T23:59:00Z');
  for (const locale of ['de-DE','en-GB']) {
@@ -94,4 +94,23 @@ test('region lists only available civilian national readings, never treats EU as
  assert.deepEqual(codes('world'),['FR','US']);
  assert.deepEqual(codes('eu',{...snap,scenarios:snap.scenarios.slice(1)}),[]);
  assert.deepEqual(codes('unknown'),[]);
+});
+
+test('world topic markers expose vetted country or monetary-area aggregates, not raw geometries or alerts',()=>{
+ const now=Date.parse('2026-12-08T17:43:00Z');
+ const s={status:'active',ts:'2026-12-07T00:00:00Z',value:0.64,unit:'Prozentpunkte',id:'finance.credit.us_curve_10y3m',
+  sourceName:'FRED, Federal Reserve Bank of St. Louis',sourceUrl:'https://fred.stlouisfed.org/series/T10Y3M',collector:'fred',geo:{precise:true}};
+ const h={...s,id:'bio.clinical.icu_picu',value:54.7,unit:'% belegt',collector:'rki-intensivregister-github',
+  sourceName:'DIVI-Intensivregister (RKI, GitHub)',
+  sourceUrl:'https://github.com/robert-koch-institut/Intensivkapazitaeten_und_Intensivbettenbelegung_in_Deutschland'};
+ const snap={generatedAt:'2026-12-08T10:44:58Z',scenarios:[
+  {id:'finance',domains:[{signals:[s]}]}, {id:'bio',domains:[{signals:[h]}]}
+ ]};
+ assert.deepEqual(worldPublicReadings(snap,'world',now).map(x=>x.id),['us-rates','de-care']);
+ assert.deepEqual(worldPublicReadings(snap,'eu',now).map(x=>x.id),['de-care']);
+ assert.deepEqual(worldPublicReadings(snap,'us',now).map(x=>x.id),['us-rates']);
+ assert.equal(Object.hasOwn(worldPublicReadings(snap,'us',now)[0],'geo'),false);
+ assert.equal(worldPublicReadings(snap,'world',now+15*86_400_000).length,0);
+ assert.equal(worldPublicReadings(snap,'world',NaN).length,0);
+ assert.equal(worldPublicReadings({...snap,scenarios:[{id:'finance',domains:[{signals:[{...s,sourceUrl:'https://not-fred.example'}]}]}]},'world',now).length,0);
 });

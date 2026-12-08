@@ -15,7 +15,7 @@ import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
-import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries } from './js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries, worldPublicReadings, WORLD_PUBLIC_CATEGORIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -1811,8 +1811,8 @@ function mehrHinweis(reihe, mehr) {
 }
 
 const worldWords = {
-  de: {title:'Was fällt auf der Welt auf?', page:'Weltübersicht', sub:'Öffentliche Messdaten. Keine Vorhersage.', map:'Weltkugel. Länder mit ausgewählten Strommessungen sind unten auch als Liste erreichbar.', country:'Länder ansehen', spot:'Messwerte zum letzten Stand', topics:'Alle Themen', link:'Was kann das Radar sehen?', noCheck:'Zu wenige auswertbare Daten', limited:n=>'Daten für '+n+' von 7 Themen', more:n=>n===1?'Häufung in einem Thema':'Häufung in '+n+' Themen', single:'Einzelne Hinweise', quiet:'Keine Häufung in den Messdaten', badges:{multiple:'Auffälligkeiten',note:'Einzelner Hinweis',no:'Keine Häufung',missing:'Keine Einordnung'}, show:'Strom-Thema öffnen', all:'Messliste öffnen', groupCount:n=>n+(n===1?' Messung':' Messungen'), counts:['Abweichend','Unauffällig','Ohne Messwert'], original:'Stromverbrauch bei SMARD prüfen'},
-  en: {title:'What stands out around the world?', page:'World overview', sub:'Public data. Not a forecast.', map:'Globe. Countries with selected electricity readings are also listed below.', country:'View countries', spot:'Latest available readings', topics:'All topics', link:'What can the radar see?', noCheck:'Too little data to assess', limited:n=>'Data for '+n+' of 7 topics', more:n=>n===1?'Several signals in one topic':'Several signals in '+n+' topics', single:'Isolated signals', quiet:'No cluster in the readings', badges:{multiple:'Signals cluster',note:'Isolated signal',no:'No cluster',missing:'No assessment'}, show:'Open electricity topic', all:'View full list', groupCount:n=>n+(n===1?' reading':' readings'), counts:['Unusual','Unremarkable','No reading'], original:'Check demand at SMARD'}
+  de: {title:'Was fällt auf der Welt auf?', page:'Weltübersicht', sub:'Öffentliche Messdaten. Keine Vorhersage.', map:'Globus mit farbigen Messpunkten. Dieselben Daten sind unten per Tastatur erreichbar.', country:'Länder ansehen', spot:'Messwerte zum letzten Stand', topics:'Alle Themen', link:'Was kann das Radar sehen?', noCheck:'Zu wenige auswertbare Daten', limited:n=>'Daten für '+n+' von 7 Themen', more:n=>n===1?'Häufung in einem Thema':'Häufung in '+n+' Themen', single:'Einzelne Hinweise', quiet:'Keine Häufung in den Messdaten', badges:{multiple:'Auffälligkeiten',note:'Einzelner Hinweis',no:'Keine Häufung',missing:'Keine Einordnung'}, show:'Strom-Thema öffnen', all:'Messliste öffnen', groupCount:n=>n+(n===1?' Messung':' Messungen'), counts:['Abweichend','Unauffällig','Ohne Messwert'], original:'Stromverbrauch bei SMARD prüfen'},
+  en: {title:'What stands out around the world?', page:'World overview', sub:'Public data. Not a forecast.', map:'Globe with coloured data markers. The same readings can be reached below with a keyboard.', country:'View countries', spot:'Latest available readings', topics:'All topics', link:'What can the radar see?', noCheck:'Too little data to assess', limited:n=>'Data for '+n+' of 7 topics', more:n=>n===1?'Several signals in one topic':'Several signals in '+n+' topics', single:'Isolated signals', quiet:'No cluster in the readings', badges:{multiple:'Signals cluster',note:'Isolated signal',no:'No cluster',missing:'No assessment'}, show:'Open electricity topic', all:'View full list', groupCount:n=>n+(n===1?' reading':' readings'), counts:['Unusual','Unremarkable','No reading'], original:'Check demand at SMARD'}
 };
 
 function worldStatus() {
@@ -1835,11 +1835,11 @@ const regionCopy = {
   de: {choose:'Region wählen', eu:'Europäische Union', us:'USA', none:'Keine Strommessung für diese Ansicht verfügbar.',
     euCoverage:n=>'Stromdaten aus '+n+' von 27 EU-Ländern. Keine EU-weite Aussage.',
     usCoverage:'Stromlast in den 48 zusammenhängenden Bundesstaaten.',
-    limited:'Noch keine regionale Lagebewertung.', topics:'Themen vertiefen', archive:'Was ist belegt?', historical:'Fall aus dem Archiv', iberia:'Stromausfall in Spanien und Portugal', brazil:'Stromausfall in Brasilien', archiveNote:'Ein auffälliger Messwert ist noch kein Beweis.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
+    limited:'Ausgewählte Messwerte, keine regionale Lagebewertung.', legend:'Farben stehen für Themen, nicht für Alarmstufen.', noneScope:'Keine Messwerte für diese Ansicht verfügbar.', aggregate:'Weitere Messwerte', transport:'Verkehr und Handel', coverageGap:'Für diese beiden Themen hat das Radar noch keinen laufenden Datenfeed.', topics:'Themen vertiefen', archive:'Was ist belegt?', historical:'Fall aus dem Archiv', iberia:'Stromausfall in Spanien und Portugal', brazil:'Stromausfall in Brasilien', archiveNote:'Ein auffälliger Messwert ist noch kein Beweis.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
   en: {choose:'Choose region', eu:'European Union', us:'United States', none:'No electricity readings available for this view.',
     euCoverage:n=>'Electricity readings from '+n+' of 27 EU countries. Not an EU-wide assessment.',
     usCoverage:'Electricity demand in the Lower 48 states.',
-    limited:'No regional assessment yet.', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
+    limited:'Selected readings, not a regional assessment.', legend:'Colours identify topics, not alert levels.', noneScope:'No readings available for this view.', aggregate:'Other readings', transport:'Transport and trade', coverageGap:'The radar does not yet have a running data feed for these two topics.', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
 };
 function updateWorldRegion(recenter = false) {
   const group = $('world-regions');
@@ -1848,12 +1848,13 @@ function updateWorldRegion(recenter = false) {
   const C = regionCopy[sprache];
   const W = worldWords[sprache];
   const countries = worldRegionCountries(zustand.snap, region.id);
+  const aggregates = worldPublicReadings(zustand.snap, region.id);
   for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.worldRegion === region.id));
   const heading = $('world-heading');
   heading.textContent = region.id === 'world' ? W.title : C[region.id];
   const label = $('world-scope');
   label.hidden = region.id === 'world';
-  label.textContent = label.hidden ? '' : !countries.length ? C.none
+  label.textContent = label.hidden ? '' : !countries.length ? (!aggregates.length ? C.noneScope : C.none)
     : region.id === 'eu' ? C.euCoverage(countries.length) : C.usCoverage;
   const all = $('world-countries');
   all.hidden = countries.length === 0;
@@ -1862,9 +1863,23 @@ function updateWorldRegion(recenter = false) {
     all.dataset.scope = key;
     all.innerHTML = countries.map(c => `<button type="button" class="knopf" data-world-country="${c.code}">${esc(c[sprache])}${c.code === 'US' && region.id === 'us' ? (en() ? ' · Demand' : ' · Stromlast') : ''}</button>`).join('');
   }
+  const other = $('world-aggregates');
+  other.hidden = !aggregates.length;
+  const extraKey=region.id+':'+sprache+':'+aggregates.map(a=>a.id).join(',');
+  if (other.dataset.scope !== extraKey) {
+    other.dataset.scope=extraKey;
+    other.innerHTML=aggregates.map(a => `<button type="button" class="knopf" data-world-extra="${a.id}"><i class="world-type-dot ${a.kind}" aria-hidden="true"></i>${esc(a[sprache])}</button>`).join('');
+  }
+  const types=new Set(aggregates.map(a=>a.kind));
+  if (countries.length) types.add('energy');
+  const legend=$('world-legend');
+  legend.hidden=!types.size;
+  legend.innerHTML=types.size ? Object.entries(WORLD_PUBLIC_CATEGORIES).filter(([id])=>types.has(id))
+    .map(([id,k])=>`<span><i class="world-type-dot ${id}" aria-hidden="true"></i>${esc(k[sprache])}</span>`).join('')+`<small>${esc(C.legend)}</small>` : '';
   if (zustand.globus) {
     zustand.globus.drehen(region.id === 'world');
     zustand.globus.setze({punkte:countries.map(c => ({id:c.code, lon:c.lon, lat:c.lat, titel:c[sprache], marke:c[sprache], zustand:'ruhig', farbe:'#72b9d1', staerke:0})),
+      ring:aggregates.map(a=>({id:a.id,titel:a[sprache],marke:a[sprache],zustand:'ruhig',themaFarbe:WORLD_PUBLIC_CATEGORIES[a.kind].color})),
       laender:new Map(countries.map(c => [c.iso,{auf:false,farbe:'#72b9d1'}]))});
     if (recenter) zustand.globus.zuOrt(...region.center);
   }
@@ -1901,6 +1916,21 @@ function worldRoute(hash) {
   return !istDemo() && (hash === 'welt' || !hash);
 }
 function readHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
+function worldAggregate(id) {
+  const point=worldPublicReadings(zustand.snap,zustand.region).find(x=>x.id===id);
+  if (!point) return false;
+  const fmt=new Intl.NumberFormat(L.locale,{maximumFractionDigits:2});
+  const unit=point.kind==='health'?'%':en()?'percentage points':'Prozentpunkte';
+  const date=new Intl.DateTimeFormat(L.locale,{timeZone:'UTC',dateStyle:'medium'}).format(point.ts);
+  const source=extern(point.url,esc(point.sourceLabel));
+  const note=point.id==='us-rates' ? (en()?'Uses FRED data. Not endorsed by FRED or its providers.':'Verwendet FRED-Daten. Keine Empfehlung durch FRED oder dessen Datenanbieter.') : '';
+  $('karte-inhalt').innerHTML=`<h2 id="karte-titel">${esc(point[sprache])}</h2><p>${esc(en()?point.explainEn:point.explainDe)}</p>
+    <ul class="world-country-values"><li><strong>${esc(fmt.format(point.value)+' '+unit)}</strong><small>${esc(date)} · ${source}</small></li></ul>
+    ${note?`<p class="klein">${esc(note)}</p>`:''}`;
+  $('karte-zu').setAttribute('aria-label',L.karte.schliessen);
+  zeigeKarte(null);
+  return true;
+}
 function worldCountry(cc) {
   const p = worldRegionCountries(zustand.snap, zustand.region).find(c => c.code === cc);
   const rows = worldCountryReadings(zustand.snap, cc);
@@ -1944,8 +1974,10 @@ async function renderWelt() {
     <div class="world-regions" id="world-regions" role="group" aria-label="${esc(C.choose)}">${WORLD_REGIONS.map(r => `<button type="button" class="knopf" aria-pressed="${r.id === zustand.region}" data-world-region="${r.id}">${esc(r[sprache])}</button>`).join('')}</div>
     <p class="radar-kurzlage" id="world-status" role="status"></p>
     <div class="globus-rahmen" id="world-globe-frame" hidden><canvas id="globus" class="globus" role="img" aria-label="${esc(W.map)}"></canvas></div>
+    <div class="world-legend" id="world-legend" hidden></div>
     <p class="klein world-scope" id="world-scope" hidden></p>
     <div class="world-countries" id="world-countries" role="group" aria-label="${esc(W.country)}" hidden></div>
+    <div class="world-countries" id="world-aggregates" role="group" aria-label="${esc(C.aggregate)}" hidden></div>
     <div class="world-findings" id="world-findings" hidden></div>
     <section class="world-actions" id="world-topics" aria-labelledby="world-topic-heading">
       <h2 id="world-topic-heading">${esc(C.topics)}</h2>
@@ -1954,6 +1986,11 @@ async function renderWelt() {
         return sc ? [`<li><a href="#${id}"><strong>${esc(landingTopics[sprache][id])}</strong><small data-world-badge="${id}" hidden></small></a></li>`] : [];
       }).join('')}</ul>
       <p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p>
+      <details class="radar-extra world-transport"><summary>${esc(C.transport)}</summary>
+        <p>${esc(C.coverageGap)}</p>
+        <p>${extern('https://www.eia.gov/todayinenergy/detail.php?id=68485',en()?'Hormuz · EIA trade statistics':'Hormus · EIA-Handelsstatistik')} ·
+           ${extern('https://ec.europa.eu/eurostat/databrowser/view/avia_tf_cm/default/table',en()?'Commercial flights · Eurostat':'Kommerzielle Flüge · Eurostat')}</p>
+      </details>
     </section>
     <section class="world-actions world-evidence" aria-labelledby="world-evidence-title">
       <h2 id="world-evidence-title">${esc(C.archive)}</h2>
@@ -1979,6 +2016,10 @@ async function renderWelt() {
     const b = e.target.closest('[data-world-country]');
     if (b) worldCountry(b.dataset.worldCountry);
   });
+  $('world-aggregates').addEventListener('click', e => {
+    const b=e.target.closest('[data-world-extra]');
+    if (b) worldAggregate(b.dataset.worldExtra);
+  });
   renderFuss();
   document.title = `${W.page} · Signal Radar`;
   const frame = $('world-globe-frame');
@@ -1986,7 +2027,7 @@ async function renderWelt() {
   if (!frame.isConnected || !zustand.welt) return;
   frame.hidden = false;
   const {center} = WORLD_REGIONS.find(x => x.id === zustand.region);
-  zustand.globus = erstelleGlobus($('globus'), {onPick:worldCountry, start:center, beschriften:0});
+  zustand.globus = erstelleGlobus($('globus'), {onPick:id=>{if (!worldAggregate(id)) worldCountry(id);}, start:center, beschriften:0});
   updateWorldRegion();
 }
 

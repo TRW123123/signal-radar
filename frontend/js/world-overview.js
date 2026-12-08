@@ -68,6 +68,45 @@ export function worldRegionCountries(snap, region, now = Date.now()) {
     worldCountryReadings(snap,c.code,now).length);
 }
 
+// Only these coarse, civilian public aggregates may become neutral world map points.
+export const WORLD_PUBLIC_CATEGORIES = {
+  energy:{de:'Strom',en:'Electricity',color:'#329abb'},
+  finance:{de:'Finanzen',en:'Finance',color:'#b77800'},
+  health:{de:'Versorgung',en:'Health services',color:'#aa71dd'},
+};
+const WORLD_PUBLIC = [
+  { id:'us-rates', region:'us', kind:'finance', scenario:'finance', signal:'finance.credit.us_curve_10y3m',
+    unit:'Prozentpunkte', collector:'fred', source:'FRED, Federal Reserve Bank of St. Louis',
+    url:'https://fred.stlouisfed.org/series/T10Y3M', sourceLabel:'FRED · Federal Reserve Bank of St. Louis', days:14,
+    de:'USA · Zinsen', en:'US · Interest rates', explainDe:'Wie weit zehnjährige US-Staatsanleihen und dreimonatige Papiere auseinanderliegen. Kein Krisensignal für sich.',
+    explainEn:'The gap between ten-year and three-month US Treasury yields. Not a crisis signal on its own.' },
+  { id:'eu-rates', region:'eu', kind:'finance', scenario:'finance', signal:'finance.credit.ecb_yield_curve_spread',
+    unit:'Prozentpunkte', collector:'ecb-finance-rates', source:'EZB Data Portal SDMX API',
+    url:'https://data.ecb.europa.eu/help/api/data', sourceLabel:'ECB Data Portal', days:14,
+    de:'Euroraum · Zinsen', en:'Euro area · Interest rates', explainDe:'Abstand zwischen langen und kurzen Zinsen. Der Euroraum ist nicht die gesamte EU.',
+    explainEn:'The gap between long and short interest rates. The euro area is not the whole EU.' },
+  { id:'de-care', region:'eu', kind:'health', scenario:'bio', signal:'bio.clinical.icu_picu',
+    unit:'% belegt', collector:'rki-intensivregister-github', source:'DIVI-Intensivregister (RKI, GitHub)',
+    url:'https://github.com/robert-koch-institut/Intensivkapazitaeten_und_Intensivbettenbelegung_in_Deutschland', sourceLabel:'RKI · DIVI (CC BY 4.0)', days:7,
+    de:'Deutschland · Kinderintensivbetten', en:'Germany · Paediatric intensive care', explainDe:'Anteil belegter Kinderintensivbetten in Deutschland. Der Wert sagt nicht, warum die Betten belegt sind.',
+    explainEn:'Share of paediatric intensive care beds occupied in Germany. The reading does not identify the reason.' },
+];
+export function worldPublicReadings(snap, region, now = Date.now()) {
+  const snapshotAt=Date.parse(snap?.generatedAt);
+  if (!WORLD_REGIONS.some(r => r.id === region) || !Number.isFinite(now) || !Number.isFinite(snapshotAt)) return [];
+  return WORLD_PUBLIC.flatMap(d => {
+    if (region !== 'world' && region !== d.region) return [];
+    const domains=snap?.scenarios?.find(s => s.id === d.scenario)?.domains ?? [];
+    const s=domains.flatMap(x => x.signals ?? []).find(x => x.id === d.signal);
+    const ts=Date.parse(s?.ts);
+    if (!Number.isFinite(ts) || ts > Math.min(snapshotAt,now) || now-ts > d.days*UTC_DAY_MS ||
+        s.status !== 'active' || !Number.isFinite(s.value) || s.unit !== d.unit ||
+        s.collector !== d.collector || s.sourceName !== d.source || s.sourceUrl !== d.url ||
+        (d.kind === 'health' && (s.value < 0 || s.value > 100))) return [];
+    return [{ ...d, value:s.value, ts }];
+  });
+}
+
 const COUNTRY_SIGS = {
   DE:['blackout.grid.frequency_de_deviation','blackout.grid.net_load_de','blackout.grid.wind_solar_infeed_de'],
   FR:['blackout.grid.load_fr'],

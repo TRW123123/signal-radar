@@ -1846,10 +1846,8 @@ const regionCopy = {
 function updateWorldCoverageRegion(regionId) {
   const section = $('world-source-coverage');
   if (!section) return;
-  const us = regionId === 'us';
-  for (const card of section.querySelectorAll('[data-coverage-eu]')) card.hidden = us;
-  const note = $('world-coverage-us-note');
-  note.hidden = !us;
+  for (const card of section.querySelectorAll('[data-coverage-eu]')) card.hidden = regionId === 'us';
+  for (const card of section.querySelectorAll('[data-coverage-us]')) card.hidden = regionId === 'eu';
 }
 function updateWorldRegion(recenter = false) {
   const group = $('world-regions');
@@ -2011,12 +2009,12 @@ async function renderWelt() {
     <section class="world-actions world-evidence" id="world-source-coverage" aria-labelledby="world-coverage-title">
       <h2 id="world-coverage-title" tabindex="-1">${sprache === 'en' ? 'Which data is available?' : 'Welche Daten gibt es?'}</h2>
       <p>${sprache === 'en' ? 'Readings cover different regions and periods. A gap does not mean all is well.' : 'Die Messwerte decken verschiedene Regionen und Zeiträume ab. Fehlende Daten sind keine Entwarnung.'}</p>
-      <p id="world-coverage-us-note" hidden>${sprache === 'en' ? 'There is no dedicated U.S. source page in this section. Any available U.S. readings appear above. The financial markets topic is not a U.S.-only view.' : 'Hier gibt es keine eigene US-Quellenseite. Verfügbare US-Messwerte stehen oben. Das Thema Finanzmärkte ist keine reine US-Ansicht.'}</p>
       <ul>
         <li data-coverage-eu><a href="/originale/strom/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in Germany' : 'Stromverbrauch in Deutschland'}</strong><small>${sprache === 'en' ? 'Germany · SMARD · Load on demand' : 'Deutschland · SMARD · Abruf per Klick'}</small></a></li>
         <li data-coverage-eu><a href="/originale/strom-fr/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in France' : 'Stromverbrauch in Frankreich'}</strong><small>${sprache === 'en' ? 'France · RTE · Compare on demand' : 'Frankreich · RTE · Vergleich per Klick'}</small></a></li>
         <li data-coverage-eu><a href="/originale/fluege-eu/?lang=${sprache}"><strong>${esc(C.flights)}</strong><small>${sprache === 'en' ? 'EU · Eurostat · Monthly figures on demand' : 'EU · Eurostat · Monatszahlen per Klick'}</small></a></li>
         <li data-coverage-eu><a href="/originale/arbeitsmarkt-eu/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'Unemployment in the EU and euro area' : 'Arbeitslosenquote in EU und Euroraum'}</strong><small>${sprache === 'en' ? 'EU and euro area · Eurostat · October 2026' : 'EU und Euroraum · Eurostat · Oktober 2026'}</small></a></li>
+        <li data-coverage-us hidden><a href="https://www.bls.gov/news.release/archives/empsit_12042026.htm"><strong>${sprache === 'en' ? 'U.S. unemployment rate: 4.0%' : 'USA: 4,0 % Arbeitslosenquote'}</strong><small>${sprache === 'en' ? 'BLS · November 2026 · 4.5% a year earlier · Monthly snapshot, not live' : 'BLS · November 2026 · Vorjahr: 4,5 % · Monatsstand, nicht live'}</small></a></li>
         ${zustand.snap.scenarios.some(x => x.id === 'finance') ? `<li><a href="#finance"><strong>${sprache === 'en' ? 'Financial markets in the radar' : 'Finanzmärkte im Radar'}</strong><small>${sprache === 'en' ? 'Multiple regions · Dates shown with readings' : 'Mehrere Regionen · Stand bei den Messwerten'}</small></a></li>` : ''}
       </ul>
     </section>

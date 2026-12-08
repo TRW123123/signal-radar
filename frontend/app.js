@@ -133,9 +133,15 @@ const klar = (t) => String(t ?? '').replace(/Telemetrie/g, 'Messdaten').replace(
   .replace(/schlagen (\w+ )?aus/g, 'weichen $1ab').replace(/ausschlägt/g, 'abweicht').replace(/Ausschlag/g, 'Abweichung');
 const en = () => sprache === 'en' && EN;
 const klarEn = (t) => (t ? String(t).replace(/[Tt]elemetry/g, (m) => (m[0] === 'T' ? 'Sensor data' : 'sensor data')) : t);
-const sName = (s) => klarEn(en() && EN.signals?.[s.id]?.name) || klar(s.name);
-const sPlain = (s) => klarEn(en() && EN.signals?.[s.id]?.plain) || klar(s.plain);
-const sUnit = (s) => (en() && EN.signals?.[s.id]?.unit) || s.unit;
+// Correct old snapshots and replays as well: ECB VL is a concentration share, not EUR volume.
+const estrShare = (s) => s.id === 'cyber.finance.estr_volume' || s.id === 'finance.money_market.estr_volume';
+const sName = (s) => estrShare(s)
+  ? (en() ? '€STR: trading share of the five most active banks' : '€STR: Handelsanteil der fünf aktivsten Banken')
+  : klarEn(en() && EN.signals?.[s.id]?.name) || klar(s.name);
+const sPlain = (s) => estrShare(s)
+  ? (en() ? 'How much of total euro overnight trading is accounted for by the five most active banks.' : 'Welcher Anteil am gesamten Euro-Tagesgeldhandel auf die fünf aktivsten Banken entfällt.')
+  : klarEn(en() && EN.signals?.[s.id]?.plain) || klar(s.plain);
+const sUnit = (s) => estrShare(s) ? '%' : (en() && EN.signals?.[s.id]?.unit) || s.unit;
 /** Alltagsbeschreibung als Überschrift: Klammern und Fachzusatz nach „;" weg */
 // Fachkürzel in den Beschreibungen: [Muster, deutsch, englisch]
 const KUERZEL = [
@@ -191,7 +197,7 @@ function wertText(s) {
     return Number.isFinite(c) && s.value < c ? L.vergleich.tiefer : L.vergleich.hoeher;
   }
   const e = EINHEIT[s.unit];
-  return mitEinheit(s.value, e ? e[sprache === 'en' ? 1 : 0] : sUnit(s), s.unit);
+  return mitEinheit(s.value, e ? e[sprache === 'en' ? 1 : 0] : sUnit(s), estrShare(s) ? '%' : s.unit);
 }
 // Einheiten ohne Alltagswort, deren Zahl trotzdem lesbar ist (Börsenpunkte, Preise, Frequenz …)
 const ZEIGBAR = new Set(['Punkte', 'Indexpunkte', 'Basispunkte', 'Prozentpunkte', 'USD je MMBtu', 'USD/MMBtu', 'mHz', 'µSv/h', 'Index']);
@@ -200,7 +206,7 @@ function zahlText(s, v) {
   if (!Number.isFinite(v)) return '–';
   if (OHNE_EINHEIT.has(s.unit)) return ZEIGBAR.has(s.unit) ? mitEinheit(v, sUnit(s), s.unit) : nf(v);
   const e = EINHEIT[s.unit];
-  return mitEinheit(v, e ? e[sprache === 'en' ? 1 : 0] : sUnit(s), s.unit);
+  return mitEinheit(v, e ? e[sprache === 'en' ? 1 : 0] : sUnit(s), estrShare(s) ? '%' : s.unit);
 }
 /** Quelle mit ungeklärter Lizenz: kein öffentlicher Rohdaten-Link, kein interner Vermerk */
 const lizenzOffen = (s) => /unklar|klären|inoffiziell/i.test(`${s.license ?? ''} ${s.sourceName ?? ''}`);
@@ -1005,6 +1011,7 @@ const RB_NAMEN = [
 ];
 const IM = new Set(['Iran', 'Irak', 'Libanon', 'Jemen', 'Sudan', 'Niger', 'Tschad']);
 function rbName(s) {
+  if (estrShare(s)) return sName(s);
   const ort = ortName(s.geo).split(/\s*[(,]/)[0].trim();
   const regel = RB_NAMEN.find(([re]) => re.test(s.id));
   if (regel && (ort || !regel[1].includes('{o}'))) {
@@ -1412,7 +1419,7 @@ function verlaufsKarte(s, band, aussen, selten) {
   const timing = historyTimeline(s, values.length);
   const { coords, svg } = sparkChart(values, band, timing?.positions);
   const H = L.karte.messverlauf;
-  const units = historyUnit(s.unit, sUnit(s), sprache === 'en');
+  const units = historyUnit(estrShare(s) ? '%' : s.unit, sUnit(s), sprache === 'en');
   const fmt = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 4 });
   const signed = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 4, signDisplay: 'exceptZero' });
   const exact = (v, unit = units.value, format = fmt) => [format.format(v), unit].filter(Boolean).join(' ');

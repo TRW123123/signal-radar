@@ -1,7 +1,7 @@
 // Euro short-term rate (EUR STR / €STR) from the ECB Data Portal: money-market stress in the euro area.
 // Source: ECB Data Portal SDMX API, flow EST, no key. Doku: https://data.ecb.europa.eu/help/api/data
 // Lizenz: ECB Reuse Policy (Quellenangabe: "Quelle: EZB").
-// Gemessen: Streuung der Zinssätze (75. minus 25. Perzentil, Basispunkte) und Handelsvolumen des €STR, je TARGET-Tag.
+// Gemessen: Streuung der Zinssätze (75. minus 25. Perzentil, Basispunkte) und Anteil der fünf aktivsten Banken am €STR-Handelsvolumen (VL, Prozent), je TARGET-Tag.
 // Harmlose Ursachen: Mindestreserve-Perioden, EZB-Zinsentscheide, Monats-/Quartals-/Jahresende (Volumen und Streuung springen).
 // Nicht gebaut: TARGET-Zahlungsstatistik (Flow TGT; Tagesreihe nicht belegt), Banknotenumlauf (wöchentlich, saisonal).
 // Abruf: eine Serie je Request (Sammelabfrage mit '+' lief in den Timeout), je lastNObservations=90, format=csvdata, detail=dataonly (ca. 5 kB).
@@ -10,6 +10,8 @@
 import type { Collector, Observation } from '../core/types.ts';
 import { expect, num, obs, parseCsv } from './_helpers.ts';
 
+// ECB SDMX: VL = share of volume of the five largest active banks (%); TT = total volume (EUR million).
+// Keep the original public signal ID for continuity; stored VL observations are already percentages.
 const SERIES = ['VL', 'R25', 'R75'] as const;
 
 /** series code (last key segment, e.g. VL) -> date (YYYY-MM-DD) -> value */
@@ -66,9 +68,9 @@ const collector: Collector = {
       thresholds: { absFloor: 0.5 },
     },
     {
-      ...common, id: 'cyber.finance.estr_volume', name: '€STR: Handelsvolumen',
-      plain: 'Wie viel Geld sich Banken im Euroraum über Nacht leihen; Einbrüche oder Sprünge deuten auf Störungen im Geldmarkt.',
-      direction: 'both', kind: 'gauge', unit: 'Mio. EUR', holdHours: 72, weight: 0.35,
+      ...common, id: 'cyber.finance.estr_volume', name: '€STR: Handelsanteil der fünf aktivsten Banken',
+      plain: 'Welcher Anteil am gesamten Euro-Tagesgeldhandel auf die fünf aktivsten Banken entfällt.',
+      direction: 'both', kind: 'gauge', unit: '%', holdHours: 72, weight: 0.35,
       baseline: { method: 'rolling', windowDays: 60, minPoints: 20 },
     },
   ].map((s) => ({ weight: 0.5, ...s })),

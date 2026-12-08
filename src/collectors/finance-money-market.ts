@@ -2,7 +2,7 @@
 //   stellt dieselben Requests mit denselben Fixture-Namen wie `nyfed-markets`, `ecb-data` und `defillama` (diese sind nicht
 //   konfigurationsgesteuert und bleiben unverändert), nutzt deren exportierte Parser und meldet die Werte unter finance.*-IDs.
 // Quellen: NY Fed Markets API (SOFR, Lizenz: NY Fed Terms of Use), EZB Data Portal (€STR, Quelle: EZB), DefiLlama (Stablecoin-Preise, Quellenangabe DefiLlama). Kein Key.
-// Gemessen: SOFR-Streuung (99. Perzentil minus Satz, Basispunkte) und SOFR-Volumen; €STR-Streuung (75. minus 25. Perzentil) und €STR-Volumen;
+// Gemessen: SOFR-Streuung (99. Perzentil minus Satz, Basispunkte) und SOFR-Volumen; €STR-Streuung (75. minus 25. Perzentil) und €STR-Handelsanteil der fünf aktivsten Banken (VL, Prozent);
 //   größte Abweichung von USDT, USDC und DAI vom Dollar (Prozent).
 // Harmlose Ursachen: Monats-/Quartalsende, Steuertermine, Treasury-Abwicklung (SOFR); Mindestreserve-Perioden und EZB-Zinsentscheide (€STR);
 //   dünne Börsenpreise einzelner Coins (Stablecoins).
@@ -73,8 +73,8 @@ const collector: Collector = {
       banalCauses: ['Reserveperioden-Ende', 'Quartalsende', 'EZB-Zinsentscheide'],
     },
     {
-      ...ecb, id: ID.estrVolume, name: '€STR: Handelsvolumen', direction: 'both', weight: 0.35, unit: 'Mrd. EUR',
-      plain: 'Wie viel Geld sich Banken im Euroraum über Nacht leihen; Einbrüche oder Sprünge deuten auf Störungen im Geldmarkt.',
+      ...ecb, id: ID.estrVolume, name: '€STR: Handelsanteil der fünf aktivsten Banken', direction: 'both', weight: 0.35, unit: '%',
+      plain: 'Welcher Anteil am gesamten Euro-Tagesgeldhandel auf die fünf aktivsten Banken entfällt.',
       baseline: { method: 'rolling', windowDays: 90, minPoints: 30 }, banalCauses: ['Reserveperioden-Ende', 'Jahresende'],
     },
     {

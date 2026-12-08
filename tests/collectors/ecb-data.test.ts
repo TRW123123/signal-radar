@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import finance from '../../src/collectors/finance-money-market.ts';
 import collector, { parseEstCsv, buildObservations } from '../../src/collectors/ecb-data.ts';
 
 // nach Doku nachgebaut (detail=dataonly)
@@ -29,6 +30,20 @@ test('fehlendes Feld', () => {
   assert.throws(() => parseEstCsv('KEY,OBS_VALUE\nx,1\n'), /Spalten/);
   const partial = SAMPLE.split('\n').filter((l) => !l.includes('.R75,')).join('\n');
   assert.throws(() => buildObservations(parseEstCsv(partial)), /R75/);
+});
+test('the ECB VL series is the five most active banks’ percentage share, not total turnover', () => {
+  const csv = `KEY,TIME_PERIOD,OBS_VALUE
+EST.B.EU000A2X2A25.VL,2026-12-04,43
+EST.B.EU000A2X2A25.TT,2026-12-04,60000
+EST.B.EU000A2X2A25.R25,2026-12-04,1.90
+EST.B.EU000A2X2A25.R75,2026-12-04,1.94`;
+  assert.equal(buildObservations(parseEstCsv(csv)).find(o => o.signalId.endsWith('.estr_volume'))?.value, 43);
+  for (const c of [collector, finance]) {
+    const s = c.signals.find(o => o.id.endsWith('.estr_volume'));
+    assert.equal(s?.unit, '%');
+    assert.match(s?.plain ?? '', /fünf aktivsten Banken/);
+    assert.equal(s?.direction, 'both');
+  }
 });
 test('Collector deklariert Signale', () => assert.equal(collector.signals.length, 2));
 

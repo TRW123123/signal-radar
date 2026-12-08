@@ -55,6 +55,19 @@ export const WORLD_COUNTRIES = [
   { code:'IT', iso:'380', de:'Italien', en:'Italy', lon:12.5, lat:42.8 },
   { code:'US', iso:'840', de:'USA', en:'United States', lon:-98, lat:39 }
 ];
+// Only regions with individually attributed national aggregate readings.
+export const WORLD_REGIONS = [
+  { id:'world', de:'Welt', en:'World', center:[12,22], countries:null },
+  { id:'eu', de:'EU', en:'EU', center:[11,48], countries:['DE','FR','ES','IT'] },
+  { id:'us', de:'USA', en:'US', center:[-98,39], countries:['US'] },
+];
+export function worldRegionCountries(snap, region, now = Date.now()) {
+  const view = WORLD_REGIONS.find(x => x.id === region);
+  if (!view) return [];
+  return WORLD_COUNTRIES.filter(c => (!view.countries || view.countries.includes(c.code)) &&
+    worldCountryReadings(snap,c.code,now).length);
+}
+
 const COUNTRY_SIGS = {
   DE:['blackout.grid.frequency_de_deviation','blackout.grid.net_load_de','blackout.grid.wind_solar_infeed_de'],
   FR:['blackout.grid.load_fr'],

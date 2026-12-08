@@ -15,7 +15,7 @@ import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
-import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_COUNTRIES } from './js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -320,7 +320,7 @@ function seltenheit(s) {
 }
 
 // ---------- Zustand ----------
-const zustand = { schichtWahl: new Map(), snap: null, id: null, welt: false, geruechte: [], erklaerung: null, replays: [], globus: null, zm: null, atlasFehler: false, karteVon: null, kurz: '', kopfStandHtml: null };
+const zustand = { schichtWahl: new Map(), snap: null, id: null, welt: false, region: "world", geruechte: [], erklaerung: null, replays: [], globus: null, zm: null, atlasFehler: false, karteVon: null, kurz: '', kopfStandHtml: null };
 const aktuell = () => zustand.snap.scenarios.find((x) => x.id === zustand.id) ?? zustand.snap.scenarios[0];
 const signalIndex = new Map();
 let signalAlle = null;
@@ -443,14 +443,14 @@ function applySnapshotUpdate() {
   const vorher = zustand.id;
   zustand.snap = snap;
   zustand.id = aktuell().id;
-  if (vorher !== zustand.id && location.hash) {
+  if (!zustand.welt && vorher !== zustand.id && location.hash) {
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(zustand.id)}`);
   }
   ersatzkopie = fallback;
   signalAlle = null;
   if (zustand.welt) {
     void renderWelt();
-    if (fokus) $('world-topics')?.querySelector('summary')?.focus({ preventScroll: true });
+    if (fokus) $('world-regions')?.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
   } else {
     renderLinsen();
     void renderLinse();
@@ -1827,10 +1827,51 @@ function worldStatus() {
     result.covered === 0 ? W.noCheck : result.covered < WORLD_TOPICS.length ? W.limited(result.covered) : W.quiet;
   return {text:text+' · '+utc, live:true, kinds:Object.fromEntries(result.items.map(x => [x.id,x.kind]))};
 }
+const regionCopy = {
+  de: {choose:'Region wählen', eu:'Europäische Union', us:'USA', none:'Keine Strommessung für diese Ansicht verfügbar.',
+    euCoverage:n=>'Stromdaten aus '+n+' von 27 EU-Ländern. Keine EU-weite Aussage.',
+    usCoverage:'Stromlast in den 48 zusammenhängenden Bundesstaaten.',
+    limited:'Noch keine regionale Lagebewertung.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
+  en: {choose:'Choose region', eu:'European Union', us:'United States', none:'No electricity readings available for this view.',
+    euCoverage:n=>'Electricity readings from '+n+' of 27 EU countries. Not an EU-wide assessment.',
+    usCoverage:'Electricity demand in the Lower 48 states.',
+    limited:'No regional assessment yet.', powerContext:'Electricity demand does not tell us whether the power is out.'},
+};
+function updateWorldRegion(recenter = false) {
+  const group = $('world-regions');
+  if (!group || !zustand.welt) return;
+  const region = WORLD_REGIONS.find(x => x.id === zustand.region);
+  const C = regionCopy[sprache];
+  const W = worldWords[sprache];
+  const countries = worldRegionCountries(zustand.snap, region.id);
+  for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.worldRegion === region.id));
+  const heading = $('world-heading');
+  heading.textContent = region.id === 'world' ? W.title : C[region.id];
+  const label = $('world-scope');
+  label.hidden = region.id === 'world';
+  label.textContent = label.hidden ? '' : !countries.length ? C.none
+    : region.id === 'eu' ? C.euCoverage(countries.length) : C.usCoverage;
+  const all = $('world-countries');
+  all.hidden = countries.length === 0;
+  const key = region.id+':'+sprache+':'+countries.map(c => c.code).join(',');
+  if (all.dataset.scope !== key) {
+    all.dataset.scope = key;
+    all.innerHTML = countries.map(c => `<button type="button" class="knopf" data-world-country="${c.code}">${esc(c[sprache])}${c.code === 'US' && region.id === 'us' ? (en() ? ' · Demand' : ' · Stromlast') : ''}</button>`).join('');
+  }
+  if (zustand.globus) {
+    zustand.globus.drehen(region.id === 'world');
+    zustand.globus.setze({punkte:countries.map(c => ({id:c.code, lon:c.lon, lat:c.lat, titel:c[sprache], marke:c[sprache], zustand:'ruhig', farbe:'#72b9d1', staerke:0})),
+      laender:new Map(countries.map(c => [c.iso,{auf:false,farbe:'#72b9d1'}]))});
+    if (recenter) zustand.globus.zuOrt(...region.center);
+  }
+  refreshWorld();
+}
 function refreshWorld() {
   const status = $('world-status');
   if (!status || !zustand.welt) return;
-  const info = worldStatus();
+  const scoped = zustand.region !== 'world';
+  const base = worldStatus();
+  const info = scoped ? {text:base.live ? regionCopy[sprache].limited : base.text, live:base.live, kinds:{}} : base;
   if (status.textContent !== info.text) status.textContent = info.text;
   status.classList.toggle('radar-kurzlage-alt', !info.live);
   const links = $('world-findings');
@@ -1848,7 +1889,8 @@ function refreshWorld() {
   }
   for (const badge of document.querySelectorAll('[data-world-badge]')) {
     const label = worldWords[sprache].badges[info.kinds[badge.dataset.worldBadge] ?? 'missing'];
-    if (badge.textContent !== label) badge.textContent = label;
+    badge.hidden = scoped;
+    if (!scoped && badge.textContent !== label) badge.textContent = label;
   }
 }
 function worldRoute(hash) {
@@ -1856,7 +1898,7 @@ function worldRoute(hash) {
 }
 function readHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
 function worldCountry(cc) {
-  const p = WORLD_COUNTRIES.find(c => c.code === cc);
+  const p = worldRegionCountries(zustand.snap, zustand.region).find(c => c.code === cc);
   const rows = worldCountryReadings(zustand.snap, cc);
   if (!p || !rows.length) return;
   const W = worldWords[sprache];
@@ -1875,7 +1917,7 @@ function worldCountry(cc) {
         : s.id === 'blackout.grid.wind_solar_infeed_de' ? (sprache === 'en' ? 'Wind + solar' : 'Wind + Solar')
         : /blackout\.grid\.load_(es|it)$/.test(s.id) ? (sprache === 'en' ? 'Electricity demand' : 'Stromverbrauch') : '';
       return `<li><strong>${esc(zahlText(s, s.value))}</strong><span>${esc(name?.dimension || name?.list || short || sName(s))}</span><small>${esc(time)}${source ? ` <span aria-hidden="true">·</span> ${extern(source.href,esc(source.label))}` : ''}</small></li>`;
-    }).join('')}</ul><div class="world-country-actions">
+    }).join('')}</ul>${cc === 'FR' ? `<p class="klein">${esc(regionCopy[sprache].powerContext)}</p>` : ''}<div class="world-country-actions">
     ${suggestOriginal ? `<a href="/originale/strom/?lang=${sprache}" id="world-power-original">${esc(W.original)}</a>` : ''}
     ${suggestFrance ? `<a href="/originale/strom-fr/?lang=${sprache}" id="world-power-fr">${en() ? 'Check demand at RTE' : 'Stromverbrauch bei RTE prüfen'}</a>` : ''}
     ${cc === 'US' ? '' : `<a href="#blackout" id="world-power">${esc(W.show)}</a>`}</div>`;
@@ -1892,12 +1934,14 @@ async function renderWelt() {
   document.body.classList.remove('im-rueckblick');
   $('linsen').hidden = true;
   main.setAttribute('aria-busy','false');
-  const countries = WORLD_COUNTRIES.filter(c => worldCountryReadings(zustand.snap,c.code).length);
+  const C = regionCopy[sprache];
   main.innerHTML = `<section class="radar-kompakt world">
-    <header class="world-title"><h1>${esc(W.title)}</h1><p>${esc(W.sub)}</p></header>
+    <header class="world-title"><h1 id="world-heading">${esc(W.title)}</h1><p>${esc(W.sub)}</p></header>
+    <div class="world-regions" id="world-regions" role="group" aria-label="${esc(C.choose)}">${WORLD_REGIONS.map(r => `<button type="button" class="knopf" aria-pressed="${r.id === zustand.region}" data-world-region="${r.id}">${esc(r[sprache])}</button>`).join('')}</div>
     <p class="radar-kurzlage" id="world-status" role="status"></p>
     <div class="globus-rahmen" id="world-globe-frame" hidden><canvas id="globus" class="globus" role="img" aria-label="${esc(W.map)}"></canvas></div>
-    ${countries.length ? `<div class="world-countries" role="group" aria-label="${esc(W.country)}">${countries.map(c => `<button type="button" class="knopf" data-world-country="${c.code}">${esc(c[sprache])}</button>`).join('')}</div>` : ''}
+    <p class="klein world-scope" id="world-scope" hidden></p>
+    <div class="world-countries" id="world-countries" role="group" aria-label="${esc(W.country)}" hidden></div>
     <div class="world-findings" id="world-findings" hidden></div>
     <div class="world-actions"><details class="radar-extra" id="world-topics"><summary>${esc(W.topics)}</summary>
       <ul>${WORLD_TOPICS.flatMap(id => {
@@ -1907,18 +1951,27 @@ async function renderWelt() {
       <p><a href="/faelle/iberien-2025/${sprache === 'en' ? 'en/' : ''}">${esc(W.link)}</a> · <a href="/faelle/brasilien-2023/${sprache === 'en' ? 'en/' : ''}">${en() ? 'Brazil 2023' : 'Brasilien 2023'}</a></p>
     </div>
   </section>`;
-  refreshWorld();
+  updateWorldRegion();
   renderKopf();
-  main.querySelectorAll('[data-world-country]').forEach(b => b.addEventListener('click', () => worldCountry(b.dataset.worldCountry)));
+  $('world-regions').addEventListener('click', e => {
+    const b = e.target.closest('[data-world-region]');
+    if (!b || b.dataset.worldRegion === zustand.region) return;
+    zustand.region = b.dataset.worldRegion;
+    updateWorldRegion(true);
+  });
+  $('world-countries').addEventListener('click', e => {
+    const b = e.target.closest('[data-world-country]');
+    if (b) worldCountry(b.dataset.worldCountry);
+  });
   renderFuss();
   document.title = `${W.page} · Signal Radar`;
   const frame = $('world-globe-frame');
   try { await ladeAtlas(); } catch { return; }
   if (!frame.isConnected || !zustand.welt) return;
   frame.hidden = false;
-  zustand.globus = erstelleGlobus($('globus'), {onPick:worldCountry, start:[12,22], beschriften:0});
-  zustand.globus.setze({punkte:countries.map(c => ({id:c.code, lon:c.lon, lat:c.lat, titel:c[sprache], marke:c[sprache], zustand:'ruhig', farbe:'#72b9d1', staerke:0})),
-    laender:new Map(countries.map(c => [c.iso,{auf:false,farbe:'#72b9d1'}]))});
+  const {center} = WORLD_REGIONS.find(x => x.id === zustand.region);
+  zustand.globus = erstelleGlobus($('globus'), {onPick:worldCountry, start:center, beschriften:0});
+  updateWorldRegion();
 }
 
 async function renderLinse() {

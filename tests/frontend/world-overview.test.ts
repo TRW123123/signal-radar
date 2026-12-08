@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window } from '../../frontend/js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldUpdateTime, worldReadingSource, worldUs48Window, worldRegionCountries } from '../../frontend/js/world-overview.js';
 test('world update time distinguishes previous UTC days and years without lengthening same-day time', () => {
  const stamp = Date.parse('2026-12-08T23:59:00Z');
  for (const locale of ['de-DE','en-GB']) {
@@ -77,4 +77,21 @@ test('country cards only select allowlisted active national grid aggregates with
  assert.deepEqual(worldCountryReadings(snap,'DE').map(x=>x.id),['blackout.grid.frequency_de_deviation']);
  assert.deepEqual(worldCountryReadings(snap,'FR'),[]);
  assert.deepEqual(worldCountryReadings(snap,'__proto__'),[]);
+});
+
+test('region lists only available civilian national readings, never treats EU as a single measurement', () => {
+ const now=Date.parse('2026-12-08T10:45:00Z');
+ const eu={id:'blackout.grid.load_fr',value:79_689,unit:'MW',status:'active',ts:'2026-12-08T09:00:00Z'};
+ const us={id:'cyber.physical.us_demand_balancing_authorities',value:449_017,unit:'MW',status:'active',ts:'2026-12-08T07:00:00Z',
+  collector:'eia',sourceName:'U.S. Energy Information Administration (EIA)',sourceUrl:'https://www.eia.gov/electricity/gridmonitor/'};
+ const snap={generatedAt:'2026-12-08T10:44:58Z',scenarios:[
+  {id:'blackout',domains:[{signals:[eu,{...eu,id:'blackout.grid.load_gb'}]}]},
+  {id:'cyber',domains:[{signals:[us,{...eu,id:'cyber.other',country:'US'}]}]},
+ ]};
+ const codes=(region,s=snap)=>worldRegionCountries(s,region,now).map(x=>x.code);
+ assert.deepEqual(codes('eu'),['FR']);
+ assert.deepEqual(codes('us'),['US']);
+ assert.deepEqual(codes('world'),['FR','US']);
+ assert.deepEqual(codes('eu',{...snap,scenarios:snap.scenarios.slice(1)}),[]);
+ assert.deepEqual(codes('unknown'),[]);
 });

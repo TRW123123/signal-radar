@@ -174,3 +174,40 @@ test('wind/solar hourly means require all three exact quarter-hour sequences; no
     {hour:H0*1000,mw:2100}, {hour:(H0+4*3600)*1000,mw:98},
   ]);
 });
+
+test('one genuine bracketed archive hole after 13 hours needs only a four-minute optional request', async () => {
+  const hour = S * 1000;
+  const arch = stop4 - 22 * hour;
+  const seen = Array.from({length:31},(_,i)=>stop4 - (i+1)*hour).filter(t=>t!==arch && t!==arch-hour);
+  const a = arch / 1000 + S - 240;
+  const secs = Array.from({length:240},(_,i)=>a+i);
+  const later = four();
+  const cases = [true,false];
+  for (const archiveAvailable of cases) {
+    const calls: string[]=[];
+    const http = {mode:'network',json:async (url:string) => {
+      calls.push(url);
+      if (calls.length===1) return later;
+      if (!archiveAvailable) throw Error('HTTP 429');
+      return {unix_seconds:secs,data:secs.map(()=>49.975)};
+    }} as never;
+    const p = germanFrequency(http, stop4, async () => seen);
+    assert.equal(germanFrequency(http, stop4, async () => seen),p);
+    const got = await p;
+    assert.deepEqual(got.slice(archiveAvailable?1:0),parseFrequencyTails(later,stop4,4));
+    assert.equal(calls.length,2);
+    const q=new URL(calls[1]).searchParams;
+    assert.equal(Date.parse(q.get('end')!),arch+hour);
+    assert.equal(Date.parse(q.get('end')!)-Date.parse(q.get('start')!),240_000);
+    if (archiveAvailable) assert.deepEqual([got[0].hour,got[0].n],[arch,240]);
+  }
+});
+
+test('older values cannot hide missing most recent window or bootstrap unbracketed history', async () => {
+  const hour=S*1000;
+  const times = Array.from({length:27},(_,i)=>stop4-(i+1)*hour).filter(t=>t!==stop4-22*hour);
+  let count=0;
+  const http = {mode:'network',json:async()=>{count++;return {unix_seconds:[stop4/1000-S],data:[50]};}} as never;
+  assert.deepEqual(await germanFrequency(http,stop4,async()=>times),[]);
+  assert.equal(count,1);
+});

@@ -15,6 +15,7 @@ const BASE = 'https://api.energy-charts.info';
 export const FREQ_WINDOW_MIN = 4;
 export const FREQ_RECOVERY_HOURS = 4;
 export const FREQ_MAX_RECOVERY_HOURS = 13;
+export const FREQ_ARCHIVE_HOURS = 30; // One exact four-minute archive request, never a 30-hour payload.
 export const DE_FREQUENCY_DEVIATION = 'cyber.physical.frequency_deviation_de';
 export const DE_FREQUENCY_VARIATION = 'cyber.physical.frequency_stddev_de';
 export const DE_FREQUENCY_GRID = 'blackout.grid.frequency_de_deviation';
@@ -140,18 +141,31 @@ export function parseFrequencyTails(body: FreqResp, before: number, hours = FREQ
   return out;
 }
 
-/** Preserve the normal request; read extra seconds only for an unrecorded completed hour. */
-async function frequencyRecoveryHours(before: number, storedTimes?: CollectContext['storedTimes']): Promise<number> {
-  if (!storedTimes) return FREQ_RECOVERY_HOURS;
-  const since = before - FREQ_MAX_RECOVERY_HOURS * HOUR;
+/** Preserve the normal request. A separate archive slot addresses a real,
+ * bracketed hole outside the regular range without downloading all those seconds. */
+async function frequencyRecoveryPlan(before: number, storedTimes?: CollectContext['storedTimes']): Promise<{hours: number; archive?: number}> {
+  const ordinary = { hours: FREQ_RECOVERY_HOURS };
+  if (!storedTimes) return ordinary;
+  const since = before - (FREQ_ARCHIVE_HOURS + 1) * HOUR;
   try {
     const seen = await Promise.all([DE_FREQUENCY_DEVIATION, DE_FREQUENCY_VARIATION, DE_FREQUENCY_GRID]
-      .map(async id => new Set(await storedTimes(id, since))));
+      .map(async id => new Set((await storedTimes(id, since))
+        .filter(t => Number.isSafeInteger(t) && t % HOUR === 0 && t >= since && t < before))));
+    let hours = FREQ_RECOVERY_HOURS;
     for (let h = FREQ_MAX_RECOVERY_HOURS; h > FREQ_RECOVERY_HOURS; h--) {
-      if (seen.some(s => !s.has(before - h * HOUR))) return h;
+      if (seen.some(s => !s.has(before - h * HOUR))) { hours = h; break; }
     }
+    const bounds = seen.map(times => {
+      const t = [...times];
+      return [Math.min(...t), Math.max(...t)] as const;
+    });
+    for (let h = FREQ_MAX_RECOVERY_HOURS + 1; h <= FREQ_ARCHIVE_HOURS; h++) {
+      const t = before - h * HOUR;
+      if (seen.some((s, i) => !s.has(t) && bounds[i][0] < t && t < bounds[i][1])) return { hours, archive: t };
+    }
+    return { hours };
   } catch { /* A storage read must not stop the regular source request. */ }
-  return FREQ_RECOVERY_HOURS;
+  return ordinary;
 }
 
 const deFrequency = new WeakMap<HttpClient, { before: number; inFlight: Promise<ReturnType<typeof parseFrequency>> }>();
@@ -160,12 +174,21 @@ export function germanFrequency(http: HttpClient, before: number, storedTimes?: 
   if (prior?.before === before) return prior.inFlight;
   const replay = http.mode === 'replay';
   const inFlight = (async () => {
-    const hours = replay ? 1 : await frequencyRecoveryHours(before, storedTimes);
-    const start = before - FREQ_WINDOW_MIN * 60_000 - (hours - 1) * HOUR;
-    const url = `${BASE}/frequency?country=de&start=${enc(new Date(start))}&end=${enc(new Date(before))}`;
+    const { hours, archive } = replay ? { hours: 1, archive: undefined } : await frequencyRecoveryPlan(before, storedTimes);
+    const read = (start: number, end: number, fixture: string) => http.json<FreqResp>(
+      `${BASE}/frequency?country=de&start=${enc(new Date(start))}&end=${enc(new Date(end))}`, { fixture });
+    const tailOffset = FREQ_WINDOW_MIN * 60_000;
+    const start = before - tailOffset - (hours - 1) * HOUR;
     const fixture = replay ? `energy-charts/frequency-${FREQ_WINDOW_MIN}m.json` : `energy-charts/frequency-${hours}tails.json`;
-    const body = await http.json<FreqResp>(url, { fixture });
-    return replay ? parseFrequency(body, before, FREQ_WINDOW_MIN * 60_000) : parseFrequencyTails(body, before, hours);
+    const body = await read(start, before, fixture);
+    if (replay) return parseFrequency(body, before, tailOffset);
+    const recent = parseFrequencyTails(body, before, hours);
+    if (archive === undefined || !recent.some(r => r.hour === before - HOUR)) return recent;
+    try {
+      const end = archive + HOUR;
+      const saved = await read(end - tailOffset, end, 'energy-charts/frequency-archived-tail.json');
+      return [...parseFrequencyTails(saved, end, 1), ...recent];
+    } catch { return recent; } // A failed backfill cannot hide recent observations.
   })();
   deFrequency.set(http, { before, inFlight });
   return inFlight;

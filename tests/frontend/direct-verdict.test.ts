@@ -25,7 +25,8 @@ test('current direct verdicts preserve genuine measured warnings and supported n
 
 test('direct-link age boundary, fallback, historical and future snapshots never assert current conditions', () => {
   const cutoff = 3 * 60 * 60_000;
-  assert.equal(verdict(frame({stamp:old(cutoff - 1)})).kind, 'no');
+  assert.equal(verdict(frame({stamp:old(60 * 60_000 - 1)})).kind, 'no');
+  assert.deepEqual([verdict(frame({stamp:old(60 * 60_000)})).kind, verdict(frame({stamp:old(cutoff - 1)})).delayed], ['not-current', true]);
   assert.equal(verdict(frame({stamp:old(cutoff)})).kind, 'not-current');
   assert.equal(verdict(frame({level:3, active:3}), 'fallback').kind, 'not-current');
   assert.equal(verdict(frame({mode:'demo'})).kind, 'not-current');

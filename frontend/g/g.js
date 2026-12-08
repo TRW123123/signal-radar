@@ -1,7 +1,7 @@
 // Füllt auf den Gerüchte-Seiten (/g/<id>/) den Live-Satz aus dem Snapshot und richtet den Teilen-Knopf ein.
 // Gleiche Schwellen wie auf der Startseite; eine Ersatzkopie ist keine aktuelle Lage.
 import { T } from '../js/texte.js';
-import { SNAPSHOT_STALE_MS } from '../js/snapshot-fallback.js';
+import { nextAvailabilityChange } from '../js/snapshot-availability.js';
 import { currentVerdict, historicalContextText, usableSnapshot } from './current-verdict.js';
 
 const SNAPSHOT_REMOTE = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
@@ -41,7 +41,7 @@ function renderVerdict(el, st, data, now) {
   st.textContent = [
     label ? `${label} ${zeit}` : L.stand(zeit),
     status.fallback ? L.ersatz : '',
-    status.stale ? L.veraltet(Math.floor(status.age / 3600_000)) : '',
+    status.stale ? L.veraltet(Math.floor(status.age / 3600_000)) : status.delayed ? L.abrufVerspaetet : '',
     Number.isInteger(status.mit) && status.mit < status.alle ? L.kopf.abdeckungZaehler(status.mit, status.alle) : '',
   ].filter(Boolean).join(' · ');
 }
@@ -53,25 +53,23 @@ async function live() {
   const data = await laden();
   const now = Date.now();
   renderVerdict(el, st, data, now);
-  if (!data || data.source !== 'primary' || data.snap.mode !== 'live') return;
-  const expiresAt = Date.parse(data.snap.generatedAt) + SNAPSHOT_STALE_MS;
-  if (expiresAt <= now) return;
+  if (!data || nextAvailabilityChange(data.snap, now) === null) return;
 
-  // Retire this displayed sample in place; tab restoration must not fetch
-  // again or revive a verdict that has already expired.
+  // Move through both delay and expiry without refetching, including a restored tab.
   let timer;
   function checkExpiry() {
     clearTimeout(timer);
     const currentTime = Date.now();
-    if (currentTime < expiresAt) {
-      timer = setTimeout(checkExpiry, expiresAt - currentTime);
+    renderVerdict(el, st, data, currentTime);
+    const next = nextAvailabilityChange(data.snap, currentTime);
+    if (next !== null) {
+      timer = setTimeout(checkExpiry, next - currentTime);
       return;
     }
     document.removeEventListener('visibilitychange', checkExpiry);
     window.removeEventListener('pageshow', checkExpiry);
-    renderVerdict(el, st, data, currentTime);
   }
-  timer = setTimeout(checkExpiry, expiresAt - now);
+  timer = setTimeout(checkExpiry, nextAvailabilityChange(data.snap, now) - now);
   document.addEventListener('visibilitychange', checkExpiry);
   window.addEventListener('pageshow', checkExpiry);
 }

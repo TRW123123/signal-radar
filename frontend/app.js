@@ -4,6 +4,7 @@ import { T, ORTE_EN, QUELLEN_EN } from './js/texte.js';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { createSnapshotRefresh, validSnapshot } from './js/snapshot-refresh.js';
 import { createSnapshotCache, loadPublicSnapshot, SNAPSHOT_STALE_MS } from './js/snapshot-fallback.js';
+import { snapshotAvailability } from './js/snapshot-availability.js';
 import { signalHistory, historyTimeline, historySources, historyUnit, sampleIndex } from './js/signal-history.js';
 import { coverageEvidence } from './js/coverage-evidence.js';
 import { sharedEvidenceCount } from './js/evidence-paths.js';
@@ -30,7 +31,6 @@ let EN = null; // englische Daten-Texte, nur bei Bedarf geladen
 const SIGNAL_AUF = 0.25; // Messung gilt als ungewöhnlich ab diesem Anteil (nach Abschwächung)
 const DOMAIN_ACTIVE = 0.25; // src/engine/score.ts
 const DEMOS = ['calm', 'rumor', 'single', 'elevated', 'acute', 'multi', 'sparse'];
-const STALE_H = SNAPSHOT_STALE_MS / 3600_000;
 const SNAPSHOT_REMOTE = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const SNAPSHOT_LOCAL = 'data/snapshot.json';
 const SNAPSHOT_FRESHNESS_LOCAL = 'data/snapshot-freshness.json';
@@ -337,9 +337,8 @@ function kopfStand(snap, sc, live) {
 }
 
 function snapshotStatus(snap, jetzt = Date.now(), ersatz = ersatzkopie) {
-  const alterH = Math.max(0, (jetzt - Date.parse(snap.generatedAt)) / 3600000);
-  const veraltet = snap.mode === 'live' && alterH >= STALE_H;
-  return { alterH, veraltet, live: snap.mode === 'live' && Number.isFinite(alterH) && !veraltet && !ersatz };
+  const { age, stale, delayed, live } = snapshotAvailability(snap, jetzt, Boolean(ersatz));
+  return { alterH: age / 3600_000, veraltet: stale, verspaetet: delayed, live };
 }
 
 function standMarke() {
@@ -357,20 +356,20 @@ function renderKopf() {
   for (const b of document.querySelectorAll('[data-sprache]')) b.setAttribute('aria-pressed', String(b.dataset.sprache === sprache));
   $('sprachwahl').setAttribute('aria-label', L.sprache);
   if (!snap) return;
-  const { live, veraltet, alterH } = snapshotStatus(snap);
+  const { live, veraltet, verspaetet, alterH } = snapshotStatus(snap);
   // Weder alte Daten noch eine gespeicherte Ersatzkopie als live kennzeichnen.
   if (!zustand.zm) {
     const stand = $('stand');
     const html = kopfStand(snap, aktuell(), live);
     if (zustand.kopfStandHtml !== html) { stand.innerHTML = html; zustand.kopfStandHtml = html; }
   }
-  $('stand').classList.toggle('stand-alt', veraltet);
+  $('stand').classList.toggle('stand-alt', veraltet || verspaetet);
   const marke = document.querySelector('#zl-jetzt span');
   if (marke && !zustand.zm) marke.textContent = standMarke();
   aktualisiereEinordnung();
   $('herkunft').innerHTML = herkunftHtml();
   $('herkunft').hidden = false;
-  const hinweis = [ersatzkopie === 'browser' ? L.browserKopie : ersatzkopie === 'bundle' ? L.ersatz : '', veraltet ? L.veraltet(Math.floor(alterH)) : ''].filter(Boolean).join(' ');
+  const hinweis = [ersatzkopie === 'browser' ? L.browserKopie : ersatzkopie === 'bundle' ? L.ersatz : '', veraltet ? L.veraltet(Math.floor(alterH)) : verspaetet ? L.abrufVerspaetet : ''].filter(Boolean).join(' ');
   // Die aria-live-Region nur bei geänderter Meldung neu befüllen.
   if ($('hinweise').textContent !== hinweis) {
     $('hinweise').innerHTML = hinweis ? `<p class="hinweis">${esc(hinweis)}</p>` : '';
@@ -682,7 +681,7 @@ function teilInhalt() {
   const snap = zustand.snap;
   const sc = aktuell();
   const frage = scFrage(sc);
-  const { veraltet, alterH } = snapshotStatus(snap);
+  const { veraltet, verspaetet, alterH } = snapshotStatus(snap);
   // Den aktuellen Zustand erneut prüfen, auch wenn seit dem letzten Minuten-Tick gealtert.
   const a = antwortTexte(sc);
   const { fehlt, vorlaeufig, mit, alle } = lageAbdeckung(sc);
@@ -692,7 +691,7 @@ function teilInhalt() {
       (vorlaeufig.length ? ' · ' + K.abdeckungVorlaeufig(vorlaeufig.length) : '') + '.' : '';
   const stand = new Intl.DateTimeFormat(L.locale, { year: 'numeric', month: 'short',
     day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' }).format(new Date(snap.generatedAt));
-  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, stand), aktuelleAussage() ? quellenAbhaengigkeit(sc, a) : '', aktuelleAussage() ? stromausfallHinweis(sc) : '', veraltet ? L.veraltet(Math.floor(alterH)) : '', abdeckung].filter(Boolean).join(' ');
+  const text = [K.teilText(frage, `${a.wort} ${a.satz}`, stand), aktuelleAussage() ? quellenAbhaengigkeit(sc, a) : '', aktuelleAussage() ? stromausfallHinweis(sc) : '', veraltet ? L.veraltet(Math.floor(alterH)) : verspaetet ? L.abrufVerspaetet : '', abdeckung].filter(Boolean).join(' ');
   const url = `${location.origin}${location.pathname}${sprache === 'en' ? '?lang=en' : ''}#${encodeURIComponent(sc.id)}`;
   return { title: K.titel(frage), text, url };
 }

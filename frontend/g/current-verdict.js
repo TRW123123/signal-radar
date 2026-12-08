@@ -1,4 +1,4 @@
-import { SNAPSHOT_STALE_MS } from '../js/snapshot-fallback.js';
+import { snapshotAvailability } from '../js/snapshot-availability.js';
 import { validSnapshot } from '../js/snapshot-refresh.js';
 import { belowConfidenceFloor } from '../js/evidence-floor.js';
 
@@ -13,10 +13,10 @@ export function currentVerdict(snapshot, scenarioId, source, now = Date.now()) {
   if (!usableSnapshot(snapshot, now)) return unknown;
   const sc = snapshot.scenarios.find((x) => x.id === scenarioId);
   if (!sc) return unknown;
-  const age = now - Date.parse(snapshot.generatedAt);
-  const stale = snapshot.mode === 'live' && age >= SNAPSHOT_STALE_MS;
-  const status = { age, stale, mode: snapshot.mode, fallback: source === 'fallback' };
-  if (snapshot.mode !== 'live' || stale || source !== 'primary') return { ...status, kind: 'not-current' };
+  const fallback = source === 'fallback';
+  const { age, stale, delayed, live } = snapshotAvailability(snapshot, now, source !== 'primary');
+  const status = { age, stale, delayed, mode: snapshot.mode, fallback };
+  if (!live) return { ...status, kind: 'not-current' };
 
   const comparable = sc.domains.filter((d) => d.signals.some((s) => s.fresh && s.baseline)).length;
   const reported = sc.coverage?.domainsWithData;

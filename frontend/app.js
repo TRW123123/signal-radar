@@ -1827,15 +1827,19 @@ function worldStatus() {
     result.covered === 0 ? W.noCheck : result.covered < WORLD_TOPICS.length ? W.limited(result.covered) : W.quiet;
   return {text:text+' · '+utc, live:true, kinds:Object.fromEntries(result.items.map(x => [x.id,x.kind]))};
 }
+const landingTopics = {
+  de: {blackout:'Strom', cyber:'Cyber', war:'Krieg', finance:'Finanzen', ai:'KI', nuclear:'Atom', bio:'Gesundheit'},
+  en: {blackout:'Electricity', cyber:'Cyber', war:'War', finance:'Finance', ai:'AI', nuclear:'Nuclear', bio:'Health'},
+};
 const regionCopy = {
   de: {choose:'Region wählen', eu:'Europäische Union', us:'USA', none:'Keine Strommessung für diese Ansicht verfügbar.',
     euCoverage:n=>'Stromdaten aus '+n+' von 27 EU-Ländern. Keine EU-weite Aussage.',
     usCoverage:'Stromlast in den 48 zusammenhängenden Bundesstaaten.',
-    limited:'Noch keine regionale Lagebewertung.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
+    limited:'Noch keine regionale Lagebewertung.', topics:'Themen vertiefen', archive:'Was ist belegt?', historical:'Fall aus dem Archiv', iberia:'Stromausfall in Spanien und Portugal', brazil:'Stromausfall in Brasilien', archiveNote:'Ein auffälliger Messwert ist noch kein Beweis.', powerContext:'Stromverbrauch zeigt die Nachfrage, nicht ob der Strom ausfällt.'},
   en: {choose:'Choose region', eu:'European Union', us:'United States', none:'No electricity readings available for this view.',
     euCoverage:n=>'Electricity readings from '+n+' of 27 EU countries. Not an EU-wide assessment.',
     usCoverage:'Electricity demand in the Lower 48 states.',
-    limited:'No regional assessment yet.', powerContext:'Electricity demand does not tell us whether the power is out.'},
+    limited:'No regional assessment yet.', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
 };
 function updateWorldRegion(recenter = false) {
   const group = $('world-regions');
@@ -1889,7 +1893,7 @@ function refreshWorld() {
   }
   for (const badge of document.querySelectorAll('[data-world-badge]')) {
     const label = worldWords[sprache].badges[info.kinds[badge.dataset.worldBadge] ?? 'missing'];
-    badge.hidden = scoped;
+    badge.hidden = scoped || !['multiple', 'note'].includes(info.kinds[badge.dataset.worldBadge]);
     if (!scoped && badge.textContent !== label) badge.textContent = label;
   }
 }
@@ -1943,13 +1947,25 @@ async function renderWelt() {
     <p class="klein world-scope" id="world-scope" hidden></p>
     <div class="world-countries" id="world-countries" role="group" aria-label="${esc(W.country)}" hidden></div>
     <div class="world-findings" id="world-findings" hidden></div>
-    <div class="world-actions"><details class="radar-extra" id="world-topics"><summary>${esc(W.topics)}</summary>
-      <ul>${WORLD_TOPICS.flatMap(id => {
+    <section class="world-actions" id="world-topics" aria-labelledby="world-topic-heading">
+      <h2 id="world-topic-heading">${esc(C.topics)}</h2>
+      <ul class="world-topic-grid">${WORLD_TOPICS.flatMap(id => {
         const sc = zustand.snap.scenarios.find(x => x.id === id);
-        return sc ? [`<li><a href="#${id}">${esc(linsenName(sc))}</a><span data-world-badge="${id}"></span></li>`] : [];
-      }).join('')}</ul><p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p></details>
-      <p><a href="/faelle/iberien-2025/${sprache === 'en' ? 'en/' : ''}">${esc(W.link)}</a> · <a href="/faelle/brasilien-2023/${sprache === 'en' ? 'en/' : ''}">${en() ? 'Brazil 2023' : 'Brasilien 2023'}</a></p>
-    </div>
+        return sc ? [`<li><a href="#${id}"><strong>${esc(landingTopics[sprache][id])}</strong><small data-world-badge="${id}" hidden></small></a></li>`] : [];
+      }).join('')}</ul>
+      <p class="klein world-topic-loading" id="world-topic-loading" role="status" hidden></p>
+    </section>
+    <section class="world-actions world-evidence" aria-labelledby="world-evidence-title">
+      <h2 id="world-evidence-title">${esc(C.archive)}</h2>
+      <p>${esc(C.archiveNote)}</p>
+      <ul>
+        <li><a href="/faelle/iberien-2025/${en() ? 'en/' : ''}"><strong>${esc(C.iberia)}</strong><small>${esc(C.historical)} · 2025</small></a></li>
+        <li><a href="/faelle/brasilien-2023/${en() ? 'en/' : ''}"><strong>${esc(C.brazil)}</strong><small>${esc(C.historical)} · 2023</small></a></li>
+      </ul>
+      <details class="radar-extra"><summary>${esc(W.link)}</summary>
+        <p>${en() ? 'The radar compares selected public readings. A gap does not mean all is well, and an unusual value does not tell us the cause.' : 'Das Radar vergleicht ausgewählte öffentliche Messwerte. Fehlende Daten bedeuten keine Entwarnung. Ein auffälliger Wert zeigt noch nicht die Ursache.'}</p>
+      </details>
+    </section>
   </section>`;
   updateWorldRegion();
   renderKopf();

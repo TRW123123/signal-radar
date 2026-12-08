@@ -348,6 +348,18 @@ function standMarke() {
   return sprache === 'en' ? 'Latest available data' : 'Letzter verfügbarer Stand';
 }
 
+function kompaktLage(snap, sc) {
+  const { veraltet, verspaetet, live } = snapshotStatus(snap);
+  const K = L.kompakt;
+  const status = istDemo() ? K.demo : veraltet ? K.alt : ersatzkopie ? K.ersatz :
+    verspaetet ? K.verspaetet : snap.mode === 'snapshot' ? K.aufzeichnung :
+    !live ? K.unbekannt : antwortTexte(sc, true).art === 'offen' ? K.begrenzt : stufenName(sc);
+  const at = Date.parse(snap.generatedAt);
+  const zeit = Number.isFinite(at) ? new Intl.DateTimeFormat(L.locale, { hour:'2-digit',
+    minute:'2-digit', timeZone:'UTC', timeZoneName:'short', hourCycle:'h23' }).format(at) : '';
+  return { text: zeit ? `${status} · ${zeit}` : status, archived: !live && !istDemo() };
+}
+
 function renderKopf() {
   const snap = zustand.snap;
   document.documentElement.lang = sprache;
@@ -363,6 +375,14 @@ function renderKopf() {
     const stand = $('stand');
     const html = kopfStand(snap, aktuell(), live);
     if (zustand.kopfStandHtml !== html) { stand.innerHTML = html; zustand.kopfStandHtml = html; }
+    const kurz = $('radar-kurzlage');
+    if (kurz) {
+      const k = kompaktLage(snap, aktuell());
+      if (kurz.textContent !== k.text) kurz.textContent = k.text;
+      kurz.classList.toggle('radar-kurzlage-alt', k.archived);
+    }
+    const details = $('radar-zeitdetails');
+    if (details && details.innerHTML !== html) details.innerHTML = html;
   }
   $('stand').classList.toggle('stand-alt', veraltet || verspaetet);
   const marke = document.querySelector('#zl-jetzt span');
@@ -731,21 +751,29 @@ function globusBlock(sc, ms, schichten) {
   const z = zaehlung(sc);
   const auf = ms.filter((m) => m.zustand === 'auf').length;
   return `<figure class="globus-feld">
-      <p class="globus-erkl">${esc(G.erkl)}</p>
       <div class="globus-rahmen">
         <canvas id="globus" class="globus" role="img" aria-label="${esc(G.label(z.mitOrt, auf))}"></canvas>
-        <p class="puls-zeile" id="puls-zeile">${pulsText(sc)}</p>
-        ${vergleichKnopf(sc)}
       </div>
-      ${zeitleiste(sc)}
-      <figcaption class="globus-legende">
+      <figcaption class="radar-kartenoptionen">
+        <details class="radar-extra">
+          <summary>${esc(L.kompakt.legende)}</summary>
+          <p class="globus-erkl">${esc(G.erkl)}</p>
+          <p class="puls-zeile" id="puls-zeile">${pulsText(sc)}</p>
+          <div class="globus-legende">
         <span class="leg leg-ruhig"><i aria-hidden="true"></i>${esc(G.legende4[0])}</span>
         <span class="leg leg-auf l-${Math.max(1, sc.level)}"><i aria-hidden="true"></i>${esc(G.legende4[1])}</span>
         <span class="leg leg-etwas"><i aria-hidden="true"></i>${esc(G.legende4[2])}</span>
         ${schichten.filter((x) => x.an).map((x) => `<span class="leg ${x.form === 'raute' ? 'leg-schicht' : 'leg-schicht2'}"><i aria-hidden="true"></i>${esc(G.legSchicht(schichtKurz(x.l)))}</span>`).join('')}
         <span class="leg-zahl">${esc(G.alltag)}</span>
-      </figcaption>
+          </div>
       ${schichten.length ? `<div class="schichten" role="group" aria-label="${esc(G.schicht)}">${schichten.map((x) => `<button type="button" class="schalter" data-schicht="${esc(x.l.id)}" aria-pressed="${x.an}" title="${esc(schichtTitel(x.l))}"><i class="form ${x.form}" aria-hidden="true"></i>${esc(schichtKurz(x.l))} <span class="an-aus" aria-hidden="true">${x.an ? esc(G.an) : esc(G.aus)}</span></button>`).join('')}<span class="schichten-hinweis">${esc(G.schichtHinweis)}</span></div>` : ''}
+        </details>
+        <details class="radar-extra" id="radar-vergleiche">
+          <summary>${esc(L.kompakt.rueckblicke)}</summary>
+          ${vergleichKnopf(sc)}
+          ${zeitleiste(sc)}
+        </details>
+      </figcaption>
     </figure>`;
 }
 
@@ -774,13 +802,13 @@ function listeBlock(sc, ms) {
     return g.length ? `<li><p class="alle-bereich">${esc(dTitel(sc, d))}</p><ul>${g.map((m) => `<li>${ortKnopf(sc, m, false)}</li>`).join('')}</ul></li>` : '';
   }).join('');
   return `<div class="globus-neben">
-      <section class="abweichung" aria-labelledby="ab-titel">
-        <h2 id="ab-titel" class="klein-titel">${esc(Li.titel)} <span class="zahl">${ub.length}</span></h2>
+      <details class="ortsliste"><summary>${esc(L.kompakt.messungen)} <span class="zahl">${ms.length}</span></summary><ul class="alle-orte">${alle}</ul></details>
+      <details class="abweichung radar-extra">
+        <summary id="ab-titel">${esc(Li.titel)} <span class="zahl">${ub.length}</span></summary>
         ${bereiche}
         ${etwas.length ? `<p class="liste-etwas">${esc(Li.etwas)}</p><ul class="etwas-liste">${etwas.map((m) => `<li>${ortKnopf(sc, m, false)}</li>`).join('')}</ul>` : ''}
-      </section>
-      <details class="ortsliste"><summary>${esc(Li.alle(ms.length))}</summary><ul class="alle-orte">${alle}</ul></details>
       <p class="antwort-klein" id="messfrische">${esc(messfrischeText(ms))}</p>
+      </details>
     </div>`;
 }
 
@@ -1155,6 +1183,10 @@ async function rueckblick(id, { vergleich = false, direkt = false } = {}) {
   const evT = Date.parse(daten.eventStart ?? '');
   const ev = Number.isFinite(evT) ? x(evT) : null;
   document.body.classList.add('im-rueckblick');
+  const bericht = $('radar-bericht');
+  if (bericht) bericht.open = true;
+  const historie = $('radar-vergleiche');
+  if (historie) historie.open = true;
   $('inhalt').querySelector('.buehne')?.classList.add('rb-an');
   $('zl-jetzt').innerHTML = `<i aria-hidden="true"></i><span>${esc(R.zurueck)}</span>`;
   $('zl-jetzt').setAttribute('aria-pressed', 'false');
@@ -1627,42 +1659,38 @@ function oeffneKarte(id, gruppe) {
   const mitte = band ? (band[0] + band[1]) / 2 : 0;
   const rand = imBand ? K.bandRand(Number.isFinite(s.z) ? s.z >= 0 : letzter >= mitte) : '';
   const tsMs = Date.parse(s.ts ?? '');
-  const alt = Number.isFinite(tsMs) && Date.now() - tsMs > 864e5;
   const messfenster = frequencyWindowText(s.id, tsMs, L.locale);
-  const zeitwort = `<span data-zeitwort>${esc(K.jetzt)}</span>`;
-  const wannLabel = messfenster ? `${zeitwort} <span class="karte-wann">${esc(K.messverlauf.messfenster(messfenster))}</span>`
-    : !s.ts ? zeitwort : alt ? `<span data-zeitwort>${esc(K.wertVom(tag(tsMs)))}</span> <time class="karte-wann" datetime="${esc(s.ts)}" data-kartenzeit hidden>${esc(kurz(s.ts))}</time>` : `${zeitwort} <span class="karte-wann">${esc(kurz(s.ts))}</span>`;
-  // The engine retains the last observation even when it is too old to score.
-  // Show it as evidence, not as a current reading or a missing measurement.
   const alterWert = z === 'leer' && s.fresh === false && Number.isFinite(tsMs) && Number.isFinite(s.value);
-  const alterWertZeit = alterWert ? new Intl.DateTimeFormat(L.locale, {
-    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-    second: '2-digit', timeZone: 'UTC', timeZoneName: 'short',
-  }).format(new Date(tsMs)) : '';
   const selten = seltenheit(s);
   const a = quellenEintrag(s);
   const verlauf = verlaufsKarte(s, band, aussen, selten);
+  const C = L.kompakt;
+  const statusText = z === 'erhoeht' && Number.isFinite(s.baseline?.center) && s.value < s.baseline.center
+    ? K.zustandTief : K.zustand[z];
+  const kurzWert = Number.isFinite(s.value) && (z !== 'leer' || alterWert);
+  const kompaktZeit = Number.isFinite(tsMs) ? (messfenster || kopfZeit(s.ts)) : '';
   $('karte-inhalt').innerHTML = `
-    <p class="karte-frage">${esc(K.frage)}</p>
-    <h2 id="karte-titel">${esc(alltag(s))}</h2>
-    <p class="karte-fach">${esc(K.fachname)}: ${esc(sName(s))}</p>
-    <p class="karte-ort"><span>${esc(s.geo ? ortName(s.geo) : L.globus.weltweit)}</span> · <span>${esc(K.bereich)}: ${esc(dTitel(sc, d))}</span></p>
-    <p class="karte-zustand z-${z} l-${Math.max(1, sc.level)}"><i aria-hidden="true"></i><span data-kartenlage>${esc(z === 'erhoeht' && Number.isFinite(s.baseline?.center) && s.value < s.baseline.center ? K.zustandTief : K.zustand[z])}</span></p>
-    ${z !== 'leer' && Number.isFinite(s.value) && Number.isFinite(s.baseline?.center) ? `<p class="karte-ueblich">${esc(K.ueblich(nf(s.value), nf(rund(s.baseline.center))))}</p>` : ''}
-    ${alterWert ? `<dl class="karte-werte karte-letzter-alt">
-      <div><dt>${esc(K.alterWert)} ${messfenster ? `<span class="karte-wann">${esc(K.messverlauf.messfenster(messfenster))}</span>`
-        : `<time class="karte-wann" datetime="${esc(s.ts)}">${esc(alterWertZeit)}</time>`}</dt><dd>${esc(zahlText(s, s.value))}</dd></div></dl>
-      <p class="karte-alt">${esc(K.alterWertGrenze)}</p>` : z === 'leer' ? `<p class="karte-alt">${esc(K.alt(s.ts ? kurz(s.ts) : ''))}</p>` : `<dl class="karte-werte">
-      <div><dt>${wannLabel}</dt><dd>${esc(zahlText(s, s.value))}</dd></div>
-      ${normal ? `<div><dt>${esc(K.normal)}</dt><dd${band || s.baseline?.mature ? '' : ' class="wort"'}>${esc(normal)}</dd></div>` : ''}</dl>
-      ${rand ? `<p class="karte-selten">${esc(rand)}</p>` : ''}
-      ${selten ? `<p class="karte-selten">${esc(selten)}</p>` : ''}`}
+    <div class="karte-kompakt">
+    <h2 id="karte-titel">${esc(sName(s) || alltag(s))}</h2>
+    ${kurzWert ? `<dl class="karte-werte karte-hauptwert">
+      <div><dt><span data-zeitwort>${esc(C.letzter)}</span> <span class="karte-wann" data-kartenzeit>${esc(kompaktZeit)}</span></dt>
+        <dd>${esc(zahlText(s, s.value))}</dd></div></dl>` : `<p class="karte-keinwert">${esc(C.keinwert)}</p>`}
+    <p class="karte-zustand z-${z} l-${Math.max(1, sc.level)}"><i aria-hidden="true"></i><span data-kartenlage>${esc(alterWert ? C.messungAlt : statusText)}</span></p>
     <div role="status" aria-atomic="true" data-kartenalter></div>
-    ${verlauf?.html ?? ''}
-    ${s.damp ? `<p class="karte-daempf">${esc(K.daempf(s.damp.reason))}</p>` : ''}
-    <p class="karte-art"><span>${esc(K.art)}:</span> ${esc(K.klasse[s.evidenceClass] ?? s.evidenceClass)}</p>
-    ${s.sourceUrl && !lizenzOffen(s) ? `<p class="karte-roh">${extern(s.sourceUrl, `${esc(K.roh)}: ${esc(quellName(s))}`)}</p>` : ''}
-    ${a && s.ts ? `<p class="karte-pflicht">${esc(K.pflicht)} ${quellenLink(a)}</p>` : ''}`;
+    ${verlauf ? `<details class="radar-extra"><summary>${esc(C.verlauf)}</summary>${verlauf.html}</details>` : ''}
+    <details class="radar-extra">
+      <summary>${esc(C.methode)}</summary>
+      <p class="karte-plain">${esc(alltag(s))}</p>
+      <p class="karte-ort">${esc(s.geo ? ortName(s.geo) : L.globus.weltweit)} · ${esc(dTitel(sc, d))}</p>
+      ${alterWert ? `<p class="karte-alt">${esc(K.alterWertGrenze)}</p>` : ''}
+      ${normal ? `<p class="karte-ueblich">${esc(K.normal)}: ${esc(normal)}</p>` : ''}
+      ${rand ? `<p class="karte-selten">${esc(rand)}</p>` : ''}
+      ${selten ? `<p class="karte-selten">${esc(selten)}</p>` : ''}
+      ${s.damp ? `<p class="karte-daempf">${esc(K.daempf(s.damp.reason))}</p>` : ''}
+      <p class="karte-art"><span>${esc(K.art)}:</span> ${esc(K.klasse[s.evidenceClass] ?? s.evidenceClass)}</p>
+      ${s.sourceUrl && !lizenzOffen(s) ? `<p class="karte-roh">${extern(s.sourceUrl, `${esc(K.roh)}: ${esc(quellName(s))}`)}</p>` : ''}
+      ${a && s.ts ? `<p class="karte-pflicht">${esc(K.pflicht)} ${quellenLink(a)}</p>` : ''}
+    </details></div>`;
   $('karte-zu').setAttribute('aria-label', K.schliessen);
   verlauf?.bind($('karte-inhalt'));
   zeigeKarte(id);
@@ -1714,11 +1742,17 @@ async function renderLinse() {
   renderKopf(); // Radar- und Messzeit des aktuell gewählten Themas anzeigen.
   const main = $('inhalt');
   main.setAttribute('aria-busy', 'false');
-  main.innerHTML = `<section class="buehne">
-      ${antwort(sc)}
-      ${sc.id === 'blackout' && !istDemo() ? `<p class="messfrische"><a href="/originale/strom/?lang=${sprache}">${esc(L.smardOriginal)}</a></p>` : ''}
+  const kurz = kompaktLage(zustand.snap, sc);
+  main.innerHTML = `<section class="buehne radar-kompakt">
+      <p class="radar-kurzlage${kurz.archived ? ' radar-kurzlage-alt' : ''}" id="radar-kurzlage" role="status">${esc(kurz.text)}</p>
       ${globusBlock(sc, ms, schichten)}
       ${listeBlock(sc, ms)}
+      <details class="radar-bericht radar-extra" id="radar-bericht">
+        <summary>${esc(L.kompakt.belege)}</summary>
+        <div class="radar-zeitdetails" id="radar-zeitdetails">${kopfStand(zustand.snap, sc, snapshotStatus(zustand.snap).live)}</div>
+        ${antwort(sc)}
+        ${sc.id === 'blackout' && !istDemo() ? `<p><a href="/originale/strom/?lang=${sprache}">${esc(L.smardOriginal)}</a></p>` : ''}
+      </details>
     </section>
     ${geruechte()}
     ${regel(sc)}
@@ -1761,7 +1795,7 @@ async function renderLinse() {
   }
   const canvas = $('globus');
   if (!canvas || aktuell() !== sc || zustand.globus) return;
-  zustand.globus = erstelleGlobus(canvas, { onPick: oeffneKarte, start: startOrt(ms), beschriften: innerWidth < 480 ? 2 : 3 });
+  zustand.globus = erstelleGlobus(canvas, { onPick: oeffneKarte, start: startOrt(ms), beschriften: 0 });
   zustand.globus.setze(globusDaten(sc, ms, schichten));
 }
 

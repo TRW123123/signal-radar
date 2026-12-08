@@ -713,3 +713,47 @@ body { background: radial-gradient(120% 60% at 50% 0%, #0f1722 0%, var(--grund) 
 .history-label [data-history-value] { font-variant-numeric: tabular-nums; }
 .history-scrubber { width: 100%; margin: 0; min-height: 2rem; accent-color: var(--att); }
 .history-position { margin: 0; }
+
+/* Map-first view. Full timestamps, measured evidence, layers and replay controls stay available. */
+body:has(.radar-kompakt) .kopf { grid-template-areas:'marke sprache'; align-items:center; }
+body:has(.radar-kompakt) .kopf .satz,
+body:has(.radar-kompakt) .kopf .herkunft,
+body:not(.im-rueckblick):has(.radar-kompakt) .kopf .stand { display:none; }
+body:has(.radar-kompakt) #hinweise:not(:empty) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+body.im-rueckblick:has(.radar-kompakt) .kopf { grid-template-areas:'marke sprache' 'stand stand'; }
+body:has(.radar-kompakt) .linsen-frage { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+body:has(.radar-kompakt) .linse-statuswort { display:none; }
+body:has(.radar-kompakt) .linsen { margin-bottom:.45rem; }
+.radar-kompakt { max-width:58rem; margin-inline:auto; display:flex; flex-direction:column; gap:.4rem; }
+.radar-kompakt .radar-kurzlage { order:-3; align-self:center; font-size:.875rem; line-height:1.35; color:var(--tinte); padding:.3rem .6rem; border:1px solid var(--linie); border-radius:999px; }
+.radar-kompakt .radar-kurzlage-alt { color:var(--l2); }
+.radar-kompakt .globus-feld { display:contents; }
+.radar-kompakt .globus-rahmen { order:-2; align-self:center; width:100%; min-width:0; max-width:min(100%,36rem,calc(100svh - 12rem)); border-radius:16px; }
+.radar-kompakt .globus { width:100%; }
+.radar-kompakt .radar-kartenoptionen { order:1; display:grid; gap:.35rem; }
+.radar-kompakt .globus-neben { display:flex; flex-direction:column; gap:.35rem; }
+.radar-kompakt .abweichung { order:2; margin:0; }
+.radar-kompakt .radar-extra, .radar-kompakt .ortsliste { margin:0; border-top:1px solid var(--linie); }
+.radar-kompakt .radar-extra summary, .radar-kompakt .ortsliste summary { padding:.6rem .25rem; cursor:pointer; }
+.radar-kompakt .globus-erkl, .radar-kompakt .puls-zeile { position:static; width:auto; overflow:visible; text-overflow:unset; white-space:normal; margin:.3rem 0; padding:0; background:none; text-align:left; color:var(--grau); }
+.radar-kompakt .globus-legende { justify-content:flex-start; padding:.25rem 0; }
+.radar-kompakt .radar-zeitdetails { color:var(--grau); font-size:.8rem; }
+.radar-kompakt .antwort .antwort-satz { display:block; }
+.radar-kompakt .radar-bericht { order:3; }
+.im-rueckblick .radar-kompakt .radar-kurzlage,
+.im-rueckblick .radar-kompakt .radar-zeitdetails,
+.im-rueckblick .radar-kompakt .radar-bericht > summary { display:none; }
+.im-rueckblick .radar-kompakt .radar-bericht { order:-4; border:0; }
+@media (max-height:34rem) { .radar-kompakt .globus-rahmen { max-width:min(100%,24rem); } }
+.karte-kompakt { display:grid; gap:.7rem; }
+.karte-kompakt h2 { padding-right:.3rem; }
+.karte-kompakt .karte-werte { display:block; }
+.karte-kompakt .karte-werte div { background:none; padding:0; display:flex; flex-direction:column-reverse; gap:.15rem; }
+.karte-kompakt .karte-werte dd { font-size:clamp(1.7rem,6vw,2.4rem); line-height:1.15; font-weight:700; }
+.karte-kompakt [data-kartenalter]:empty { display:none; }
+.karte-kompakt .radar-extra { border-top:1px solid var(--linie); }
+.karte-kompakt .radar-extra > summary { cursor:pointer; padding:.6rem 0; }
+.karte-kompakt .radar-extra[open] > :not(summary) { margin-top:.4rem; }
+@media (max-width:38rem) {
+  .karte:has(.karte-kompakt) { position:fixed; inset:auto 0 0; width:100%; max-width:none; margin:0; border-radius:20px 20px 0 0; padding-bottom:max(1rem,env(safe-area-inset-bottom)); }
+}

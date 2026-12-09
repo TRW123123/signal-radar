@@ -771,6 +771,11 @@ body:has(.radar-kompakt) .linsen { margin-bottom:.45rem; }
 .world-regions { order:-4; display:flex; justify-content:center; gap:.3rem; }
 .world-regions .knopf { min-height:2.75rem; min-width:4rem; padding:.25rem .55rem; background:var(--flaeche); color:var(--tinte); border:1px solid var(--linie); }
 .world-regions .knopf[aria-pressed=true] { border-color:currentColor; font-weight:700; }
+.world-source-shortcuts { order:-2; display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem; }
+.world-source-shortcuts button { min-height:2.75rem; padding:.2rem .48rem; background:var(--flaeche); color:var(--tinte); border:1px solid var(--linie); font-size:.8rem; }
+.world-source-shortcuts button span { font-variant-numeric:tabular-nums; color:var(--grau); }
+.world-source-shortcuts a { display:inline-flex; align-items:center; min-height:2.75rem; }
+.world-source-shortcuts [hidden] { display:none !important; }
 .world-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem .85rem; text-align:center; font-size:.8rem; color:var(--grau); }
 .world-legend small { flex:0 0 100%; }
 .world-type-dot { display:inline-block; width:.67em; height:.67em; margin-right:.33em; border-radius:50%; vertical-align:.04em; }

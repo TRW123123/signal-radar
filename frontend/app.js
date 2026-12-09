@@ -1855,18 +1855,22 @@ const regionCopy = {
     limited:'Selected readings, not a regional assessment.', legend:'Colours identify topics, not alert levels.', noneScope:'No readings available for this view.', aggregate:'Other readings', transport:'Oil shipments through the Strait of Hormuz · Historical figures', coverageGap:'No running data feed for the Strait of Hormuz.', flights:'EU commercial flights by month', flightSource:'Eurostat · Monthly statistics', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
 };
 function applyWorldCoverageType(section, regionId, filter, locale) {
+  const totals = {monthly:0,demand:0,radar:0};
   let visible = 0;
   for (const link of section.querySelectorAll('[data-coverage-type]')) {
     const card = link.closest('li');
     const inScope = !(regionId === 'us' && card.hasAttribute('data-coverage-eu'))
       && !(regionId === 'eu' && card.hasAttribute('data-coverage-us'));
-    card.hidden = !inScope || (filter !== 'all' && link.dataset.coverageType !== filter);
+    const type = link.dataset.coverageType;
+    if (inScope && Object.hasOwn(totals,type)) totals[type] += 1;
+    card.hidden = !inScope || (filter !== 'all' && type !== filter);
     if (!card.hidden) visible += 1;
   }
   const status = $('world-coverage-count');
   if (status) status.textContent = locale === 'en'
     ? (visible === 0 ? 'No sources of this type in this region. Try another type.' : visible === 1 ? '1 source' : visible + ' sources')
     : (visible === 0 ? 'Keine Quellen dieses Typs in dieser Region. Wähle einen anderen Typ.' : visible === 1 ? '1 Quelle' : visible + ' Quellen');
+  return totals;
 }
 function updateWorldCoverageRegion(regionId) {
   const section = $('world-source-coverage');
@@ -1874,7 +1878,18 @@ function updateWorldCoverageRegion(regionId) {
   for (const card of section.querySelectorAll('[data-coverage-eu]')) card.hidden = regionId === 'us';
   for (const card of section.querySelectorAll('[data-coverage-us]')) card.hidden = regionId === 'eu';
   const filter = $('world-coverage-type');
-  if (filter?.value) applyWorldCoverageType(section, regionId, filter.value, sprache);
+  if (!filter?.value) return;
+  const totals = applyWorldCoverageType(section, regionId, filter.value, sprache);
+  const shortcuts = $('world-source-shortcuts');
+  if (!shortcuts) return;
+  let any = false;
+  for (const button of shortcuts.querySelectorAll('button[data-world-source-type]')) {
+    const count = totals[button.dataset.worldSourceType];
+    button.hidden = !count;
+    button.querySelector('span').textContent = String(count);
+    any ||= count > 0;
+  }
+  shortcuts.querySelector('a').hidden = any;
 }
 const worldMapCoverageKey = rows => rows.map(row=>row.id+':'+row.status+':'+row.ts).join('|');
 function renderWorldMapCoverage(regionId, now) {
@@ -2048,9 +2063,14 @@ async function renderWelt() {
   const C = regionCopy[sprache];
   main.innerHTML = `<section class="radar-kompakt world">
     <header class="world-title"><h1 id="world-heading">${esc(W.title)}</h1><p>${esc(W.sub)}</p></header>
-    <p class="klein"><a href="#world-coverage-title">${sprache === 'en' ? 'Which data is available?' : 'Welche Daten gibt es?'}</a></p>
     <div class="world-regions" id="world-regions" role="group" aria-label="${esc(C.choose)}">${WORLD_REGIONS.map(r => `<button type="button" class="knopf" aria-pressed="${r.id === zustand.region}" data-world-region="${r.id}">${esc(r[sprache])}</button>`).join('')}</div>
     <p class="radar-kurzlage" id="world-status" role="status"></p>
+    <div id="world-source-shortcuts" class="world-source-shortcuts" role="group" aria-label="${en() ? 'Go to sources' : 'Zu den Datenquellen'}">
+      <button type="button" class="knopf" data-world-source-type="monthly" hidden>${en() ? 'Monthly' : 'Monatszahlen'} <span></span></button>
+      <button type="button" class="knopf" data-world-source-type="demand" hidden>${en() ? 'Original sources' : 'Originalquellen'} <span></span></button>
+      <button type="button" class="knopf" data-world-source-type="radar" hidden>${en() ? 'Radar readings' : 'Radarmesswerte'} <span></span></button>
+      <a href="#world-coverage-title">${en() ? 'Which data is available?' : 'Welche Daten gibt es?'}</a>
+    </div>
     <div class="globus-rahmen" id="world-globe-frame" hidden><canvas id="globus" class="globus" role="img" aria-label="${esc(W.map)}"></canvas></div>
     <div class="world-legend" id="world-legend" hidden></div>
     <p class="klein world-scope" id="world-scope" hidden></p>
@@ -2126,6 +2146,16 @@ async function renderWelt() {
     location.hash = hash;
   });
   $('world-coverage-type').addEventListener('change', () => updateWorldCoverageRegion(zustand.region));
+  const sourceType = $('world-coverage-type');
+  $('world-source-shortcuts').addEventListener('click', e => {
+    const button = e.target.closest('button[data-world-source-type]');
+    if (!button || button.hidden) return;
+    sourceType.value = button.dataset.worldSourceType;
+    updateWorldCoverageRegion(zustand.region);
+    const heading = $('world-coverage-title');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+  });
   $('world-countries').addEventListener('click', e => {
     const b = e.target.closest('[data-world-country]');
     if (b) worldCountry(b.dataset.worldCountry);

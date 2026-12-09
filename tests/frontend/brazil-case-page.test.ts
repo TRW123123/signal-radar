@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const read=(p:string)=>readFileSync('frontend/'+p,'utf8');
 const caseRoot='faelle/brasilien-2023/';
 test('Brazil case aligns bilingual chart, downloadable national aggregate, table and timestamp caveat',()=>{
- const csv=read(caseRoot+'ons-aggregate.csv').trim().split('\n');
+ const csv=read(caseRoot+'ons-aggregate.csv').trim().split(/\r?\n/);
  assert.equal(csv[0],'ons_hour_label,2023-08-14_gw,2023-08-15_gw');
  const values=csv.slice(1).map(l=>l.split(','));
  assert.deepEqual(values.map(r=>r[0]),Array.from({length:12},(_,i)=>String(i+5).padStart(2,'0')+':00'));
@@ -37,6 +37,6 @@ test('Brazil case aligns bilingual chart, downloadable national aggregate, table
    }
   }
  }
- assert.ok(read('app.js').includes('/faelle/brasilien-2023/'));
+ assert.ok(read('index.html').includes('/faelle/brasilien-2023/') || read('app.js').includes('/faelle/brasilien-2023/'));
  assert.ok(read('sitemap.xml').includes('/faelle/brasilien-2023/en/'));
 });

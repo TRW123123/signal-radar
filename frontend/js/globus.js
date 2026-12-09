@@ -95,7 +95,7 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
   }
 
   const mitte = () => [-rot[0], -rot[1]];
-  const istVorne = (p) => geoDistance([p.lon, p.lat], mitte()) < Math.PI / 2 - 0.03;
+  const istVorne = (p) => geoDistance([p.lon, p.lat], mitte()) < Math.PI / 2 - 0.14;
   const bewegt = () => !ruhigBewegung.matches;
 
   function kreis(x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, 2 * Math.PI); }
@@ -183,10 +183,31 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
     ctx.clearRect(0, 0, w, w);
     ctx.globalAlpha = 1;
 
-    // Lufthülle
-    const saum = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.22);
+    // Lufthülle + taktisches Orbital-Reticle (God's Eye View Stil)
+    const saum = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.18);
     saum.addColorStop(0, farben.hof); saum.addColorStop(0.25, farben.hof); saum.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.9; ctx.fillStyle = saum; kreis(cx, cy, r * 1.22); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.85; ctx.fillStyle = saum; kreis(cx, cy, r * 1.18); ctx.fill(); ctx.globalAlpha = 1;
+
+    // Taktischer Zielring außerhalb der Atmosphäre (ohne schwebende Messpunkte)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(79, 227, 255, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 6]);
+    kreis(cx, cy, r * 1.08);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(79, 227, 255, 0.34)';
+    for (let deg = 0; deg < 360; deg += 15) {
+      const a = (deg * Math.PI) / 180;
+      const major = deg % 90 === 0;
+      const r1 = r * (major ? 1.04 : 1.065);
+      const r2 = r * (major ? 1.13 : 1.095);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.stroke();
+    }
+    ctx.restore();
 
     // Meer mit leichter Wölbung
     const meer = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
@@ -215,16 +236,24 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
     glanz.addColorStop(0, 'rgba(160,210,255,0.10)'); glanz.addColorStop(1, 'rgba(160,210,255,0)');
     ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = glanz; ctx.fill();
 
-    const pr = Math.max(3.2, w / 125);
+    const pr = Math.max(3.0, w / 130);
 
-    // Orientierungs-Schichten (zählen nicht zur Bewertung): dezente Rauten
+    // Striktes Clipping auf die Kugeloberfläche mit sicherem Randabstand
+    const maxR = r - pr * 2.4;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Orientierungs-Schichten (zählen nicht zur Bewertung): farbcodierte Rauten/Dreiecke
     for (const p of schicht) {
       if (!istVorne(p)) { p.xy = null; continue; }
       const [x, y] = proj([p.lon, p.lat]);
+      if ((x - cx) ** 2 + (y - cy) ** 2 > maxR * maxR) { p.xy = null; continue; }
       p.xy = [x, y];
-      const s = pr * (1.05 + (p.staerke ?? 0.3) * 0.9);
-      ctx.globalAlpha = 0.6 + 0.25 * (p.staerke ?? 0.3);
-      ctx.fillStyle = p.historyColor || (p.form === 'dreieck' ? farben.schicht2 : farben.schicht);
+      const s = pr * (0.95 + (p.staerke ?? 0.3) * 0.85);
+      ctx.globalAlpha = 0.72 + 0.25 * (p.staerke ?? 0.3);
+      ctx.fillStyle = p.farbe || p.historyColor || (p.form === 'dreieck' ? farben.schicht2 : farben.schicht);
       ctx.strokeStyle = farben.zahl; ctx.lineWidth = 1;
       ctx.beginPath();
       if (p.form === 'dreieck') { ctx.moveTo(x, y - s * 1.1); ctx.lineTo(x + s, y + s * 0.75); ctx.lineTo(x - s, y + s * 0.75); }
@@ -243,6 +272,7 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
       p.anzahl = 0;
       if (!istVorne(p)) { p.xy = null; continue; }
       const [x, y] = proj([p.lon, p.lat]);
+      if ((x - cx) ** 2 + (y - cy) ** 2 > maxR * maxR) { p.xy = null; continue; }
       const g = gruppen.find((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < nah);
       if (g) { g.n++; g.ids.push(p.id); p.xy = null; if (auswahl === p.id) g.wahl = true; continue; }
       p.xy = [x, y];
@@ -253,22 +283,17 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
       p.anzahl = g.n;
       p.gruppe = g.ids;
       const k = g.n > 1 ? 1 + 0.12 * Math.min(5, g.n - 1) : 1;
-      if (p.zustand === 'auf') leuchtpunkt(x, y, pr * k, farben.auf || p.farbe, t, p.ph, true);
-      else if (p.zustand === 'erhoeht') leuchtpunkt(x, y, pr * 0.85 * k, farben.etwas, t, p.ph, false);
+      if (p.zustand === 'auf') leuchtpunkt(x, y, pr * k, p.farbe || farben.auf, t, p.ph, true);
+      else if (p.zustand === 'erhoeht') leuchtpunkt(x, y, pr * 0.85 * k, p.farbe || farben.etwas, t, p.ph, false);
       else if (p.zustand === 'leer') { ctx.strokeStyle = farben.ruhig; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6 + 0.25 * welle(p.ph); kreis(x, y, pr * 1.1 * k); ctx.stroke(); }
       else {
         const a = welle(p.ph, 1400);
-        const hof = ctx.createRadialGradient(x, y, 0, x, y, pr * (3.2 + 0.8 * a) * k);
-        hof.addColorStop(0, farben.ruhig); hof.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = 0.42 + 0.22 * a; ctx.fillStyle = hof; kreis(x, y, pr * (3.2 + 0.8 * a) * k); ctx.fill();
-        if (bewegt()) {
-          // leiser Ring, der langsam nach außen läuft
-          const kk = ((t / 3600 + p.ph / (2 * Math.PI)) % 1);
-          ctx.strokeStyle = farben.ruhig; ctx.lineWidth = 1; ctx.globalAlpha = 0.45 * (1 - kk);
-          kreis(x, y, pr * (1.2 + kk * 3.2) * k); ctx.stroke();
-        }
-        ctx.globalAlpha = 1; ctx.fillStyle = farben.ruhig; kreis(x, y, pr * (0.95 + 0.12 * a) * k); ctx.fill();
-        ctx.fillStyle = farben.kern; ctx.globalAlpha = 0.8; kreis(x, y, pr * 0.35 * k); ctx.fill();
+        const dotCol = p.farbe || farben.ruhig;
+        const hof = ctx.createRadialGradient(x, y, 0, x, y, pr * (3.0 + 0.7 * a) * k);
+        hof.addColorStop(0, dotCol); hof.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.35 + 0.18 * a; ctx.fillStyle = hof; kreis(x, y, pr * (3.0 + 0.7 * a) * k); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = dotCol; kreis(x, y, pr * (0.9 + 0.12 * a) * k); ctx.fill();
+        ctx.fillStyle = farben.kern; ctx.globalAlpha = 0.85; kreis(x, y, pr * 0.32 * k); ctx.fill();
       }
       ctx.globalAlpha = 1;
       if (g.n > 1) {
@@ -276,36 +301,17 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
         const txt = String(g.n);
         ctx.font = `700 10px ${farben.schrift}`;
         const bw = Math.max(15, ctx.measureText(txt).width + 8);
-        ctx.fillStyle = farben.zahl; ctx.strokeStyle = p.zustand === 'auf' ? farben.auf : p.zustand === 'erhoeht' ? farben.etwas : farben.ruhig; ctx.lineWidth = 1.2;
+        ctx.fillStyle = farben.zahl; ctx.strokeStyle = p.zustand === 'auf' ? (p.farbe || farben.auf) : p.zustand === 'erhoeht' ? farben.etwas : (p.farbe || farben.ruhig); ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - bw / 2, by - 7.5, bw, 15, 7.5) : ctx.rect(bx - bw / 2, by - 7.5, bw, 15); ctx.fill(); ctx.stroke();
         ctx.fillStyle = farben.kern; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx, by + 0.5); ctx.textAlign = 'start';
       }
       if (g.wahl) { ctx.strokeStyle = farben.kern; ctx.lineWidth = 2; kreis(x, y, pr * 3.4 * k); ctx.stroke(); }
     }
 
-    // Weltweite Messungen als Punktring um die Kugel; dreht leise mit
-    if (ring.length) {
-      const R = r * 1.1;
-      const off = (-rot[0] * Math.PI) / 180 * 0.25 - Math.PI / 2;
-      ring.forEach((p, i) => {
-        const wkl = off + (i / ring.length) * 2 * Math.PI;
-        const x = cx + R * Math.cos(wkl), y = cy + R * Math.sin(wkl);
-        p.xy = [x, y];
-        if (p.themaFarbe) {
-          ctx.fillStyle = p.themaFarbe; ctx.strokeStyle = farben.zahl; ctx.lineWidth = 2;
-          kreis(x,y,pr*1.35); ctx.fill(); ctx.stroke();
-        }
-        else if (p.zustand === 'auf') leuchtpunkt(x, y, pr * 0.8, farben.auf || p.farbe, t, p.ph, false);
-        else if (p.zustand === 'erhoeht') { ctx.fillStyle = farben.etwas; ctx.globalAlpha = 0.95; kreis(x, y, pr * 0.7); ctx.fill(); ctx.strokeStyle = farben.etwas; ctx.lineWidth = 1; kreis(x, y, pr * 1.2); ctx.stroke(); }
-        else if (p.zustand === 'leer') { ctx.strokeStyle = farben.ruhig; ctx.lineWidth = 1; ctx.globalAlpha = 0.6; kreis(x, y, pr * 0.5); ctx.stroke(); }
-        else { const a = welle(p.ph, 1500); ctx.fillStyle = farben.ruhig; ctx.globalAlpha = 0.55 + 0.25 * a; kreis(x, y, pr * (0.42 + 0.08 * a)); ctx.fill(); }
-        ctx.globalAlpha = 1;
-        if (auswahl === p.id) { ctx.strokeStyle = farben.kern; ctx.lineWidth = 2; kreis(x, y, pr * 2.6); ctx.stroke(); }
-      });
-    }
+    ctx.restore();
 
-    // Beschriftung: die stärksten ungewöhnlichen Punkte, dazu der Punkt unter dem Zeiger
-    const marken = [...punkte, ...ring].filter((p) => p.xy && p.zustand === 'auf').sort((a, b) => (b.staerke ?? 0) - (a.staerke ?? 0)).slice(0, beschriften);
+    // Beschriftung (über dem Clip): die stärksten ungewöhnlichen Punkte + Punkt unter dem Zeiger
+    const marken = [...punkte].filter((p) => p.xy && p.zustand === 'auf').sort((a, b) => (b.staerke ?? 0) - (a.staerke ?? 0)).slice(0, beschriften);
     if (zeiger?.xy && !marken.includes(zeiger)) marken.push(zeiger);
     const belegt = [];
     for (const p of marken) etikett(p.xy[0], p.xy[1], cx, cy, p, w, belegt, p === zeiger);

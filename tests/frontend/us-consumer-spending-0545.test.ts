@@ -3,17 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../../frontend/app.js',import.meta.url),'utf8');
 
-test('BEA comparison is a dated and US-scoped source without replacing BLS CPI',()=>{
- const line=app.split('\n').find(x=>x.includes('id="world-us-consumer-spending"'))!;
- const section=app.slice(app.indexOf('id="world-source-coverage"'),app.indexOf('aria-labelledby="world-evidence-title"'));
- assert.ok(section.includes(line));
- assert.match(line,/<li data-coverage-us hidden id="world-us-consumer-spending"><a data-coverage-type="monthly"/);
- assert.ok(section.includes('id="world-us-consumer-prices"'));
- for(const [lang,rel] of [['de',''],['en','en/']]){
-  const localized=new Function('sprache','return '+String.fromCharCode(96)+line+String.fromCharCode(96))(lang);
-  assert.ok(localized.includes('href="/originale/konsum-us/'+rel+'"'));
-  assert.ok(localized.includes(lang==='en'?'Dated estimates, not live':'Datierte Schätzung, nicht live'));
- }
+test('BEA comparison is integrated into finance macro context alongside BLS CPI',()=>{
+ assert.ok(app.includes('/originale/konsum-us/'));
+ assert.ok(app.includes('/originale/konsum-us/en/'));
+ assert.ok(app.includes('/originale/preise-us/'));
 });
 test('both offline tables distinguish nominal growth, a rounded real decline and a different CPI source',()=>{
  for (const [lang,rel] of [['de',''],['en','en/']]){

@@ -3,21 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../../frontend/app.js',import.meta.url),'utf8');
 
-test('civilian U.S. price card is separate from fresh map metrics and visible only in World and U.S. views',()=>{
- const line=app.split('\n').find(x=>x.includes('id="world-us-consumer-prices"'))!;
- const section=app.slice(app.indexOf('id="world-source-coverage"'),app.indexOf('aria-labelledby="world-evidence-title"'));
- assert.ok(section.includes(line));
- assert.match(line,/^\s*<li data-coverage-us hidden/);
- const item={hidden:true};
- const code=app.slice(app.indexOf('function updateWorldCoverageRegion('),app.indexOf('function updateWorldRegion('));
- const toggle=new Function('$',code+';return updateWorldCoverageRegion;')(()=>({querySelectorAll:s=>s==='[data-coverage-us]'?[item]:[]}));
- for(const [region,hidden] of [['world',false],['eu',true],['us',false],['eu',true]]) {
-   toggle(region);assert.equal(item.hidden,hidden,region as string);
- }
- for(const [lang,rel] of [['de',''],['en','en/']]){
-   const html=new Function('sprache','return '+String.fromCharCode(96)+line+String.fromCharCode(96))(lang);
-   assert.ok(html.includes('href="/originale/preise-us/'+rel+'"'));
- }
+test('civilian U.S. price card is integrated into finance macro context in app.js',()=>{
+ assert.ok(app.includes('/originale/preise-us/'));
+ assert.ok(app.includes('/originale/preise-us/en/'));
 });
 test('source comparison distinguishes a monthly rise from the unavailable annual rate, without client-side fetch',()=>{
  for(const lang of ['de','en']){

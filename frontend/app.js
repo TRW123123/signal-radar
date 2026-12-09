@@ -1860,7 +1860,8 @@ function applyWorldCoverageType(section, regionId, filter, locale) {
   for (const link of section.querySelectorAll('[data-coverage-type]')) {
     const card = link.closest('li');
     const inScope = !(regionId === 'us' && card.hasAttribute('data-coverage-eu'))
-      && !(regionId === 'eu' && card.hasAttribute('data-coverage-us'));
+      && !(regionId === 'eu' && card.hasAttribute('data-coverage-us'))
+      && (regionId === 'world' || !card.hasAttribute('data-coverage-global-only'));
     const type = link.dataset.coverageType;
     if (inScope && Object.hasOwn(totals,type)) totals[type] += 1;
     card.hidden = !inScope || (filter !== 'all' && type !== filter);
@@ -2116,6 +2117,7 @@ async function renderWelt() {
         <li data-coverage-us hidden><a data-coverage-type="monthly" href="https://www.bls.gov/news.release/archives/empsit_12042026.htm"><strong>${sprache === 'en' ? 'U.S. unemployment rate: 4.0%' : 'USA: 4,0 % Arbeitslosenquote'}</strong><small>${sprache === 'en' ? 'BLS · November 2026 · 4.5% a year earlier · Monthly snapshot, not live' : 'BLS · November 2026 · Vorjahr: 4,5 % · Monatsstand, nicht live'}</small></a></li>
         <li data-coverage-us hidden id="world-us-consumer-prices"><a data-coverage-type="monthly" href="/originale/preise-us/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'U.S. consumer prices: +0.4% on the month' : 'US-Verbraucherpreise: +0,4 % zum Vormonat'}</strong><small>${sprache === 'en' ? 'BLS · October 2026 · Seasonally adjusted · No year-on-year figure · Not live' : 'BLS · Oktober 2026 · Saisonbereinigt · Kein Vorjahreswert · Nicht live'}</small></a></li>
         <li data-coverage-us hidden id="world-us-consumer-spending"><a data-coverage-type="monthly" href="/originale/konsum-us/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'U.S. consumer spending: more dollars, slightly lower volume' : 'US-Konsum: mehr ausgegeben, leicht weniger konsumiert'}</strong><small>${sprache === 'en' ? 'BEA · October 2026 vs September · Dated estimates, not live' : 'BEA · Oktober 2026 gegenüber September · Datierte Schätzung, nicht live'}</small></a></li>
+        <li data-coverage-global-only hidden id="world-sea-ice"><a data-coverage-type="monthly" href="/originale/meereis/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'Sea ice below average at both poles' : 'Meereis an beiden Polen unter dem Mittel'}</strong><small>${sprache === 'en' ? 'Copernicus / EUMETSAT · October 2026 · Compared with 1991–2020, not live' : 'Copernicus / EUMETSAT · Oktober 2026 · Vergleich mit 1991–2020, nicht live'}</small></a></li>
         ${zustand.snap.scenarios.some(x => x.id === 'finance') ? `<li><a data-coverage-type="radar" href="#finance"><strong>${sprache === 'en' ? 'Financial markets in the radar' : 'Finanzmärkte im Radar'}</strong><small>${sprache === 'en' ? 'Multiple regions · Dates shown with readings' : 'Mehrere Regionen · Stand bei den Messwerten'}</small></a></li>` : ''}
       </ul>
       <details class="radar-extra" id="world-map-coverage">

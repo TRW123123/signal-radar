@@ -18,7 +18,7 @@ import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
 import { worldRegionFromHash, worldRegionHash } from './js/world-region-route.js';
-import { earthModes, earthView, earthGlobeData } from './js/earth-layer.js';
+import { earthModes, earthView, earthGlobeData, earthRoute, earthHash } from './js/earth-layer.js';
 import { worldOverview, worldCountryReadings, worldCollectionLabel, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries, worldPublicReadings, worldMapCoverage, WORLD_PUBLIC_CATEGORIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
@@ -1999,15 +1999,24 @@ function renderEarthControls(earth) {
     holder.dataset.key = key;
     holder.innerHTML = earth ? `<p><strong>${esc(earth.date)}</strong> · ${sprache === 'en' ? 'Historical, not live' : 'Rückblick, nicht live'}</p>
       <div class="earth-places" role="group" aria-label="${sprache === 'en' ? 'Turn globe to area' : 'Globus zur Region drehen'}">${earth.rows.map(r => `<button class="knopf" type="button" data-earth-place="${esc(r.id)}" aria-pressed="false">${esc(r.place)} <strong>${esc(r.text)}</strong></button>`).join('')}</div>
-      <p>${esc(earth.detail)} <a href="${esc(earth.source)}">${esc(earth.sourceName)}</a></p>` : '';
+      <p>${esc(earth.detail)} <a href="${esc(earth.source)}">${esc(earth.sourceName)}</a></p>
+      <p><a id="earth-permalink">${sprache === 'en' ? 'Link to this map view' : 'Link zu dieser Kartenansicht'}</a></p>` : '';
   }
   const first = earth?.rows[0]?.id;
+  if (earth) {
+    const link = $('earth-permalink');
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set('lang', sprache);
+    url.hash = earthHash(zustand.earthMode, zustand.earthPlace ?? first);
+    link.href = url.href;
+  }
   for (const b of holder.querySelectorAll('[data-earth-place]')) b.setAttribute('aria-pressed', String(b.dataset.earthPlace === (zustand.earthPlace ?? first)));
 }
-function selectEarthPlace(id) {
+function selectEarthPlace(id, writeRoute = true) {
   const v = earthView(zustand.earthMode, sprache);
   const row = v?.rows.find(r => r.id === id);
   if (!row) return false;
+  if (writeRoute) history.pushState(null, '', '#' + earthHash(zustand.earthMode, id));
   zustand.earthPlace = id;
   renderEarthControls(v);
   zustand.globus?.zuOrt(row.lon, row.lat);
@@ -2045,8 +2054,13 @@ function refreshWorld() {
     if (!scoped && badge.textContent !== label) badge.textContent = label;
   }
 }
+function worldSelection(hash) {
+  const earth = earthRoute(hash);
+  const region = earth || hash.startsWith('earth-') ? 'world' : worldRegionFromHash(hash);
+  return region === null ? null : { region, earthMode: earth?.mode ?? 'radar', earthPlace: earth?.place ?? null };
+}
 function worldRoute(hash) {
-  return !istDemo() && worldRegionFromHash(hash) !== null;
+  return !istDemo() && worldSelection(hash) !== null;
 }
 function readHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
 function worldAggregate(id) {
@@ -2201,12 +2215,11 @@ async function renderWelt() {
   $('earth-choices').addEventListener('click', e => {
     const mode = e.target.closest('[data-earth-mode]')?.dataset.earthMode;
     if (!earthModes.includes(mode) || mode === zustand.earthMode) return;
-    zustand.earthMode = mode;
-    zustand.earthPlace = null;
-    if (mode !== 'radar' && zustand.region !== 'world') {
-      zustand.region = 'world';
-      location.hash = worldRegionHash('world');
-    }
+    const hash = mode === 'radar' ? worldRegionHash(zustand.region) : earthHash(mode);
+    const selection = worldSelection(hash);
+    if (!selection) return;
+    history.pushState(null, '', '#' + hash);
+    Object.assign(zustand, selection);
     updateWorldRegion(true);
   });
   $('earth-brief').addEventListener('click', e => {
@@ -2216,7 +2229,7 @@ async function renderWelt() {
     const b = e.target.closest('[data-world-region]');
     const region = b?.dataset.worldRegion;
     const hash = worldRegionHash(region);
-    if (!hash || region === zustand.region) return;
+    if (!hash || (region === zustand.region && zustand.earthMode === 'radar')) return;
     zustand.region = region;
     zustand.earthMode = 'radar';
     zustand.earthPlace = null;
@@ -2420,14 +2433,14 @@ async function start() {
   $('start-laden').hidden = false;
   renderKopf();
   try {
-    const erstWelt = !params.has('fall') && !demo && worldRegionFromHash(readHash()) !== null;
+    const erstWelt = !params.has('fall') && !demo && worldSelection(readHash()) !== null;
     const [snap] = await Promise.all([laden(), erstWelt ? null : ladeThemenZusaetze()]);
     zustand.snap = snap;
     if (!worldRoute(readHash()) || params.has('fall')) await ladeThemenZusaetze();
     const fall = linkedReplay(params, zustand.replays, snap.scenarios, istDemo());
     const wunsch = fall?.scenario ?? readHash();
     zustand.welt = !fall && worldRoute(wunsch);
-    if (zustand.welt) zustand.region = worldRegionFromHash(wunsch) || 'world';
+    if (zustand.welt) Object.assign(zustand, worldSelection(wunsch));
     zustand.id = snap.scenarios.some((s) => s.id === wunsch) ? wunsch : snap.scenarios[0].id;
     renderKopf();
     if (!zustand.welt) renderLinsen();
@@ -2438,17 +2451,13 @@ async function start() {
       const id = readHash();
       if (worldRoute(id)) {
         if (id === 'world-coverage-title' && zustand.welt) return;
-        const region = worldRegionFromHash(id);
+        const selection = worldSelection(id);
+        const changed = Object.entries(selection).some(([k,v]) => zustand[k] !== v);
+        Object.assign(zustand, selection);
         if (zustand.welt) {
-          if (region !== zustand.region) {
-            zustand.region = region;
-            zustand.earthMode = 'radar';
-            zustand.earthPlace = null;
-            updateWorldRegion(true);
-          }
+          if (changed) updateWorldRegion(true);
           return;
         }
-        zustand.region = region;
         zustand.welt = true;
         void renderWelt();
         scrollTo({top:0});

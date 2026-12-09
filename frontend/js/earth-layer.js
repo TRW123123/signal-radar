@@ -17,6 +17,17 @@ const layers = {
     en: ['Forest area', '2023', 'Share of land area. Only Germany and Portugal are shown; other countries are not included here.'] }
 };
 export const earthModes = ['radar', 'ice', 'forest'];
+export function earthRoute(hash) {
+  const match = /^earth-(ice|forest)(?:-(north|south|de|pt))?$(?![\s\S])/.exec(hash);
+  if (!match) return null;
+  const mode = match[1], rows = layers[mode].rows;
+  const place = match[2] ? rows.find(r => r.id === 'earth-' + match[2]) : rows[0];
+  return place ? { mode, place: place.id } : null;
+}
+export function earthHash(mode, place) {
+  const candidate = 'earth-' + mode + (place ? '-' + place.slice('earth-'.length) : '');
+  return earthRoute(candidate) && (!place || place.startsWith('earth-')) ? candidate : null;
+}
 export function earthView(mode, locale) {
   const x = Object.hasOwn(layers, mode) ? layers[mode] : null;
   if (!x) return null;

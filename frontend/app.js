@@ -2097,6 +2097,7 @@ async function renderWelt() {
     <section class="world-actions world-evidence" id="world-source-coverage" aria-labelledby="world-coverage-title">
       <h2 id="world-coverage-title" tabindex="-1">${sprache === 'en' ? 'Which data is available?' : 'Welche Daten gibt es?'}</h2>
       <p>${sprache === 'en' ? 'Monthly and annual figures carry source dates. A gap does not mean all is well.' : 'Monats- und Jahreszahlen tragen den Zeitraum ihrer Quelle. Fehlende Daten sind keine Entwarnung.'}</p>
+      <p><a href="/originale/archiv/${sprache === 'en' ? 'en/' : ''}">${sprache === 'en' ? 'Data archive with CSV export' : 'Datenarchiv mit CSV-Download'}</a></p>
       <div class="world-source-filter">
         <label for="world-coverage-type">${en() ? 'Source type' : 'Quellentyp'}</label>
         <select id="world-coverage-type">

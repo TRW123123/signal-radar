@@ -1854,11 +1854,27 @@ const regionCopy = {
     usCoverage:'Electricity demand in the Lower 48 states.',
     limited:'Selected readings, not a regional assessment.', legend:'Colours identify topics, not alert levels.', noneScope:'No readings available for this view.', aggregate:'Other readings', transport:'Oil shipments through the Strait of Hormuz · Historical figures', coverageGap:'No running data feed for the Strait of Hormuz.', flights:'EU commercial flights by month', flightSource:'Eurostat · Monthly statistics', topics:'Explore by topic', archive:'What does the evidence show?', historical:'From the archive', iberia:'Power outage in Spain and Portugal', brazil:'Power outage in Brazil', archiveNote:'An unusual reading is not proof on its own.', powerContext:'Electricity demand does not tell us whether the power is out.'},
 };
+function applyWorldCoverageType(section, regionId, filter, locale) {
+  let visible = 0;
+  for (const link of section.querySelectorAll('[data-coverage-type]')) {
+    const card = link.closest('li');
+    const inScope = !(regionId === 'us' && card.hasAttribute('data-coverage-eu'))
+      && !(regionId === 'eu' && card.hasAttribute('data-coverage-us'));
+    card.hidden = !inScope || (filter !== 'all' && link.dataset.coverageType !== filter);
+    if (!card.hidden) visible += 1;
+  }
+  const status = $('world-coverage-count');
+  if (status) status.textContent = locale === 'en'
+    ? (visible === 0 ? 'No sources of this type in this region. Try another type.' : visible === 1 ? '1 source' : visible + ' sources')
+    : (visible === 0 ? 'Keine Quellen dieses Typs in dieser Region. Wähle einen anderen Typ.' : visible === 1 ? '1 Quelle' : visible + ' Quellen');
+}
 function updateWorldCoverageRegion(regionId) {
   const section = $('world-source-coverage');
   if (!section) return;
   for (const card of section.querySelectorAll('[data-coverage-eu]')) card.hidden = regionId === 'us';
   for (const card of section.querySelectorAll('[data-coverage-us]')) card.hidden = regionId === 'eu';
+  const filter = $('world-coverage-type');
+  if (filter?.value) applyWorldCoverageType(section, regionId, filter.value, sprache);
 }
 const worldMapCoverageKey = rows => rows.map(row=>row.id+':'+row.status+':'+row.ts).join('|');
 function renderWorldMapCoverage(regionId, now) {
@@ -2053,16 +2069,25 @@ async function renderWelt() {
     <section class="world-actions world-evidence" id="world-source-coverage" aria-labelledby="world-coverage-title">
       <h2 id="world-coverage-title" tabindex="-1">${sprache === 'en' ? 'Which data is available?' : 'Welche Daten gibt es?'}</h2>
       <p>${sprache === 'en' ? 'Monthly figures and on-demand sources have their own dates. A gap does not mean all is well.' : 'Monatszahlen und Quellen zum Selbstabruf haben ihre eigenen Zeiträume. Fehlende Daten sind keine Entwarnung.'}</p>
+      <div class="world-source-filter">
+        <label for="world-coverage-type">${en() ? 'Source type' : 'Quellentyp'}</label>
+        <select id="world-coverage-type">
+          <option value="all">${en() ? 'All sources' : 'Alle Quellen'}</option>
+          <option value="monthly">${en() ? 'Dated monthly figures' : 'Datierte Monatszahlen'}</option>
+          <option value="demand">${en() ? 'Original sources on demand' : 'Originaldaten per Klick'}</option>
+          <option value="radar">${en() ? 'Radar readings' : 'Radar-Messwerte'}</option>
+        </select>
+        <p id="world-coverage-count" role="status"></p>
+      </div>
       <ul>
-        <li data-coverage-eu><a href="/originale/strom/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in Germany' : 'Stromverbrauch in Deutschland'}</strong><small>${sprache === 'en' ? 'Germany · SMARD · Load on demand' : 'Deutschland · SMARD · Abruf per Klick'}</small></a></li>
-        <li data-coverage-eu><a href="/originale/strom-fr/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in France' : 'Stromverbrauch in Frankreich'}</strong><small>${sprache === 'en' ? 'France · RTE · Compare on demand' : 'Frankreich · RTE · Vergleich per Klick'}</small></a></li>
-        <li data-coverage-eu><a href="/originale/fluege-eu/?lang=${sprache}"><strong>${esc(C.flights)}</strong><small>${sprache === 'en' ? 'EU · Eurostat · Monthly figures on demand' : 'EU · Eurostat · Monatszahlen per Klick'}</small></a></li>
-        <li data-coverage-eu><a href="/originale/arbeitsmarkt-eu/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'Unemployment in the EU and euro area' : 'Arbeitslosenquote in EU und Euroraum'}</strong><small>${sprache === 'en' ? 'EU and euro area · Eurostat · October 2026' : 'EU und Euroraum · Eurostat · Oktober 2026'}</small></a></li>
-        <li data-coverage-eu id="world-eu-retail"><a href="https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/4-04122026-ap"><strong>${sprache === 'en' ? 'EU retail sales volume: +0.3% on the month' : 'EU-Einzelhandel: real +0,3 % zum Vormonat'}</strong><small>${sprache === 'en' ? 'Eurostat · October 2026 vs September · Seasonally adjusted, preliminary, not live' : 'Eurostat · Oktober 2026 gegenüber September · Saisonbereinigt, vorläufig, nicht live'}</small></a></li>
-        <li data-coverage-us hidden><a href="https://www.bls.gov/news.release/archives/empsit_12042026.htm"><strong>${sprache === 'en' ? 'U.S. unemployment rate: 4.0%' : 'USA: 4,0 % Arbeitslosenquote'}</strong><small>${sprache === 'en' ? 'BLS · November 2026 · 4.5% a year earlier · Monthly snapshot, not live' : 'BLS · November 2026 · Vorjahr: 4,5 % · Monatsstand, nicht live'}</small></a></li>
-        <li data-coverage-us hidden id="world-us-consumer-prices"><a href="/originale/preise-us/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'U.S. consumer prices: +0.4% on the month' : 'US-Verbraucherpreise: +0,4 % zum Vormonat'}</strong><small>${sprache === 'en' ? 'BLS · October 2026 · No year-on-year figure · Not live' : 'BLS · Oktober 2026 · Kein Vorjahreswert · Nicht live'}</small></a></li>
-        <li data-coverage-us hidden><a href="https://www.bls.gov/news.release/archives/cpi_11102026.htm"><strong>${sprache === 'en' ? 'U.S. consumer price index: +0.4% from September' : 'USA: Verbraucherpreisindex +0,4 % zum Vormonat'}</strong><small>${sprache === 'en' ? 'BLS · October 2026 · Seasonally adjusted · No year-on-year figure' : 'BLS · Oktober 2026 · Saisonbereinigt · Kein Vorjahreswert'}</small></a></li>
-        ${zustand.snap.scenarios.some(x => x.id === 'finance') ? `<li><a href="#finance"><strong>${sprache === 'en' ? 'Financial markets in the radar' : 'Finanzmärkte im Radar'}</strong><small>${sprache === 'en' ? 'Multiple regions · Dates shown with readings' : 'Mehrere Regionen · Stand bei den Messwerten'}</small></a></li>` : ''}
+        <li data-coverage-eu><a data-coverage-type="demand" href="/originale/strom/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in Germany' : 'Stromverbrauch in Deutschland'}</strong><small>${sprache === 'en' ? 'Germany · SMARD · Load on demand' : 'Deutschland · SMARD · Abruf per Klick'}</small></a></li>
+        <li data-coverage-eu><a data-coverage-type="demand" href="/originale/strom-fr/?lang=${sprache}"><strong>${sprache === 'en' ? 'Electricity use in France' : 'Stromverbrauch in Frankreich'}</strong><small>${sprache === 'en' ? 'France · RTE · Compare on demand' : 'Frankreich · RTE · Vergleich per Klick'}</small></a></li>
+        <li data-coverage-eu><a data-coverage-type="demand" href="/originale/fluege-eu/?lang=${sprache}"><strong>${esc(C.flights)}</strong><small>${sprache === 'en' ? 'EU · Eurostat · Monthly figures on demand' : 'EU · Eurostat · Monatszahlen per Klick'}</small></a></li>
+        <li data-coverage-eu><a data-coverage-type="monthly" href="/originale/arbeitsmarkt-eu/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'Unemployment in the EU and euro area' : 'Arbeitslosenquote in EU und Euroraum'}</strong><small>${sprache === 'en' ? 'EU and euro area · Eurostat · October 2026' : 'EU und Euroraum · Eurostat · Oktober 2026'}</small></a></li>
+        <li data-coverage-eu id="world-eu-retail"><a data-coverage-type="monthly" href="https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/4-04122026-ap"><strong>${sprache === 'en' ? 'EU retail sales volume: +0.3% on the month' : 'EU-Einzelhandel: real +0,3 % zum Vormonat'}</strong><small>${sprache === 'en' ? 'Eurostat · October 2026 vs September · Seasonally adjusted, preliminary, not live' : 'Eurostat · Oktober 2026 gegenüber September · Saisonbereinigt, vorläufig, nicht live'}</small></a></li>
+        <li data-coverage-us hidden><a data-coverage-type="monthly" href="https://www.bls.gov/news.release/archives/empsit_12042026.htm"><strong>${sprache === 'en' ? 'U.S. unemployment rate: 4.0%' : 'USA: 4,0 % Arbeitslosenquote'}</strong><small>${sprache === 'en' ? 'BLS · November 2026 · 4.5% a year earlier · Monthly snapshot, not live' : 'BLS · November 2026 · Vorjahr: 4,5 % · Monatsstand, nicht live'}</small></a></li>
+        <li data-coverage-us hidden id="world-us-consumer-prices"><a data-coverage-type="monthly" href="/originale/preise-us/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'U.S. consumer prices: +0.4% on the month' : 'US-Verbraucherpreise: +0,4 % zum Vormonat'}</strong><small>${sprache === 'en' ? 'BLS · October 2026 · Seasonally adjusted · No year-on-year figure · Not live' : 'BLS · Oktober 2026 · Saisonbereinigt · Kein Vorjahreswert · Nicht live'}</small></a></li>
+        ${zustand.snap.scenarios.some(x => x.id === 'finance') ? `<li><a data-coverage-type="radar" href="#finance"><strong>${sprache === 'en' ? 'Financial markets in the radar' : 'Finanzmärkte im Radar'}</strong><small>${sprache === 'en' ? 'Multiple regions · Dates shown with readings' : 'Mehrere Regionen · Stand bei den Messwerten'}</small></a></li>` : ''}
       </ul>
       <details class="radar-extra" id="world-map-coverage">
         <summary>${sprache === 'en' ? 'Which feeds supply the map?' : 'Welche Quellen speisen die Karte?'}</summary>
@@ -2100,6 +2125,7 @@ async function renderWelt() {
     updateWorldRegion(true);
     location.hash = hash;
   });
+  $('world-coverage-type').addEventListener('change', () => updateWorldCoverageRegion(zustand.region));
   $('world-countries').addEventListener('click', e => {
     const b = e.target.closest('[data-world-country]');
     if (b) worldCountry(b.dataset.worldCountry);

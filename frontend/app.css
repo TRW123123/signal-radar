@@ -791,6 +791,10 @@ body:has(.radar-kompakt) .linsen { margin-bottom:.45rem; }
 .world-actions li a { display:flex; min-height:2.75rem; flex-direction:column; justify-content:center; padding:.4rem .55rem; border:1px solid var(--linie); border-radius:var(--radius); color:var(--tinte); text-decoration:none; overflow-wrap:anywhere; }
 .world-actions li a:hover { border-color:currentColor; }
 .world-actions li small { color:var(--grau); }
+.world-source-filter { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .55rem; margin:.5rem 0; }
+.world-source-filter label { font-size:.88rem; font-weight:650; }
+.world-source-filter select { max-width:100%; min-height:2.75rem; background:var(--flaeche-2); color:var(--tinte); border:1px solid var(--linie); border-radius:var(--radius); padding:.25rem .4rem; font:inherit; }
+.world-source-filter p { flex-basis:100%; min-height:1.3em; margin:0; }
 @media (min-width:40rem) { .world-actions .world-topic-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .world-back { display:inline-flex; align-items:center; min-height:1.8rem; font-size:.83rem; }
 .world-country-values { display:grid; gap:.45rem; margin:.6rem 0 .85rem; padding:0; list-style:none; }

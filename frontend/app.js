@@ -1835,10 +1835,10 @@ function worldStatus() {
   const result = worldOverview(zustand.snap, flags, now, Boolean(ersatzkopie));
   const collection = worldCollectionLabel(zustand.snap, now, L.locale, sprache, Boolean(ersatzkopie));
   const W = worldWords[sprache];
-  if (!result.current) return {text:kompaktLage(zustand.snap, aktuell(), collection).text, live:false, kinds:{}};
+  if (!result.current) return {text:kompaktLage(zustand.snap, aktuell(), '').text, collection, live:false, kinds:{}};
   const text = result.multiple ? W.more(result.multiple) : result.note ? W.single :
     result.covered === 0 ? W.noCheck : result.covered < WORLD_TOPICS.length ? W.limited(result.covered) : W.quiet;
-  return {text:[text,collection].filter(Boolean).join(' · '), collection, live:true, kinds:Object.fromEntries(result.items.map(x => [x.id,x.kind]))};
+  return {text, collection, live:true, kinds:Object.fromEntries(result.items.map(x => [x.id,x.kind]))};
 }
 const landingTopics = {
   de: {blackout:'Strom', cyber:'Cyber', war:'Krieg', finance:'Finanzen', ai:'KI', nuclear:'Atom', bio:'Gesundheit'},
@@ -1970,11 +1970,16 @@ function updateWorldRegion(recenter = false) {
 }
 function refreshWorld() {
   const status = $('world-status');
-  if (!status || !zustand.welt) return;
+  const message = $('world-status-message');
+  const collection = $('world-status-collection');
+  if (!status || !message || !collection || !zustand.welt) return;
   const scoped = zustand.region !== 'world';
   const base = worldStatus();
-  const info = scoped ? {text:base.live ? [regionCopy[sprache].limited,base.collection].filter(Boolean).join(' · ') : base.text, live:base.live, kinds:{}} : base;
-  if (status.textContent !== info.text) status.textContent = info.text;
+  const info = scoped ? {...base, text:base.live ? regionCopy[sprache].limited : base.text, kinds:{}} : base;
+  if (message.textContent !== info.text) message.textContent = info.text;
+  if (collection.textContent !== info.collection) collection.textContent = info.collection;
+  collection.hidden = !info.collection;
+  status.dataset.collectionState = info.live ? 'recent' : 'not-current';
   status.classList.toggle('radar-kurzlage-alt', !info.live);
   const links = $('world-findings');
   if (links) {
@@ -2064,9 +2069,11 @@ async function renderWelt() {
   main.innerHTML = `<section class="radar-kompakt world">
     <header class="world-title"><h1 id="world-heading">${esc(W.title)}</h1><p>${esc(W.sub)}</p></header>
     <div class="world-regions" id="world-regions" role="group" aria-label="${esc(C.choose)}">${WORLD_REGIONS.map(r => `<button type="button" class="knopf" aria-pressed="${r.id === zustand.region}" data-world-region="${r.id}">${esc(r[sprache])}</button>`).join('')}</div>
-    <p class="radar-kurzlage" id="world-status" role="status"></p>
+    <div class="radar-kurzlage" id="world-status" role="status" aria-atomic="true">
+      <strong id="world-status-message"></strong><small id="world-status-collection" hidden></small>
+    </div>
     <div id="world-source-shortcuts" class="world-source-shortcuts" role="group" aria-label="${en() ? 'Go to sources' : 'Zu den Datenquellen'}">
-      <button type="button" class="knopf" data-world-source-type="monthly" hidden>${en() ? 'Monthly' : 'Monatszahlen'} <span></span></button>
+      <button type="button" class="knopf" data-world-source-type="monthly" hidden>${sprache === 'en' ? 'Monthly archive' : 'Monatsarchiv'} <span></span></button>
       <button type="button" class="knopf" data-world-source-type="demand" hidden>${en() ? 'Original sources' : 'Originalquellen'} <span></span></button>
       <button type="button" class="knopf" data-world-source-type="radar" hidden>${en() ? 'Radar readings' : 'Radarmesswerte'} <span></span></button>
       <a href="#world-coverage-title">${en() ? 'Which data is available?' : 'Welche Daten gibt es?'}</a>

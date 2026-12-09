@@ -784,7 +784,10 @@ body:has(.radar-kompakt) .linsen { margin-bottom:.45rem; }
 .world-type-dot.health { background:#aa71dd; }
 .world-transport { margin-top:.65rem !important; }
 .world-scope { margin:.25rem 0 0; text-align:center; }
-.world .radar-kurzlage { order:-3; margin:.1rem 0; }
+.world .radar-kurzlage { order:-3; margin:.1rem 0; border-radius:.65rem; text-align:center; }
+.world #world-status[data-collection-state="not-current"] { border-style:dashed; }
+.world #world-status small { display:block; font-size:.78rem; color:var(--grau); }
+.world #world-status small[hidden] { display:none; }
 .world .globus-rahmen { max-width:min(100%,30rem,calc(100svh - 12rem)); min-height:0; }
 .world-countries { display:flex; flex-wrap:wrap; gap:.35rem; justify-content:center; }
 .world-countries .knopf { min-height:2.75rem; }

@@ -5,7 +5,7 @@ const app=readFileSync(new URL('../../frontend/app.js',import.meta.url),'utf8');
 
 test('World source cards expose the correct scope after switches to and from USA',()=>{
  const cards=Array.from({length:6},()=>({hidden:false}));
- const usCards=Array.from({length:2},()=>({hidden:true}));
+ const usCards=Array.from({length:3},()=>({hidden:true}));
  const section={querySelectorAll(selector){
    if(selector==='[data-coverage-eu]') return cards;
    assert.equal(selector,'[data-coverage-us]');
@@ -25,7 +25,7 @@ test('World source cards expose the correct scope after switches to and from USA
  const coverage=app.slice(app.indexOf('id="world-source-coverage"'),app.indexOf('aria-labelledby="world-evidence-title"'));
  assert.equal((coverage.match(/<li data-coverage-eu(?: |\x3e)/g)||[]).length,6);
  assert.match(coverage, /Multiple regions.*Mehrere Regionen/);
- assert.equal((coverage.match(/<li data-coverage-us hidden(?: |>)/g)||[]).length,2);
+ assert.equal((coverage.match(/<li data-coverage-us hidden(?: |>)/g)||[]).length,3);
  assert.doesNotMatch(coverage,/world-coverage-us-note|fetch\(/);
 });
 

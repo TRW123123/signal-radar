@@ -46,6 +46,32 @@ export function archiveCsv(lang) {
   return '\uFEFF' + [i ? en : de, ...lines].map(row => row.map(cell).join(sep)).join('\r\n') + '\r\n';
 }
 
+const htmlText = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const copy = {
+  de: ['Messwerte im Browser','Nach Zeitraum oder Genauigkeit filtern','Alle','Monatswerte','Jahreswerte','Ohne exakte Zahl','Zeitraum','Vergleich','Amtliche Quelle','Keine exakte Zahl'],
+  en: ['Read measurements in your browser','Filter readings by period or precision','All','Monthly','Annual','No exact figure','Period','Comparison','Official source','No exact figure'],
+};
+
+export function archiveReadingsHtml(lang) {
+  if (lang !== 'de' && lang !== 'en') throw new Error('Unsupported archive language');
+  const i = lang === 'de' ? 0 : 1;
+  const [title, legend, ...t] = copy[lang];
+  const options = ['all','monthly','annual','missing'];
+  const n = [rows.length, rows.filter(r=>r[4].length===7).length, rows.filter(r=>r[4].length===4).length, rows.filter(r=>r[6]===null).length];
+  const filters = options.map((k,x)=>`<input type="radio" name="archive-slice" id="archive-${k}"${x===0?' checked':''}><label for="archive-${k}">${htmlText(t[x])} (${n[x]})</label>`).join('\n');
+  const items = rows.map(r => {
+    const freq = r[4].length===4 ? 'annual' : 'monthly';
+    const value = r[6]===null ? t[7] : new Intl.NumberFormat(lang,{maximumFractionDigits:2}).format(r[6]) + (r[7][i] === pct[i] ? ' %' : ' ' + r[7][i]);
+    return `<li data-period="${freq}"${r[6]===null?' data-precision="missing"':''}><article><h3>${htmlText(r[2+i])} <small>· ${htmlText(r[i])}</small></h3><div class="archive-number">${htmlText(value)}</div><p>${htmlText(t[4])}: <time datetime="${htmlText(r[4])}">${htmlText(r[4])}</time>${r[5]?' · '+htmlText(t[5])+': '+htmlText(r[5]):''}</p><p>${htmlText(r[9+i])}</p><a aria-label="${htmlText(t[6]+': '+r[2+i]+' ('+r[i]+', '+r[4]+(r[5]?', '+t[5]+': '+r[5]:'')+')')}" href="${htmlText(sources[r[8]])}">${htmlText(t[6])}</a></article></li>`;
+  }).join('\n');
+  return `<section id="readings" aria-labelledby="readings-heading"><h2 id="readings-heading">${htmlText(title)}</h2>
+<fieldset class="archive-filters"><legend>${htmlText(legend)}</legend>
+${filters}
+<ul class="archive-readings">
+${items}
+</ul></fieldset></section>`;
+}
+
 if (process.argv[1] && isDeepStrictEqual(new URL(import.meta.url), new URL(process.argv[1], 'file:'))) {
   for (const [lang, name] of [['de','messwerte.csv'], ['en','readings.csv']]) {
     const dest = new URL('../frontend/originale/archiv/' + name, import.meta.url);
@@ -53,5 +79,14 @@ if (process.argv[1] && isDeepStrictEqual(new URL(import.meta.url), new URL(proce
     if (process.argv.includes('--check')) {
       if (readFileSync(dest,'utf8') !== csv) throw new Error('Stale archive export: ' + name);
     } else writeFileSync(dest, csv);
+    const htmlDest = new URL('../frontend/originale/archiv/' + (lang==='en'?'en/':'') + 'index.html', import.meta.url);
+    const oldHtml = readFileSync(htmlDest,'utf8');
+    const marker = /<!-- readings:begin -->[\s\S]*?<!-- readings:end -->/g;
+    if ([...oldHtml.matchAll(marker)].length !== 1) throw new Error('Invalid archive readings markers: ' + lang);
+    const freshHtml = oldHtml.replace(marker,()=>'<!-- readings:begin -->\n'+archiveReadingsHtml(lang)+'\n<!-- readings:end -->');
+    if (process.argv.includes('--check')) {
+      if (freshHtml!==oldHtml) throw new Error('Stale archive HTML: '+lang);
+    } else writeFileSync(htmlDest,freshHtml);
+
   }
 }

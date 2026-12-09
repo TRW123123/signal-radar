@@ -198,8 +198,8 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
       const z = laender.get(f.id);
       if (!z) continue;
       ctx.beginPath(); path(f);
-      ctx.globalAlpha = z.auf ? 0.38 : 0.16;
-      ctx.fillStyle = z.auf ? farben.auf || z.farbe : farben.ruhig;
+      ctx.globalAlpha = z.historyFill ? 0.83 : z.auf ? 0.38 : 0.16;
+      ctx.fillStyle = z.historyFill || (z.auf ? farben.auf || z.farbe : farben.ruhig);
       ctx.fill();
       ctx.globalAlpha = 1;
     }
@@ -224,7 +224,7 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
       p.xy = [x, y];
       const s = pr * (1.05 + (p.staerke ?? 0.3) * 0.9);
       ctx.globalAlpha = 0.6 + 0.25 * (p.staerke ?? 0.3);
-      ctx.fillStyle = p.form === 'dreieck' ? farben.schicht2 : farben.schicht;
+      ctx.fillStyle = p.historyColor || (p.form === 'dreieck' ? farben.schicht2 : farben.schicht);
       ctx.strokeStyle = farben.zahl; ctx.lineWidth = 1;
       ctx.beginPath();
       if (p.form === 'dreieck') { ctx.moveTo(x, y - s * 1.1); ctx.lineTo(x + s, y + s * 0.75); ctx.lineTo(x - s, y + s * 0.75); }

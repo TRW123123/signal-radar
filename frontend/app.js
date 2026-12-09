@@ -18,6 +18,7 @@ import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
 import { worldRegionFromHash, worldRegionHash } from './js/world-region-route.js';
+import { earthModes, earthView, earthGlobeData } from './js/earth-layer.js';
 import { worldOverview, worldCountryReadings, worldCollectionLabel, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries, worldPublicReadings, worldMapCoverage, WORLD_PUBLIC_CATEGORIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
@@ -323,7 +324,7 @@ function seltenheit(s) {
 }
 
 // ---------- Zustand ----------
-const zustand = { schichtWahl: new Map(), snap: null, id: null, welt: false, region: "world", geruechte: [], erklaerung: null, replays: [], globus: null, zm: null, atlasFehler: false, karteVon: null, kurz: '', kopfStandHtml: null };
+const zustand = { earthMode: 'radar', earthPlace: null, schichtWahl: new Map(), snap: null, id: null, welt: false, region: "world", geruechte: [], erklaerung: null, replays: [], globus: null, zm: null, atlasFehler: false, karteVon: null, kurz: '', kopfStandHtml: null };
 const aktuell = () => zustand.snap.scenarios.find((x) => x.id === zustand.id) ?? zustand.snap.scenarios[0];
 const signalIndex = new Map();
 let signalAlle = null;
@@ -1965,14 +1966,52 @@ function updateWorldRegion(recenter = false) {
   legend.hidden=!types.size;
   legend.innerHTML=types.size ? Object.entries(WORLD_PUBLIC_CATEGORIES).filter(([id])=>types.has(id))
     .map(([id,k])=>`<span><i class="world-type-dot ${id}" aria-hidden="true"></i>${esc(k[sprache])}</span>`).join('')+`<small>${esc(C.legend)}</small>` : '';
+  const earth = earthView(zustand.earthMode, sprache);
+  renderEarthControls(earth);
   if (zustand.globus) {
-    zustand.globus.drehen(region.id === 'world');
-    zustand.globus.setze({punkte:countries.map(c => ({id:c.code, lon:c.lon, lat:c.lat, titel:c[sprache], marke:c[sprache], zustand:'ruhig', farbe:'#72b9d1', staerke:0})),
-      ring:aggregates.map(a=>({id:a.id,titel:a[sprache],marke:a[sprache],zustand:'ruhig',themaFarbe:WORLD_PUBLIC_CATEGORIES[a.kind].color})),
-      laender:new Map(countries.map(c => [c.iso,{auf:false,farbe:'#72b9d1'}]))});
-    if (recenter) zustand.globus.zuOrt(...region.center);
+    if (earth) {
+      const row = earth.rows.find(r => r.id === zustand.earthPlace) ?? earth.rows[0];
+      zustand.globus.drehen(false);
+      zustand.globus.setze(earthGlobeData(earth));
+      if (recenter) zustand.globus.zuOrt(row.lon, row.lat);
+    } else {
+      zustand.globus.drehen(region.id === 'world');
+      zustand.globus.setze({punkte:countries.map(c => ({id:c.code, lon:c.lon, lat:c.lat, titel:c[sprache], marke:c[sprache], zustand:'ruhig', farbe:'#72b9d1', staerke:0})),
+        ring:aggregates.map(a=>({id:a.id,titel:a[sprache],marke:a[sprache],zustand:'ruhig',themaFarbe:WORLD_PUBLIC_CATEGORIES[a.kind].color})),
+        laender:new Map(countries.map(c => [c.iso,{auf:false,farbe:'#72b9d1'}]))});
+      if (recenter) zustand.globus.zuOrt(...region.center);
+    }
   }
   refreshWorld();
+}
+function renderEarthControls(earth) {
+  const holder = $('earth-brief');
+  if (!holder) return;
+  holder.closest('.world').dataset.mapLayer = zustand.earthMode;
+  $('world-globe-frame').dataset.earthLayer = zustand.earthMode;
+  for (const b of $('earth-choices').children) b.setAttribute('aria-pressed', String(b.dataset.earthMode === zustand.earthMode));
+  holder.hidden = !earth;
+  const canvas = $('globus');
+  canvas.setAttribute('aria-describedby', earth ? 'earth-brief' : 'world-measured-coverage');
+  canvas.setAttribute('aria-label', earth ? earth.title + ' · ' + earth.date : worldWords[sprache].map);
+  const key = sprache + ':' + zustand.earthMode;
+  if (key !== holder.dataset.key) {
+    holder.dataset.key = key;
+    holder.innerHTML = earth ? `<p><strong>${esc(earth.date)}</strong> · ${sprache === 'en' ? 'Historical, not live' : 'Rückblick, nicht live'}</p>
+      <div class="earth-places" role="group" aria-label="${sprache === 'en' ? 'Turn globe to area' : 'Globus zur Region drehen'}">${earth.rows.map(r => `<button class="knopf" type="button" data-earth-place="${esc(r.id)}" aria-pressed="false">${esc(r.place)} <strong>${esc(r.text)}</strong></button>`).join('')}</div>
+      <p>${esc(earth.detail)} <a href="${esc(earth.source)}">${esc(earth.sourceName)}</a></p>` : '';
+  }
+  const first = earth?.rows[0]?.id;
+  for (const b of holder.querySelectorAll('[data-earth-place]')) b.setAttribute('aria-pressed', String(b.dataset.earthPlace === (zustand.earthPlace ?? first)));
+}
+function selectEarthPlace(id) {
+  const v = earthView(zustand.earthMode, sprache);
+  const row = v?.rows.find(r => r.id === id);
+  if (!row) return false;
+  zustand.earthPlace = id;
+  renderEarthControls(v);
+  zustand.globus?.zuOrt(row.lon, row.lat);
+  return true;
 }
 function refreshWorld() {
   const status = $('world-status');
@@ -2075,6 +2114,11 @@ async function renderWelt() {
   main.innerHTML = `<section class="radar-kompakt world">
     <header class="world-title"><h1 id="world-heading">${esc(W.title)}</h1><p>${esc(W.sub)}</p></header>
     <div class="world-regions" id="world-regions" role="group" aria-label="${esc(C.choose)}">${WORLD_REGIONS.map(r => `<button type="button" class="knopf" aria-pressed="${r.id === zustand.region}" data-world-region="${r.id}">${esc(r[sprache])}</button>`).join('')}</div>
+    <section class="earth-controls" aria-labelledby="earth-title">
+      <h2 id="earth-title">${sprache === 'en' ? 'Map layers' : 'Kartenebenen'}</h2>
+      <div class="earth-choices" id="earth-choices" role="group" aria-labelledby="earth-title">${earthModes.map(mode => `<button class="knopf" type="button" data-earth-mode="${mode}" aria-pressed="${zustand.earthMode === mode}">${mode === 'radar' ? 'Radar' : esc(earthView(mode, sprache).title)}</button>`).join('')}</div>
+      <div id="earth-brief" class="earth-brief" hidden></div>
+    </section>
     <div class="radar-kurzlage" id="world-status" role="status" aria-atomic="true">
       <strong id="world-status-message"></strong><small id="world-status-collection" hidden></small>
     </div>
@@ -2154,12 +2198,28 @@ async function renderWelt() {
   </section>`;
   updateWorldRegion();
   renderKopf();
+  $('earth-choices').addEventListener('click', e => {
+    const mode = e.target.closest('[data-earth-mode]')?.dataset.earthMode;
+    if (!earthModes.includes(mode) || mode === zustand.earthMode) return;
+    zustand.earthMode = mode;
+    zustand.earthPlace = null;
+    if (mode !== 'radar' && zustand.region !== 'world') {
+      zustand.region = 'world';
+      location.hash = worldRegionHash('world');
+    }
+    updateWorldRegion(true);
+  });
+  $('earth-brief').addEventListener('click', e => {
+    selectEarthPlace(e.target.closest('[data-earth-place]')?.dataset.earthPlace);
+  });
   $('world-regions').addEventListener('click', e => {
     const b = e.target.closest('[data-world-region]');
     const region = b?.dataset.worldRegion;
     const hash = worldRegionHash(region);
     if (!hash || region === zustand.region) return;
     zustand.region = region;
+    zustand.earthMode = 'radar';
+    zustand.earthPlace = null;
     updateWorldRegion(true);
     location.hash = hash;
   });
@@ -2189,8 +2249,11 @@ async function renderWelt() {
   if (!frame.isConnected || !zustand.welt) return;
   frame.hidden = false;
   const {center} = WORLD_REGIONS.find(x => x.id === zustand.region);
-  zustand.globus = erstelleGlobus($('globus'), {onPick:id=>{if (!worldAggregate(id)) worldCountry(id);}, start:center, beschriften:0});
-  updateWorldRegion();
+  zustand.globus = erstelleGlobus($('globus'), {onPick:id=>{
+    if (zustand.earthMode !== 'radar') return selectEarthPlace(id);
+    if (!worldAggregate(id)) worldCountry(id);
+  }, start:center, beschriften:0});
+  updateWorldRegion(zustand.earthMode !== 'radar');
 }
 
 async function renderLinse() {
@@ -2379,6 +2442,8 @@ async function start() {
         if (zustand.welt) {
           if (region !== zustand.region) {
             zustand.region = region;
+            zustand.earthMode = 'radar';
+            zustand.earthPlace = null;
             updateWorldRegion(true);
           }
           return;

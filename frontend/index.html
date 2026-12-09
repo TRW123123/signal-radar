@@ -39,8 +39,11 @@
   <header class="kopf">
     <p class="marke"><svg class="marke-zeichen" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 13.5c4 2 8 2.5 11 1.5s7-1.5 11 .5M7 22c3-1.5 6-1.5 9-.5s6 1 9-.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle class="marke-licht" cx="20.5" cy="11.5" r="3.2"/></svg><span>Signal Radar</span></p>
     <p class="satz" id="satz">Öffentliche Messdaten auf einem Globus. Auffälligkeiten, Quellen und Datenlücken auf einen Blick.</p>
+    <div class="kopf-aktionen">
+      <a id="kopf-archiv" href="/originale/archiv/">Archiv</a>
     <div class="sprachwahl" id="sprachwahl" role="group" aria-label="Sprache">
       <button type="button" data-sprache="de" aria-pressed="true" lang="de">DE</button><button type="button" data-sprache="en" aria-pressed="false" lang="en">EN</button>
+    </div>
     </div>
     <p id="stand" class="stand"></p>
     <p id="herkunft" class="herkunft" hidden></p>
@@ -51,8 +54,8 @@
   </div>
   <p id="snapshot-update-status" class="nur-vorleser" role="status"></p>
   <nav id="linsen" class="linsen" aria-label="Szenarien" hidden></nav>
-  <main id="inhalt" class="inhalt" tabindex="-1" aria-busy="true">
-    <div class="laden" role="status"><span class="laden-kugel" aria-hidden="true"></span><p>Messdaten werden geladen …</p></div>
+  <main id="inhalt" class="inhalt" tabindex="-1" aria-busy="false">
+    <div class="laden" id="start-laden" role="status" hidden><span class="laden-kugel" aria-hidden="true"></span><p>Messdaten werden geladen …</p></div>
     <noscript><p class="noscript">Die interaktive Ansicht braucht JavaScript. <a href="/originale/archiv/">Datierte Originalquellen ohne JavaScript öffnen</a> · <a href="/originale/archiv/en/" lang="en" hreflang="en">English data archive</a>. Die <a href="data/snapshot.json">Rohdaten</a> sind separat verfügbar.</p></noscript>
   </main>
   <footer id="fuss" class="fuss"></footer>

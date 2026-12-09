@@ -388,6 +388,11 @@ function renderKopf() {
   if (!snap) document.title = L.titel;
   $('satz').innerHTML = `<span class="satz-lang">${esc(L.satz)}</span><span class="satz-kurz">${esc(L.satzKurz ?? L.satz)}</span>`;
   $('sprung').textContent = L.sprung;
+  const archiv = $('kopf-archiv');
+  archiv.textContent = sprache === 'en' ? 'Archive' : 'Archiv';
+  archiv.href = sprache === 'en' ? '/originale/archiv/en/' : '/originale/archiv/';
+  const ladeText = $('start-laden')?.querySelector('p');
+  if (ladeText) ladeText.textContent = sprache === 'en' ? 'Loading measurements …' : 'Messdaten werden geladen …';
   for (const b of document.querySelectorAll('[data-sprache]')) b.setAttribute('aria-pressed', String(b.dataset.sprache === sprache));
   $('sprachwahl').setAttribute('aria-label', L.sprache);
   if (!snap) return;
@@ -2315,9 +2320,12 @@ async function setzeSprache(neu) {
     renderFehler(renderedLoadError.error, false);
     return;
   }
+  if (!zustand.snap) {
+    renderKopf();
+    return;
+  }
   await ladeEn();
   renderKopf();
-  if (!zustand.snap) return;
   const fall = zustand.zm?.direkt ? zustand.zm.id : null;
   renderLinsen();
   await renderLinse();
@@ -2345,6 +2353,8 @@ async function start() {
   document.addEventListener('click', (e) => { if (e.target.closest?.('[data-quellen]')) oeffneQuellen(e); });
   $('karte-inhalt').addEventListener('click', (e) => { const b = e.target.closest?.('[data-sig]'); if (b) oeffneKarte(b.dataset.sig); });
   $('snapshot-apply').addEventListener('click', applySnapshotUpdate);
+  $('inhalt').setAttribute('aria-busy', 'true');
+  $('start-laden').hidden = false;
   renderKopf();
   try {
     const erstWelt = !params.has('fall') && !demo && worldRegionFromHash(readHash()) !== null;

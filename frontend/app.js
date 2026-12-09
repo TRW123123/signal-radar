@@ -17,7 +17,7 @@ import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
-import { worldOverview, worldCountryReadings, worldCollectionLabel, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries, worldPublicReadings, WORLD_PUBLIC_CATEGORIES } from './js/world-overview.js';
+import { worldOverview, worldCountryReadings, worldCollectionLabel, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries, worldPublicReadings, worldMapCoverage, WORLD_PUBLIC_CATEGORIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
 
@@ -410,7 +410,13 @@ function renderKopf() {
   const marke = document.querySelector('#zl-jetzt span');
   if (marke && !zustand.zm) marke.textContent = standMarke();
   aktualisiereEinordnung();
-  if (zustand.welt) { refreshWorld(); refreshWorldCountryAge(); }
+  if (zustand.welt) {
+    const coverage = $('world-map-coverage-list');
+    if (coverage && coverage.dataset.key !== worldMapCoverageKey(worldMapCoverage(snap,zustand.region)))
+      updateWorldRegion();
+    else refreshWorld();
+    refreshWorldCountryAge();
+  }
   $('herkunft').innerHTML = herkunftHtml();
   $('herkunft').hidden = false;
   const hinweis = [ersatzkopie === 'browser' ? L.browserKopie : ersatzkopie === 'bundle' ? L.ersatz : '', veraltet ? L.veraltet(Math.floor(alterH)) : verspaetet ? L.abrufVerspaetet : ''].filter(Boolean).join(' ');
@@ -1849,6 +1855,22 @@ function updateWorldCoverageRegion(regionId) {
   for (const card of section.querySelectorAll('[data-coverage-eu]')) card.hidden = regionId === 'us';
   for (const card of section.querySelectorAll('[data-coverage-us]')) card.hidden = regionId === 'eu';
 }
+const worldMapCoverageKey = rows => rows.map(row=>row.id+':'+row.status+':'+row.ts).join('|');
+function renderWorldMapCoverage(regionId, now) {
+  const list = $('world-map-coverage-list');
+  if (!list) return;
+  const en = sprache === 'en';
+  const labels = en ? {shown:'On the map',aged:'Older reading only',missing:'No verifiable reading in this snapshot'}
+    : {shown:'Auf der Karte',aged:'Nur älterer Messwert',missing:'Kein belegbarer Messwert in diesem Stand'};
+  const date = new Intl.DateTimeFormat(en ? 'en-GB' : 'de-DE',
+    {year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC',hourCycle:'h23'});
+  const rows = worldMapCoverage(zustand.snap,regionId,now);
+  const key = worldMapCoverageKey(rows);
+  if (list.dataset.key === key) return;
+  list.dataset.key = key;
+  list.innerHTML = rows.map(row =>
+    `<li><strong>${esc(row[sprache])}</strong> · <span data-world-map-feed="${esc(row.id)}" data-world-feed-status="${esc(row.status)}">${esc(labels[row.status])}${row.ts == null ? '' : ' · '+esc(date.format(row.ts))+' UTC'}</span></li>`).join('');
+}
 function worldReadingDates(rows, locale, lang) {
   const de = lang === 'de';
   const times = rows.map(r => typeof r.ts === 'number' ? r.ts : Date.parse(r.ts))
@@ -1876,6 +1898,7 @@ function updateWorldRegion(recenter = false) {
   const heading = $('world-heading');
   heading.textContent = region.id === 'world' ? W.title : C[region.id];
   updateWorldCoverageRegion(region.id);
+  renderWorldMapCoverage(region.id,now);
   const label = $('world-scope');
   label.hidden = region.id === 'world';
   label.textContent = label.hidden ? '' : !countries.length ? (!aggregates.length ? C.noneScope : C.none)
@@ -2034,6 +2057,11 @@ async function renderWelt() {
         <li data-coverage-us hidden><a href="https://www.bls.gov/news.release/archives/cpi_11102026.htm"><strong>${sprache === 'en' ? 'U.S. consumer price index: +0.4% from September' : 'USA: Verbraucherpreisindex +0,4 % zum Vormonat'}</strong><small>${sprache === 'en' ? 'BLS · October 2026 · Seasonally adjusted · No year-on-year figure' : 'BLS · Oktober 2026 · Saisonbereinigt · Kein Vorjahreswert'}</small></a></li>
         ${zustand.snap.scenarios.some(x => x.id === 'finance') ? `<li><a href="#finance"><strong>${sprache === 'en' ? 'Financial markets in the radar' : 'Finanzmärkte im Radar'}</strong><small>${sprache === 'en' ? 'Multiple regions · Dates shown with readings' : 'Mehrere Regionen · Stand bei den Messwerten'}</small></a></li>` : ''}
       </ul>
+      <details class="radar-extra" id="world-map-coverage">
+        <summary>${sprache === 'en' ? 'Which feeds supply the map?' : 'Welche Quellen speisen die Karte?'}</summary>
+        <p>${sprache === 'en' ? 'Only feeds included in this map view. Older readings do not get a marker. A gap does not say whether a feed has worked before.' : 'Nur die Quellen dieser Kartenansicht. Ältere Werte bekommen keinen Punkt. Fehlende Werte sagen nicht, ob die Quelle früher Daten geliefert hat.'}</p>
+        <ul id="world-map-coverage-list"></ul>
+      </details>
     </section>
     <section class="world-actions world-evidence" aria-labelledby="world-evidence-title">
       <h2 id="world-evidence-title">${esc(C.archive)}</h2>

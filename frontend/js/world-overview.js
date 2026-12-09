@@ -106,19 +106,24 @@ const WORLD_PUBLIC = [
     de:'Deutschland · Kinderintensivbetten', en:'Germany · Paediatric intensive care', explainDe:'Anteil belegter Kinderintensivbetten in Deutschland. Der Wert sagt nicht, warum die Betten belegt sind.',
     explainEn:'Share of paediatric intensive care beds occupied in Germany. The reading does not identify the reason.' },
 ];
+function publicObservation(snap, def, cutoff) {
+  const domains=snap?.scenarios?.find(s => s.id === def.scenario)?.domains ?? [];
+  const s=domains.flatMap(x => x.signals ?? []).find(x => x.id === def.signal);
+  const ts=Date.parse(s?.ts);
+  if (!Number.isFinite(ts) || ts > cutoff ||
+      s.status !== 'active' || !Number.isFinite(s.value) || s.unit !== def.unit ||
+      s.collector !== def.collector || s.sourceName !== def.source || s.sourceUrl !== def.url ||
+      (def.kind === 'health' && (s.value < 0 || s.value > 100))) return null;
+  return {value:s.value,ts};
+}
+
 export function worldPublicReadings(snap, region, now = Date.now()) {
   const snapshotAt=Date.parse(snap?.generatedAt);
   if (!WORLD_REGIONS.some(r => r.id === region) || !Number.isFinite(now) || !Number.isFinite(snapshotAt)) return [];
   return WORLD_PUBLIC.flatMap(d => {
     if (region !== 'world' && region !== d.region) return [];
-    const domains=snap?.scenarios?.find(s => s.id === d.scenario)?.domains ?? [];
-    const s=domains.flatMap(x => x.signals ?? []).find(x => x.id === d.signal);
-    const ts=Date.parse(s?.ts);
-    if (!Number.isFinite(ts) || ts > Math.min(snapshotAt,now) || now-ts > d.days*UTC_DAY_MS ||
-        s.status !== 'active' || !Number.isFinite(s.value) || s.unit !== d.unit ||
-        s.collector !== d.collector || s.sourceName !== d.source || s.sourceUrl !== d.url ||
-        (d.kind === 'health' && (s.value < 0 || s.value > 100))) return [];
-    return [{ ...d, value:s.value, ts }];
+    const observation=publicObservation(snap,d,Math.min(snapshotAt,now));
+    return observation && now-observation.ts <= d.days*UTC_DAY_MS ? [{...d,...observation}] : [];
   });
 }
 
@@ -145,6 +150,43 @@ export function worldReadingSource(signal, lang) {
   return null;
 }
 
+const COUNTRY_MEASUREMENTS = {
+  'blackout.grid.frequency_de_deviation':['Netzfrequenz','Grid frequency'],
+  'blackout.grid.net_load_de':['Stromverbrauch','Electricity demand'],
+  'blackout.grid.wind_solar_infeed_de':['Wind- und Solarstrom','Wind and solar power'],
+  'blackout.grid.load_fr':['Stromverbrauch','Electricity demand'],
+  'blackout.grid.load_es':['Stromverbrauch','Electricity demand'],
+  'blackout.grid.load_it':['Stromverbrauch','Electricity demand'],
+  [US48]:['Stromverbrauch (48 Bundesstaaten)','Electricity demand (Lower 48 states)'],
+};
+
+/** List only map inputs with configured civil scope. No value or geometry
+ * leaves this helper. A missing row is not proof of no past collection. */
+export function worldMapCoverage(snap, region, now = Date.now()) {
+  const view = WORLD_REGIONS.find(x => x.id === region);
+  const at = Date.parse(snap?.generatedAt);
+  if (!view || !Number.isFinite(now) || !Number.isFinite(at)) return [];
+  const cutoff = Math.min(now,at);
+  const from = id => snap?.scenarios?.find(x => x.id === id)?.domains?.flatMap(d => d.signals ?? []) ?? [];
+  const status = (ts,limit) => !Number.isFinite(ts) ? 'missing' : now-ts > limit ? 'aged' : 'shown';
+  const countryRows = WORLD_COUNTRIES.filter(c => !view.countries || view.countries.includes(c.code)).flatMap(c => {
+    const signals = from(c.code === 'US' ? 'cyber' : 'blackout');
+    return (c.code === 'US' ? [US48] : COUNTRY_SIGS[c.code]).map(id => {
+      const row = signals.find(s => s.id === id);
+      const t = c.code === 'US' ? worldUs48Window(row)?.end : Date.parse(row?.ts);
+      const ts = row?.status === 'active' && Number.isFinite(row.value) && Number.isFinite(t) && t <= cutoff &&
+        worldReadingSource(row,'en') && (id !== US48 || row.value > 0) ? t : null;
+      const [de,en] = COUNTRY_MEASUREMENTS[id];
+      return {id,de:c.de+' · '+de,en:c.en+' · '+en,ts,status:status(ts,48*UTC_HOUR_MS)};
+    });
+  });
+  const publicRows = WORLD_PUBLIC.filter(d => region === 'world' || region === d.region).map(d => {
+    const ts = publicObservation(snap,d,cutoff)?.ts ?? null;
+    return {id:d.id,de:d.de,en:d.en,ts,status:status(ts,d.days*UTC_DAY_MS)};
+  });
+  return countryRows.concat(publicRows);
+}
+
 export function worldCountryReadings(snap, cc, now = Date.now()) {
   if (cc === 'US') {
     // One allowlisted public grid-wide reading; never expose the source
@@ -161,11 +203,11 @@ export function worldCountryReadings(snap, cc, now = Date.now()) {
   const ids = COUNTRY_SIGS[cc];
   if (!ids || !WORLD_COUNTRIES.some(x => x.code === cc)) return [];
   const readings = snap?.scenarios?.find(x => x.id === 'blackout')?.domains?.flatMap(d => d.signals ?? []) ?? [];
-  const at = Date.parse(snap.generatedAt);
+  const at = Date.parse(snap?.generatedAt);
   return ids.flatMap(id => {
     const s = readings.find(x => x.id === id);
     const measured = Date.parse(s?.ts);
-    if (!s || s.status !== 'active' || !Number.isFinite(s.value) || !Number.isFinite(measured) || !Number.isFinite(at) || measured > at || at-measured > 48*60*60_000) return [];
+    if (!s || s.status !== 'active' || !worldReadingSource(s,'en') || !Number.isFinite(s.value) || !Number.isFinite(measured) || !Number.isFinite(at) || !Number.isFinite(now) || measured > Math.min(at,now) || now-measured > 48*UTC_HOUR_MS) return [];
     return [s];
   });
 }

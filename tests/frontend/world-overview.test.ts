@@ -69,19 +69,20 @@ test('fallback, missing evidence, recordings, demo, expired and future values ne
 });
 test('country cards only select allowlisted active national grid aggregates with a valid timestamp',()=>{
  const snap={...production,scenarios:[{id:'blackout',domains:[{signals:[
-  {...reading,id:'blackout.grid.frequency_de_deviation'},
+  {...reading,id:'blackout.grid.frequency_de_deviation', unit:'mHz',sourceName:'Energy-Charts (Fraunhofer ISE)',sourceUrl:'https://api.energy-charts.info/'},
   {...reading,id:'blackout.grid.net_load_de',ts:'2026-12-09T10:00:00Z'},
   {...reading,id:'blackout.grid.load_fr',value:null},
   {...reading,id:'not-a-country-aggregate'},
  ]}]}]};
- assert.deepEqual(worldCountryReadings(snap,'DE').map(x=>x.id),['blackout.grid.frequency_de_deviation']);
+ assert.deepEqual(worldCountryReadings(snap,'DE',at).map(x=>x.id),['blackout.grid.frequency_de_deviation']);
  assert.deepEqual(worldCountryReadings(snap,'FR'),[]);
  assert.deepEqual(worldCountryReadings(snap,'__proto__'),[]);
 });
 
 test('region lists only available civilian national readings, never treats EU as a single measurement', () => {
  const now=Date.parse('2026-12-08T10:45:00Z');
- const eu={id:'blackout.grid.load_fr',value:79_689,unit:'MW',status:'active',ts:'2026-12-08T09:00:00Z'};
+ const eu={id:'blackout.grid.load_fr',value:79_689,unit:'MW',status:'active',ts:'2026-12-08T09:00:00Z',
+  sourceName:'RTE éCO₂mix (France)',sourceUrl:'https://odre.opendatasoft.com/explore/dataset/eco2mix-national-tr/information/'};
  const us={id:'cyber.physical.us_demand_balancing_authorities',value:449_017,unit:'MW',status:'active',ts:'2026-12-08T07:00:00Z',
   collector:'eia',sourceName:'U.S. Energy Information Administration (EIA)',sourceUrl:'https://www.eia.gov/electricity/gridmonitor/'};
  const snap={generatedAt:'2026-12-08T10:44:58Z',scenarios:[

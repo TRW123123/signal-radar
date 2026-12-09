@@ -437,16 +437,19 @@ function renderSnapshotUpdate() {
   if (box.hidden === !pending && !pending) return;
   box.hidden = !pending;
   const button = $('snapshot-apply');
-  if (button.textContent !== L.aktualisierung.anzeigen) button.textContent = L.aktualisierung.anzeigen;
+  const sameTimestamp = snapshotRefresh?.pendingSameTimestamp() === true;
+  const label = sameTimestamp ? L.aktualisierung.originalAnzeigen : L.aktualisierung.anzeigen;
+  if (button.textContent !== label) button.textContent = label;
   const status = $('snapshot-update-status');
-  const hint = snapshotRefresh?.pendingFallback() ? L.aktualisierung.ersatzVerfuegbar : L.aktualisierung.verfuegbar;
+  const hint = sameTimestamp ? L.aktualisierung.abweichend :
+    snapshotRefresh?.pendingFallback() ? L.aktualisierung.ersatzVerfuegbar : L.aktualisierung.verfuegbar;
   if (pending && status.textContent !== hint) status.textContent = hint;
 }
 
 function applySnapshotUpdate() {
   const offer = snapshotRefresh?.take();
   if (!offer) return;
-  const { snap, fallback } = offer;
+  const { snap, fallback, sameTimestamp } = offer;
   const fokus = document.activeElement === $('snapshot-apply');
   const vorher = zustand.id;
   zustand.snap = snap;
@@ -465,7 +468,8 @@ function applySnapshotUpdate() {
     zeigeAktivenReiter();
     if (fokus) fokussiereThema(zustand.id);
   }
-  $('snapshot-update-status').textContent = fallback ? L.aktualisierung.ersatzAngewendet : L.aktualisierung.angewendet;
+  $('snapshot-update-status').textContent = sameTimestamp ? L.aktualisierung.originalAngewendet :
+    fallback ? L.aktualisierung.ersatzAngewendet : L.aktualisierung.angewendet;
 }
 
 function starteSnapshotRefresh() {

@@ -30,6 +30,10 @@ export function validSnapshot(snap, now = Date.now()) {
   return true;
 }
 
+// Snapshot objects come from the same JSON producer. Different serializations
+// are treated conservatively as a revision, not relabeled as this exact copy.
+const samePayload = (left, right) => left === right || JSON.stringify(left) === JSON.stringify(right);
+
 export function createSnapshotRefresh({ read, readBundle, displayed, visible, onChange,
   now = Date.now, intervalMs = SNAPSHOT_REFRESH_MS, maxAgeMs = Infinity }) {
   let lastStarted = now();
@@ -58,8 +62,16 @@ export function createSnapshotRefresh({ read, readBundle, displayed, visible, on
       if (validated(primary)) {
         const { snap, fallback } = displayed();
         const stamp = Date.parse(primary.generatedAt);
-        if (stamp === shown() && fallback && snap.mode === 'live') onChange('recovered');
-        offer(primary, '');
+        if (stamp === shown() && fallback && snap.mode === 'live') {
+          if (samePayload(primary, snap)) {
+            if (pending?.sameTimestamp && pendingStamp() === stamp) pending = null;
+            onChange('recovered');
+          } else if (stamp >= pendingStamp() &&
+              (!pending?.sameTimestamp || !samePayload(primary, pending.snap))) {
+            pending = { snap: primary, fallback: '', sameTimestamp: true };
+            onChange('available');
+          }
+        } else offer(primary, '');
         if (now() - stamp < maxAgeMs) return;
       }
       if (!readBundle) return;
@@ -75,6 +87,7 @@ export function createSnapshotRefresh({ read, readBundle, displayed, visible, on
     check,
     hasPending: () => pending !== null,
     pendingFallback: () => pending?.fallback ?? '',
+    pendingSameTimestamp: () => pending?.sameTimestamp === true,
     take() {
       const candidate = pending;
       pending = null;

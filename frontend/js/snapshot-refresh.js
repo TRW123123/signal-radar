@@ -2,15 +2,32 @@
 export const SNAPSHOT_REFRESH_MS = 5 * 60_000;
 const ALLOWED_CLOCK_SKEW_MS = 5 * 60_000;
 
+// Callers look up these objects by id. Duplicates make first-match lookups
+// depend on ordering, so an ambiguous response must not replace the reserve.
+function takeId(item, seen) {
+  const id = item?.id;
+  if (typeof id !== 'string' || !id.trim() || seen.has(id)) return false;
+  seen.add(id);
+  return true;
+}
+
 export function validSnapshot(snap, now = Date.now()) {
   if (typeof snap?.generatedAt !== 'string') return false;
   const stamp = Date.parse(snap.generatedAt);
-  return snap.schema === 1 && ['live', 'snapshot', 'demo'].includes(snap.mode)
-    && Number.isFinite(stamp) && stamp <= now + ALLOWED_CLOCK_SKEW_MS
-    && Array.isArray(snap.scenarios) && snap.scenarios.length > 0
-    && snap.scenarios.every((sc) => typeof sc?.id === 'string' && Array.isArray(sc.domains)
-      && sc.domains.every((d) => typeof d?.id === 'string' && Array.isArray(d.signals)
-        && d.signals.every((s) => typeof s?.id === 'string')));
+  if (snap.schema !== 1 || !['live', 'snapshot', 'demo'].includes(snap.mode)
+      || !Number.isFinite(stamp) || stamp > now + ALLOWED_CLOCK_SKEW_MS
+      || !Array.isArray(snap.scenarios) || !snap.scenarios.length) return false;
+  const scenarios = new Set();
+  for (const sc of snap.scenarios) {
+    if (!takeId(sc, scenarios) || !Array.isArray(sc.domains)) return false;
+    const domains = new Set();
+    const signals = new Set();
+    for (const d of sc.domains) {
+      if (!takeId(d, domains) || !Array.isArray(d.signals)) return false;
+      for (const row of d.signals) if (!takeId(row, signals)) return false;
+    }
+  }
+  return true;
 }
 
 export function createSnapshotRefresh({ read, readBundle, displayed, visible, onChange,

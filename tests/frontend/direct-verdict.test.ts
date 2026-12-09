@@ -8,7 +8,7 @@ const frame = ({ stamp = old(1), mode = 'live', level = 0, comparable = 6, total
   schema: 1, mode, generatedAt: stamp,
   scenarios: [{ id: 'blackout', level, coverage: { domainsWithData: reported }, domains:
     Array.from({length: total}, (_, i) => ({id: String(i), active: i < active, signals:
-      [{id: 'measure', status: 'active', value: 42, anomaly: i < active ? 0.3 : 0, fresh: i < comparable, baseline: i < comparable ? {} : null}]
+      [{id: 'measure-' + i, status: 'active', value: 42, anomaly: i < active ? 0.3 : 0, fresh: i < comparable, baseline: i < comparable ? {} : null}]
     })) }],
 });
 const verdict = (snapshot: unknown, source = 'primary') => currentVerdict(snapshot, 'blackout', source, now);

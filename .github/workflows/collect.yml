@@ -3,7 +3,8 @@
 name: collect
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    # Off-peak 30-Minuten-Takt (GitHub drosselt 15-Minuten-Crons auf Public-Repos stark)
+    - cron: '13,43 * * * *'
   workflow_dispatch:
   # also after code or catalog changes, so new fields reach the live snapshot at once
   push:

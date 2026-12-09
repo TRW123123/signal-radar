@@ -2,7 +2,7 @@
 
 Signal Radar ist ein offenes Anomalie-Radar: Es liest öffentliche, passive Messdaten (Netzwerke, Stromnetze, Märkte, Meldungen) und zeigt je Thema, ob die Messwerte gerade ungewöhnlich sind, und zwar in wie vielen voneinander unabhängigen Bereichen gleichzeitig. Es ist ein Messinstrument, keine Vorhersage.
 
-Live-Seite: https://signal-radar.safak-t.workers.dev/
+Live-Seite: https://site-signal-radar.safak-t.workers.dev/
 
 ![Signal Radar, Desktop-Ansicht](frontend/design/renders/r4/desktop.png)
 
@@ -75,7 +75,7 @@ Weitere Dokumente: [Architektur](docs/ARCHITECTURE.md), [Plan V2](docs/PLAN-V2.m
 
 ## English summary
 
-Signal Radar is an open anomaly radar. It reads public, passive measurement data and shows, per topic (cyber attack, war escalation, blackout, AI incident, financial stress, nuclear incident, outbreaks), how unusual current readings are and in how many independent areas at once, on a scale from 0 to 4. It is a measuring instrument, not a forecast. Live: https://signal-radar.safak-t.workers.dev/
+Signal Radar is an open anomaly radar. It reads public, passive measurement data and shows, per topic (cyber attack, war escalation, blackout, AI incident, financial stress, nuclear incident, outbreaks), how unusual current readings are and in how many independent areas at once, on a scale from 0 to 4. It is a measuring instrument, not a forecast. Live: https://site-signal-radar.safak-t.workers.dev/
 
 Principles: only public passive data, no people, and distrust in both directions (official statements are context, never evidence; the radar's own patterns must pass comparison with their own history, harmless explanations and several independent areas). Measured over 30 days of live data, a single series with enough history was unusual 1.8 % of the time, an area 0.2 % of the time, and no topic reached level 2 or higher.
 

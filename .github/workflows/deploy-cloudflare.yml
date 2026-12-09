@@ -97,6 +97,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node cloudflare/baue-ci.mjs
+      - name: Alten Worker signal-radar auf kanonische Adresse weiterleiten
+        if: steps.zugang.outputs.ok == 'true' && github.event_name != 'workflow_run'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.165.0 deploy --config cloudflare/wrangler-redirect.jsonc
       - name: Gate (Stichprobe)
         if: steps.zugang.outputs.ok == 'true'
         run: node cloudflare/gate.mjs

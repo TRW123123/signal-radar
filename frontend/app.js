@@ -17,6 +17,7 @@ import { belowConfidenceFloor } from './js/evidence-floor.js';
 import { domainHistory } from './js/domain-history.js';
 import { electricityOutageEvidence } from './js/outage-evidence.js';
 import { nationalGridCard } from './js/national-grid-cards.js';
+import { worldRegionFromHash, worldRegionHash } from './js/world-region-route.js';
 import { worldOverview, worldCountryReadings, worldCollectionLabel, worldReadingSource, worldUs48Window, WORLD_TOPICS, WORLD_REGIONS, worldRegionCountries, worldPublicReadings, worldMapCoverage, WORLD_PUBLIC_CATEGORIES } from './js/world-overview.js';
 
 const params = new URLSearchParams(location.search);
@@ -1964,7 +1965,7 @@ function refreshWorld() {
   }
 }
 function worldRoute(hash) {
-  return !istDemo() && (hash === 'welt' || hash === 'world-coverage-title' || !hash);
+  return !istDemo() && worldRegionFromHash(hash) !== null;
 }
 function readHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
 function worldAggregate(id) {
@@ -2091,9 +2092,12 @@ async function renderWelt() {
   renderKopf();
   $('world-regions').addEventListener('click', e => {
     const b = e.target.closest('[data-world-region]');
-    if (!b || b.dataset.worldRegion === zustand.region) return;
-    zustand.region = b.dataset.worldRegion;
+    const region = b?.dataset.worldRegion;
+    const hash = worldRegionHash(region);
+    if (!hash || region === zustand.region) return;
+    zustand.region = region;
     updateWorldRegion(true);
+    location.hash = hash;
   });
   $('world-countries').addEventListener('click', e => {
     const b = e.target.closest('[data-world-country]');
@@ -2273,13 +2277,14 @@ async function start() {
   $('snapshot-apply').addEventListener('click', applySnapshotUpdate);
   renderKopf();
   try {
-    const erstWelt = !params.has('fall') && !demo && ['', 'welt', 'world-coverage-title'].includes(readHash());
+    const erstWelt = !params.has('fall') && !demo && worldRegionFromHash(readHash()) !== null;
     const [snap] = await Promise.all([laden(), erstWelt ? null : ladeThemenZusaetze()]);
     zustand.snap = snap;
     if (!worldRoute(readHash()) || params.has('fall')) await ladeThemenZusaetze();
     const fall = linkedReplay(params, zustand.replays, snap.scenarios, istDemo());
     const wunsch = fall?.scenario ?? readHash();
     zustand.welt = !fall && worldRoute(wunsch);
+    if (zustand.welt) zustand.region = worldRegionFromHash(wunsch) || 'world';
     zustand.id = snap.scenarios.some((s) => s.id === wunsch) ? wunsch : snap.scenarios[0].id;
     renderKopf();
     if (!zustand.welt) renderLinsen();
@@ -2289,7 +2294,16 @@ async function start() {
     window.addEventListener('hashchange', () => {
       const id = readHash();
       if (worldRoute(id)) {
-        if (zustand.welt) return;
+        if (id === 'world-coverage-title' && zustand.welt) return;
+        const region = worldRegionFromHash(id);
+        if (zustand.welt) {
+          if (region !== zustand.region) {
+            zustand.region = region;
+            updateWorldRegion(true);
+          }
+          return;
+        }
+        zustand.region = region;
         zustand.welt = true;
         void renderWelt();
         scrollTo({top:0});

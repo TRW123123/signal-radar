@@ -29,6 +29,6 @@ test('scoped map date consumes only shown country and public aggregate readings,
  assert.match(body,/worldRegionCountries\(zustand\.snap, region\.id, now\)/);
  assert.match(app,/id="world-measured-coverage"/);
  assert.match(app,/Erfasst sind nur die Messwerte auf der Karte/);
- assert.match(app,/Monatszahlen und Originalquellen stehen separat/);
+ assert.match(app,/Datierte Zahlen und Originalquellen stehen separat/);
  assert.doesNotMatch(body,/fetch\(/);
 });

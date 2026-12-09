@@ -30,7 +30,7 @@ test('world status keeps the dated Radar fetch separate across regions, includin
 test('world separates the monthly archive shortcut from the prominent collection status',()=>{
   assert.match(app,/id="world-status" role="status" aria-atomic="true"/);
   assert.match(app,/id="world-status-collection" hidden/);
-  assert.match(app,/data-world-source-type="monthly" hidden[^\n]*Monthly archive[^\n]*Monatsarchiv/);
+  assert.match(app,/data-world-source-type="monthly" hidden[^\n]*Dated archive[^\n]*Datenarchiv/);
   const world=app.slice(app.indexOf('function worldStatus()'),app.indexOf('const landingTopics'));
   assert.match(world,/aktuell\(\), ''\).*collection, live:false/);
 });

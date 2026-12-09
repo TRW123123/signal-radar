@@ -32,6 +32,6 @@ test('native selector labels monthly, direct sources, and radar separately',()=>
  assert.match(app,/world-coverage-type'.*addEventListener\('change'/);
  const cover=app.slice(app.indexOf('id="world-source-coverage"'),app.indexOf('aria-labelledby="world-evidence-title"'));
  for(const line of cover.split('\n').filter(l=>l.includes('<li')))
-   assert.match(line, /data-coverage-type="(?:monthly|demand|radar)"/);
+   assert.match(line, /data-coverage-type="(?:monthly|annual|demand|radar)"/);
  assert.doesNotMatch(cover,/fetch\(/);
 });

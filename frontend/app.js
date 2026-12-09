@@ -1862,7 +1862,7 @@ function applyWorldCoverageType(section, regionId, filter, locale) {
     const inScope = !(regionId === 'us' && card.hasAttribute('data-coverage-eu'))
       && !(regionId === 'eu' && card.hasAttribute('data-coverage-us'))
       && (regionId === 'world' || !card.hasAttribute('data-coverage-global-only'));
-    const type = link.dataset.coverageType;
+    const type = link.dataset.coverageType === 'annual' ? 'monthly' : link.dataset.coverageType;
     if (inScope && Object.hasOwn(totals,type)) totals[type] += 1;
     card.hidden = !inScope || (filter !== 'all' && type !== filter);
     if (!card.hidden) visible += 1;
@@ -2074,7 +2074,7 @@ async function renderWelt() {
       <strong id="world-status-message"></strong><small id="world-status-collection" hidden></small>
     </div>
     <div id="world-source-shortcuts" class="world-source-shortcuts" role="group" aria-label="${en() ? 'Go to sources' : 'Zu den Datenquellen'}">
-      <button type="button" class="knopf" data-world-source-type="monthly" hidden>${sprache === 'en' ? 'Monthly archive' : 'Monatsarchiv'} <span></span></button>
+      <button type="button" class="knopf" data-world-source-type="monthly" hidden>${sprache === 'en' ? 'Dated archive' : 'Datenarchiv'} <span></span></button>
       <button type="button" class="knopf" data-world-source-type="demand" hidden>${en() ? 'Original sources' : 'Originalquellen'} <span></span></button>
       <button type="button" class="knopf" data-world-source-type="radar" hidden>${en() ? 'Radar readings' : 'Radarmesswerte'} <span></span></button>
       <a href="#world-coverage-title">${en() ? 'Which data is available?' : 'Welche Daten gibt es?'}</a>
@@ -2082,7 +2082,7 @@ async function renderWelt() {
     <div class="globus-rahmen" id="world-globe-frame" hidden><canvas id="globus" class="globus" role="img" aria-label="${esc(W.map)}"></canvas></div>
     <div class="world-legend" id="world-legend" hidden></div>
     <p class="klein world-scope" id="world-scope" hidden></p>
-    <p class="klein world-scope" id="world-measured-coverage" role="status" title="${en() ? 'Counts only map readings. Monthly figures and original sources are listed separately below.' : 'Erfasst sind nur die Messwerte auf der Karte. Monatszahlen und Originalquellen stehen separat unten.'}"></p>
+    <p class="klein world-scope" id="world-measured-coverage" role="status" title="${en() ? 'Counts only map readings. Dated figures and original sources are listed separately below.' : 'Erfasst sind nur die Messwerte auf der Karte. Datierte Zahlen und Originalquellen stehen separat unten.'}"></p>
     <div class="world-countries" id="world-countries" role="group" aria-label="${esc(W.country)}" hidden></div>
     <div class="world-countries" id="world-aggregates" role="group" aria-label="${esc(C.aggregate)}" hidden></div>
     <div class="world-findings" id="world-findings" hidden></div>
@@ -2096,12 +2096,12 @@ async function renderWelt() {
     </section>
     <section class="world-actions world-evidence" id="world-source-coverage" aria-labelledby="world-coverage-title">
       <h2 id="world-coverage-title" tabindex="-1">${sprache === 'en' ? 'Which data is available?' : 'Welche Daten gibt es?'}</h2>
-      <p>${sprache === 'en' ? 'Monthly figures and on-demand sources have their own dates. A gap does not mean all is well.' : 'Monatszahlen und Quellen zum Selbstabruf haben ihre eigenen Zeiträume. Fehlende Daten sind keine Entwarnung.'}</p>
+      <p>${sprache === 'en' ? 'Monthly and annual figures carry source dates. A gap does not mean all is well.' : 'Monats- und Jahreszahlen tragen den Zeitraum ihrer Quelle. Fehlende Daten sind keine Entwarnung.'}</p>
       <div class="world-source-filter">
         <label for="world-coverage-type">${en() ? 'Source type' : 'Quellentyp'}</label>
         <select id="world-coverage-type">
           <option value="all">${en() ? 'All sources' : 'Alle Quellen'}</option>
-          <option value="monthly">${en() ? 'Dated monthly figures' : 'Datierte Monatszahlen'}</option>
+          <option value="monthly">${en() ? 'Dated monthly and annual figures' : 'Datierte Monats- und Jahreszahlen'}</option>
           <option value="demand">${en() ? 'Original sources on demand' : 'Originaldaten per Klick'}</option>
           <option value="radar">${en() ? 'Radar readings' : 'Radar-Messwerte'}</option>
         </select>
@@ -2117,6 +2117,7 @@ async function renderWelt() {
         <li data-coverage-us hidden><a data-coverage-type="monthly" href="https://www.bls.gov/news.release/archives/empsit_12042026.htm"><strong>${sprache === 'en' ? 'U.S. unemployment rate: 4.0%' : 'USA: 4,0 % Arbeitslosenquote'}</strong><small>${sprache === 'en' ? 'BLS · November 2026 · 4.5% a year earlier · Monthly snapshot, not live' : 'BLS · November 2026 · Vorjahr: 4,5 % · Monatsstand, nicht live'}</small></a></li>
         <li data-coverage-us hidden id="world-us-consumer-prices"><a data-coverage-type="monthly" href="/originale/preise-us/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'U.S. consumer prices: +0.4% on the month' : 'US-Verbraucherpreise: +0,4 % zum Vormonat'}</strong><small>${sprache === 'en' ? 'BLS · October 2026 · Seasonally adjusted · No year-on-year figure · Not live' : 'BLS · Oktober 2026 · Saisonbereinigt · Kein Vorjahreswert · Nicht live'}</small></a></li>
         <li data-coverage-us hidden id="world-us-consumer-spending"><a data-coverage-type="monthly" href="/originale/konsum-us/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'U.S. consumer spending: more dollars, slightly lower volume' : 'US-Konsum: mehr ausgegeben, leicht weniger konsumiert'}</strong><small>${sprache === 'en' ? 'BEA · October 2026 vs September · Dated estimates, not live' : 'BEA · Oktober 2026 gegenüber September · Datierte Schätzung, nicht live'}</small></a></li>
+        <li data-coverage-eu id="world-eu-housing"><a data-coverage-type="annual" href="/originale/wohnen-eu/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'EU housing: how overcrowding differs by age' : 'EU-Wohnen: Wie sich Überbelegung nach Alter unterscheidet'}</strong><small>${sprache === 'en' ? 'Eurostat · 2025 annual figures · Not live' : 'Eurostat · Jahreswerte 2025 · Nicht live'}</small></a></li>
         <li data-coverage-global-only hidden id="world-sea-ice"><a data-coverage-type="monthly" href="/originale/meereis/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'Sea ice below average at both poles' : 'Meereis an beiden Polen unter dem Mittel'}</strong><small>${sprache === 'en' ? 'Copernicus / EUMETSAT · October 2026 · Compared with 1991–2020, not live' : 'Copernicus / EUMETSAT · Oktober 2026 · Vergleich mit 1991–2020, nicht live'}</small></a></li>
         ${zustand.snap.scenarios.some(x => x.id === 'finance') ? `<li><a data-coverage-type="radar" href="#finance"><strong>${sprache === 'en' ? 'Financial markets in the radar' : 'Finanzmärkte im Radar'}</strong><small>${sprache === 'en' ? 'Multiple regions · Dates shown with readings' : 'Mehrere Regionen · Stand bei den Messwerten'}</small></a></li>` : ''}
       </ul>

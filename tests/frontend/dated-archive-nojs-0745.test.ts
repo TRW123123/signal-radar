@@ -22,7 +22,7 @@ test('date archive has only the independently dated scoped routes in both langua
     assert.deepEqual([...html.matchAll(/href="#(world|eu|us)"/g)].map(m=>m[1]),['world','eu','us']);
     for (const [id,scope] of [['world','global-only'],['eu','eu'],['us','us']]) {
       const expected = cards.filter(l=>l.includes('data-coverage-'+scope)).map(l=>l.match(/href="([^"]+)"/)![1].split('${')[0]).map(u=>u.startsWith('/') ? u+suffix : u).sort();
-      if (id==='eu') expected.push('/originale/internetzugang-eu/'+suffix);
+      if (id==='eu') expected.push('/originale/internetzugang-eu/'+suffix, '/originale/bildung-eu/'+suffix);
       expected.sort();
       const p=html.match(new RegExp('<section id="'+id+'"[^>]*>(.*?)</section>','s'));
       assert.ok(p);

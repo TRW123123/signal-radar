@@ -2041,6 +2041,7 @@ async function renderWelt() {
       <ul>
         <li><a href="/faelle/iberien-2025/${en() ? 'en/' : ''}"><strong>${esc(C.iberia)}</strong><small>${esc(C.historical)} · 2025</small></a></li>
         <li><a href="/faelle/brasilien-2023/${en() ? 'en/' : ''}"><strong>${esc(C.brazil)}</strong><small>${esc(C.historical)} · 2023</small></a></li>
+        <li><a href="/faelle/stromausfaelle-vergleich/${sprache === 'en' ? 'en/' : ''}"><strong>${sprache === 'en' ? 'Compare two power outages' : 'Zwei Stromausfälle vergleichen'}</strong></a></li>
       </ul>
       <details class="radar-extra world-transport"><summary>${esc(C.transport)}</summary>
         <p>${esc(C.coverageGap)}</p>

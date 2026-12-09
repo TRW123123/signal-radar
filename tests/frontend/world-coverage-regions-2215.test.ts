@@ -5,11 +5,11 @@ const app=readFileSync(new URL('../../frontend/app.js',import.meta.url),'utf8');
 
 test('World source cards expose the correct scope after switches to and from USA',()=>{
  const cards=Array.from({length:4},()=>({hidden:false}));
- const usCard={hidden:true};
+ const usCards=Array.from({length:2},()=>({hidden:true}));
  const section={querySelectorAll(selector){
    if(selector==='[data-coverage-eu]') return cards;
    assert.equal(selector,'[data-coverage-us]');
-   return [usCard];
+   return usCards;
  }};
  const lookup=id=>id==='world-source-coverage'?section:null;
  const start=app.indexOf('function updateWorldCoverageRegion(');
@@ -19,13 +19,13 @@ test('World source cards expose the correct scope after switches to and from USA
  for(const [id,hidden] of [['world',false],['us',true],['eu',false],['us',true],['world',false]]){
    update(id);
    assert.ok(cards.every(card=>card.hidden===hidden),id);
-   assert.equal(usCard.hidden,id==='eu',id);
+   assert.ok(usCards.every(card=>card.hidden===(id==='eu')),id);
  }
  assert.match(app,/updateWorldCoverageRegion\(region\.id\);/);
  const coverage=app.slice(app.indexOf('id="world-source-coverage"'),app.indexOf('aria-labelledby="world-evidence-title"'));
  assert.equal((coverage.match(/<li data-coverage-eu>/g)||[]).length,4);
  assert.match(coverage, /Multiple regions.*Mehrere Regionen/);
- assert.match(coverage, /<li data-coverage-us hidden>/);
+ assert.equal((coverage.match(/<li data-coverage-us hidden>/g)||[]).length,2);
  assert.doesNotMatch(coverage,/world-coverage-us-note|fetch\(/);
 });
 

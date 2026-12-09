@@ -24,7 +24,8 @@ test('both static source panels preserve the reported groups, dates, direction a
    assert.ok(html.includes('lang="'+locale+'"'));
    assert.ok(html.includes(overall)&&html.includes(younger));
    assert.ok(html.includes('2026-09-29')&&html.includes('ddn-20260929-2')&&html.includes('2025'));
-   assert.equal((html.match(/<th scope="row">/g)||[]).length,5);
+   const snapshotTable=html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
+   assert.equal((snapshotTable.match(/<th scope="row">/g)||[]).length,5);
    assert.doesNotMatch(html,/<script|<iframe|<img|<form/);
  }
 });

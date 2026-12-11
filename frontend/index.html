@@ -73,7 +73,7 @@
   <!-- 01 // COMMAND DECK: ABOVE THE FOLD -->
   <section id="radar" class="deck">
     <div class="deck-grid">
-      <!-- LEFT: 3D TACTICAL GLOBE STAGE -->
+      <!-- LEFT: 3D TACTICAL GLOBE STAGE + WORLD-MONITOR LAYER SIDEBAR -->
       <div class="hud-frame globe-stage">
         <div class="stage-bar">
           <div class="stage-title">
@@ -88,35 +88,80 @@
           </div>
         </div>
 
-        <div class="globe-wrap" id="globe-wrap">
-          <canvas id="globe-canvas" class="globe-canvas" aria-label="Interaktiver 3D-Globus mit öffentlichen Messpunkten"></canvas>
-          <div id="globe-loading" class="globe-loading" role="status">
-            <span class="pulse-dot"></span>
-            <span>TELEMETRIE WIRD GELADEN …</span>
+        <div class="stage-body">
+          <aside class="layer-sidebar" aria-label="Kartenebenen">
+            <input type="search" id="layer-search" class="layer-search" placeholder="Layer filtern …" aria-label="Layer filtern">
+            <div class="layer-group-lbl" data-i18n="grp_live">LIVE TELEMETRIE</div>
+            <label class="layer-check" data-layer-item="signals messpunkte">
+              <input type="checkbox" data-layer="signals" checked>
+              <span class="swatch sw-cyan"></span>
+              <span class="lc-name" data-i18n="layer_signals">Messpunkte</span>
+              <span class="layer-count" id="cnt-signals">0</span>
+            </label>
+            <label class="layer-check" data-layer-item="quakes erdbeben">
+              <input type="checkbox" data-layer="quakes" checked>
+              <span class="swatch sw-red"></span>
+              <span class="lc-name" data-i18n="layer_quakes">Erdbeben 24h</span>
+              <span class="layer-count" id="cnt-quakes">0</span>
+            </label>
+            <label class="layer-check" data-layer-item="nature naturereignisse eonet">
+              <input type="checkbox" data-layer="nature" checked>
+              <span class="swatch sw-amber"></span>
+              <span class="lc-name" data-i18n="layer_nature">Naturereignisse</span>
+              <span class="layer-count" id="cnt-nature">0</span>
+            </label>
+            <label class="layer-check" data-layer-item="ioda netz internet">
+              <input type="checkbox" data-layer="ioda" checked>
+              <span class="swatch sw-blue"></span>
+              <span class="lc-name" data-i18n="layer_ioda">IODA Netz</span>
+              <span class="layer-count" id="cnt-ioda">0</span>
+            </label>
+            <label class="layer-check" data-layer-item="meteoalarm unwetter wetter eu">
+              <input type="checkbox" data-layer="meteoalarm" checked>
+              <span class="swatch sw-violet"></span>
+              <span class="lc-name" data-i18n="layer_meteoalarm">EU-Unwetter</span>
+              <span class="layer-count" id="cnt-meteoalarm">0</span>
+            </label>
+
+            <div class="layer-group-lbl" data-i18n="grp_infra">INFRASTRUKTUR</div>
+            <label class="layer-check" data-layer-item="cables unterseekabel seekabel">
+              <input type="checkbox" data-layer="cables" checked>
+              <span class="swatch sw-cyan"></span>
+              <span class="lc-name" data-i18n="layer_cables">Unterseekabel</span>
+              <span class="layer-count" id="cnt-cables">0</span>
+            </label>
+            <label class="layer-check" data-layer-item="chokepoints schifffahrt hormus suez">
+              <input type="checkbox" data-layer="chokepoints" checked>
+              <span class="swatch sw-amber"></span>
+              <span class="lc-name" data-i18n="layer_chokepoints">Chokepoints</span>
+              <span class="layer-count" id="cnt-chokepoints">0</span>
+            </label>
+            <label class="layer-check" data-layer-item="nuclear kernkraftwerke atom">
+              <input type="checkbox" data-layer="nuclear">
+              <span class="swatch sw-green"></span>
+              <span class="lc-name" data-i18n="layer_nuclear">Kernkraftwerke</span>
+              <span class="layer-count" id="cnt-nuclear">0</span>
+            </label>
+            <label class="layer-check" data-layer-item="heatmap länder stress">
+              <input type="checkbox" data-layer="heatmap" checked>
+              <span class="swatch sw-red"></span>
+              <span class="lc-name" data-i18n="layer_heatmap">Länder-Heatmap</span>
+              <span class="layer-count" id="cnt-heatmap">0</span>
+            </label>
+          </aside>
+
+          <div class="globe-wrap" id="globe-wrap">
+            <canvas id="globe-canvas" class="globe-canvas" aria-label="Interaktiver 3D-Globus mit öffentlichen Messpunkten"></canvas>
+            <div id="globe-loading" class="globe-loading" role="status">
+              <span class="pulse-dot"></span>
+              <span>TELEMETRIE WIRD GELADEN …</span>
+            </div>
           </div>
         </div>
 
-        <div class="layer-strip" id="layer-strip" role="group" aria-label="Kartenebenen">
-          <button type="button" class="layer-pill is-on" data-layer="signals">
-            <span class="swatch sw-cyan"></span>
-            <span data-i18n="layer_signals">MESSPUNKTE</span>
-            <span class="layer-count" id="cnt-signals">0</span>
-          </button>
-          <button type="button" class="layer-pill is-on" data-layer="quakes">
-            <span class="swatch sw-red"></span>
-            <span data-i18n="layer_quakes">ERDBEBEN 24H</span>
-            <span class="layer-count" id="cnt-quakes">0</span>
-          </button>
-          <button type="button" class="layer-pill is-on" data-layer="nature">
-            <span class="swatch sw-amber"></span>
-            <span data-i18n="layer_nature">NATUREREIGNISSE</span>
-            <span class="layer-count" id="cnt-nature">0</span>
-          </button>
-          <button type="button" class="layer-pill is-on" data-layer="ioda">
-            <span class="swatch sw-blue"></span>
-            <span data-i18n="layer_ioda">IODA NETZ-STÖRUNGEN</span>
-            <span class="layer-count" id="cnt-ioda">0</span>
-          </button>
+        <div class="stress-strip" id="stress-strip">
+          <span class="mono-idx" data-i18n="country_stress">LÄNDER-STRESS (GEMESSEN):</span>
+          <div class="stress-pills" id="stress-pills"></div>
         </div>
       </div>
 

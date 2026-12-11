@@ -46,6 +46,7 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
   let punkte = [];
   let ring = [];
   let schicht = [];
+  let kabel = [];
   let laender = new Map();
   let auswahl = null;
   let zeiger = null; // Punkt unter Maus oder zuletzt angetippter Orientierungspunkt
@@ -225,6 +226,19 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
       ctx.globalAlpha = 1;
     }
     ctx.beginPath(); path(atlas.grenzen); ctx.strokeStyle = farben.grenze; ctx.lineWidth = 0.5; ctx.stroke();
+    // Strategische Unterseekabel (geodätische Linien auf der Kugeloberfläche)
+    if (kabel.length) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(79, 227, 255, 0.42)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([4, 3]);
+      for (const c of kabel) {
+        ctx.beginPath();
+        path({ type: 'LineString', coordinates: c.coords });
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     // Nachtseite: zwei Stufen für einen weichen Übergang
     if (nacht) {
       ctx.fillStyle = farben.nacht;
@@ -256,9 +270,26 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
       ctx.fillStyle = p.farbe || p.historyColor || (p.form === 'dreieck' ? farben.schicht2 : farben.schicht);
       ctx.strokeStyle = farben.zahl; ctx.lineWidth = 1;
       ctx.beginPath();
-      if (p.form === 'dreieck') { ctx.moveTo(x, y - s * 1.1); ctx.lineTo(x + s, y + s * 0.75); ctx.lineTo(x - s, y + s * 0.75); }
-      else { ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (p.form === 'dreieck') { ctx.moveTo(x, y - s * 1.1); ctx.lineTo(x + s, y + s * 0.75); ctx.lineTo(x - s, y + s * 0.75); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      else if (p.form === 'ring') {
+        ctx.strokeStyle = p.farbe || farben.etwas;
+        ctx.lineWidth = 1.6;
+        kreis(x, y, s * 1.15); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - s * 1.5, y); ctx.lineTo(x + s * 1.5, y);
+        ctx.moveTo(x, y - s * 1.5); ctx.lineTo(x, y + s * 1.5);
+        ctx.stroke();
+      }
+      else if (p.form === 'hex') {
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const px = x + Math.cos(a) * s * 0.95;
+          const py = y + Math.sin(a) * s * 0.95;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      else { ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       if (zeiger === p) { ctx.globalAlpha = 1; ctx.strokeStyle = farben.kern; ctx.lineWidth = 1.5; kreis(x, y, s * 1.8); ctx.stroke(); }
     }
     ctx.globalAlpha = 1;
@@ -430,12 +461,13 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
   messen();
 
   return {
-    /** punkte: Messorte, ring: Messungen ohne Ort, schicht: Orientierungspunkte, laender: Map ISO-Nummer → Zustand */
-    setze({ punkte: p = [], ring: r = [], schicht: s = [], laender: l = new Map() }) {
+    /** punkte: Messorte, ring: Messungen ohne Ort, schicht: Orientierungspunkte, kabel: Unterseekabel, laender: Map ISO-Nummer → Zustand */
+    setze({ punkte: p = [], ring: r = [], schicht: s = [], kabel: k = [], laender: l = new Map() }) {
       const mitPhase = (x) => ({ ...x, xy: null, ph: phase(String(x.id ?? `${x.lon},${x.lat}`)) });
       punkte = p.map(mitPhase);
       ring = r.map(mitPhase);
       schicht = s.slice(0, Math.max(0, MAX_PUNKTE - punkte.length - ring.length)).map(mitPhase);
+      kabel = k;
       laender = l;
       if (zeiger) zeiger = null;
       leseFarben();

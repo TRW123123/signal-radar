@@ -121,6 +121,18 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     status: 'active-collector',
   },
   {
+    id: 'meteoalarm', name: 'EUMETNET Meteoalarm', collectors: ['layer-meteoalarm'], sourceNameHints: ['Meteoalarm'],
+    attribution: 'EUMETNET Meteoalarm', attributionUrl: 'https://meteoalarm.org/', license: 'CC BY 4.0 (MeteoAlarm.Org / EUMETNET)',
+    footerNotices: ['EU-Unwetterwarnungen auf der Karte: EUMETNET Meteoalarm (CC BY 4.0).'],
+    status: 'active-collector',
+  },
+  {
+    id: 'energy-charts', name: 'Energy-Charts (Fraunhofer ISE)', collectors: ['energy-charts-cbet', 'blackout-grid-bridge'], sourceNameHints: ['Energy-Charts'],
+    attribution: 'Energy-Charts (Fraunhofer ISE)', attributionUrl: 'https://api.energy-charts.info/', license: 'CC BY 4.0 (Fraunhofer ISE)',
+    footerNotices: ['Strompreise & Grenzflüsse: Energy-Charts (Fraunhofer ISE, CC BY 4.0).'],
+    status: 'active-collector',
+  },
+  {
     id: 'sec-edgar', name: 'SEC EDGAR', collectors: ['sec-edgar'], sourceNameHints: ['SEC EDGAR', 'EDGAR'],
     attribution: 'U.S. Securities and Exchange Commission (SEC EDGAR)', attributionUrl: 'https://www.sec.gov/edgar/search/',
     license: 'US-Regierungsdaten, gemeinfrei; Fair Access',

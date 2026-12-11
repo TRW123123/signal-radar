@@ -9,6 +9,14 @@ const REGIONS = {
   us: [-97, 39],
 };
 
+const CC_TO_ISO_NUM = {
+  DE: '276', US: '840', FR: '250', ES: '724', IT: '380', GB: '826', PL: '616',
+  UA: '804', RU: '643', IL: '376', IR: '364', TW: '158', CN: '156', JP: '392',
+  IN: '356', TR: '792', PT: '620', BR: '076', AT: '040', CH: '756', NL: '528',
+  BE: '056', SE: '752', FI: '246', NO: '578', CZ: '203', CA: '124', AU: '036',
+  KR: '410', SA: '682', AE: '784', EG: '818', ZA: '710',
+};
+
 const SCENARIO_COLORS = {
   cyber: '#4fe3ff',
   war: '#ff4f64',
@@ -107,10 +115,18 @@ const I18N = {
     nav_replays: '04 REKONSTRUKTIONEN',
     nav_rumors: '05 GERÜCHTE',
     export_csv: 'CSV',
-    layer_signals: 'MESSPUNKTE',
-    layer_quakes: 'ERDBEBEN 24H',
-    layer_nature: 'NATUREREIGNISSE',
-    layer_ioda: 'IODA NETZ-STÖRUNGEN',
+    layer_signals: 'Messpunkte',
+    layer_quakes: 'Erdbeben 24h',
+    layer_nature: 'Naturereignisse',
+    layer_ioda: 'IODA Netz',
+    layer_meteoalarm: 'EU-Unwetter',
+    layer_cables: 'Unterseekabel',
+    layer_chokepoints: 'Chokepoints',
+    layer_nuclear: 'Kernkraftwerke',
+    layer_heatmap: 'Länder-Heatmap',
+    grp_live: 'LIVE TELEMETRIE',
+    grp_infra: 'INFRASTRUKTUR',
+    country_stress: 'LÄNDER-STRESS (GEMESSEN):',
     kpi_active: 'AKTIVE MESSREIHEN',
     kpi_geo: 'GEO-PUNKTE',
     kpi_anom: 'AUFFÄLLIG',
@@ -162,10 +178,18 @@ const I18N = {
     nav_replays: '04 RECONSTRUCTIONS',
     nav_rumors: '05 RUMORS',
     export_csv: 'CSV',
-    layer_signals: 'SIGNALS',
-    layer_quakes: 'QUAKES 24H',
-    layer_nature: 'NATURAL EVENTS',
-    layer_ioda: 'IODA OUTAGES',
+    layer_signals: 'Signals',
+    layer_quakes: 'Quakes 24h',
+    layer_nature: 'Natural Events',
+    layer_ioda: 'IODA Outages',
+    layer_meteoalarm: 'EU Weather Alerts',
+    layer_cables: 'Subsea Cables',
+    layer_chokepoints: 'Chokepoints',
+    layer_nuclear: 'Nuclear Sites',
+    layer_heatmap: 'Country Heatmap',
+    grp_live: 'LIVE TELEMETRY',
+    grp_infra: 'INFRASTRUCTURE',
+    country_stress: 'COUNTRY STRESS (MEASURED):',
     kpi_active: 'ACTIVE SERIES',
     kpi_geo: 'GEO POINTS',
     kpi_anom: 'ANOMALIES',
@@ -232,12 +256,16 @@ const SCENARIO_EN = {
 const state = {
   lang: 'de',
   snapshot: null,
+  infra: { cables: [], chokepoints: [], nuclear: [] },
   replays: [],
   rumors: [],
   selectedScenario: 'all',
   selectedDomain: null,
   sigFilter: 'anomalous',
-  layers: { signals: true, quakes: true, nature: true, ioda: true },
+  layers: {
+    signals: true, quakes: true, nature: true, ioda: true, meteoalarm: true,
+    cables: true, chokepoints: true, nuclear: false, heatmap: true,
+  },
   globe: null,
   signalMap: new Map(),
 };
@@ -355,9 +383,14 @@ function renderFreshnessAndKpis() {
   $('cnt-signals').textContent = String(geoSigs.length);
 
   const layers = snap.layers || [];
-  $('cnt-quakes').textContent = String(layers[0]?.points?.length || 0);
-  $('cnt-nature').textContent = String(layers[1]?.points?.length || 0);
-  $('cnt-ioda').textContent = String(layers[3]?.points?.length || 0);
+  const findLayer = (id, fallbackIdx) => layers.find((l) => l.id === id) || layers[fallbackIdx];
+  $('cnt-quakes').textContent = String(findLayer('quakes', 0)?.points?.length || 0);
+  $('cnt-nature').textContent = String(findLayer('natural', 1)?.points?.length || 0);
+  $('cnt-ioda').textContent = String(findLayer('ioda-outages', 3)?.points?.length || 0);
+  $('cnt-meteoalarm').textContent = String(layers.find((l) => l.id === 'meteoalarm')?.points?.length || 0);
+  $('cnt-cables').textContent = String(state.infra.cables?.length || 0);
+  $('cnt-chokepoints').textContent = String(state.infra.chokepoints?.length || 0);
+  $('cnt-nuclear').textContent = String(state.infra.nuclear?.length || 0);
 }
 
 function renderScenarioMatrix() {
@@ -479,6 +512,24 @@ function renderVerdictAndTopAnoms() {
   });
 }
 
+function computeCountryStress(sigs) {
+  const byCountry = new Map();
+  for (const sig of sigs) {
+    const cc = sig.geo?.cc;
+    if (!cc || !CC_TO_ISO_NUM[cc]) continue;
+    const entry = byCountry.get(cc) || {
+      cc, iso: CC_TO_ISO_NUM[cc], label: sig.geo.label || cc,
+      lat: sig.geo.lat, lon: sig.geo.lon, total: 0, anoms: 0, maxZ: 0,
+    };
+    entry.total++;
+    const zAbs = Math.abs(sig.z || 0);
+    if (isAnomalous(sig)) entry.anoms++;
+    if (zAbs > entry.maxZ) entry.maxZ = zAbs;
+    byCountry.set(cc, entry);
+  }
+  return [...byCountry.values()].sort((a, b) => b.anoms - a.anoms || b.maxZ - a.maxZ || b.total - a.total);
+}
+
 function renderGlobeData() {
   if (!state.globe || !state.snapshot) return;
   const sigs = allActiveSignals(state.selectedScenario);
@@ -505,8 +556,10 @@ function renderGlobeData() {
 
   const schicht = [];
   const layers = state.snapshot.layers || [];
-  if (state.layers.quakes && layers[0]?.points) {
-    for (const pt of layers[0].points) {
+  const findLayer = (id, fallbackIdx) => layers.find((l) => l.id === id) || layers[fallbackIdx];
+
+  if (state.layers.quakes && findLayer('quakes', 0)?.points) {
+    for (const pt of findLayer('quakes', 0).points) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
         info: pt.value != null ? `M ${pt.value}` : '',
@@ -514,8 +567,8 @@ function renderGlobeData() {
       });
     }
   }
-  if (state.layers.nature && layers[1]?.points) {
-    for (const pt of layers[1].points) {
+  if (state.layers.nature && findLayer('natural', 1)?.points) {
+    for (const pt of findLayer('natural', 1).points) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
         info: state.lang === 'en' ? 'Natural event (NASA EONET)' : 'Naturereignis (NASA EONET)',
@@ -523,8 +576,8 @@ function renderGlobeData() {
       });
     }
   }
-  if (state.layers.ioda && layers[3]?.points) {
-    for (const pt of layers[3].points) {
+  if (state.layers.ioda && findLayer('ioda-outages', 3)?.points) {
+    for (const pt of findLayer('ioda-outages', 3).points) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
         info: state.lang === 'en' ? 'Internet outage (IODA 24h)' : 'Internet-Störung (IODA 24h)',
@@ -532,9 +585,66 @@ function renderGlobeData() {
       });
     }
   }
+  const meteo = layers.find((l) => l.id === 'meteoalarm');
+  if (state.layers.meteoalarm && meteo?.points) {
+    for (const pt of meteo.points) {
+      schicht.push({
+        lat: pt.lat, lon: pt.lon, marke: pt.label,
+        info: state.lang === 'en' ? 'EU Severe Weather (Meteoalarm)' : 'EU-Unwetterwarnung (Meteoalarm)',
+        staerke: pt.strength ?? 0.7, form: 'dreieck', farbe: '#a78bff',
+      });
+    }
+  }
+  if (state.layers.chokepoints && state.infra.chokepoints) {
+    for (const cp of state.infra.chokepoints) {
+      schicht.push({
+        lat: cp.lat, lon: cp.lon,
+        marke: state.lang === 'en' ? cp.name_en : cp.name,
+        info: state.lang === 'en' ? cp.info_en : cp.info_de,
+        staerke: 0.55, form: 'ring', farbe: '#ffb547',
+      });
+    }
+  }
+  if (state.layers.nuclear && state.infra.nuclear) {
+    for (const n of state.infra.nuclear) {
+      schicht.push({
+        lat: n.lat, lon: n.lon, marke: n.name,
+        info: state.lang === 'en' ? 'Nuclear facility' : 'Kernkraftwerk / Nuklearanlage',
+        staerke: 0.45, form: 'hex', farbe: '#3ddc84',
+      });
+    }
+  }
+
+  // Country Stress Heatmap & Ranking Strip
+  const countryList = computeCountryStress(sigs);
+  const laender = new Map();
+  if (state.layers.heatmap) {
+    for (const c of countryList) {
+      laender.set(c.iso, {
+        auf: c.anoms > 0,
+        farbe: c.maxZ >= 4 ? '#ff4f64' : c.anoms > 0 ? '#ffb547' : '#4fe3ff',
+      });
+    }
+  }
+  $('cnt-heatmap').textContent = String(countryList.length);
+  const stressBox = $('stress-pills');
+  if (stressBox) {
+    stressBox.innerHTML = countryList.slice(0, 7).map((c) => {
+      const cls = c.maxZ >= 4 ? 'is-hot' : c.anoms > 0 ? 'is-warm' : '';
+      return `<button type="button" class="stress-pill ${cls}" data-fly="${c.lon},${c.lat}">${esc(c.cc)} · ${c.anoms > 0 ? `${c.anoms} auff. (z=${c.maxZ.toFixed(1)})` : `${c.total} OK`}</button>`;
+    }).join('');
+    stressBox.querySelectorAll('[data-fly]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [lon, lat] = btn.dataset.fly.split(',').map(Number);
+        if (state.globe) state.globe.zuOrt(lon, lat);
+      });
+    });
+  }
+
+  const kabel = state.layers.cables ? (state.infra.cables || []) : [];
 
   // Strictly NO floating `ring` dots outside the sphere!
-  state.globe.setze({ punkte, ring: [], schicht });
+  state.globe.setze({ punkte, ring: [], schicht, kabel, laender });
 }
 
 function buildSparklineSvg(sig) {
@@ -1001,14 +1111,23 @@ async function init() {
     });
   });
 
-  document.querySelectorAll('#layer-strip .layer-pill').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const k = btn.dataset.layer;
-      state.layers[k] = !state.layers[k];
-      btn.classList.toggle('is-on', state.layers[k]);
+  document.querySelectorAll('.layer-sidebar input[data-layer]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      state.layers[cb.dataset.layer] = cb.checked;
       renderGlobeData();
     });
   });
+
+  const layerSearch = $('layer-search');
+  if (layerSearch) {
+    layerSearch.addEventListener('input', () => {
+      const q = layerSearch.value.trim().toLowerCase();
+      document.querySelectorAll('.layer-sidebar .layer-check').forEach((row) => {
+        const hay = `${row.dataset.layerItem || ''} ${row.textContent || ''}`.toLowerCase();
+        row.hidden = !!q && !hay.includes(q);
+      });
+    });
+  }
 
   document.querySelectorAll('[data-sig-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1018,9 +1137,10 @@ async function init() {
     });
   });
 
-  // Load data & globe atlas in parallel
-  const [snap, replays, rumors, atlasOk] = await Promise.all([
+  // Load data, infra overlays & globe atlas in parallel
+  const [snap, infra, replays, rumors, atlasOk] = await Promise.all([
     fetchBestSnapshot(),
+    fetch('data/infra-layers.json').then((r) => (r.ok ? r.json() : { cables: [], chokepoints: [], nuclear: [] })).catch(() => ({ cables: [], chokepoints: [], nuclear: [] })),
     fetch('data/replays/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     fetch('data/rumors.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ladeAtlas().then(() => true).catch(() => false),
@@ -1033,6 +1153,7 @@ async function init() {
   }
 
   state.snapshot = snap;
+  state.infra = infra;
   state.replays = Array.isArray(replays) ? replays : (replays.events || []);
   state.rumors = Array.isArray(rumors) ? rumors : (rumors.items || []);
 

@@ -1,0 +1,50 @@
+{
+  "cables": [
+    { "name": "MAREA (US–ES)", "coords": [[-75.98, 36.85], [-2.93, 43.26]] },
+    { "name": "Grace Hopper (US–UK–ES)", "coords": [[-73.95, 40.65], [-4.55, 50.83], [-2.93, 43.26]] },
+    { "name": "Havfrue (US–NO–DK)", "coords": [[-74.05, 40.22], [8.00, 58.14], [8.45, 55.47]] },
+    { "name": "SEA-ME-WE 5 (EU–Suez–SG)", "coords": [[5.37, 43.30], [13.36, 38.12], [32.30, 31.26], [39.17, 21.54], [43.15, 11.59], [72.88, 19.08], [103.82, 1.35]] },
+    { "name": "AAE-1 (EU–Suez–HK)", "coords": [[5.37, 43.30], [24.02, 35.51], [32.55, 29.97], [45.03, 12.78], [56.33, 25.12], [67.01, 24.86], [114.17, 22.32]] },
+    { "name": "EllaLink (EU–BR)", "coords": [[-8.87, 37.95], [-38.54, -3.73]] },
+    { "name": "FASTER (US–JP)", "coords": [[-124.42, 43.12], [139.96, 34.97]] },
+    { "name": "JUPITER (US–JP–PH)", "coords": [[-118.49, 33.90], [139.98, 35.02], [122.95, 14.11]] },
+    { "name": "SJC (SG–HK–JP)", "coords": [[103.82, 1.35], [114.17, 22.32], [139.96, 34.97]] },
+    { "name": "North Sea Trunk (UK–NO–DE)", "coords": [[-1.44, 55.01], [5.73, 58.97], [8.58, 53.55]] },
+    { "name": "Baltic Corridor (DE–SE–FI)", "coords": [[10.88, 54.17], [15.58, 56.16], [24.94, 60.17]] },
+    { "name": "2Africa West (EU–ZA)", "coords": [[-8.87, 37.95], [-17.44, 14.69], [3.38, 6.45], [18.42, -33.92]] }
+  ],
+  "chokepoints": [
+    { "id": "cp-hormuz", "name": "Straße von Hormus", "name_en": "Strait of Hormuz", "lat": 26.56, "lon": 56.25, "info_de": "~20 % des weltweiten Öltransits", "info_en": "~20% of global petroleum transit" },
+    { "id": "cp-bab", "name": "Bab el-Mandeb", "name_en": "Bab el-Mandeb", "lat": 12.58, "lon": 43.33, "info_de": "Rotes-Meer-Nadelöhr Europa–Asien", "info_en": "Red Sea bottleneck Europe–Asia" },
+    { "id": "cp-suez", "name": "Suezkanal", "name_en": "Suez Canal", "lat": 30.58, "lon": 32.35, "info_de": "~12 % des Welthandels & Seekabel-Knoten", "info_en": "~12% of global trade & subsea cable hub" },
+    { "id": "cp-malacca", "name": "Straße von Malakka", "name_en": "Strait of Malacca", "lat": 2.50, "lon": 101.20, "info_de": "~25 % des weltweiten Seehandels", "info_en": "~25% of global maritime trade" },
+    { "id": "cp-bosporus", "name": "Bosporus / Dardanellen", "name_en": "Turkish Straits", "lat": 41.12, "lon": 29.07, "info_de": "Schwarzmeer-Zugang (Getreide & Öl)", "info_en": "Black Sea outlet (grain & oil)" },
+    { "id": "cp-taiwan", "name": "Taiwanstraße", "name_en": "Taiwan Strait", "lat": 24.00, "lon": 119.50, "info_de": "Zentrale Ostasien- & Halbleiter-Route", "info_en": "Core East Asia & semiconductor corridor" },
+    { "id": "cp-panama", "name": "Panamakanal", "name_en": "Panama Canal", "lat": 9.08, "lon": -79.68, "info_de": "Atlantik–Pazifik-Hauptverbindung", "info_en": "Atlantic–Pacific primary transit" },
+    { "id": "cp-gibraltar", "name": "Straße von Gibraltar", "name_en": "Strait of Gibraltar", "lat": 35.97, "lon": -5.50, "info_de": "Mittelmeer–Atlantik-Ausgang", "info_en": "Mediterranean–Atlantic gateway" },
+    { "id": "cp-danish", "name": "Dänische Meerengen", "name_en": "Danish Straits", "lat": 55.70, "lon": 11.00, "info_de": "Ostsee-Zugang", "info_en": "Baltic Sea gateway" }
+  ],
+  "nuclear": [
+    { "name": "Saporischschja (UA)", "lat": 47.51, "lon": 34.58 },
+    { "name": "Riwne (UA)", "lat": 51.33, "lon": 25.89 },
+    { "name": "Gravelines (FR)", "lat": 51.01, "lon": 2.14 },
+    { "name": "Cattenom (FR)", "lat": 49.42, "lon": 6.22 },
+    { "name": "Flamanville (FR)", "lat": 49.54, "lon": -1.88 },
+    { "name": "Paluel (FR)", "lat": 49.86, "lon": 0.63 },
+    { "name": "Doel (BE)", "lat": 51.32, "lon": 4.26 },
+    { "name": "Sizewell B (UK)", "lat": 52.21, "lon": 1.62 },
+    { "name": "Borssele (NL)", "lat": 51.43, "lon": 3.72 },
+    { "name": "Forsmark (SE)", "lat": 60.40, "lon": 18.17 },
+    { "name": "Olkiluoto (FI)", "lat": 61.24, "lon": 21.44 },
+    { "name": "Temelín (CZ)", "lat": 49.18, "lon": 14.38 },
+    { "name": "Almaraz (ES)", "lat": 39.81, "lon": -5.70 },
+    { "name": "Buschehr (IR)", "lat": 28.83, "lon": 50.89 },
+    { "name": "Natans (IR)", "lat": 33.72, "lon": 51.73 },
+    { "name": "Dimona (IL)", "lat": 31.00, "lon": 35.14 },
+    { "name": "Barakah (AE)", "lat": 23.96, "lon": 52.26 },
+    { "name": "Palo Verde (US)", "lat": 33.39, "lon": -112.86 },
+    { "name": "Bruce (CA)", "lat": 44.33, "lon": -81.60 },
+    { "name": "Kashiwazaki-Kariwa (JP)", "lat": 37.43, "lon": 138.60 },
+    { "name": "Taishan (CN)", "lat": 21.92, "lon": 112.98 }
+  ]
+}

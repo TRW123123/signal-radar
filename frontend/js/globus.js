@@ -379,7 +379,8 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
     } else if (darfDrehen() && zoom <= 1.05 && sichtbar && !document.hidden) {
       rot[0] += (GRAD_S * dt) / 1000;
     }
-    if (anim || t - tBild >= BILD_MS) { tBild = t; zeichnen(t); }
+    const takt = (anim || zug || zoom <= 1.05) ? BILD_MS : 180;
+    if (anim || t - tBild >= takt) { tBild = t; zeichnen(t); }
     if (anim || laeuft()) anfordern();
     else tLetzt = 0;
   }

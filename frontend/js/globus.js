@@ -37,12 +37,15 @@ function sonne(d) {
 
 const phase = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return ((h >>> 0) % 1000) / 1000 * Math.PI * 2; };
 
-export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften = 3 } = {}) {
+export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], beschriften = 3 } = {}) {
   const ctx = canvas.getContext('2d');
   const proj = geoOrthographic().clipAngle(90).precision(0.6);
   const path = geoPath(proj, ctx);
   const ruhigBewegung = matchMedia('(prefers-reduced-motion: reduce)');
   let rot = [-start[0], -start[1], 0];
+  let zoom = 1;
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 4;
   let punkte = [];
   let ring = [];
   let schicht = [];
@@ -91,7 +94,7 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(w * dpr);
-    proj.translate([w / 2, w / 2]).scale((w / 2) * 0.8);
+    proj.translate([w / 2, w / 2]).scale((w / 2) * 0.8 * zoom);
     return true;
   }
 
@@ -176,6 +179,7 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
   function zeichnen(t = performance.now()) {
     if (!atlas || !groesse) return;
     proj.rotate(rot);
+    proj.scale((groesse / 2) * 0.8 * zoom);
     const w = groesse;
     const r = proj.scale();
     const [cx, cy] = proj.translate();
@@ -184,31 +188,34 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
     ctx.clearRect(0, 0, w, w);
     ctx.globalAlpha = 1;
 
-    // Lufthülle + taktisches Orbital-Reticle (God's Eye View Stil)
+    // Lufthülle + taktisches Orbital-Reticle (blendet beim Reinzoomen weich aus)
     const saum = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.18);
     saum.addColorStop(0, farben.hof); saum.addColorStop(0.25, farben.hof); saum.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.globalAlpha = 0.85; ctx.fillStyle = saum; kreis(cx, cy, r * 1.18); ctx.fill(); ctx.globalAlpha = 1;
 
-    // Taktischer Zielring außerhalb der Atmosphäre (ohne schwebende Messpunkte)
-    ctx.save();
-    ctx.strokeStyle = 'rgba(79, 227, 255, 0.16)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 6]);
-    kreis(cx, cy, r * 1.08);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.strokeStyle = 'rgba(79, 227, 255, 0.34)';
-    for (let deg = 0; deg < 360; deg += 15) {
-      const a = (deg * Math.PI) / 180;
-      const major = deg % 90 === 0;
-      const r1 = r * (major ? 1.04 : 1.065);
-      const r2 = r * (major ? 1.13 : 1.095);
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+    if (zoom < 1.2) {
+      const reticleAlpha = Math.max(0, 1 - (zoom - 1) / 0.2);
+      ctx.save();
+      ctx.globalAlpha = reticleAlpha;
+      ctx.strokeStyle = 'rgba(79, 227, 255, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 6]);
+      kreis(cx, cy, r * 1.08);
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(79, 227, 255, 0.34)';
+      for (let deg = 0; deg < 360; deg += 15) {
+        const a = (deg * Math.PI) / 180;
+        const major = deg % 90 === 0;
+        const r1 = r * (major ? 1.04 : 1.065);
+        const r2 = r * (major ? 1.13 : 1.095);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-    ctx.restore();
 
     // Meer mit leichter Wölbung
     const meer = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
@@ -360,10 +367,16 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
     if (anim) {
       const k = Math.min(1, (t - anim.t0) / anim.dauer);
       const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-      const p = anim.interp(e);
-      rot = [-p[0], -p[1], 0];
+      if (anim.interp) {
+        const p = anim.interp(e);
+        rot = [-p[0], -p[1], 0];
+      }
+      if (anim.z0 != null && anim.z1 != null) {
+        zoom = anim.z0 + (anim.z1 - anim.z0) * e;
+        if (onZoom) onZoom(zoom);
+      }
       if (k >= 1) anim = null;
-    } else if (darfDrehen() && sichtbar && !document.hidden) {
+    } else if (darfDrehen() && zoom <= 1.05 && sichtbar && !document.hidden) {
       rot[0] += (GRAD_S * dt) / 1000;
     }
     if (anim || t - tBild >= BILD_MS) { tBild = t; zeichnen(t); }
@@ -372,11 +385,33 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
   }
   function anfordern() { if (!raf && !aus) raf = requestAnimationFrame(schleife); }
 
-  function zuOrt(lon, lat) {
-    const ziel = [lon, Math.max(-50, Math.min(50, lat))];
+  const clampZoom = (z) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(z) || 1));
+
+  function setzeZoom(z, animiert = true) {
+    const zielZ = clampZoom(z);
     letzteBenutzung = performance.now();
-    if (!bewegt()) { rot = [-ziel[0], -ziel[1], 0]; zeichnen(); return; }
-    anim = { interp: geoInterpolate(mitte(), ziel), t0: performance.now(), dauer: 700 };
+    if (!animiert || !bewegt()) {
+      zoom = zielZ;
+      if (onZoom) onZoom(zoom);
+      zeichnen();
+      return;
+    }
+    anim = { interp: null, z0: zoom, z1: zielZ, t0: performance.now(), dauer: 360 };
+    anfordern();
+  }
+
+  function zuOrt(lon, lat, zielZoom = null) {
+    const ziel = [lon, Math.max(-50, Math.min(50, lat))];
+    const z1 = zielZoom != null ? clampZoom(zielZoom) : zoom;
+    letzteBenutzung = performance.now();
+    if (!bewegt()) {
+      rot = [-ziel[0], -ziel[1], 0];
+      zoom = z1;
+      if (onZoom) onZoom(zoom);
+      zeichnen();
+      return;
+    }
+    anim = { interp: geoInterpolate(mitte(), ziel), z0: zoom, z1, t0: performance.now(), dauer: 700 };
     anfordern();
   }
 
@@ -442,6 +477,16 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
     else { zeiger = p; letzteBenutzung = performance.now(); zeichnen(); }
   });
   canvas.addEventListener('pointercancel', ende);
+  // Strg + Mausrad zoomt den Globus ohne normales Seiten-Scrollen zu blockieren
+  canvas.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const faktor = e.deltaY < 0 ? 1.25 : 0.8;
+    setzeZoom(zoom * faktor, false);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', () => {
+    setzeZoom(zoom >= 3.2 ? 1 : zoom * 1.6, true);
+  });
 
   // ---------- Sichtbarkeit, Größe, Farbschema ----------
   const io = new IntersectionObserver((es) => { sichtbar = es.some((x) => x.isIntersecting); if (sichtbar) anfordern(); });
@@ -476,6 +521,8 @@ export function erstelleGlobus(canvas, { onPick, start = [10, 25], beschriften =
     },
     setzeZeit(d) { setzeZeit(d); zeichnen(); },
     zuOrt,
+    setzeZoom,
+    getZoom: () => zoom,
     waehle(id) {
       auswahl = id;
       const p = punkte.find((x) => x.id === id);

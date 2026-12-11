@@ -3,10 +3,10 @@ import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 
 const REGIONS = {
-  global: [12, 22],
-  europe: [11, 50],
-  mideast: [44, 30],
-  us: [-97, 39],
+  global: { coords: [12, 22], zoom: 1.0 },
+  europe: { coords: [11, 50], zoom: 2.5 },
+  mideast: { coords: [44, 30], zoom: 2.3 },
+  us: { coords: [-97, 39], zoom: 2.0 },
 };
 
 const CC_TO_ISO_NUM = {
@@ -636,7 +636,7 @@ function renderGlobeData() {
     stressBox.querySelectorAll('[data-fly]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const [lon, lat] = btn.dataset.fly.split(',').map(Number);
-        if (state.globe) state.globe.zuOrt(lon, lat);
+        if (state.globe) state.globe.zuOrt(lon, lat, 2.4);
       });
     });
   }
@@ -1106,9 +1106,17 @@ async function init() {
   document.querySelectorAll('.region-pills button').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.region-pills button').forEach((b) => b.classList.toggle('is-active', b === btn));
-      const coords = REGIONS[btn.dataset.region];
-      if (coords && state.globe) state.globe.zuOrt(coords[0], coords[1]);
+      const reg = REGIONS[btn.dataset.region];
+      if (reg && state.globe) state.globe.zuOrt(reg.coords[0], reg.coords[1], reg.zoom);
     });
+  });
+
+  const zoomReadout = $('zoom-reset');
+  const updateZoomLabel = (z) => { if (zoomReadout) zoomReadout.textContent = `${z.toFixed(1)}×`; };
+  $('zoom-in')?.addEventListener('click', () => { if (state.globe) state.globe.setzeZoom(state.globe.getZoom() * 1.45, true); });
+  $('zoom-out')?.addEventListener('click', () => { if (state.globe) state.globe.setzeZoom(state.globe.getZoom() / 1.45, true); });
+  $('zoom-reset')?.addEventListener('click', () => {
+    if (state.globe) state.globe.zuOrt(REGIONS.global.coords[0], REGIONS.global.coords[1], 1.0);
   });
 
   document.querySelectorAll('.layer-sidebar input[data-layer]').forEach((cb) => {
@@ -1162,9 +1170,10 @@ async function init() {
 
   if (atlasOk) {
     state.globe = erstelleGlobus($('globe-canvas'), {
-      start: REGIONS.global,
+      start: REGIONS.global.coords,
       beschriften: 2,
       onPick: (id) => openSignalModal(id),
+      onZoom: updateZoomLabel,
     });
   }
   $('globe-loading').hidden = true;

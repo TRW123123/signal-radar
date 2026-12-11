@@ -152,6 +152,11 @@
 
           <div class="globe-wrap" id="globe-wrap">
             <canvas id="globe-canvas" class="globe-canvas" aria-label="Interaktiver 3D-Globus mit öffentlichen Messpunkten"></canvas>
+            <div class="globe-zoom" role="group" aria-label="Globus-Zoom">
+              <button type="button" id="zoom-in" class="zoom-btn" title="Reinzoomen (oder Doppelklick / Strg+Mausrad)" aria-label="Reinzoomen">+</button>
+              <button type="button" id="zoom-reset" class="zoom-btn zoom-readout" title="Zurücksetzen auf 1×" aria-label="Zoom zurücksetzen">1.0×</button>
+              <button type="button" id="zoom-out" class="zoom-btn" title="Rauszoomen" aria-label="Rauszoomen">−</button>
+            </div>
             <div id="globe-loading" class="globe-loading" role="status">
               <span class="pulse-dot"></span>
               <span>TELEMETRIE WIRD GELADEN …</span>

@@ -29,21 +29,24 @@
     </div>
   </header>
 
-  <main class="tv-main">
+  <main class="tv-main" id="tv-main">
     <section class="tv-stage">
       <div class="tv-globe"><canvas id="tv-canvas" class="tv-canvas" aria-label="Globus mit Messorten"></canvas></div>
       <div class="tv-place" id="tv-place"></div>
       <div class="tv-legend">
-        <span><i class="lg lg-ruhig"></i>im üblichen Bereich</span>
-        <span><i class="lg lg-erhoeht"></i>ungewöhnlich</span>
-        <span><i class="lg lg-auf"></i>stark ungewöhnlich</span>
+        <span><i class="lg lg-gruen"></i>normal</span>
+        <span><i class="lg lg-gelb"></i>auffällig</span>
+        <span><i class="lg lg-rot"></i>stark auffällig</span>
       </div>
     </section>
-
     <section class="tv-panel" id="tv-panel" aria-live="polite"></section>
+    <section class="tv-board" id="tv-board" aria-live="polite"></section>
   </main>
 
-  <div class="tv-chapters" id="tv-chapters"></div>
+  <div class="tv-progress">
+    <div class="tv-bar"><i id="tv-bar"></i></div>
+    <div class="tv-next" id="tv-next"></div>
+  </div>
 
   <footer class="tv-ticker">
     <div class="tv-ticker-label">Gerade gemessen</div>

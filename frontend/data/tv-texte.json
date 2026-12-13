@@ -1,0 +1,68 @@
+{
+  "_hinweis": "Alltagstexte für die TV-Ansicht (tv.html). Nur Messwerte, die hier stehen, erscheinen im Stream. faktor rechnet den Rohwert in die angezeigte Einheit um, normal ersetzt den berechneten Normalbereich, wenn es keine Vergleichswerte gibt.",
+  "themen": {
+    "cyber": { "titel": "Cyberangriffe", "frage": "Läuft gerade ein großer Hackerangriff?" },
+    "war": { "titel": "Krieg", "frage": "Spitzt sich irgendwo ein Krieg gefährlich zu?" },
+    "blackout": { "titel": "Stromausfall", "frage": "Droht ein großer Stromausfall oder eine Energie-Notlage?" },
+    "ai": { "titel": "Künstliche Intelligenz", "frage": "Gibt es Störungen oder Angriffe rund um KI?" },
+    "finance": { "titel": "Finanzkrise", "frage": "Wackeln Banken oder Börsen gefährlich?" },
+    "nuclear": { "titel": "Atom", "frage": "Gibt es Hinweise auf einen Atomunfall oder Atomtest?" },
+    "bio": { "titel": "Seuchen", "frage": "Breitet sich gerade eine Krankheit ungewöhnlich stark aus?" }
+  },
+  "messwerte": {
+    "cyber.threat.ransomware_active_groups": { "titel": "Erpresser-Banden aktiv heute", "satz": "So viele Hackergruppen haben heute neue Opfer auf ihren Erpresser-Seiten gemeldet. Mehr Gruppen heißt: Mehr Firmen werden gerade erpresst.", "einheit": "Gruppen" },
+    "cyber.threat.leak_posts_daily": { "titel": "Neue Erpresser-Opfer heute", "satz": "So viele Firmen und Behörden wurden heute im Darknet als Opfer von Erpresser-Hackern veröffentlicht.", "einheit": "Opfer" },
+    "cyber.threat.urlhaus_volume": { "titel": "Neue Schadsoftware-Links pro Stunde", "satz": "So viele neue Internet-Links, über die Schadsoftware verteilt wird, wurden in der letzten Stunde gemeldet.", "einheit": "Links" },
+    "cyber.vuln.github_security_issue_spike": { "titel": "Schwere neue Software-Lücken heute", "satz": "So viele schwere oder kritische Sicherheitslücken in Software-Bausteinen wurden heute bekannt. Über solche Lücken brechen Hacker ein.", "einheit": "Lücken" },
+    "cyber.services.statuspage_incident_rate": { "titel": "Online-Dienste mit schwerer Störung", "satz": "Anteil großer Internet- und Cloud-Dienste, die gerade selbst eine schwere Störung melden.", "einheit": "%", "dezimal": 0 },
+    "cyber.outages.ioda_outage_events_global": { "titel": "Internet-Ausfälle weltweit heute", "satz": "So viele Ausfälle ganzer Netze oder Regionen hat das Messnetz IODA heute weltweit erkannt.", "einheit": "Ausfälle" },
+    "cyber.outages.atlas_probe_connectivity": { "titel": "Internet-Messgeräte in Deutschland online", "satz": "Rund 2.000 kleine Messgeräte in deutschen Haushalten und Firmen prüfen ständig das Internet. Fallen viele gleichzeitig aus, ist das Netz gestört.", "einheit": "Geräte" },
+
+    "war.conflict.ua_air_alerts": { "titel": "Luftalarme in der Ukraine heute", "satz": "So oft wurde heute in ukrainischen Regionen Luftalarm wegen Raketen oder Drohnen ausgelöst.", "einheit": "Alarme" },
+    "war.conflict.israel_oref": { "titel": "Raketenalarm in Israel heute", "satz": "So viele Alarmwellen wegen Raketen oder Drohnen gab es heute in Israel.", "einheit": "Alarmwellen" },
+    "war.military.mil_aircraft_visible_global": { "titel": "Militärflugzeuge am Himmel", "satz": "So viele Militärflugzeuge senden gerade weltweit offen ihre Position. Deutlich mehr als sonst kann auf große Einsätze oder Manöver hindeuten.", "einheit": "Flugzeuge" },
+    "war.conflict.fires_infrastructure": { "titel": "Brände in Iran und am Golf", "satz": "So viele Hitzepunkte haben Satelliten heute in Iran und der Golfregion erkannt. Ein starker Anstieg kann auf Angriffe auf Öl- und Gasanlagen hindeuten.", "einheit": "Hitzepunkte" },
+    "war.connectivity.ioda_ir": { "titel": "Internet im Iran", "satz": "So viele Netze im Iran sind gerade von außen erreichbar. Bricht der Wert ein, wurde das Internet abgeschaltet, etwa bei Unruhen oder Angriffen.", "einheit": "Netze" },
+    "war.markets.brent_futures": { "titel": "Ölpreis", "satz": "Preis für ein Fass Rohöl der Sorte Brent. Bei Kriegsgefahr am Persischen Golf steigt er meist schnell.", "einheit": "$ pro Fass", "dezimal": 2 },
+    "war.markets.defense_stocks_eu": { "titel": "Rheinmetall-Aktie", "satz": "Kurs des größten deutschen Rüstungskonzerns. Anleger kaufen ihn, wenn sie mit mehr Aufrüstung rechnen.", "einheit": "€" },
+    "war.energy.eu_gas_storage": { "titel": "Gasspeicher in Europa", "satz": "So voll sind die Gasspeicher in der EU. Je leerer sie sind, desto knapper wird es bei einem Lieferstopp.", "einheit": "% voll" },
+
+    "blackout.grid.frequency_de_deviation": { "titel": "Wie stark wackelt das Stromnetz?", "satz": "Das Stromnetz läuft mit genau 50 Hertz. Je größer die Abweichung, desto weniger passen Erzeugung und Verbrauch zusammen. Erst ab 1.000 Millihertz werden Teile des Netzes abgeschaltet.", "einheit": "Millihertz" },
+    "blackout.grid.system_security_measures": { "titel": "Notmaßnahmen der Netzbetreiber", "satz": "So viel Leistung setzen die Netzbetreiber gerade für Notfälle ein, etwa Nothilfe aus dem Ausland oder das Abschalten großer Fabriken. 0 heißt: kein Notfall.", "einheit": "Megawatt", "normal": "0" },
+    "blackout.grid.balancing_energy_activation": { "titel": "Ausgleichsstrom gerade", "satz": "So viel Strom müssen die Netzbetreiber gerade zusätzlich einspeisen (plus) oder herausnehmen (minus), damit das Netz stabil bleibt.", "einheit": "Megawatt" },
+    "blackout.grid.redispatch_volume": { "titel": "Eingriffe wegen voller Stromleitungen", "satz": "So viel Kraftwerksleistung mussten die Netzbetreiber an einem Tag hoch- oder herunterfahren, weil Leitungen zu voll waren.", "einheit": "Gigawattstunden", "faktor": 0.001, "dezimal": 1 },
+    "blackout.prices.day_ahead_de": { "titel": "Strompreis an der Börse", "satz": "Durchschnittlicher Großhandelspreis für Strom in Deutschland an einem Tag. Sehr hohe Preise zeigen: Strom ist knapp.", "einheit": "Cent pro kWh", "faktor": 0.1, "dezimal": 1 },
+    "blackout.gas.storage_fill_de": { "titel": "Gasspeicher in Deutschland", "satz": "So voll sind die deutschen Gasspeicher (Stand vor etwa einer Woche). Je leerer, desto größer das Risiko in einem langen, kalten Winter.", "einheit": "% voll", "dezimal": 0 },
+    "blackout.weather.geomagnetic_storm": { "titel": "Stärke von Sonnenstürmen", "satz": "Starke Sonnenstürme können Stromnetze und Satelliten stören. Die Skala reicht von 0 bis 9, ab 7 gilt ein Sturm als stark.", "einheit": "von 9" },
+
+    "ai.platforms.ai_provider_incident_starts": { "titel": "Störungen bei ChatGPT und Claude heute", "satz": "So viele neue Störungen haben OpenAI und Anthropic heute auf ihren Statusseiten gemeldet.", "einheit": "Störungen" },
+    "ai.agents.github_agent_pr_rate": { "titel": "Code von KI-Agenten heute", "satz": "So viele Änderungsvorschläge haben KI-Programmierhelfer heute auf GitHub eingereicht.", "einheit": "Vorschläge" },
+    "ai.supply_chain.osv_malware_ai": { "titel": "Schadsoftware, getarnt als KI-Werkzeug", "satz": "So viele schädliche Software-Pakete mit KI-Bezug wurden heute entdeckt.", "einheit": "Pakete" },
+    "ai.compute.datacenter_load_pjm": { "titel": "Strombedarf im Rechenzentrums-Netz der USA", "satz": "Stromverbrauch im US-Netz PJM. Dazu gehört Virginia, einer der größten Rechenzentrums-Standorte der Welt.", "einheit": "Gigawatt", "faktor": 0.001, "dezimal": 1 },
+    "ai.markets.ai_stock_abs_return": { "titel": "Kurssprung der KI-Chipkonzerne", "satz": "Wie stark sich die Aktien von Nvidia, AMD und Broadcom heute bewegt haben. Große Sprünge zeigen Nervosität rund um KI.", "einheit": "%", "dezimal": 1 },
+    "ai.platforms.hf_new_models_rate": { "titel": "Neue KI-Modelle pro Stunde", "satz": "So viele neue KI-Modelle werden gerade pro Stunde auf der Plattform Hugging Face hochgeladen.", "einheit": "Modelle", "dezimal": 0 },
+
+    "finance.volatility.vix": { "titel": "Angstbarometer der Börse", "satz": "Der VIX misst, wie stark Anleger mit Kursstürzen in den nächsten 30 Tagen rechnen. Unter 20 ist ruhig, über 30 herrscht Angst.", "einheit": "Punkte", "dezimal": 1 },
+    "finance.banks.fdic_failed_list": { "titel": "Pleite gegangene US-Banken", "satz": "So viele Banken hat die US-Einlagensicherung in den letzten 90 Tagen geschlossen.", "einheit": "Banken" },
+    "finance.money_market.fed_discount_window": { "titel": "Notkredite der US-Notenbank", "satz": "So viel Geld leihen sich Banken gerade direkt bei der US-Notenbank. Steigt der Wert stark, fehlt Banken Geld.", "einheit": "Mrd. $", "faktor": 0.001, "dezimal": 1 },
+    "finance.credit.hy_oas": { "titel": "Risikoaufschlag für wackelige Firmen", "satz": "So viel mehr Zinsen müssen Firmen mit schlechter Bonität zahlen als der US-Staat. Steigt er, fürchten Anleger Pleiten.", "einheit": "Prozentpunkte", "dezimal": 2 },
+    "finance.money_market.us_tga_balance": { "titel": "Kontostand der US-Regierung", "satz": "So viel Geld hat die US-Regierung auf ihrem Konto bei der Notenbank. Sinkt es stark, wird das Geld für laufende Ausgaben knapp, etwa im Streit um die Schuldengrenze.", "einheit": "Mrd. $", "faktor": 0.001, "dezimal": 0 },
+    "finance.markets.gold": { "titel": "Goldpreis", "satz": "Preis für eine Unze Gold. In Krisen flüchten Anleger ins Gold, dann steigt der Preis.", "einheit": "$ pro Unze", "dezimal": 0 },
+    "finance.crypto.stablecoin_depeg": { "titel": "Wackelt der Krypto-Dollar?", "satz": "Stablecoins sollen genau 1 Dollar wert sein. Weicht ihr Kurs deutlich ab, droht Panik am Kryptomarkt.", "einheit": "% Abweichung", "dezimal": 2 },
+    "finance.real_economy.jobless_claims": { "titel": "Neue Arbeitslose in den USA", "satz": "So viele Menschen haben in den USA in einer Woche erstmals Arbeitslosenhilfe beantragt.", "einheit": "Tausend", "faktor": 0.001, "dezimal": 0 },
+
+    "nuclear.radiation.bfs_median_dose_rate": { "titel": "Strahlung in Deutschland", "satz": "Durchschnittliche Strahlung an Messstellen des Bundesamts für Strahlenschutz. Natürlich sind etwa 0,05 bis 0,18 Mikrosievert pro Stunde.", "einheit": "Mikrosievert/h", "dezimal": 3 },
+    "nuclear.radiation.bfs_stations_above_normal": { "titel": "Messstellen mit erhöhter Strahlung", "satz": "So viele der geprüften Messstellen in Deutschland liegen deutlich über dem natürlichen Bereich.", "einheit": "von 15" },
+    "nuclear.seismic.nuclear_explosion_type_global_count": { "titel": "Erschütterungen, eingestuft als Atomtest", "satz": "So viele Erschütterungen hat der US-Erdbebendienst in den letzten 24 Stunden als mögliche Kernexplosion eingestuft.", "einheit": "Ereignisse" },
+    "nuclear.seismic.events_near_punggye_ri": { "titel": "Beben am Atomtestgelände Nordkoreas", "satz": "Erschütterungen nahe dem nordkoreanischen Testgelände Punggye-ri in den letzten 24 Stunden. Dort fanden alle sechs Atomtests Nordkoreas statt.", "einheit": "Ereignisse" },
+    "nuclear.seismic.explosion_type_global_count": { "titel": "Explosionen im Erdbeben-Katalog", "satz": "So viele Erschütterungen wurden in 24 Stunden als Explosion statt als Erdbeben erkannt. Meist sind das Sprengungen in Steinbrüchen.", "einheit": "Ereignisse" },
+    "nuclear.markets.fred_uranium_price": { "titel": "Uranpreis", "satz": "Weltmarktpreis für Uran, monatlich ermittelt. Steigt er stark, rechnen Märkte mit Engpässen bei Atombrennstoff.", "einheit": "$ pro Pfund", "dezimal": 0 },
+
+    "bio.wastewater.amelag_sars2_saison": { "titel": "Corona im Abwasser", "satz": "So viel Corona-Virus steckt im deutschen Abwasser, verglichen mit dem Schnitt der Vorjahre. 1,0 heißt: genauso viel wie üblich.", "einheit": "× Vorjahre", "dezimal": 2 },
+    "bio.wastewater.amelag_flu_saison": { "titel": "Grippe im Abwasser", "satz": "So viel Grippe-Virus steckt im deutschen Abwasser, verglichen mit dem Schnitt der Vorjahre. 1,0 heißt: genauso viel wie üblich.", "einheit": "× Vorjahre", "dezimal": 2 },
+    "bio.clinical.are_konsultation": { "titel": "Arztbesuche wegen Atemwegsinfekten", "satz": "So viele von 100.000 Menschen waren in einer Woche wegen Husten, Schnupfen oder Fieber beim Arzt.", "einheit": "pro 100.000" },
+    "bio.clinical.sari_total": { "titel": "Schwere Atemwegsfälle im Krankenhaus", "satz": "So viele von 100.000 Menschen kamen in einer Woche mit einer schweren Atemwegserkrankung ins Krankenhaus.", "einheit": "pro 100.000", "dezimal": 1 },
+    "bio.clinical.icu_free_vent": { "titel": "Freie Intensivbetten mit Beatmung", "satz": "So viele Intensivplätze mit Beatmung sind in Deutschland gerade frei.", "einheit": "Plätze" },
+    "bio.clinical.sari_unexplained": { "titel": "Schwere Fälle ohne bekannten Erreger", "satz": "Anteil der schweren Atemwegsfälle, bei denen weder Corona, Grippe noch RSV gefunden wurde. Ein ungewöhnlicher Anstieg kann auf einen neuen Erreger hindeuten.", "einheit": "%", "dezimal": 0 }
+  }
+}

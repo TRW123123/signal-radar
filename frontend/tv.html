@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Radar TV – Krisen-Radar live</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/martian-mono-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/vendor/countries-110m.json" as="fetch" type="application/json" crossorigin>
+<link rel="modulepreload" href="js/globus.js">
+<link rel="stylesheet" href="tv.css">
+<script type="module" src="tv.js"></script>
+</head>
+<body>
+<div class="tv" id="tv">
+  <header class="tv-top">
+    <div class="tv-brand">
+      <span class="tv-dot" aria-hidden="true"></span>
+      <span class="tv-name">Signal Radar</span>
+      <span class="tv-live">LIVE</span>
+    </div>
+    <div class="tv-question" id="tv-answer">Daten werden geladen …</div>
+    <div class="tv-clock">
+      <div class="tv-time" id="tv-time">--:--:--</div>
+      <div class="tv-date" id="tv-date"></div>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <section class="tv-stage">
+      <div class="tv-globe"><canvas id="tv-canvas" class="tv-canvas" aria-label="Globus mit Messorten"></canvas></div>
+      <div class="tv-place" id="tv-place"></div>
+      <div class="tv-legend">
+        <span><i class="lg lg-ruhig"></i>im üblichen Bereich</span>
+        <span><i class="lg lg-erhoeht"></i>ungewöhnlich</span>
+        <span><i class="lg lg-auf"></i>stark ungewöhnlich</span>
+      </div>
+    </section>
+
+    <section class="tv-panel" id="tv-panel" aria-live="polite"></section>
+  </main>
+
+  <div class="tv-chapters" id="tv-chapters"></div>
+
+  <footer class="tv-ticker">
+    <div class="tv-ticker-label">Gerade gemessen</div>
+    <div class="tv-ticker-track"><div class="tv-ticker-run" id="tv-ticker"></div></div>
+    <div class="tv-url">site-signal-radar.safak-t.workers.dev</div>
+  </footer>
+  <div class="tv-sources" id="tv-sources"></div>
+</div>
+</body>
+</html>

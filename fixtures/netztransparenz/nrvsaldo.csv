@@ -1,0 +1,17 @@
+Datum;Zeitzone;von;bis;Datenkategorie;Datentyp;Einheit;Deutschland;AEP Knappheitskomponente;Mrl-Mol-Abweichung;Srl-Mol-Abweichung
+12.12.2026;UTC;00:00;00:15;NRV-Saldo;Betrieblich;MW;914,850;0;0;0
+12.12.2026;UTC;00:15;00:30;NRV-Saldo;Betrieblich;MW;982,700;0;0;0
+12.12.2026;UTC;00:30;00:45;NRV-Saldo;Betrieblich;MW;892,885;0;0;0
+12.12.2026;UTC;00:45;01:00;NRV-Saldo;Betrieblich;MW;604,868;0;0;0
+12.12.2026;UTC;01:00;01:15;NRV-Saldo;Betrieblich;MW;187,658;0;0;0
+12.12.2026;UTC;01:15;01:30;NRV-Saldo;Betrieblich;MW;-124,724;0;0;0
+12.12.2026;UTC;01:30;01:45;NRV-Saldo;Betrieblich;MW;281,393;0;0;0
+12.12.2026;UTC;01:45;02:00;NRV-Saldo;Betrieblich;MW;219,815;0;0;0
+12.12.2026;UTC;02:00;02:15;NRV-Saldo;Betrieblich;MW;-180,666;0;0;0
+12.12.2026;UTC;02:15;02:30;NRV-Saldo;Betrieblich;MW;-429,207;0;0;0
+12.12.2026;UTC;02:30;02:45;NRV-Saldo;Betrieblich;MW;-354,691;0;0;0
+12.12.2026;UTC;02:45;03:00;NRV-Saldo;Betrieblich;MW;125,103;0;0;0
+12.12.2026;UTC;03:00;03:15;NRV-Saldo;Betrieblich;MW;334,575;0;0;0
+12.12.2026;UTC;03:15;03:30;NRV-Saldo;Betrieblich;MW;-616,106;0;0;0
+12.12.2026;UTC;03:30;03:45;NRV-Saldo;Betrieblich;MW;-911,961;0;0;0
+12.12.2026;UTC;03:45;04:00;NRV-Saldo;Betrieblich;MW;616,015;0;0;0

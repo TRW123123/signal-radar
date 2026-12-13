@@ -1,6 +1,6 @@
 # Status
 
-Automatisch erzeugt von `scripts/status_report.py` am 2026-11-24 02:31 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
+Automatisch erzeugt von `scripts/status_report.py` am 2026-12-13 13:34 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
 
 Quellen der Zahlen: `catalog/scenarios.json`, `catalog/signals/*.json`, die geladenen Collectors (`src/collectors/*.ts`) und deren Kopfkommentar (`VERIFIED:`). Aufgezeichnete echte Antworten unter `fixtures/` stammen vom 2026-11-17T00:16:13Z.
 
@@ -12,13 +12,13 @@ Signale eines Szenarios = Katalog-Einträge plus Signale, die ein Collector zus�
 |---|---|---:|---:|---:|---:|---:|
 | `cyber` | Cyberangriff | 9 | 306 | 119 | 187 | 37 |
 | `war` | Kriegseskalation | 7 | 178 | 64 | 114 | 30 |
-| `blackout` | Blackout und Energiekrise | 7 | 89 | 31 | 58 | 3 |
+| `blackout` | Blackout und Energiekrise | 7 | 91 | 36 | 55 | 3 |
 | `ai` | KI-Vorfall | 6 | 77 | 19 | 58 | 16 |
-| `finance` | Finanzkrise und Bankenstress | 7 | 77 | 26 | 51 | 6 |
+| `finance` | Finanzkrise und Bankenstress | 7 | 77 | 30 | 47 | 6 |
 | `nuclear` | Nuklearer Zwischenfall | 6 | 79 | 28 | 51 | 10 |
-| `bio` | Pandemie und Ausbrüche | 8 | 85 | 26 | 59 | 11 |
+| `bio` | Pandemie und Ausbrüche | 8 | 85 | 25 | 60 | 11 |
 
-Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur katalogisiert. Davon stehen 782 in den Katalog-Dateien und 109 nur im Collector.
+Summe (je Signal einmal): **893 Signale**, davon **321 mit Collector**, 572 nur katalogisiert. Davon stehen 782 in den Katalog-Dateien und 111 nur im Collector.
 
 ## Signale je Szenario und Bereich
 
@@ -56,9 +56,9 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 
 | Bereich | Titel | Gewicht | Signale | mit Collector | Klasse D |
 |---|---|---:|---:|---:|---:|
-| `grid` | Stromnetz | 1 | 22 | 7 | 0 |
+| `grid` | Stromnetz | 1 | 23 | 11 | 0 |
 | `gas` | Gasversorgung | 1 | 14 | 6 | 0 |
-| `prices` | Energiepreise | 0.8 | 7 | 1 | 0 |
+| `prices` | Energiepreise | 0.8 | 8 | 2 | 0 |
 | `weather` | Wetter | 0.9 | 10 | 2 | 0 |
 | `plants` | Kraftwerke und Pegel | 0.9 | 9 | 1 | 0 |
 | `outages` | Gemessene Stromausfälle | 1 | 19 | 12 | 0 |
@@ -85,11 +85,11 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 |---|---|---:|---:|---:|---:|
 | `money_market` | Geldmarkt | 1 | 15 | 8 | 0 |
 | `credit` | Kreditaufschläge | 1 | 13 | 8 | 0 |
-| `banks` | Banken | 1 | 15 | 3 | 0 |
-| `volatility` | Schwankungen | 0.8 | 5 | 1 | 0 |
+| `banks` | Banken | 1 | 15 | 5 | 0 |
+| `volatility` | Schwankungen | 0.8 | 5 | 2 | 0 |
 | `crypto` | Krypto | 0.5 | 6 | 1 | 0 |
 | `real_economy` | Realwirtschaft | 0.6 | 10 | 4 | 0 |
-| `markets` | Märkte | 0.5 | 6 | 1 | 0 |
+| `markets` | Märkte | 0.5 | 6 | 2 | 0 |
 | `attention` | (kein Szenario-Bereich: Aufmerksamkeit oder Kontext, nie gewertet) | – | 6 | 0 | 6 |
 | `context` | (kein Szenario-Bereich: Aufmerksamkeit oder Kontext, nie gewertet) | – | 1 | 0 | 0 |
 
@@ -111,7 +111,7 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 | Bereich | Titel | Gewicht | Signale | mit Collector | Klasse D |
 |---|---|---:|---:|---:|---:|
 | `wastewater` | Abwasser | 1 | 17 | 8 | 0 |
-| `clinical` | Arztbesuche und Krankenhäuser | 1 | 27 | 14 | 0 |
+| `clinical` | Arztbesuche und Krankenhäuser | 1 | 27 | 13 | 0 |
 | `outbreaks` | Ausbruchsmeldungen | 0.4 | 5 | 0 | 0 |
 | `animal` | Tierseuchen | 0.9 | 9 | 0 | 0 |
 | `genomic` | Erbgut-Überwachung | 0.8 | 4 | 0 | 0 |
@@ -137,7 +137,7 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 | `bfs-odl` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 2 | 60 | nein |
 | `bitnodes` | ja | (17.11.2026, echte Antwort; 100 Snapshots, 17 680 bis 20 385 Knoten, Zeitstempel unregelmäßig) | nein | 1 | 60 | ja |
 | `blackout-energy-prices-github` | ja | (17.11.2026, echte Antwort) | nein | 2 | 1440 | ja |
-| `blackout-grid-bridge` | teilweise | (Frequenz, Einspeisung, Netzlast, Kp: ja, Replay gegen echte Aufzeichnungen; Preis, Abschnitte 1 bis n, Netzlast FR/ES/IT, Kernkraft FR: nein, Form wie public_power DE angenommen, Test nach Doku) | nein | 9 | 60 | ja |
+| `blackout-grid-bridge` | fehlt | kein VERIFIED-Vermerk im Kopfkommentar | nein | 9 | 60 | ja |
 | `blackout-open-meteo` | ja | (Live-Lauf 24.11.2026, 30 Beobachtungen) | nein | 1 | 1440 | ja |
 | `chromiumdash` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 1 | 360 | ja |
 | `cisa-ics` | ja | (17.11.2026, echte Antwort) | nein | 1 | 1440 | ja |
@@ -147,10 +147,13 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 | `ct-logs` | ja | (17.11.2026, echte Antwort): tree_size in the billions (3.0 to 6.8 billion), STH timestamp matches the capture time. | nein | 3 | 60 | ja |
 | `cvelist-delta` | ja | (17.11.2026, echte Antwort) | nein | 2 | 360 | ja |
 | `defillama` | ja | (17.11.2026, echte Antworten; 56 Tageswerte 0,03-0,08 %, aktueller Wert 0,081 % (USDT 0,99919), plausibel) | nein | 1 | 15 | ja |
+| `destatis-sterbefaelle` | fehlt | kein VERIFIED-Vermerk im Kopfkommentar | nein | 0 | 1440 | ja |
+| `destatis-unternehmensinsolvenzen` | fehlt | kein VERIFIED-Vermerk im Kopfkommentar | nein | 0 | 1440 | ja |
 | `ecb-data` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 2 | 720 | ja |
 | `ecb-finance-rates` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 2 | 720 | ja |
 | `eia` | ja | (Live-Lauf Actions 20.11.2026, Run 44717048752): 76 Werte mit dem eigenen Key; zuvor Fixtures mit DEMO_KEY (fixtures/eia/*.json, Fehlerform error-rate-limit.json). | `SR_EIA_KEY` | 3 | 60 | ja |
-| `energy-charts` | teilweise | (public_power: ja, 17.11.2026, echte Antwort { unix_seconds, production_types[{name,data}] }, 15-Minuten-Raster, Tag = lokaler Kalendertag; frequency: Form { unix_seconds, data } in Sekunden bestätigt, aber Fenster von 3 h war 20… | nein | 3 | 60 | ja |
+| `energy-charts-cbet` | ja | (11.12.2026 live gegen api.energy-charts.info/cbet?country=de geprüft) | nein | 1 | 60 | ja |
+| `energy-charts` | fehlt | kein VERIFIED-Vermerk im Kopfkommentar | nein | 3 | 60 | ja |
 | `faa-nas` | ja | (17.11.2026, echte Antwort; LGA Ground Stop, SFO Ground Delay, 4 gelistete Sperr-NOTAMs). Ändert sich das Schema, wirft der Parser bei fehlender Wurzel, liefert aber 0 bei leeren Listen. | nein | 3 | 15 | ja |
 | `faa-notam` | nein | (ungeprüft bis Key). Ohne Key HTTP 401 ({"message":"Unauthorized"}); offizielle Spec nicht öffentlich. | `SR_FAA_NOTAM_USER` + `SR_FAA_NOTAM_PASS` | 3 | 60 | ja |
 | `fdic-bankfind` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 1 | 720 | ja |
@@ -178,6 +181,7 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 | `layer-eonet` | ja | (Live-Lauf 24.11.2026, 14 Punkte) | nein | 0 | 30 | nein |
 | `layer-gdacs` | teilweise | (läuft fehlerfrei, liefert aber nichts; Format prüfen) | nein | 0 | 30 | nein |
 | `layer-ioda-outages` | ja | (Live-Lauf 24.11.2026, 25 Punkte) | nein | 0 | 30 | nein |
+| `layer-meteoalarm` | ja | (11.12.2026 live gegen feeds.meteoalarm.org geprüft) | nein | 0 | 60 | ja |
 | `layer-usgs-quakes` | ja | (Live-Lauf 24.11.2026, 50 Punkte) | nein | 0 | 30 | nein |
 | `malwarebazaar` | ja | (Live-Lauf 24.11.2026, 47 Beobachtungen) | `SR_ABUSECH_KEY` | 1 | 60 | ja |
 | `mastodon-trends` | ja | (17.11.2026, echte Antwort): history[] mit day (Unix-Sekunden, String), uses, accounts bestätigt; ohne Login abrufbar. Replay: 6 vollständige Tage (laufender Tag verworfen), Summe 834 bis 2909/Tag, Wochenende niedriger. | nein | 1 | 720 | ja |
@@ -185,6 +189,7 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 | `metaculus` | nein | (ungeprüft bis Key). Format aus der OpenAPI-Spezifikation; 403 ohne Token echt geprüft. | `SR_METACULUS_KEY` | 1 | 360 | ja |
 | `msrc-cvrf` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 2 | 1440 | ja |
 | `nasa-firms` | ja | (Live-Lauf Actions 20.11.2026, Run 44717048752): 10 Werte mit Key; Area-Endpunkt damit bestätigt. Welche der Signale im Einzelnen Werte hatten, ist im Lauf-Log nachzusehen (Summe 10). | `SR_FIRMS_KEY` | 5 | 360 | ja |
+| `netztransparenz` | ja | (13.12.2026, echte Antworten mit Client-Token, fixtures/netztransparenz/*.csv). | `SR_NETZTRANSPARENZ_CLIENT_ID` + `SR_NETZTRANSPARENZ_CLIENT_SECRET` | 4 | 60 | ja |
 | `nina-warnings` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 3 | 15 | nein |
 | `noaa-swpc` | ja | (17.11.2026, echte Antwort: Array von Objekten { time_tag "2026-11-10T00:00:00" (UTC ohne Z), Kp, a_running, station_count }, 56 Einträge = 7 Tage, Kp 0-3,7). | nein | 1 | 180 | ja |
 | `nvd-cve-api` | ja | (Live-Lauf Actions 20.11.2026, Run 44717048752: 4 Werte mit Key; 20.11.2026 zuvor ohne Key gegen echte Antworten; Fixtures fixtures/nvd-cve-api/*.json, Keyword-Antworten gekürzt: je CVE nur id, published, vulnStatus, descriptions… | nein (optional: `SR_NVD_KEY`) | 2 | 1440 | ja |
@@ -198,11 +203,11 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 | `reddit-json` | nein | (ungeprüft bis Key). Format aus der Reddit-API-Doku. | `SR_REDDIT_USER` + `SR_REDDIT_PASS` | 2 | 15 | ja |
 | `ripe-atlas` | ja | (17.11.2026, echte Antwort): DE 2 038, weltweit 15 522 verbundene Probes; Antwort ca. 1 500 Zeichen. | nein | 2 | 60 | ja |
 | `ripe-stat` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 2 | 60 | ja |
-| `rki-amelag-github` | ja | (24.11.2026, echte Antwort: letzte Woche 2026-11-11) | nein | 9 | 10080 | ja |
-| `rki-are-github` | ja | (24.11.2026, echte Antwort) | nein | 5 | 10080 | ja |
-| `rki-grippeweb-github` | ja | (24.11.2026, echte Antwort) | nein | 2 | 10080 | ja |
-| `rki-intensivregister-github` | ja | (24.11.2026, echte Antwort: letzter Tag 2026-11-23) | nein | 3 | 1440 | ja |
-| `rki-sari-github` | ja | (24.11.2026, echte Antwort) | nein | 6 | 10080 | ja |
+| `rki-amelag-github` | ja | (24.11.2026, echte Antwort: letzte Woche 2026-11-11) | nein | 9 | 1440 | ja |
+| `rki-are-github` | ja | (24.11.2026, echte Antwort) | nein | 5 | 1440 | ja |
+| `rki-grippeweb-github` | ja | (24.11.2026, echte Antwort) | nein | 2 | 1440 | ja |
+| `rki-intensivregister-github` | fehlt | kein VERIFIED-Vermerk im Kopfkommentar | nein | 2 | 1440 | ja |
+| `rki-sari-github` | ja | (24.11.2026, echte Antwort) | nein | 6 | 1440 | ja |
 | `sam-gov` | nein | (ungeprüft bis Key). Antwortformat aus der Doku (Beispielantwort "totalRecords": 34). | `SR_SAM_GOV_KEY` | 2 | 1440 | ja |
 | `sans-isc` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 1 | 360 | ja |
 | `sec-edgar` | ja | (17.11.2026, echte Antwort: hits.total.value, hits.hits[]._id/_source{adsh, form, file_date, items[]}) | nein (optional: `SR_SEC_USER_AGENT`) | 1 | 360 | ja |
@@ -218,19 +223,20 @@ Summe (je Signal einmal): **891 Signale**, davon **313 mit Collector**, 578 nur 
 | `urlhaus` | ja | (Live-Lauf 24.11.2026, 721 Beobachtungen) | `SR_ABUSECH_KEY` | 1 | 60 | ja |
 | `usgs-quakes` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 8 | 60 | nein |
 | `wikimedia-pageviews` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 8 | 360 | ja |
-| `yahoo-chart` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 20 | 720 | ja |
+| `yahoo-chart` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 24 | 720 | ja |
 
 ## Summen
 
 - Szenarien: 7 (cyber, war, blackout, ai, finance, nuclear, bio)
-- Signale gesamt: 891, davon mit Collector 313, nur katalogisiert 578
-- Collectors: 92, davon mit Pflicht-Key 23 (SR_ABUSECH_KEY, SR_AGSI_KEY, SR_AISSTREAM_KEY, SR_ALERTS_IN_UA_KEY, SR_ALSI_KEY, SR_CLOUDFLARE_KEY, SR_COINGECKO_KEY, SR_EIA_KEY, SR_FAA_NOTAM_PASS, SR_FAA_NOTAM_USER, SR_FINGRID_KEY, SR_FIRMS_KEY, SR_FRED_KEY, SR_GFW_KEY, SR_GITHUB_KEY, SR_METACULUS_KEY, SR_OTX_KEY, SR_REDDIT_PASS, SR_REDDIT_USER, SR_SAM_GOV_KEY, SR_SPACE_TRACK_PASS, SR_SPACE_TRACK_USER)
-- Von Collectors deklarierte Signale (Summe über Collectors): 313
+- Signale gesamt: 893, davon mit Collector 321, nur katalogisiert 572
+- Collectors: 97, davon mit Pflicht-Key 24 (SR_ABUSECH_KEY, SR_AGSI_KEY, SR_AISSTREAM_KEY, SR_ALERTS_IN_UA_KEY, SR_ALSI_KEY, SR_CLOUDFLARE_KEY, SR_COINGECKO_KEY, SR_EIA_KEY, SR_FAA_NOTAM_PASS, SR_FAA_NOTAM_USER, SR_FINGRID_KEY, SR_FIRMS_KEY, SR_FRED_KEY, SR_GFW_KEY, SR_GITHUB_KEY, SR_METACULUS_KEY, SR_NETZTRANSPARENZ_CLIENT_ID, SR_NETZTRANSPARENZ_CLIENT_SECRET, SR_OTX_KEY, SR_REDDIT_PASS, SR_REDDIT_USER, SR_SAM_GOV_KEY, SR_SPACE_TRACK_PASS, SR_SPACE_TRACK_USER)
+- Von Collectors deklarierte Signale (Summe über Collectors): 321
 
 | VERIFIED | Collectors | Signale dieser Collectors |
 |---|---:|---:|
-| ja | 76 | 265 |
-| teilweise | 6 | 28 |
+| ja | 78 | 271 |
+| teilweise | 4 | 16 |
 | nein | 10 | 20 |
+| fehlt | 5 | 14 |
 
 Collectors mit `VERIFIED: nein` oder `teilweise` sind die offenen Prüfaufgaben: Antwort aufzeichnen (`fixtures/queue/<collector>.json`), Parser dagegen testen, Vermerk ändern.

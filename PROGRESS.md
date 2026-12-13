@@ -3,6 +3,10 @@
 Fortschrittsprotokoll für nahtloses Weiterarbeiten. Neuester Stand oben. Ein neuer Lauf liest diese Datei,
 `docs/OPEN-QUESTIONS.md` und `git log` und macht beim ersten offenen Punkt weiter.
 
+## Nachtrag 13.12.2026: Netztransparenz angeschlossen
+
+Neuer Collector `netztransparenz` (OAuth-Client der Übertragungsnetzbetreiber, Secrets `SR_NETZTRANSPARENZ_CLIENT_ID`/`_SECRET` gesetzt). Vier Blackout-Messungen: Regelenergie-Saldo DE, Sondermaßnahmen (Zusatzmaßnahmen + Nothilfe + abschaltbare Lasten), Ausgleichsenergiepreis-Schätzer, Redispatch-Menge je Tag. Live gegen die echte API geprüft (13.12.). Nicht gebaut: reBAP (wochenlang verzögert), Intraday-Index. ENTSO-E: API-Zugang per Mail beantragt, Antwort offen (`docs/KEYS-NEEDED.md`).
+
 ## Stand (24.11.2026, Verbesserungsschleife nach docs/PLAN-V2.md)
 
 **Live:** https://signal-radar.safak-t.workers.dev/ (Cloudflare, Deploy bei jedem Push auf `master`, der `frontend/**` berührt).

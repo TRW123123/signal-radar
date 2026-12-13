@@ -199,7 +199,7 @@ Automatisch erzeugt von `scripts/consolidate_blackout.py`. Kriterien wie in `doc
 | GIE Inside Information Platform (REMIT) | scrape (Status license-unclear) | unklar | https://iip.gie.eu/ |
 | IODA (Georgia Tech) | api | unklar (akademisch, nicht-kommerziell) | https://api.ioda.inetintel.cc.gatech.edu/v2/ |
 | netzfrequenzmessung.de | scrape (Status license-unclear) | unklar | https://netzfrequenzmessung.de/ |
-| Netztransparenz.de (4 ÜNB) | download | Quellenangabe, unklar | https://www.netztransparenz.de/de-de/Systemdienstleistungen/Betriebsfuehrung/Redispatch |
+| Netztransparenz.de (4 ÜNB) | api (Web-API, OAuth-Client) | Quellenangabe, eigene Web-API-Nutzungsbedingungen nicht gefunden (13.12.2026) | https://www.netztransparenz.de/de-de/Systemdienstleistungen/Betriebsfuehrung/Redispatch |
 | Open-Meteo | api | CC BY 4.0 (nicht-kommerziell kostenfrei, kommerziell Lizenz) | https://open-meteo.com/en/docs |
 | Polymarket Gamma API | api | unklar | https://docs.polymarket.com/ |
 | PowerOutage.us | api | kommerziell | https://poweroutage.us/ |

@@ -1,0 +1,17 @@
+Datum;Zeitzone;von;bis;Datenkategorie;Datentyp;Einheit;50Hertz (Positiv);Amprion (Positiv);TenneT TSO (Positiv);TransnetBW (Positiv);Deutschland (Positiv);50Hertz (Negativ);Amprion (Negativ);TenneT TSO (Negativ);TransnetBW (Negativ);Deutschland (Negativ)
+12.12.2026;UTC;00:00;00:15;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;00:15;00:30;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;00:30;00:45;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;00:45;01:00;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;01:00;01:15;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;01:15;01:30;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;01:30;01:45;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;01:45;02:00;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;02:00;02:15;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;02:15;02:30;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;02:30;02:45;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;02:45;03:00;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;03:00;03:15;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;03:15;03:30;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;03:30;03:45;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000
+12.12.2026;UTC;03:45;04:00;Zusatzmassnahmen;Betrieblich;MW;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000;0,000

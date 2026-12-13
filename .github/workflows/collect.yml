@@ -57,6 +57,8 @@ jobs:
           SR_GFW_KEY: ${{ secrets.SR_GFW_KEY }}
           SR_ALERTS_IN_UA_KEY: ${{ secrets.SR_ALERTS_IN_UA_KEY }}
           SR_FINGRID_KEY: ${{ secrets.SR_FINGRID_KEY }}
+          SR_NETZTRANSPARENZ_CLIENT_ID: ${{ secrets.SR_NETZTRANSPARENZ_CLIENT_ID }}
+          SR_NETZTRANSPARENZ_CLIENT_SECRET: ${{ secrets.SR_NETZTRANSPARENZ_CLIENT_SECRET }}
           SR_COINGECKO_KEY: ${{ secrets.SR_COINGECKO_KEY }}
           SR_METACULUS_KEY: ${{ secrets.SR_METACULUS_KEY }}
           SR_SAM_GOV_KEY: ${{ secrets.SR_SAM_GOV_KEY }}

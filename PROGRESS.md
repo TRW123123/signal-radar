@@ -60,7 +60,7 @@ Reddit, ICE BofA; SAM-Kontingent; ID-Kollisionen; aisstream-Kompression; GFW reg
 
 ## Stand (17.11.2026, 11:30)
 
-**Live.** Frontend: https://signal-radar.netlify.app (noindex). Collectors: GitHub Actions `collect` alle 15 Minuten, Daten als Commits auf `master`, Snapshot wird von `raw.githubusercontent.com` geladen. 58 Collectors: 54 liefern echte Daten, 4 übersprungen (Key fehlt: cloudflare-radar, threatfox, urlhaus, malwarebazaar), 0 Fehler im ersten Handlauf. Offen: `docs/OPEN-QUESTIONS.md`.
+**Live.** Frontend: https://signal-radar.safak-t.workers.dev (noindex). Collectors: GitHub Actions `collect` alle 15 Minuten, Daten als Commits auf `master`, Snapshot wird von `raw.githubusercontent.com` geladen. 58 Collectors: 54 liefern echte Daten, 4 übersprungen (Key fehlt: cloudflare-radar, threatfox, urlhaus, malwarebazaar), 0 Fehler im ersten Handlauf. Offen: `docs/OPEN-QUESTIONS.md`.
 
 | Welle | Inhalt | Status |
 |---|---|---|

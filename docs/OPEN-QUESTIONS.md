@@ -4,7 +4,7 @@ Gesammelt statt einzeln nachgefragt (Vorgabe Nachtlauf 17.11.2026). Reihenfolge 
 
 ## 1. Erledigt am 17.11.2026: Netlify, GitHub, Live-Betrieb
 
-Frontend live unter https://signal-radar.netlify.app (noindex), Repo `TRW123123/signal-radar` ist öffentlich, GitHub Actions `collect`
+Frontend live unter https://signal-radar.safak-t.workers.dev (noindex), Repo `TRW123123/signal-radar` ist öffentlich, GitHub Actions `collect`
 läuft alle 15 Minuten, der Snapshot kommt von `raw.githubusercontent.com`. Einzelheiten und Begründung: `docs/DEPLOY.md`.
 
 ## 2. Offen: Netlify-Plakette und Tarif

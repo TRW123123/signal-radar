@@ -1,6 +1,6 @@
 # Deploy: Live-Betrieb
 
-**Stand (17.11.2026): live.** Frontend: https://signal-radar.netlify.app (Netlify-Projekt `signal-radar`, Publish-Ordner `frontend`, kein Build, mit dem GitHub-Repo verbunden, `robots` bleibt `noindex`). Collectors: GitHub Actions `collect`, alle 15 Minuten, Daten als Commits auf `master`. Erster Handlauf grün: 58 Collectors, 0 Fehler, 4 übersprungen (kein Key). Der Branch heißt `master`, nicht `main`.
+**Stand (17.11.2026): live.** Frontend: https://signal-radar.safak-t.workers.dev (seit 22.11.2026 Cloudflare Worker `signal-radar`, Assets aus `frontend`; das alte Netlify-Projekt `signal-radar` bleibt nur als Rückfall, Auto-Builds aus, `robots` bleibt `noindex`). Collectors: GitHub Actions `collect`, alle 15 Minuten, Daten als Commits auf `master`. Erster Handlauf grün: 58 Collectors, 0 Fehler, 4 übersprungen (kein Key). Der Branch heißt `master`, nicht `main`.
 
 Die zwei Wege ergänzen sich: GitHub Actions **sammelt und bewertet** (braucht Internet), Netlify **liefert das Frontend aus** (statische Dateien). Es gibt keinen Server.
 

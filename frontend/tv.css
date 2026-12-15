@@ -174,3 +174,9 @@ body { font-family: var(--font-sans); color: var(--text); }
 .b-title .big-answer { font-size: 60px; margin: 0; }
 .c-cyber { color: #4fe3ff; } .c-war { color: #ff4f64; } .c-blackout { color: #ffc247; } .c-ai { color: #a78bff; }
 .c-finance { color: #5b8cff; } .c-nuclear { color: #ff6b6b; } .c-bio { color: #3ddc84; }
+
+/* Current readout vs archived snapshot must stay distinct on the stream. */
+.tv-live { background: var(--gruen); white-space: nowrap; }
+.tv-live.tv-stale { background: var(--gelb); }
+.tv-question b.grau, .big-answer.grau { color: var(--gelb); }
+.tv-ticker-label { white-space: nowrap; }

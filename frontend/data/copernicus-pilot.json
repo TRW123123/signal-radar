@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "retrievedAt": "2026-12-15T17:39:54.619Z",
+  "examined": 5,
+  "card": {
+    "code": "EMSR940",
+    "country": "Maldives",
+    "category": "Flood",
+    "eventDate": "2026-12-10",
+    "activatedAt": "2026-12-12T12:58:00.000Z",
+    "updatedAt": "2026-12-15T16:04:39.480Z"
+  }
+}

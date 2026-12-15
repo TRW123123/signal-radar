@@ -1,3 +1,4 @@
+import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs';
@@ -262,6 +263,7 @@ const state = {
   replays: [],
   rumors: [],
   selectedScenario: 'all',
+  copernicusPilot: undefined,
   selectedRegion: 'global',
   selectedDomain: null,
   sigFilter: 'anomalous',
@@ -1101,7 +1103,51 @@ function selectScenario(id) {
   renderAll();
 }
 
+// Dated civilian mapping pilot. It is not a measurement, forecast, or score input.
+function renderCopernicusPilot() {
+  const box = $('copernicus-pilot');
+  box.hidden = state.selectedRegion !== 'global' || state.copernicusPilot === undefined;
+  if (box.hidden) return;
+  const en = state.lang === 'en';
+  const heading = en ? 'Copernicus mapping · dated pilot' : 'Copernicus-Kartierung · Pilotstand';
+  box.setAttribute('aria-label', heading);
+  const data = pilotState(state.copernicusPilot);
+  const date = iso => new Intl.DateTimeFormat(en ? 'en-GB' : 'de-DE', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(iso));
+  const when = iso => `${date(iso)} · ${iso.slice(11, 16)} UTC`;
+  const signed = data.retrievedAt ? (en ? 'Retrieved ' : 'Abruf ') + when(data.retrievedAt) : '';
+  const fallback = {
+    unavailable: en ? 'No source capture available. No conclusion about hazards.' : 'Kein Quellenstand verfügbar. Keine Aussage über Gefahren.',
+    empty: en ? 'No matching open mapping in the checked sample. Not an all-clear.' : 'Keine passende offene Kartierung in der Stichprobe. Keine Entwarnung.',
+    'stale-empty': en ? 'Old sample: no matching open mapping at retrieval. Not an all-clear.' : 'Alte Stichprobe: beim Abruf keine passende offene Kartierung. Keine Entwarnung.',
+  };
+  if (!data.card) {
+    box.innerHTML = `<div class="mono-idx">${heading}</div><p role="status">${fallback[data.status]}</p>${signed ? `<small>${esc(signed)}</small>` : ''}`;
+    return;
+  }
+  const { card } = data;
+  const country = en ? card.country : ({ Maldives: 'Malediven', Ecuador: 'Ecuador', Portugal: 'Portugal' }[card.country] ?? card.country);
+  const hazard = card.category === 'Flood' ? (en ? 'Flood' : 'Überschwemmung') : (en ? 'Mass movement' : 'Massenbewegung');
+  const mapping = data.status === 'stale'
+    ? (en ? 'Old source capture · mapping was open at retrieval' : 'Alter Quellenstand · Kartierung war beim Abruf offen')
+    : (en ? 'Mapping was open at retrieval' : 'Kartierung war beim Abruf offen');
+  const attribution = `Copernicus Emergency Management Service (© ${card.activatedAt.slice(0, 4)} European Union), ${card.code}`;
+  box.innerHTML = `<div class="mono-idx">${heading} · ${date(data.retrievedAt)}</div>
+    <div class="copernicus-pilot-title">${esc(country)}: ${hazard}</div>
+    <p>${mapping} · ${en ? 'Not a current hazard warning.' : 'Keine aktuelle Gefahrenwarnung.'}</p>
+    <a target="_blank" rel="noopener" href="${activationSource(card.code)}">${en ? 'Original Copernicus mapping' : 'Original-Kartierung öffnen'} ↗</a>
+    <details><summary>${en ? 'Dates and source' : 'Zeitpunkte und Quelle'}</summary>
+      <ul><li>${en ? 'Event' : 'Ereignis'}: ${date(card.eventDate)}</li>
+      <li>${en ? 'Mapping activated' : 'Kartierung gestartet'}: ${when(card.activatedAt)}</li>
+      <li>${en ? 'Mapping record updated' : 'Kartierungsstand'}: ${when(card.updatedAt)}</li>
+      <li>${esc(signed)} · ${en ? 'No automatic refresh' : 'Keine automatische Aktualisierung'}</li></ul>
+      <small>${esc(attribution)}</small>
+    </details>`;
+}
+
 function renderAll() {
+  renderCopernicusPilot();
   renderStaticI18n();
   if (!state.snapshot) return;
   renderFreshnessAndKpis();
@@ -1147,6 +1193,7 @@ async function init() {
         b.setAttribute('aria-pressed', String(b === btn));
       });
       renderRegionFeed();
+      renderCopernicusPilot();
       const reg = REGIONS[btn.dataset.region];
       if (reg && state.globe) state.globe.zuOrt(reg.coords[0], reg.coords[1], reg.zoom);
     });
@@ -1193,6 +1240,10 @@ async function init() {
       return response.ok ? await response.json() : null;
     } catch { return null; }
   };
+  void auxiliaryJson('data/copernicus-pilot.json').then((x) => {
+    state.copernicusPilot = x;
+    renderCopernicusPilot();
+  });
   void auxiliaryJson('data/infra-layers.json').then((x) => {
     if (!x || typeof x !== 'object') return;
     state.infra = x;

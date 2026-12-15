@@ -97,6 +97,15 @@ test('a spike keeps counting during the hold window and decays', () => {
   data[data.length - 4].value = 400; // 3 hours ago
   const r = evaluate(s, data, NOW, SENSITIVITY.high);
   assert.ok(r.anomaly > 0.7 && r.anomaly < 1, `anomaly ${r.anomaly}`);
+  assert.equal(r.ts, data.at(-1)?.ts);
+  assert.equal(r.heldAt, data.at(-4)?.ts);
+  assert.equal(r.value, data.at(-1)?.value);
+  assert.ok((r.currentZ ?? Infinity) < (r.z ?? 0));
+  const view = run([s], [data]).domains.flatMap(d => d.signals).find(row => row.id === s.id)!;
+  assert.equal(view.heldAt, r.heldAt);
+  assert.equal(view.currentZ, Math.round(r.currentZ! * 100) / 100);
+  assert.equal(view.z, Math.round(r.z! * 100) / 100);
+
 });
 
 test('a single domain cannot push the scenario beyond level 1', () => {

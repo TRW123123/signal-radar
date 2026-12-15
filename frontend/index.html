@@ -81,10 +81,10 @@
             <span id="stage-subtitle" class="stage-sub">Alle 7 Krisen-Domänen</span>
           </div>
           <div class="region-pills" role="group" aria-label="Region">
-            <button type="button" class="pill-mini is-active" data-region="global">GLOBAL</button>
-            <button type="button" class="pill-mini" data-region="europe">EUROPA</button>
-            <button type="button" class="pill-mini" data-region="mideast">NAHOST</button>
-            <button type="button" class="pill-mini" data-region="us">USA</button>
+            <button type="button" class="pill-mini is-active" aria-pressed="true" data-region="global">WELT</button>
+            <button type="button" class="pill-mini" aria-pressed="false" data-region="europe">EU</button>
+            <button type="button" class="pill-mini" aria-pressed="false" data-region="mideast">NAHOST</button>
+            <button type="button" class="pill-mini" aria-pressed="false" data-region="us">USA</button>
           </div>
         </div>
 
@@ -221,7 +221,8 @@
 
           <!-- Top Anomalies At-a-Glance -->
           <div class="top-anoms-wrap">
-            <div class="mono-idx" data-i18n="top_anoms">STÄRKSTE ABWEICHUNGEN JETZT</div>
+            <div class="mono-idx" id="top-anoms-title">WELT · AUFFÄLLIGE MESSWERTE</div>
+            <div class="mono-idx" id="top-anoms-scope" role="status"></div>
             <div class="top-anoms" id="top-anoms"></div>
           </div>
         </div>

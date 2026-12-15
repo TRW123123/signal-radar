@@ -7,9 +7,9 @@ import feature from '../assets/vendor/topojson-client/feature.js';
 import mesh from '../assets/vendor/topojson-client/mesh.js';
 
 let atlas = null;
-export async function ladeAtlas() {
+export async function ladeAtlas({ signal } = {}) {
   if (atlas) return atlas;
-  const res = await fetch('assets/vendor/countries-110m.json');
+  const res = await fetch('assets/vendor/countries-110m.json', { signal });
   if (!res.ok) throw new Error(`atlas ${res.status}`);
   const topo = await res.json();
   atlas = {

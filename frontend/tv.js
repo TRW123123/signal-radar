@@ -8,6 +8,8 @@ import { TV_ORDER as ORDER, newestSnapshot, snapshotState, topicState, worldStat
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const NEU_LADEN_MS = 5 * 60_000;
+const ATLAS_TIMEOUT_MS = 8_000;
+const ATLAS_ERNEUT_MS = 60_000;
 const FARBE = { cyber: '#4fe3ff', war: '#ff4f64', blackout: '#ffc247', ai: '#a78bff', finance: '#5b8cff', nuclear: '#ff6b6b', bio: '#3ddc84' };
 const AMPEL_FARBE = { gruen: '#4fe3ff', gelb: '#ffc247', rot: '#ff4f64', grau: '#8a94a8' };
 // Blickpunkt je Thema für Messwerte ohne eigenen Ort: [lon, lat]
@@ -184,10 +186,11 @@ function szeneWelt() {
     <div class="b-head"><div><div class="kicker">Öffentliche Messdaten</div><div class="b-title">Was fällt auf? <span class="big-answer ${a.klasse}">${esc(a.kurz)}</span></div><div class="b-frage">${esc(a.satz)} Das Radar vergleicht Messwerte mit ihrer Vergangenheit. Es sagt keine Krisen voraus.</div></div></div>
     <div class="b-grid n4">${karten.join('')}</div>`, 'rein-karte');
   modus(true);
-  globe.drehen(true);
+  globe?.drehen(true);
 }
 
 function szeneGlobus() {
+  if (!globe) return szeneWelt();
   setzeAkzent('#4fe3ff');
   const a = antwort();
   const auff = ORDER.flatMap(messwerte).filter((m) => m.stufe >= 2);
@@ -222,6 +225,7 @@ function szeneThema(s) {
 }
 
 function szeneSpot(s, m) {
+  if (!globe) return szeneThema(s);
   setzeAkzent(FARBE[s.id]);
   neu($('tv-panel'), `
     <div class="kicker">${esc(themaTitel(s))}${m.geo?.label ? ' · ' + esc(m.geo.label) : ''}</div>
@@ -244,6 +248,7 @@ function szeneSpot(s, m) {
 }
 
 function szeneErde() {
+  if (!globe) return szeneWelt();
   setzeAkzent('#ff4f64');
   const beben = beben24h();
   const io = ebene('internet-outages');
@@ -359,8 +364,24 @@ async function neuLaden() {
   }
 }
 
+// The atlas never blocks the measured state, ticker, or snapshot polling.
+// Every attempt finishes or aborts before the next retry is scheduled.
+async function starteKarte() {
+  $('tv-map-status').textContent = 'Karte wird geladen';
+  try {
+    await ladeAtlas({ signal: AbortSignal.timeout(ATLAS_TIMEOUT_MS) });
+    globe = erstelleGlobus($('tv-canvas'), { start: [10, 28], beschriften: 4 });
+  } catch {
+    $('tv-map-status').textContent = 'Karte nicht verfügbar · Messwerte laufen weiter';
+    setTimeout(starteKarte, ATLAS_ERNEUT_MS);
+    return;
+  }
+  $('tv-map-status').textContent = '';
+  szenen[i]?.zeigen();
+}
+
 async function los() {
-  const [s, t] = await Promise.all([ladeSnapshot(), fetch('data/tv-texte.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+  const [s, t] = await Promise.all([ladeSnapshot(), fetch('data/tv-texte.json', { cache: 'no-cache', signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
   if (!s || !t) {
     $('tv-answer').textContent = 'Kein aktuelles Lagebild. Neuer Versuch in einer Minute.';
     $('tv-live').textContent = 'KEINE DATEN';
@@ -370,8 +391,6 @@ async function los() {
   }
   snap = s;
   texte = t;
-  await ladeAtlas();
-  globe = erstelleGlobus($('tv-canvas'), { start: [10, 28], beschriften: 4 });
   kopf();
   laufschrift();
   tickerLauf();
@@ -379,6 +398,7 @@ async function los() {
   spiele(HALTEN != null ? Math.min(Math.max(0, HALTEN), szenen.length - 1) : 0);
   requestAnimationFrame(balken);
   setInterval(neuLaden, NEU_LADEN_MS);
+  void starteKarte();
 }
 
 los();

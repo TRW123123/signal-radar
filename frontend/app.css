@@ -476,6 +476,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .anom-z.crit { color: var(--red); }
 .anom-empty { font-size: 12.5px; color: var(--text-3); padding: 6px 0; }
 
+.copernicus-pilot { min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; border: 1px solid var(--line); font-size: 13px; }
+.copernicus-pilot-title { margin-top: 4px; font-size: 14px; font-weight: 700; }
+.copernicus-pilot p { margin: 4px 0 6px; color: var(--text-2); }
+.copernicus-pilot a { color: var(--cyan); }
+.copernicus-pilot details { margin-top: 6px; }
+.copernicus-pilot summary { cursor: pointer; color: var(--text-2); }
+.copernicus-pilot ul { margin: 5px 0; padding-left: 18px; }
+
 /* ---------- BANDS (02..05) ---------- */
 .band { margin-bottom: 36px; }
 .band-head {

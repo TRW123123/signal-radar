@@ -1,0 +1,60 @@
+{
+  "count": 272,
+  "results": [
+    {
+      "code": "EMSR940",
+      "countries": [
+        "Maldives"
+      ],
+      "eventTime": "2026-12-10T00:00:00",
+      "activationTime": "2026-12-12T12:58:00",
+      "category": "Flood",
+      "lastUpdate": "2026-12-15T16:04:39.480721",
+      "closed": false
+    },
+    {
+      "code": "EMSR939",
+      "countries": [
+        "Ecuador"
+      ],
+      "eventTime": "2026-12-04T22:00:00",
+      "activationTime": "2026-12-07T14:15:00",
+      "category": "Flood",
+      "lastUpdate": "2026-12-13T20:27:01.746340",
+      "closed": false
+    },
+    {
+      "code": "EMSR937",
+      "countries": [
+        "Portugal"
+      ],
+      "eventTime": "2026-11-18T00:00:00",
+      "activationTime": "2026-11-20T14:51:00",
+      "category": "Mass movement",
+      "lastUpdate": "2026-11-24T18:17:19.306484",
+      "closed": true
+    },
+    {
+      "code": "EMSR936",
+      "countries": [
+        "Ecuador"
+      ],
+      "eventTime": "2026-11-12T23:00:00",
+      "activationTime": "2026-11-16T17:02:00",
+      "category": "Flood",
+      "lastUpdate": "2026-11-24T09:32:34.723316",
+      "closed": true
+    },
+    {
+      "code": "EMSR935",
+      "countries": [
+        "Spain"
+      ],
+      "eventTime": "2026-10-19T03:10:00",
+      "activationTime": "2026-10-19T16:03:00",
+      "category": "Flood",
+      "lastUpdate": "2026-10-28T08:51:30.454061",
+      "closed": true
+    }
+  ]
+}

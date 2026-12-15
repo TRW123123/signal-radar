@@ -802,11 +802,8 @@ function renderDomainsAndSignals() {
   // Signal Cards
   let sigs = allActiveSignals(state.selectedScenario);
   if (state.selectedDomain) sigs = sigs.filter((x) => x.domainId === state.selectedDomain);
-  if (state.sigFilter === 'anomalous') {
-    const anoms = sigs.filter(isAnomalous);
-    // If no anomalies in current view, show top 6 by |z| so the section is never an empty hole
-    sigs = anoms.length ? anoms : sigs.slice().sort((a, b) => Math.abs(b.z || 0) - Math.abs(a.z || 0)).slice(0, 6);
-  }
+  const scopeCount = sigs.length;
+  if (state.sigFilter === 'anomalous') sigs = sigs.filter(isAnomalous);
   sigs.sort((a, b) => Math.abs(b.z || 0) - Math.abs(a.z || 0));
   const shown = sigs.slice(0, 24);
 
@@ -839,6 +836,17 @@ function renderDomainsAndSignals() {
       </article>
     `;
   }).join('');
+
+  if (!shown.length) {
+    const en = state.lang === 'en';
+    const empty = document.createElement('p');
+    empty.setAttribute('role', 'status');
+    empty.textContent = !scopeCount
+      ? (en ? 'No readings in the last snapshot for this selection.' : 'Keine Werte im letzten Datenstand für diese Auswahl.')
+      : (en ? 'No anomalous readings in the last snapshot for this selection. This is not an all-clear.'
+        : 'Keine auffälligen Werte im letzten Datenstand für diese Auswahl. Das ist keine Entwarnung.');
+    grid.append(empty);
+  }
 
   grid.querySelectorAll('.sig-card').forEach((card) => {
     card.addEventListener('click', (e) => {

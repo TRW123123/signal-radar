@@ -31,6 +31,8 @@ export interface SignalDef {
   kind: SignalKind;
   /** base weight 0..1: how much a full anomaly of this signal says about the scenario */
   weight: number;
+  /** Show the measured value and freshness without evaluating anomalies. */
+  observationOnly?: boolean;
   manipulability: Manipulability;
   /** signals sharing an upstream source share a group; only the strongest one counts per domain */
   independenceGroup: string;

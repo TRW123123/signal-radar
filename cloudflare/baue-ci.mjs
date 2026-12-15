@@ -29,7 +29,11 @@ const vorschauNoindex = `https://${cfg.worker}.safak-t.workers.dev/*\n  X-Robots
 const textHeader = fs.readdirSync(dist, { recursive: true })
   .map((f) => String(f).replace(/\\/g, '/')).filter((f) => f.endsWith('.txt')).slice(0, 60)
   .map((f) => `/${f}\n  Content-Type: text/plain; charset=utf-8\n`).join('');
-const regeln = netlifyZuCloudflare(path.join(REPO, 'netlify.toml'), { extraHeaders: vorschauNoindex + textHeader });
+// The direct Assets API can persist application/octet-stream for an uploaded JavaScript file.
+// Keep nosniff enabled and explicitly replace that metadata on the affected module paths.
+const jsHeader = ['/app.js', '/tv.js', '/js/measurement-age.mjs']
+  .map((url) => `${url}\n  ! Content-Type\n  Content-Type: text/javascript; charset=utf-8\n`).join('');
+const regeln = netlifyZuCloudflare(path.join(REPO, 'netlify.toml'), { extraHeaders: vorschauNoindex + textHeader + jsHeader });
 fs.writeFileSync(path.join(dist, '_redirects'), regeln.redirects);
 const basisCsp = regeln.headers.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
 if (!basisCsp?.includes("connect-src 'self' https://raw.githubusercontent.com;")) {

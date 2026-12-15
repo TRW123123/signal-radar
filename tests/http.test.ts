@@ -97,7 +97,7 @@ test('HTTP-Fehler: Fehlermeldung ohne Key in Query und Pfad', async () => {
 });
 
 test('redactUrl: Query-Parameter (alle Schreibweisen), Pfad-Keys, Userinfo', () => {
-  for (const p of ['api_key', 'apiKey', 'api-key', 'apikey', 'key', 'token', 'access_token', 'auth_key', 'MAP_KEY', 'client_secret', 'password']) {
+  for (const p of ['api_key', 'apiKey', 'api-key', 'apikey', 'key', 'token', 'access_token', 'auth_key', 'MAP_KEY', 'securityToken', 'SeCuRiTy_ToKeN', 'SECURITY-TOKEN', 'client_secret', 'password']) {
     const r = redactUrl(`https://x.example/a?${p}=S3CRETvalue&series_id=DGS10`);
     assert.ok(!r.includes('S3CRETvalue'), p);
     assert.ok(r.includes('series_id=DGS10'), p);
@@ -110,6 +110,25 @@ test('redactUrl: Query-Parameter (alle Schreibweisen), Pfad-Keys, Userinfo', () 
   const plain = 'https://api.example.org/r/LocalLLaMA/about?raw_json=1&limit=10';
   assert.equal(redactUrl(plain), plain);
   assert.equal(redactUrl('not a url ?api_key=abc&x=1'), 'not a url ?api_key=REDACTED&x=1');
+});
+
+test('ENTSO-E securityToken is redacted in paths, fetch errors and echoed-body diagnostics; responses are never recorded', async () => {
+  const dir = tmp();
+  const token = 'dummy-entsoe-example';
+  const base = 'https://web-api.tp.entsoe.eu/api';
+  const url = `${base}?SeCuRiTy_ToKen=${token}&documentType=A11`;
+  assert.equal(fixtureName(url), fixtureName(url.replace(token, 'dummy-token-rotated')));
+  assert.equal(redactUrl(`invalid ?securityToken=${token}`), 'invalid ?securityToken=REDACTED');
+  assert.throws(() => fixtureName(url, { method: 'POST' }), (e: Error) => !e.message.includes(token) && e.message.includes('REDACTED'));
+  const replay = createHttp({ fixturesDir: dir, mode: 'replay' });
+  await assert.rejects(replay.request(url, { fixture: 'entsoe/read.xml' }), (e: Error) => !e.message.includes(token) && e.message.includes('REDACTED'));
+  const { impl } = fakeFetch(() => new Response(`echo ${token}`));
+  const record = createHttp({ fixturesDir: dir, mode: 'record', fetchImpl: impl, minHostIntervalMs: 0 });
+  await assert.rejects(record.json(url, { fixture: 'entsoe/read.xml' }), (e: Error) => !e.message.includes(token) && e.message.includes('REDACTED'));
+  assert.equal(existsSync(join(dir, 'entsoe/read.xml')), false);
+  const failed = (async () => { throw Object.assign(new Error(`HTTP 401 upstream echoed ${token}`), { fatal: true }); }) as unknown as typeof fetch;
+  await assert.rejects(createHttp({ fixturesDir: dir, mode: 'network', fetchImpl: failed, minHostIntervalMs: 0 }).text(url),
+    (e: Error) => !e.message.includes(token) && e.message.includes('REDACTED'));
 });
 
 test('redactText: URLs im Text und bekannte Geheimnisse (auch URL- und Base64-kodiert)', () => {

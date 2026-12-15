@@ -25,9 +25,15 @@ export interface HttpOptions {
 }
 
 // Query parameters whose values are credentials (compared case-insensitively, '-' and '_' ignored: apiKey = api_key = api-key).
-const SECRET_PARAMS = new Set(['authkey', 'apikey', 'key', 'token', 'accesstoken', 'refreshtoken', 'idtoken', 'mapkey', 'apitoken',
+const SECRET_PARAMS = new Set(['authkey', 'apikey', 'key', 'token', 'accesstoken', 'securitytoken', 'refreshtoken', 'idtoken', 'mapkey', 'apitoken',
   'clientsecret', 'secret', 'password', 'pass', 'passwd', 'pwd', 'sig', 'signature', 'subscriptionkey', 'appkey', 'appid', 'sessionid', 'session']);
-const isSecretParam = (name: string): boolean => SECRET_PARAMS.has(name.toLowerCase().replace(/[-_]/g, ''));
+const canonicalParam = (name: string): string => name.toLowerCase().replace(/[-_]/g, '');
+const isSecretParam = (name: string): boolean => SECRET_PARAMS.has(canonicalParam(name));
+const securityTokens = (url: string): string[] => {
+  try {
+    return [...new URL(url).searchParams].filter(([name]) => canonicalParam(name) === 'securitytoken').map(([, token]) => token);
+  } catch { return []; }
+};
 
 /** Path segment that looks like a credential: >= 32 hex chars (e.g. FIRMS MAP_KEY) or a long mixed letter/digit token. */
 export function looksLikeKey(seg: string): boolean {
@@ -89,7 +95,11 @@ const SECRET_BODY = /"(access_token|refresh_token|id_token|session_token|client_
 
 /** Network-level failures (fetch failed, timeout) with their cause (code, syscall, host); no keys: URL and text go through redaction. */
 export function describeFetchError(e: unknown, url: string, method = 'GET'): unknown {
-  if (!(e instanceof Error) || /^HTTP \d{3}/.test(e.message)) return e;
+  if (!(e instanceof Error)) return e;
+  if (/^HTTP \d{3}/.test(e.message)) {
+    const message = redactText(e.message, securityTokens(url));
+    return message === e.message ? e : Object.assign(new Error(message), { retryAfterMs: (e as { retryAfterMs?: number }).retryAfterMs, fatal: (e as { fatal?: boolean }).fatal });
+  }
   const parts: string[] = [];
   let c: unknown = (e as { cause?: unknown }).cause;
   for (let i = 0; c && i < 3; i++, c = (c as { cause?: unknown }).cause) {
@@ -97,7 +107,7 @@ export function describeFetchError(e: unknown, url: string, method = 'GET'): unk
     parts.push([x.code, x.syscall, x.hostname ?? x.address, x.message].filter((v) => v !== undefined && v !== '').map(String).join(' '));
   }
   const cause = parts.filter(Boolean).join(' <- ');
-  const msg = redactText(`${e.name === 'TimeoutError' ? 'timeout' : e.message}${cause ? ` (Ursache: ${cause})` : ''} ${method === 'GET' ? '' : `${method} `}${url}`);
+  const msg = redactText(`${e.name === 'TimeoutError' ? 'timeout' : e.message}${cause ? ` (Ursache: ${cause})` : ''} ${method === 'GET' ? '' : `${method} `}${url}`, securityTokens(url));
   return Object.assign(new Error(msg), { retryAfterMs: (e as { retryAfterMs?: number }).retryAfterMs, fatal: (e as { fatal?: boolean }).fatal });
 }
 
@@ -105,7 +115,7 @@ export function fixtureName(url: string, init?: HttpInit): string {
   if (init?.fixture) return init.fixture;
   if ((init?.method ?? 'GET') !== 'GET') throw new Error(`${init?.method} braucht einen fixture-Namen (${redactUrl(url)})`);
   const u = new URL(url);
-  const hash = createHash('sha1').update(url).digest('hex').slice(0, 10);
+  const hash = createHash('sha1').update(securityTokens(url).length ? redactUrl(url) : url).digest('hex').slice(0, 10);
   return `${u.hostname}/${hash}.txt`;
 }
 
@@ -160,7 +170,7 @@ export function createHttp(opts: HttpOptions): HttpClient {
         const setCookie = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [];
         const headers: Record<string, string> = {};
         res.headers.forEach((v, k) => { headers[k.toLowerCase()] = v; });
-        const secret = init?.secret || (method !== 'GET' && setCookie.length > 0) || SECRET_BODY.test(body.slice(0, 4000));
+        const secret = init?.secret || securityTokens(url).length > 0 || (method !== 'GET' && setCookie.length > 0) || SECRET_BODY.test(body.slice(0, 4000));
         if (opts.mode === 'record' && !secret) {
           mkdirSync(dirname(file), { recursive: true });
           writeFileSync(file, body);
@@ -188,7 +198,7 @@ export function createHttp(opts: HttpOptions): HttpClient {
       try {
         return JSON.parse(body) as T;
       } catch {
-        throw new Error(`invalid JSON from ${redactUrl(url)}: ${body.slice(0, 120)}`);
+        throw new Error(`invalid JSON from ${redactUrl(url)}: ${redactText(body, securityTokens(url)).slice(0, 120)}`);
       }
     },
   };

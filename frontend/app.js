@@ -760,14 +760,18 @@ function renderDomainsAndSignals() {
       const activeCount = (d.signals || []).filter((x) => x.status === 'active' && x.value != null).length;
       const pct = Math.min(100, Math.round((d.unrest || d.score || 0) * 100));
       const sel = state.selectedDomain === d.id;
+      const en = state.lang === 'en';
+      const label = !activeCount ? (en ? 'NO READINGS' : 'KEINE WERTE')
+        : d.active ? (en ? 'DEVIATION IN SNAPSHOT' : 'ABWEICHUNG IM DATENSTAND')
+          : (en ? 'NO ELEVATED LEVEL IN SNAPSHOT' : 'KEINE ERHÖHTE STUFE IM DATENSTAND');
       return `
-        <button type="button" class="dom-card ${d.active ? 'is-active' : ''} ${sel ? 'is-selected' : ''}" data-dom="${esc(d.id)}">
+        <button type="button" class="dom-card ${activeCount > 0 && d.active ? 'is-active' : ''} ${sel ? 'is-selected' : ''}" data-dom="${esc(d.id)}">
           <div class="dom-top">
             <span class="dom-name">${esc(d.title)}</span>
-            <span class="dom-tag">${d.active ? 'ABWEICHEND' : 'NORMAL'}</span>
+            <span class="dom-tag">${label}</span>
           </div>
-          <progress class="dom-progress" max="100" value="${Math.max(4, pct)}"></progress>
-          <div class="dom-meta">${activeCount} aktiv · Unruhe ${pct}%</div>
+          ${activeCount ? `<progress class="dom-progress" max="100" value="${pct}"></progress>` : ''}
+          <div class="dom-meta">${en ? `${activeCount} series in the snapshot` : `${activeCount} Reihen im Datenstand`}</div>
         </button>
       `;
     }).join('');

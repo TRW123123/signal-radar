@@ -33,7 +33,7 @@ export function formatUtcWindow(window, locale) {
 // series, forecasts or irregular event reports. Do not infer cadence for other IDs.
 const OTHER_HOURLY = new Set([
   'blackout.grid.net_load_de', 'blackout.grid.wind_solar_infeed_de',
-  'blackout.grid.load_fr', 'blackout.grid.load_es', 'blackout.grid.load_it',
+  'blackout.grid.load_fr', 'blackout.grid.load_es', 'blackout.grid.load_it', 'blackout.grid.load_fi',
   'blackout.plants.nuclear_generation_fr_measured',
   'cyber.physical.solar_wind_feedin_sudden_drop',
 ]);

@@ -1,6 +1,7 @@
 // Blackout signals from Energy-Charts (Fraunhofer ISE), SMARD (Bundesnetzagentur) and NOAA SWPC.
 // Live/record: one power window per country (DE 24 h shared with Cyber, FR/ES/IT 12 h) and one price window (10 UTC days).
 // Energy-Charts defaults: 2 requests/min per IP/endpoint, with bursts of 4 for public_power and 2 for price.
+// FI is context only and uses the fourth public_power slot only when direct RTE serves France.
 // Old six-hour/two-day fixture chunks stay replayable without another upstream request.
 // France uses RTE’s national real-time aggregates, with Energy-Charts as fallback. SMARD DE load may lag ~20 hours.
 import type { Collector, GeoRef, Observation } from '../core/types.ts';
@@ -20,6 +21,9 @@ export const S_LOAD = 'blackout.grid.net_load_de';
 export const S_KP = 'blackout.weather.geomagnetic_storm';
 export const S_PRICE = 'blackout.prices.day_ahead_de';
 export const S_NUCLEAR_FR = FR_NUCLEAR;
+export const S_LOAD_FI = 'blackout.grid.load_fi';
+const POWER_FI_HOURS = 12;
+const POWER_FI_FIXTURE = 'energy-charts/public_power-fi-12h.json';
 /** Abschnitte für Sofort-Historie: Einspeisung DE (je POWER_WINDOW_H Stunden), Preis (je 2 Tage), Netzlast je Land (je POWER_WINDOW_H Stunden). */
 export const FEEDIN_CHUNKS = POWER_DE_WINDOW_H / POWER_WINDOW_H;
 export const PRICE_CHUNKS = 5;
@@ -158,6 +162,14 @@ const collector: Collector = {
       sourceName: 'Energy-Charts (Fraunhofer ISE)', sourceUrl: 'https://api.energy-charts.info/',
       banalCauses: ['Gaspreis', 'CO2-Preis', 'Windflaute im Winter', 'Feiertage'],
     },
+    {
+      ...common, id: S_LOAD_FI, domain: 'grid', name: 'Stromverbrauch Finnland (Netzlast)',
+      plain: 'Durchschnittlicher Stromverbrauch Finnlands in einer vollständigen Stunde. Der Wert allein zeigt keinen Stromausfall.',
+      direction: 'down', weight: 0, observationOnly: true, unit: 'MW', intervalMinutes: 60, maxAgeHours: 3, baseline: hourly,
+      geo: { lat: 64.7, lon: 26.0, label: 'Finnland', kind: 'country', cc: 'FI' },
+      independenceGroup: 'energy-charts', license: CCBY, sourceName: 'Energy-Charts (Fraunhofer ISE)',
+      sourceUrl: 'https://api.energy-charts.info/', banalCauses: ['Wetter', 'Feiertage', 'Nachmeldungen'],
+    },
     ...LOAD_COUNTRIES.map((c) => ({
       ...common, id: loadSignalId(c.cc), domain: 'grid', name: `Stromverbrauch ${c.label} (Netzlast)`,
       plain: `Wie viel Strom in ${c.label} gerade verbraucht wird. Bei einem großen Stromausfall bricht der Wert plötzlich ein.`,
@@ -180,6 +192,8 @@ const collector: Collector = {
     const before = floorHour(ctx.now).getTime();
     const enc = (d: Date) => encodeURIComponent(d.toISOString().slice(0, 16) + 'Z');
     let failures = 0;
+    let hasFullRte = false;
+    let requiredPowerFailed = false;
     const attempts = 5 + LOAD_COUNTRIES.length;
     const tryPart = async (what: string, fn: () => Promise<void>) => {
       try { await fn(); } catch (e) { failures++; ctx.log(`${what} übersprungen: ${(e as Error).message}`); }
@@ -190,7 +204,7 @@ const collector: Collector = {
     });
     await tryPart('Einspeisung', async () => {
       if (useEnergyChartsWindow(ctx.http, POWER_DE_FIXTURE)) {
-        const body = await germanPublicPower(ctx.http, before);
+        const body = await germanPublicPower(ctx.http, before).catch(e => { requiredPowerFailed = true; throw e; });
         for (const r of parseRenewables(body, before)) observations.push(obs(S_FEEDIN, r.hour, r.mw));
         return;
       }
@@ -217,7 +231,10 @@ const collector: Collector = {
             observations.push(...rows);
             for (const row of rows) supplied.add(`${row.signalId}:${Date.parse(row.ts)}`);
             const newest = before - HOUR;
-            if ([FR_LOAD, S_NUCLEAR_FR].every(id => supplied.has(`${id}:${newest}`))) return;
+            if ([FR_LOAD, S_NUCLEAR_FR].every(id => supplied.has(`${id}:${newest}`))) {
+              hasFullRte = true;
+              return;
+            }
             ctx.log('RTE: jüngste Stunde unvollständig; Energy-Charts ergänzt fehlende Reihen/Stunden');
           } catch (e) { ctx.log(`RTE nicht auswertbar: ${(e as Error).message}; Energy-Charts als Rückfall`); }
         }
@@ -246,6 +263,7 @@ const collector: Collector = {
           const url = publicPowerUrl(country, before, hours);
           try { addCountryRows(await ctx.http.json<PowerResp>(url, { fixture }), before); }
           catch (e) {
+            requiredPowerFailed = true;
             if (!supplied.size) throw e;
             ctx.log(`Energy-Charts FR nicht auswertbar: ${(e as Error).message}; gültige RTE-Werte bleiben erhalten`);
           }
@@ -263,6 +281,20 @@ const collector: Collector = {
         }
         if (!ok) throw new Error('kein Abschnitt lesbar');
       });
+    }
+    // DE (shared), ES and IT use three requests. A French fallback uses the fourth,
+    // so FI must yield to it, and to any upstream failure or rate limit.
+    // In replay, never request an older fixture or invent a missing hour.
+    if (hasFullRte && !requiredPowerFailed && useEnergyChartsWindow(ctx.http, POWER_FI_FIXTURE)) {
+      try {
+        const url = publicPowerUrl('fi', before, POWER_FI_HOURS);
+        const body = await ctx.http.json<PowerResp>(url, { fixture: POWER_FI_FIXTURE });
+        for (const r of parseTypeHourly(body, 'Load', before)) {
+          observations.push(obs(S_LOAD_FI, r.hour, Math.round(r.mw)));
+        }
+      } catch (e) {
+        ctx.log(`Optionale Stromdaten FI übersprungen: ${(e as Error).message}`);
+      }
     }
     await tryPart('Netzlast', async () => {
       let ok = 0;

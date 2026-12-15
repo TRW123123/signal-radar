@@ -132,6 +132,9 @@ export function evaluate(def: SignalDef, series: Observation[], now: number, sen
   const maxAge = def.maxAgeHours ? def.maxAgeHours * HOUR : Math.max(cadence * 3 + (cadence >= 20 * HOUR ? 2 * DAY : 0), HOUR);
   const fresh = now - lastT <= maxAge;
   const freshUntilMs = Math.floor(lastT + maxAge);
+  if (def.observationOnly) return {
+    value: last.value, ts: last.ts, baseline: null, z: null, anomaly: 0, flagged: false, fresh, freshUntilMs, rarity: null,
+  };
   const z0 = def.thresholds?.z0 ?? sens.z0;
   const z1 = def.thresholds?.z1 ?? sens.z1;
   const hold = (def.holdHours ?? Math.max(6, (cadence / HOUR) * 2)) * HOUR;

@@ -27,7 +27,7 @@ test('Preis: laufender Tag, Lücken, leere und fehlerhafte Antwort', () => {
   assert.throws(() => parseDayAheadDaily({ unix_seconds: [1] }, 0), /price/);
 });
 test('Signale: blackout, Gewichte, Geo', () => {
-  assert.equal(collector.signals.length, 6 + LOAD_COUNTRIES.length);
+  assert.equal(collector.signals.length, 7 + LOAD_COUNTRIES.length);
   for (const s of collector.signals) { assert.deepEqual(s.scenarios, ['blackout']); assert.match(s.id, /^blackout\./); assert.ok(s.plain.endsWith('.')); }
   assert.equal(collector.signals.find((s) => s.id === S_FREQ)?.geo?.cc, 'DE');
   assert.equal(collector.signals.find((s) => s.id === loadSignalId('ES'))?.geo?.cc, 'ES');

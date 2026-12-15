@@ -261,6 +261,9 @@ export interface SignalView {
   freshUntilMs?: number;
   baseline: { center: number; scale: number; n: number; mature: boolean } | null;
   z: number | null;
+  /** Latest-reading z and the timestamp of an older contributing reading. Omitted on older snapshots. */
+  currentZ?: number | null;
+  heldAt?: string;
   /** 0..1 after hold/decay, before damping */
   anomaly: number;
   damp: { factor: number; reason: string } | null;

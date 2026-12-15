@@ -470,7 +470,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .anom-sub { font-size: 11px; color: var(--text-3); font-family: var(--font-mono); }
-.anom-nums { text-align: right; flex-shrink: 0; font-family: var(--font-mono); }
+.anom-nums { text-align: right; flex-shrink: 0; max-width: 46%; overflow-wrap: anywhere; font-family: var(--font-mono); }
 .anom-val { font-size: 12px; font-weight: 700; color: var(--text); }
 .anom-z { font-size: 10px; color: var(--amber); }
 .anom-z.crit { color: var(--red); }

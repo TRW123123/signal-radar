@@ -104,6 +104,9 @@ export interface AnomalyResult {
   baseline: Baseline | null;
   /** signed-by-direction z of the observation that currently drives the anomaly */
   z: number | null;
+  /** Deviation of the latest reading and timestamp of an older scoring driver, if any. */
+  currentZ?: number | null;
+  heldAt?: string;
   /** 0..1, max over the hold window with linear decay */
   anomaly: number;
   /** z of the latest point reached the flag threshold */
@@ -143,6 +146,7 @@ export function evaluate(def: SignalDef, series: Observation[], now: number, sen
   // Otherwise a source that publishes yesterday's value today could never register an anomaly.
   let best = 0;
   let bestZ: number | null = null;
+  let bestAt: string | undefined;
   let lastBaseline: Baseline | null = null;
   let lastZ: number | null = null;
   for (let i = sorted.length - 1; i >= 0; i--) {
@@ -160,6 +164,7 @@ export function evaluate(def: SignalDef, series: Observation[], now: number, sen
     if (a > best) {
       best = a;
       bestZ = z;
+      bestAt = o.ts;
     }
   }
   // Empirical rarity of the latest value within the series' own baseline window.
@@ -182,6 +187,8 @@ export function evaluate(def: SignalDef, series: Observation[], now: number, sen
     ts: last.ts,
     baseline: lastBaseline,
     z: bestZ ?? lastZ,
+    currentZ: lastZ,
+    ...(fresh && bestAt && bestAt !== last.ts ? { heldAt: bestAt } : {}),
     anomaly: fresh ? best : 0,
     flagged: fresh && lastZ !== null && lastZ >= sens.flagZ,
     fresh,

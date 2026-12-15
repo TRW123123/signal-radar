@@ -91,7 +91,9 @@ export function scoreScenario(input: ScoreInput): Omit<ScenarioView, 'history'> 
       baseline: r.baseline
         ? { center: round(r.baseline.center, 4), scale: round(r.baseline.scale, 4), n: Number.isFinite(r.baseline.n) ? r.baseline.n : -1, mature: r.baseline.mature }
         : null,
-      z: r.z === null ? null : round(r.z, 2), anomaly: round(r.anomaly), damp, contribution: round(contribution),
+      z: r.z === null ? null : round(r.z, 2),
+      ...(r.currentZ !== undefined ? { currentZ: r.currentZ === null ? null : round(r.currentZ, 2) } : {}),
+      ...(r.heldAt ? { heldAt: r.heldAt } : {}), anomaly: round(r.anomaly), damp, contribution: round(contribution),
       spark: spark.v, sparkStart: spark.start, sparkEnd: spark.end, ...(spark.deltasMs ? { sparkDeltasMs: spark.deltasMs } : {}),
       ...(spark.sourceRuns ? { sparkSourceRuns: spark.sourceRuns } : {}), ...(def.geo ? { geo: def.geo } : {}),
       rarity: r.rarity ? { share: round(r.rarity.share, 4), n: r.rarity.n } : null, sourceName: source.sourceName, sourceUrl: source.sourceUrl,

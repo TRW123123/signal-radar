@@ -314,6 +314,27 @@ function scenTitle(s) {
   return state.lang === 'en' ? (SCENARIO_EN[s.id] || s.title) : s.title;
 }
 
+// Keep retained evidence for ranking, but never pair its z with the latest value.
+function deviationText(sig) {
+  const en = state.lang === 'en';
+  const z = n => Number.isFinite(n) ? n.toFixed(2) : '–';
+  if (!Object.hasOwn(sig, 'currentZ')) {
+    return Number.isFinite(sig.z)
+      ? (en ? `Signal z: ${z(sig.z)} (may include earlier readings)`
+        : `Signal-z: ${z(sig.z)} (ggf. frühere Messung)`)
+      : (en ? 'No comparison' : 'Kein Vergleich');
+  }
+  return en ? `Latest z: ${z(sig.currentZ)}` : `Letzter Messwert, z: ${z(sig.currentZ)}`;
+}
+
+function heldText(sig) {
+  if (!Number.isFinite(sig.z) || !sig.heldAt || !Number.isFinite(Date.parse(sig.heldAt))) return '';
+  const time = fmtAge(sig.heldAt).text.split(' · ')[0];
+  const z = sig.z.toFixed(2);
+  return state.lang === 'en' ? `Earlier change still counts: z ${z} · ${time}`
+    : `Frühere Abweichung zählt noch: z ${z} · ${time}`;
+}
+
 function isAnomalous(sig) {
   return (sig.anomaly && sig.anomaly > 0) || (sig.z != null && Math.abs(sig.z) >= 2.0);
 }
@@ -511,7 +532,8 @@ function renderRegionFeed() {
         </div>
         <div class="anom-nums">
           <div class="anom-val">${fmtNum(sig.value)} ${esc(sig.unit || '')}</div>
-          <div class="anom-z ${crit ? 'crit' : ''}">z = ${sig.z != null ? sig.z.toFixed(1) : '–'}</div>
+          <div class="anom-z ${crit ? 'crit' : ''}">${esc(deviationText(sig))}</div>
+          ${heldText(sig) ? `<div class="anom-z">${esc(heldText(sig))}</div>` : ''}
         </div>
       </button>
     `;
@@ -556,7 +578,7 @@ function renderGlobeData() {
         lon: sig.geo.lon,
         marke: sig.geo.label || sig.name,
         titel: sig.name,
-        info: `${fmtNum(sig.value)} ${sig.unit || ''}${sig.z != null ? ` (z=${sig.z.toFixed(1)})` : ''}`,
+        info: `${fmtNum(sig.value)} ${sig.unit || ''}${Number.isFinite(sig.currentZ) ? ` · ${deviationText(sig)}` : ''}${heldText(sig) ? ` · ${heldText(sig)}` : ''}`,
         zustand: zAbs >= 3 ? 'auf' : anom ? 'erhoeht' : 'ruhig',
         staerke: Math.min(1, zAbs / 6),
         farbe: zAbs >= 3 ? '#ff4f64' : anom ? '#ffb547' : (SCENARIO_COLORS[sig.scenarioId] || '#4fe3ff'),
@@ -764,19 +786,20 @@ function renderDomainsAndSignals() {
     const anom = isAnomalous(sig);
     const isAttn = sig.evidenceClass === 'D';
     const badgeClass = isAttn ? 'b-attn' : crit ? 'b-crit' : anom ? 'b-warn' : 'b-norm';
-    const badgeText = isAttn ? 'AUFMERKSAMKEIT' : sig.z != null ? `z = ${sig.z.toFixed(1)}` : 'NORMAL';
+    const badgeText = isAttn ? (state.lang === 'en' ? 'ATTENTION' : 'AUFMERKSAMKEIT') : heldText(sig) ? (state.lang === 'en' ? 'EARLIER CHANGE' : 'FRÜHERE ABWEICHUNG') : deviationText(sig);
     const baseTxt = sig.baseline?.center != null ? `${t('normal')}: ${fmtNum(sig.baseline.center)}` : '';
     return `
       <article class="sig-card ${crit ? 'is-crit' : anom ? 'is-anom' : ''}" data-sig-id="${esc(sig.id)}" tabindex="0">
         <div class="sig-head">
           <div class="sig-title">${esc(sig.name)}</div>
-          <span class="sig-badge ${badgeClass}">${badgeText}</span>
+          <span class="sig-badge ${badgeClass}">${esc(badgeText)}</span>
         </div>
         <p class="sig-plain">${esc(sig.plain || '')}</p>
         <div class="sig-metrics">
           <div class="sig-value">${fmtNum(sig.value)}<span class="sig-unit">${esc(sig.unit || '')}</span></div>
           <div class="sig-base">${esc(baseTxt)}</div>
         </div>
+        ${heldText(sig) ? `<p class="sig-plain">${esc(deviationText(sig))} · ${esc(heldText(sig))}</p>` : ''}
         ${buildSparklineSvg(sig)}
         <div class="sig-foot">
           <span>${esc(sig.scenarioTitle)} · ${esc(sig.domainTitle)}</span>
@@ -1039,8 +1062,9 @@ function openSignalModal(sigId) {
     <div class="modal-kv">
       <div><span>AKTUELL</span><strong>${fmtNum(sig.value)} ${esc(sig.unit || '')}</strong></div>
       <div><span>NORMALWERT</span><strong>${sig.baseline?.center != null ? fmtNum(sig.baseline.center) : '–'}</strong></div>
-      <div><span>ABWEICHUNG (Z)</span><strong>${sig.z != null ? sig.z.toFixed(2) : '–'}</strong></div>
+      <div><span>${state.lang === 'en' ? 'DEVIATION' : 'ABWEICHUNG'}</span><strong>${esc(deviationText(sig))}</strong></div>
     </div>
+    ${heldText(sig) ? `<p class="modal-plain">${esc(heldText(sig))}</p>` : ''}
     ${buildSparklineSvg(sig)}
     <div class="modal-foot">
       <span>Messzeit: ${esc(sig.ts || '–')}</span>

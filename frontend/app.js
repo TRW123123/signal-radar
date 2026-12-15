@@ -1,3 +1,4 @@
+import { readingTimeState } from './js/measurement-age.mjs';
 import { SNAPSHOT_STALE_MS, topicState } from './js/tv-lage.mjs';
 import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
@@ -370,6 +371,7 @@ function startUtcClock() {
     const ss = String(now.getUTCSeconds()).padStart(2, '0');
     if (el) el.textContent = `UTC ${hh}:${mm}:${ss}`;
     if (state.snapshot && now.getTime() >= state.nextCoverageChange) renderVerdictAndTopAnoms();
+    if ($('signal-modal')?.open) renderReadingTime();
   };
   tick();
   setInterval(tick, 1000);
@@ -1079,26 +1081,43 @@ function renderFooterSources() {
   )).join('');
 }
 
+// The observation has a clock of its own; the radar capture time is not its measurement time.
+function renderReadingTime() {
+  const line = $('modal-reading-time');
+  const sig = state.signalMap.get($('signal-modal')?.dataset.sigId);
+  if (!line || !sig) return;
+  const en = state.lang === 'en';
+  const { status, time } = readingTimeState(sig);
+  const words = en
+    ? { 'within-window': 'Within the source’s expected update window', expired: 'No newer value in Radar', unknown: 'Freshness not verified', unverified: 'Data timestamp unverified' }
+    : { 'within-window': 'Im Aktualisierungsfenster der Quelle', expired: 'Kein neuerer Wert im Radar', unknown: 'Aktualität nicht belegt', unverified: 'Datenzeit nicht bestätigt' };
+  const detail = time ? `${en ? 'Data time' : 'Datenzeit'}: ${time.slice(0, 10)} · ${time.slice(11, 16)} UTC` : '';
+  const text = [detail, words[status]].filter(Boolean).join(' · ');
+  if (line.textContent !== text) line.textContent = text;
+}
+
 function openSignalModal(sigId) {
   const sig = state.signalMap.get(sigId);
   if (!sig) return;
   const dlg = $('signal-modal');
+  dlg.dataset.sigId = sigId;
   $('modal-kicker').textContent = `${sig.scenarioTitle.toUpperCase()} // ${sig.domainTitle.toUpperCase()}`;
   $('modal-title').textContent = sig.name;
   $('modal-body').innerHTML = `
     <p class="modal-plain">${esc(sig.plain || '')}</p>
     <div class="modal-kv">
-      <div><span>AKTUELL</span><strong>${fmtNum(sig.value)} ${esc(sig.unit || '')}</strong></div>
-      <div><span>NORMALWERT</span><strong>${sig.baseline?.center != null ? fmtNum(sig.baseline.center) : '–'}</strong></div>
+      <div><span>${state.lang === 'en' ? 'LAST VALUE' : 'LETZTER WERT'}</span><strong>${fmtNum(sig.value)} ${esc(sig.unit || '')}</strong></div>
+      <div><span>${state.lang === 'en' ? 'BASELINE' : 'NORMALWERT'}</span><strong>${sig.baseline?.center != null ? fmtNum(sig.baseline.center) : '–'}</strong></div>
       <div><span>${state.lang === 'en' ? 'DEVIATION' : 'ABWEICHUNG'}</span><strong>${esc(deviationText(sig))}</strong></div>
     </div>
+    <p class="modal-plain" id="modal-reading-time" role="status"></p>
     ${heldText(sig) ? `<p class="modal-plain">${esc(heldText(sig))}</p>` : ''}
     ${buildSparklineSvg(sig)}
     <div class="modal-foot">
-      <span>Messzeit: ${esc(sig.ts || '–')}</span>
       ${sig.sourceUrl ? `<a href="${esc(sig.sourceUrl)}" target="_blank" rel="noopener">${esc(sig.sourceName || 'Quelle')} ↗</a>` : ''}
     </div>
   `;
+  renderReadingTime();
   if (typeof dlg.showModal === 'function') dlg.showModal();
   if (sig.geo && state.globe) state.globe.waehle(sig.id);
 }

@@ -183,11 +183,14 @@ const collector: Collector = {
       rationale: 'Positiver NRV-Saldo über Stunden heißt, die Bilanzkreise sind unterdeckt und das Netz stützt sich auf Reserven.',
       banalCauses: ['Prognosefehler Wind und Solar', 'Rampen zum Stundenwechsel'] },
     { ...SOURCE, id: SIG_EXTRA, scenarios: ['blackout'], domain: 'grid', name: 'Notmaßnahmen der Netzbetreiber (Zusatzmaßnahmen, Nothilfe, abschaltbare Lasten)',
-      plain: 'Wie viel Leistung die Netzbetreiber über die normale Reserve hinaus einsetzen mussten: Zusatzmaßnahmen, Nothilfe mit dem Ausland, Abschalten großer Verbraucher. Normal ist 0.',
-      evidenceClass: 'B', direction: 'up', kind: 'gauge', weight: 0.8, manipulability: 'low', unit: 'MW', intervalMinutes: 60, holdHours: 12,
+      plain: 'Wie viel Leistung die Netzbetreiber über die normale Reserve hinaus einsetzen mussten: Zusatzmaßnahmen, Nothilfe mit dem Ausland, Abschalten großer Verbraucher. 0 MW bedeutet: In dieser Stunde wurde keine dieser Maßnahmen gemeldet.',
+      evidenceClass: 'B', direction: 'up', kind: 'gauge', weight: 0.8, manipulability: 'low', unit: 'MW', intervalMinutes: 60, holdHours: 0,
+      // Report current measures only; don't carry a resolved episode into the next valid zero.
+      // Conservative 100 MW noise scale minimum, not a threshold for declaring an outage.
+      thresholds: { absFloor: 100 },
       baseline: { method: 'hour-of-week', windowDays: 28, minPoints: 48 },
       sourceUrl: 'https://www.netztransparenz.de/de-de/Regelenergie/Daten-Regelreserve',
-      rationale: 'Diese Mittel greifen erst, wenn die reguläre Regelreserve nicht reicht; jeder Einsatz ist ein direkter Hinweis auf Netzstress.',
+      rationale: 'Zusätzliche Maßnahmen können auf Netzstress hindeuten oder einen Test betreffen; ein Ausschlag allein belegt keinen Stromausfall.',
       banalCauses: ['Tests der Notfallprozesse', 'kurze Engpässe bei Sturm'] },
     { ...SOURCE, id: SIG_AEP, scenarios: ['blackout'], domain: 'prices', name: 'Ausgleichsenergiepreis Deutschland (Schätzer)',
       plain: 'Was fehlender oder überschüssiger Strom im Netz gerade kostet, vorläufig geschätzt (Stundenmittel).',

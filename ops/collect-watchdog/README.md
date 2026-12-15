@@ -43,3 +43,18 @@ entfernen, Worker-Secret löschen und projektbeschränkten Token widerrufen.
 Erwartung dieser Regel: Eingriff frühestens nach 45 Minuten, durch halbstündige
 Checks im normalen Modell nach 45 bis unter 75 Minuten plus Sammellauf, kein
 garantierter 15-Minuten-Takt. Die dispatch-204 allein ist kein Erfolg.
+
+## Alternative zum belegten Cron-Kontingent
+
+Wenn kein Workers-Free-Cron-Slot verfügbar ist, kann der vorhandene stündliche
+Check stattdessen eine **private Queue** mit `{"kind":"collect-watchdog-check"}`
+anstoßen. Keine öffentliche Route und kein neuer periodischer Cloudflare-Cron.
+Den Queue-Consumer mit Batchgröße 1, maximaler Parallelität 1 und 0 Retries
+betreiben. Dasselbe Worker-Skript erwartet für diesen Modus eine separate
+private D1-Bindung `WATCHDOG_STATE`, initialisiert mit `lease.sql`. Die
+atomare 45-Minuten-Lease verhindert doppelte Anstöße auch bei überlappenden
+oder wiederholten Benachrichtigungen. Bei fehlender Datenbank wird nichts
+ausgelöst. Die letzte Entscheidung kann am privaten D1-Eintrag geprüft werden.
+Höchstgrenzen, freie Worker/Queue/D1-Kapazität und Token vor Aktivierung prüfen.
+Ohne passendes Repo-Token kann die Queue nur beobachten. Ein akzeptierter
+Dispatch bleibt eine Anforderung, keine bestätigte Datenveröffentlichung.

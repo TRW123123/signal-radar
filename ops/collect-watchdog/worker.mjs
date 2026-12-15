@@ -84,9 +84,36 @@ export async function inspectAndRecover({ env, now = Date.now(), fetcher = fetch
   }
 }
 
+const leaseMs = 45 * 60_000;
+// Alternate clock: a private queue is nudged by the existing hourly task,
+// without consuming another Workers Cron slot. The atomic lease survives
+// overlapping invocations and a crash or ambiguous GitHub dispatch response.
+export async function inspectQueueMessage(message, env, { now = Date.now(), inspect = inspectAndRecover } = {}) {
+  if (message.body?.kind !== 'collect-watchdog-check' || !env?.WATCHDOG_STATE ||
+      !Number.isSafeInteger(now) || now < 0) return { action: 'invalid-message-or-binding' };
+  const db = env.WATCHDOG_STATE;
+  const lease = await db.prepare(`INSERT INTO collect_watchdog (id, checked_ms, result_json)
+    VALUES ('signal-radar', ?, NULL) ON CONFLICT(id) DO UPDATE SET
+    checked_ms=excluded.checked_ms, result_json=NULL
+    WHERE collect_watchdog.checked_ms <= ?`).bind(now, now - leaseMs).run();
+  if (lease.meta?.changes !== 1) return { action: 'lease-held' };
+  const result = await inspect({ env, now });
+  await db.prepare("UPDATE collect_watchdog SET result_json=? WHERE id='signal-radar' AND checked_ms=?")
+    .bind(JSON.stringify(result), now).run();
+  return result;
+}
+
 export default {
   fetch: () => new Response(null, { status: 404 }),
   async scheduled(controller, env) {
     console.log(JSON.stringify({ slot: new Date(controller.scheduledTime).toISOString(), ...await inspectAndRecover({ env }) }));
-  }
+  },
+  async queue(batch, env) {
+    for (const message of batch.messages) {
+      // If the database cannot assign a lease, skip instead of dispatching
+      // without evidence. A caller reads the private row for fresh results.
+      try { await inspectQueueMessage(message, env); } catch {}
+      message.ack();
+    }
+  },
 };

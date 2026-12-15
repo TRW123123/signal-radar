@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { belongsToRegion, regionFeed } from '../../frontend/js/region-feed.mjs';
 const date = '2026-12-15T07:57:51Z';
 const asOf = Date.parse(date) + 3600000;
-const sample = (id, cc, extra = {}) => ({ id, geo: cc && { cc }, status: 'active', value: 1, fresh: true, z: 3, ...extra });
+const sample = (id, cc, extra = {}) => ({ id, geo: cc && { cc }, status: 'active', value: 1, fresh: true, ts: date, freshUntilMs: asOf + 3600000, z: 3, ...extra });
 test('EU is not geographic Europe and USA is not North America', () => {
   for (const cc of ['DE', 'FR', 'CY', 'SE']) assert(belongsToRegion(sample(cc, cc), 'europe'));
   for (const cc of ['GB', 'CH', 'NO', 'UA', 'US', 'CA']) assert(!belongsToRegion(sample(cc, cc), 'europe'));
@@ -41,6 +41,25 @@ test('published snapshot produces materially distinct EU, USA and world feeds', 
   const eu = regionFeed(all, 'europe', snap.generatedAt, now);
   const us = regionFeed(all, 'us', snap.generatedAt, now);
   assert(world.count > eu.count && world.count > us.count);
-  assert(eu.rows.length && us.rows.length);
+  assert(eu.count && us.count);
   assert(!eu.rows.some(a => us.rows.some(b => a.id === b.id)));
+});
+
+test('fresh at publication is not the same as current in a still-fresh snapshot', () => {
+  const overdue = sample('short', 'DE', { z: 10, freshUntilMs: asOf + 1000 });
+  const long = sample('long', 'FR', { z: 3, freshUntilMs: asOf + 2000 });
+  const legacy = sample('legacy', 'DE', { z: 12, freshUntilMs: undefined });
+  const both = regionFeed([overdue, long, legacy], 'europe', date, asOf);
+  assert.equal(both.count, 2);
+  assert.equal(both.priorCount, 3);
+  assert.equal(both.nextChangeAt, asOf + 1001);
+  assert.deepEqual(both.rows.map(x=>x.id), ['short','long']);
+  const remaining = regionFeed([overdue, long, legacy], 'europe', date, asOf+1001);
+  assert.equal(remaining.count, 1);
+  assert.deepEqual(remaining.rows.map(x=>x.id), ['long']);
+  const old = regionFeed([overdue, long, legacy], 'europe', date, asOf+2001);
+  assert.equal(old.status, 'stale');
+  assert.equal(old.count, 0);
+  assert.equal(old.priorCount, 3);
+  assert.deepEqual(old.rows.map(x=>x.id), ['legacy','short','long']);
 });

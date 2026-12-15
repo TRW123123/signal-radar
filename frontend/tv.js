@@ -5,8 +5,9 @@
 // Gezeigt werden nur Messwerte mit Alltagstext aus data/tv-texte.json. Daten: derselbe Snapshot wie die Hauptseite,
 // alle 5 Minuten neu geladen. Parameter: ?s=<nummer> hält eine Szene fest (zum Prüfen), ?tempo=<faktor> beschleunigt.
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
+import { decodeTvSnapshot, selectTvRevision } from './js/tv-revision.mjs?v=tv-equal-time-2215';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
-import { TV_ORDER as ORDER, newestSnapshot, snapshotState, topicState, worldState } from './js/tv-lage.mjs';
+import { TV_ORDER as ORDER, snapshotState, topicState, worldState } from './js/tv-lage.mjs';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const NEU_LADEN_MS = 5 * 60_000;
@@ -35,6 +36,8 @@ const vor = (t) => {
 };
 
 let snap = null;
+let revision = null;
+let refreshInProgress = false;
 let texte = null;
 let globe = null;
 let runde = 0;
@@ -67,9 +70,17 @@ uhr();
 
 // ---------- Daten ----------
 async function ladeSnapshot() {
-  const hol = (u) => fetch(u, { cache: 'no-cache', signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [lokal, roh] = await Promise.all([hol('data/snapshot.json'), hol(`${RAW_SNAPSHOT}?t=${Date.now()}`)]);
-  return newestSnapshot([lokal, roh]);
+  const hol = (u, read) => fetch(u, { cache: 'no-cache', signal: AbortSignal.timeout(10_000) })
+    .then(r => r.ok ? read(r) : null).catch(() => null);
+  const body = r => r.arrayBuffer();
+  const [lokal, roh, marker] = await Promise.all([
+    hol('data/snapshot.json', body),
+    hol(`${RAW_SNAPSHOT}?t=${Date.now()}`, body),
+    hol('data/snapshot-freshness.json', r => r.json()),
+  ]);
+  const decode = (bytes, m) => bytes ? decodeTvSnapshot(bytes, m).catch(() => null) : null;
+  const [kanonisch, spiegel] = await Promise.all([decode(lokal, marker), decode(roh, null)]);
+  return selectTvRevision(kanonisch, spiegel, revision);
 }
 
 const szenarien = () => ORDER.map((id) => snap.scenarios.find((s) => s.id === id)).filter(Boolean);
@@ -367,14 +378,18 @@ function spiele(n) {
 }
 
 async function neuLaden() {
-  const s = await ladeSnapshot();
-  if (s && Date.parse(s.generatedAt) > Date.parse(snap.generatedAt)) {
-    snap = s;
+  if (refreshInProgress) return;
+  refreshInProgress = true;
+  try {
+    const next = await ladeSnapshot();
+    if (next === revision) return;
+    revision = next;
+    snap = revision.snapshot;
     kopf();
     laufschrift();
     szenen = baueRunde();
     spiele(Math.min(i, szenen.length - 1));
-  }
+  } finally { refreshInProgress = false; }
 }
 
 // The atlas never blocks the measured state, ticker, or snapshot polling.
@@ -402,7 +417,8 @@ async function los() {
     setTimeout(los, 60_000);
     return;
   }
-  snap = s;
+  revision = s;
+  snap = revision.snapshot;
   texte = t;
   kopf();
   laufschrift();

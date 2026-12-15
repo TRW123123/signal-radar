@@ -1,3 +1,4 @@
+// Asset revision: tv-age-mime1
 /** A capture's freshness flag must not promote an expired/undated observation. */
 export function readingTimeState(signal, now = Date.now()) {
   const ms = typeof signal?.ts === 'string' ? Date.parse(signal.ts) : NaN;

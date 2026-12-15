@@ -1,4 +1,5 @@
-import { readingTimeState } from './js/measurement-age.mjs';
+// Asset revision: tv-age-mime1
+import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
 import { SNAPSHOT_STALE_MS, topicState } from './js/tv-lage.mjs';
 import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';

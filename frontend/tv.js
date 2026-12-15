@@ -1,9 +1,10 @@
+// Asset revision: tv-age-mime1
 // Signal Radar TV: Abspiel-Ansicht für einen Dauer-Livestream (YouTube über OBS oder Chrome + ffmpeg).
 // Alle 10 bis 12 Sekunden eine neue Szene, abwechselnd Globus und Tafel:
 //   Weltlage-Tafel → Globus-Überblick → je Thema: Themen-Tafel, zwei Messwerte mit Zoom auf den Ort → Erde → von vorn.
 // Gezeigt werden nur Messwerte mit Alltagstext aus data/tv-texte.json. Daten: derselbe Snapshot wie die Hauptseite,
 // alle 5 Minuten neu geladen. Parameter: ?s=<nummer> hält eine Szene fest (zum Prüfen), ?tempo=<faktor> beschleunigt.
-import { readingTimeState } from './js/measurement-age.mjs';
+import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { TV_ORDER as ORDER, newestSnapshot, snapshotState, topicState, worldState } from './js/tv-lage.mjs';
 

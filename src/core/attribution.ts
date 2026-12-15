@@ -3,7 +3,7 @@
 // Wording marked "verbatim" is prescribed by the source and must not be translated or reworded.
 
 import type { SourceAttribution } from './types.ts';
-import { RTE_SOURCE } from './power-provenance.ts';
+import { RTE_PROVIDER, RTE_SOURCE } from './power-provenance.ts';
 
 export type { AttributionStatus, SourceAttribution } from './types.ts';
 
@@ -23,7 +23,7 @@ const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructur
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
   {
-    id: 'rte-eco2mix', name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
+    id: RTE_PROVIDER, name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
     attribution: 'RTE éCO₂mix', attributionUrl: RTE_SOURCE.sourceUrl, license: RTE_SOURCE.license,
     footerNotices: ['Frankreich: nationale Stromdaten von RTE éCO₂mix (ODRÉ), Licence Ouverte 2.0. Viertelstundenwerte zu Stundenmitteln zusammengefasst.'],
     status: 'active-collector',
@@ -259,10 +259,20 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
   },
 ];
 
-/** Registry entries for the given signals, in registry order. Collector id wins; sourceName hints are the fallback. */
-export function attributionsForSignals(signals: { collector?: string; sourceName?: string }[]): SourceAttribution[] {
+/** Match collectors by default. For the mixed grid bridge, honor measured source provenance. */
+export function attributionsForSignals(signals: { collector?: string; sourceName?: string; sparkSourceRuns?: readonly (readonly [number, string])[] }[]): SourceAttribution[] {
   const hit = new Set<SourceAttribution>();
   for (const s of signals) {
+    if (s.collector === 'blackout-grid-bridge') {
+      const currentRte = s.sourceName === RTE_SOURCE.sourceName;
+      const historicalSources = new Set(s.sparkSourceRuns?.map(([, source]) => source));
+      if (currentRte || historicalSources.has('rte')) {
+        const rte = SOURCE_ATTRIBUTIONS.find(a => a.id === RTE_PROVIDER);
+        if (rte) hit.add(rte);
+      }
+      // A graph can include older fallback values alongside a current RTE value.
+      if (currentRte && !historicalSources.has('energy-charts')) continue;
+    }
     const byCollector = s.collector ? SOURCE_ATTRIBUTIONS.filter((a) => a.collectors.includes(s.collector!)) : [];
     const matches = byCollector.length
       ? byCollector

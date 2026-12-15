@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { attributionsForSignals, footerNoticesFor, SOURCE_ATTRIBUTIONS } from '../src/core/attribution.ts';
 
+import { RTE_PROVIDER, RTE_SOURCE } from '../src/core/power-provenance.ts';
+
 const FRED = 'This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.';
 const NVD = 'This product uses the NVD API but is not endorsed or certified by the NVD.';
 
@@ -83,4 +85,16 @@ test('attribution: Pflichtangaben der Welle-1-Quellen (20.11.2026)', () => {
   const covered = new Set(SOURCE_ATTRIBUTIONS.flatMap((a) => a.collectors));
   for (const c of ['gfw', 'fingrid', 'nasa-firms', 'nvd-cve-api', 'ghsa', 'github-rest', 'coingecko', 'metaculus', 'reddit-json', 'shadowserver', 'otx',
     'aisstream', 'faa-notam', 'space-track', 'alerts-in-ua', 'fred', 'eia', 'agsi', 'alsi']) assert.ok(covered.has(c), c);
+});
+
+test('attribution: mixed grid bridge names each actual source, not a presumed default', () => {
+  const rte = { collector: 'blackout-grid-bridge', sourceName: RTE_SOURCE.sourceName };
+  const fallback = { collector: 'blackout-grid-bridge', sourceName: 'Energy-Charts (Fraunhofer ISE)' };
+  const ids = (signals: Parameters<typeof attributionsForSignals>[0]) => attributionsForSignals(signals).map(a => a.id);
+  assert.deepEqual(ids([rte]), [RTE_PROVIDER]);
+  assert.deepEqual(ids([fallback]), ['energy-charts']);
+  assert.deepEqual(ids([rte, fallback]), [RTE_PROVIDER, 'energy-charts']);
+  assert.deepEqual(ids([{ ...rte, sparkSourceRuns: [[0, 'energy-charts'], [1, 'rte']] }]), [RTE_PROVIDER, 'energy-charts']);
+  assert.deepEqual(ids([{ ...fallback, sparkSourceRuns: [[0, 'rte'], [1, 'energy-charts']] }]), [RTE_PROVIDER, 'energy-charts']);
+  assert.deepEqual(ids([{ ...fallback, sourceName: RTE_SOURCE.sourceName + ' nearby' }]), ['energy-charts']);
 });

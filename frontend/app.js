@@ -1,4 +1,5 @@
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
+import { regionFeed } from './js/region-feed.mjs';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 
@@ -260,6 +261,7 @@ const state = {
   replays: [],
   rumors: [],
   selectedScenario: 'all',
+  selectedRegion: 'global',
   selectedDomain: null,
   sigFilter: 'anomalous',
   layers: {
@@ -478,15 +480,32 @@ function renderVerdictAndTopAnoms() {
     }
   });
 
-  // Top anomalies at a glance
-  const sigs = allActiveSignals(state.selectedScenario)
-    .filter(isAnomalous)
-    .sort((a, b) => Math.abs(b.z || 0) - Math.abs(a.z || 0))
-    .slice(0, 4);
+  renderRegionFeed();
+}
 
+function renderRegionFeed() {
+  if (!state.snapshot) return;
+  const english = state.lang === 'en';
+  const names = english
+    ? { global: 'World', europe: 'EU', mideast: 'Middle East', us: 'USA' }
+    : { global: 'Welt', europe: 'EU', mideast: 'Nahost', us: 'USA' };
+  const region = state.selectedRegion;
+  const { rows: sigs, count, status } = regionFeed(
+    allActiveSignals(state.selectedScenario), region, state.snapshot.generatedAt);
+  const title = status === 'stale'
+    ? (english ? 'Last available readings' : 'Abweichungen im letzten Stand')
+    : (english ? 'Notable readings' : 'Auffällige Messwerte');
+  $('top-anoms-title').textContent = names[region] + ' · ' + title;
+  $('top-anoms-scope').textContent = status === 'unavailable'
+    ? (english ? 'No data with a valid timestamp.' : 'Keine Daten mit gültigem Zeitstempel.')
+    : (english ? `${count} series covered · ${fmtAge(state.snapshot.generatedAt).text}`
+      : `${count} Messreihen abgedeckt · ${fmtAge(state.snapshot.generatedAt).text}`);
   const box = $('top-anoms');
   if (!sigs.length) {
-    box.innerHTML = `<div class="anom-empty">${esc(t('no_anoms'))}</div>`;
+    const empty = count > 0
+      ? (english ? 'No notable change in the covered series.' : 'Keine auffällige Änderung in den erfassten Messreihen.')
+      : (english ? 'No eligible readings for this selection.' : 'Keine verwertbaren Messwerte für diese Auswahl.');
+    box.innerHTML = `<div class="anom-empty">${esc(empty)}</div>`;
     return;
   }
   box.innerHTML = sigs.map((sig) => {
@@ -1105,7 +1124,12 @@ async function init() {
 
   document.querySelectorAll('.region-pills button').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.region-pills button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      state.selectedRegion = btn.dataset.region;
+      document.querySelectorAll('.region-pills button').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      renderRegionFeed();
       const reg = REGIONS[btn.dataset.region];
       if (reg && state.globe) state.globe.zuOrt(reg.coords[0], reg.coords[1], reg.zoom);
     });

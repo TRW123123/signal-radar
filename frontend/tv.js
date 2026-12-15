@@ -4,10 +4,10 @@
 // Gezeigt werden nur Messwerte mit Alltagstext aus data/tv-texte.json. Daten: derselbe Snapshot wie die Hauptseite,
 // alle 5 Minuten neu geladen. Parameter: ?s=<nummer> hält eine Szene fest (zum Prüfen), ?tempo=<faktor> beschleunigt.
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
+import { TV_ORDER as ORDER, newestSnapshot, snapshotState, topicState, worldState } from './js/tv-lage.mjs';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const NEU_LADEN_MS = 5 * 60_000;
-const ORDER = ['cyber', 'war', 'blackout', 'ai', 'finance', 'nuclear', 'bio'];
 const FARBE = { cyber: '#4fe3ff', war: '#ff4f64', blackout: '#ffc247', ai: '#a78bff', finance: '#5b8cff', nuclear: '#ff6b6b', bio: '#3ddc84' };
 const AMPEL_FARBE = { gruen: '#4fe3ff', gelb: '#ffc247', rot: '#ff4f64', grau: '#8a94a8' };
 // Blickpunkt je Thema für Messwerte ohne eigenen Ort: [lon, lat]
@@ -16,11 +16,12 @@ const DAUER = { welt: 12_000, globus: 10_000, thema: 12_000, spot: 11_000, erde:
 
 const params = new URLSearchParams(location.search);
 const TEMPO = Math.max(0.1, Number(params.get('tempo')) || 1);
-const HALTEN = params.has('s') ? Number(params.get('s')) : null;
+const requestedScene = Number(params.get('s'));
+const HALTEN = params.has('s') && Number.isInteger(requestedScene) ? requestedScene : null;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const zeitDe = (d) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+const zeitDe = (d) => d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
 const vor = (t) => {
   const min = Math.round((Date.now() - new Date(t).getTime()) / 60_000);
   if (!Number.isFinite(min)) return '';
@@ -33,6 +34,8 @@ let snap = null;
 let texte = null;
 let globe = null;
 let runde = 0;
+let lastFreshness = null;
+let sceneTimer;
 
 // ---------- Bühne auf das Fenster skalieren, Uhr ----------
 function skalieren() {
@@ -48,18 +51,19 @@ function uhr() {
   const d = new Date();
   $('tv-time').textContent = d.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin' });
   $('tv-date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
+  if (snap && lastFreshness !== snapshotState(snap)) {
+    kopf();
+    szenen[i]?.zeigen();
+  }
 }
 setInterval(uhr, 1000);
 uhr();
 
 // ---------- Daten ----------
 async function ladeSnapshot() {
-  const hol = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const hol = (u) => fetch(u, { cache: 'no-cache', signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [lokal, roh] = await Promise.all([hol('data/snapshot.json'), hol(`${RAW_SNAPSHOT}?t=${Date.now()}`)]);
-  const kand = [lokal, roh].filter((s) => s && Array.isArray(s.scenarios));
-  if (!kand.length) return null;
-  kand.sort((a, b) => new Date(b.generatedAt) - new Date(a.generatedAt));
-  return kand[0];
+  return newestSnapshot([lokal, roh]);
 }
 
 const szenarien = () => ORDER.map((id) => snap.scenarios.find((s) => s.id === id)).filter(Boolean);
@@ -112,20 +116,8 @@ function zahl(v, dezimal) {
   return v.toLocaleString('de-DE', { minimumFractionDigits: dezimal != null ? d : 0, maximumFractionDigits: d });
 }
 
-function themaLage(s) {
-  const lv = s.level | 0;
-  if (lv >= 3) return { text: 'Alarm', klasse: 'rot' };
-  if (lv >= 1) return { text: 'Erhöht', klasse: 'gelb' };
-  return { text: 'Ruhig', klasse: 'gruen' };
-}
-
-function antwort() {
-  const sc = szenarien();
-  const hoch = sc.filter((s) => (s.level | 0) >= 1);
-  if (!hoch.length) return { kurz: 'Nein.', satz: `Alle ${sc.length} Bereiche ruhig.`, klasse: 'gruen' };
-  const max = Math.max(...hoch.map((s) => s.level | 0));
-  return { kurz: max >= 3 ? 'Ja, Alarm.' : 'Erhöht.', satz: `${hoch.map(themaTitel).join(', ')} auffällig.`, klasse: max >= 3 ? 'rot' : 'gelb' };
-}
+const themaLage = (s) => topicState(s, snapshotState(snap));
+const antwort = () => worldState(snap, themaTitel);
 
 function beben24h() {
   const grenze = Date.now() - 864e5;
@@ -187,9 +179,9 @@ function szeneWelt() {
     const mess = m ? `${esc(m.text.titel)}: <b>${esc(m.anzeige)}</b> ${esc(m.einheit)}` : '';
     return `<div class="karte welt-karte ${l.klasse}"><div><div class="k-titel"><span class="c-${esc(s.id)}">●</span> ${esc(themaTitel(s))}</div><div class="k-lage ${l.klasse}">${l.text}</div></div><div class="k-mess">${mess}</div></div>`;
   });
-  karten.push(`<div class="karte welt-karte gruen"><div><div class="k-titel">Gemessen</div><div class="k-lage">${szenarien().reduce((n, s) => n + (s.coverage?.fresh || 0), 0)} Messwerte</div></div><div class="k-mess">aus öffentlichen Quellen, ständig aktualisiert</div></div>`);
+  karten.push(`<div class="karte welt-karte gruen"><div><div class="k-titel">Gemessen</div><div class="k-lage">${szenarien().reduce((n, s) => n + (s.coverage?.fresh || 0), 0)} Messwerte</div></div><div class="k-mess">im letzten Datenstand</div></div>`);
   neu($('tv-board'), `
-    <div class="b-head"><div><div class="kicker">Weltlage jetzt</div><div class="b-title">Steht eine große Krise an? <span class="big-answer ${a.klasse}">${esc(a.kurz)}</span></div><div class="b-frage">${esc(a.satz)} Ein Bereich schlägt erst an, wenn mehrere unabhängige Messungen gleichzeitig auffällig sind.</div></div></div>
+    <div class="b-head"><div><div class="kicker">Öffentliche Messdaten</div><div class="b-title">Was fällt auf? <span class="big-answer ${a.klasse}">${esc(a.kurz)}</span></div><div class="b-frage">${esc(a.satz)} Das Radar vergleicht Messwerte mit ihrer Vergangenheit. Es sagt keine Krisen voraus.</div></div></div>
     <div class="b-grid n4">${karten.join('')}</div>`, 'rein-karte');
   modus(true);
   globe.drehen(true);
@@ -200,10 +192,10 @@ function szeneGlobus() {
   const a = antwort();
   const auff = ORDER.flatMap(messwerte).filter((m) => m.stufe >= 2);
   neu($('tv-panel'), `
-    <div class="kicker">Live · weltweit</div>
+    <div class="kicker">Messorte · weltweit</div>
     <div class="p-title">Alle Messorte auf einen Blick</div>
     <div class="big-answer ${a.klasse}">${esc(a.kurz)} ${esc(a.satz)}</div>
-    <div class="p-satz">${auff.length ? `Gerade auffällig: ${auff.slice(0, 4).map((m) => esc(m.text.titel)).join(', ')}.` : 'Kein Messwert liegt gerade außerhalb seines normalen Bereichs.'}</div>
+    <div class="p-satz">${auff.length ? `Im Datenstand auffällig: ${auff.slice(0, 4).map((m) => esc(m.text.titel)).join(', ')}.` : 'Unter den hier gezeigten Messwerten liegt keiner außerhalb des normalen Bereichs.'}</div>
     <div class="p-meta">Jeder Punkt ist ein Messwert. Blau heißt normal, gelb auffällig, rot stark auffällig.</div>`);
   $('tv-place').innerHTML = '<b>Weltweit</b> · alle Messorte';
   globe.setze({ punkte: allePunkte() });
@@ -297,7 +289,11 @@ function baueRunde() {
 // ---------- Kopf, Laufschrift, Quellen ----------
 function kopf() {
   const a = antwort();
-  $('tv-answer').innerHTML = `Steht eine große Krise an? <b class="${a.klasse}">${esc(a.kurz)}</b> ${esc(a.satz)}`;
+  lastFreshness = a.freshness;
+  $('tv-answer').innerHTML = `<b class="${a.klasse}">${esc(a.kurz)}</b> · ${esc(a.satz)}`;
+  $('tv-live').textContent = a.freshness === 'fresh' ? 'MESSDATEN' : 'LETZTER STAND';
+  $('tv-live').classList.toggle('tv-stale', a.freshness !== 'fresh');
+  $('tv-ticker-label').textContent = a.freshness === 'fresh' ? 'Letzte Messwerte' : 'Frühere Messwerte';
   const quellen = (snap.attributions || []).map((x) => x.attribution || x.name).filter(Boolean);
   $('tv-sources').textContent = `Datenstand ${zeitDe(new Date(snap.generatedAt))} Uhr · Quellen: ${quellen.join(' · ')}`;
 }
@@ -338,13 +334,14 @@ function balken() {
   requestAnimationFrame(balken);
 }
 function spiele(n) {
+  clearTimeout(sceneTimer);
   i = n;
   start = performance.now();
   szenen[i].zeigen();
   const naechste = szenen[(i + 1) % szenen.length];
   $('tv-next').innerHTML = `Als Nächstes: <b>${esc(naechste.name)}</b>`;
   if (HALTEN != null) return;
-  setTimeout(() => {
+  sceneTimer = setTimeout(() => {
     let k = i + 1;
     if (k >= szenen.length) { runde++; szenen = baueRunde(); k = 0; }
     spiele(k);
@@ -353,17 +350,21 @@ function spiele(n) {
 
 async function neuLaden() {
   const s = await ladeSnapshot();
-  if (s && s.generatedAt !== snap?.generatedAt) {
+  if (s && Date.parse(s.generatedAt) > Date.parse(snap.generatedAt)) {
     snap = s;
     kopf();
     laufschrift();
+    szenen = baueRunde();
+    spiele(Math.min(i, szenen.length - 1));
   }
 }
 
 async function los() {
   const [s, t] = await Promise.all([ladeSnapshot(), fetch('data/tv-texte.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
   if (!s || !t) {
-    $('tv-answer').textContent = 'Daten gerade nicht erreichbar. Neuer Versuch in einer Minute.';
+    $('tv-answer').textContent = 'Kein aktuelles Lagebild. Neuer Versuch in einer Minute.';
+    $('tv-live').textContent = 'KEINE DATEN';
+    $('tv-live').classList.add('tv-stale');
     setTimeout(los, 60_000);
     return;
   }

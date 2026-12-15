@@ -1,3 +1,4 @@
+import { SNAPSHOT_STALE_MS, topicState } from './js/tv-lage.mjs';
 import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { readSnapshots } from './js/snapshot-race.mjs';
@@ -265,6 +266,7 @@ const state = {
   selectedScenario: 'all',
   copernicusPilot: undefined,
   selectedRegion: 'global',
+  nextCoverageChange: Infinity,
   selectedDomain: null,
   sigFilter: 'anomalous',
   layers: {
@@ -367,6 +369,7 @@ function startUtcClock() {
     const mm = String(now.getUTCMinutes()).padStart(2, '0');
     const ss = String(now.getUTCSeconds()).padStart(2, '0');
     if (el) el.textContent = `UTC ${hh}:${mm}:${ss}`;
+    if (state.snapshot && now.getTime() >= state.nextCoverageChange) renderVerdictAndTopAnoms();
   };
   tick();
   setInterval(tick, 1000);
@@ -445,33 +448,45 @@ function renderVerdictAndTopAnoms() {
   let title = '';
   let text = '';
   let kicker = '';
+  let assessmentUnavailable = false;
+  const en = state.lang === 'en';
+  const stale = Date.now() >= Date.parse(state.snapshot.generatedAt) + SNAPSHOT_STALE_MS;
 
   if (state.selectedScenario === 'all') {
-    const elevated = scens.filter((s) => (s.level || 0) > 0).sort((a, b) => b.level - a.level);
+    const assessed = scens.filter(s => topicState(s, 'fresh').klasse !== 'grau');
+    assessmentUnavailable = assessed.length === 0;
+    const elevated = assessed.filter((s) => s.level > 0).sort((a, b) => b.level - a.level);
     maxLevel = elevated.length ? elevated[0].level : 0;
     activeDoms = scens.reduce((acc, s) => acc + (s.activeDomains || 0), 0);
     totalDoms = scens.reduce((acc, s) => acc + (s.domains || []).length, 0);
     kicker = t('global_kicker');
+    const partial = assessed.filter(s => s.coverage.domainsWithData < s.coverage.domainsTotal).length;
+    const counts = en ? `${assessed.length} of 7 topics assessed; ${partial} partly covered.`
+      : `${assessed.length} von 7 Themen bewertet; ${partial} davon nur teilweise abgedeckt.`;
     if (elevated.length) {
       const names = elevated.map((s) => `${scenTitle(s)} (L${s.level})`).join(', ');
-      title = state.lang === 'en' ? `${elevated.length} Scenario Elevated` : `${elevated.length} Szenario auffällig`;
-      text = state.lang === 'en'
-        ? `Elevated: ${names}. All other crisis domains remain within normal baseline.`
-        : `Auffällig: ${names}. Alle übrigen Krisen-Domänen liegen im Normalbereich.`;
+      title = en ? 'Elevated in the last snapshot' : 'Erhöhte Stufe im letzten Datenstand';
+      text = `${names}. ${counts}`;
     } else {
-      title = state.lang === 'en' ? 'All 7 Domains Nominal' : 'Alle 7 Domänen ruhig';
-      text = state.lang === 'en'
-        ? 'No multi-domain convergence detected across public telemetry.'
-        : 'Keine bereichsübergreifende Konvergenz in den öffentlichen Messdaten.';
+      title = assessed.length ? (en ? 'No elevated level in the last snapshot' : 'Keine erhöhte Stufe im letzten Datenstand')
+        : (en ? 'Too little data for an assessment' : 'Zu wenig Daten für eine Bewertung');
+      text = counts + (en ? ' This is not an all-clear.' : ' Das ist keine Entwarnung.');
     }
   } else {
     const s = scens.find((x) => x.id === state.selectedScenario) || scens[0];
+    assessmentUnavailable = topicState(s, 'fresh').klasse === 'grau';
     maxLevel = s.level || 0;
     activeDoms = s.activeDomains || 0;
     totalDoms = (s.domains || []).length;
     kicker = `${t('scen_kicker')} // ${scenTitle(s).toUpperCase()}`;
     title = `${scenTitle(s)}: ${levelLabelFor(s)}`;
     text = s.verdict || '';
+  }
+
+  if (stale) {
+    title = en ? 'No current assessment' : 'Kein aktuelles Lagebild';
+    text = en ? 'The last snapshot is at least three hours old. Values below are historical.'
+      : 'Der letzte Datenstand ist mindestens drei Stunden alt. Die Werte unten zeigen den früheren Stand.';
   }
 
   $('stage-subtitle').textContent = state.selectedScenario === 'all'
@@ -482,8 +497,9 @@ function renderVerdictAndTopAnoms() {
   $('verdict-title').textContent = title;
   $('verdict-text').textContent = text;
   const chip = $('verdict-level-chip');
-  chip.className = `level-chip l${Math.min(4, maxLevel)}`;
-  chip.textContent = `${t('lvl')} ${maxLevel}`;
+  chip.className = stale || assessmentUnavailable ? 'level-chip' : `level-chip l${Math.min(4, maxLevel)}`;
+  chip.textContent = stale ? (en ? 'LAST SNAPSHOT' : 'LETZTER STAND')
+    : assessmentUnavailable ? (en ? 'NOT ASSESSED' : 'NICHT BEWERTET') : `${t('lvl')} ${maxLevel}`;
   $('conv-stat').textContent = `${activeDoms} / ${totalDoms}`;
 
   document.querySelectorAll('#conv-steps .conv-step').forEach((el) => {
@@ -504,21 +520,30 @@ function renderRegionFeed() {
     ? { global: 'World', europe: 'EU', mideast: 'Middle East', us: 'USA' }
     : { global: 'Welt', europe: 'EU', mideast: 'Nahost', us: 'USA' };
   const region = state.selectedRegion;
-  const { rows: sigs, count, status } = regionFeed(
+  const { rows: sigs, count, priorCount, status, nextChangeAt } = regionFeed(
     allActiveSignals(state.selectedScenario), region, state.snapshot.generatedAt);
+  state.nextCoverageChange = nextChangeAt;
   const title = status === 'stale'
     ? (english ? 'Last available readings' : 'Abweichungen im letzten Stand')
     : (english ? 'Notable readings' : 'Auffällige Messwerte');
   $('top-anoms-title').textContent = names[region] + ' · ' + title;
+  const stamp = fmtAge(state.snapshot.generatedAt).text;
   $('top-anoms-scope').textContent = status === 'unavailable'
     ? (english ? 'No data with a valid timestamp.' : 'Keine Daten mit gültigem Zeitstempel.')
-    : (english ? `${count} series covered · ${fmtAge(state.snapshot.generatedAt).text}`
-      : `${count} Messreihen abgedeckt · ${fmtAge(state.snapshot.generatedAt).text}`);
+    : status === 'stale'
+      ? (english ? `${priorCount} series in the last snapshot · ${stamp}` : `${priorCount} Messreihen im letzten Datenstand · ${stamp}`)
+      : (english ? `${count} current · ${priorCount} in the last snapshot · ${stamp}`
+        : `${count} aktuell · ${priorCount} im letzten Datenstand · ${stamp}`);
   const box = $('top-anoms');
+  const heldFocus = box.contains(document.activeElement) ? document.activeElement?.dataset.sigId : null;
   if (!sigs.length) {
-    const empty = count > 0
-      ? (english ? 'No notable change in the covered series.' : 'Keine auffällige Änderung in den erfassten Messreihen.')
-      : (english ? 'No eligible readings for this selection.' : 'Keine verwertbaren Messwerte für diese Auswahl.');
+    const empty = status === 'stale'
+      ? (english ? 'No notable change in the last snapshot. Not a current assessment.'
+        : 'Keine auffällige Änderung im letzten Datenstand. Keine aktuelle Bewertung.')
+      : count > 0
+        ? (english ? 'No notable change in the current readings. Not an all-clear.'
+          : 'Keine auffällige Änderung in den aktuellen Messreihen. Keine Entwarnung.')
+        : (english ? 'No eligible readings for this selection.' : 'Keine verwertbaren Messwerte für diese Auswahl.');
     box.innerHTML = `<div class="anom-empty">${esc(empty)}</div>`;
     return;
   }
@@ -544,6 +569,7 @@ function renderRegionFeed() {
   box.querySelectorAll('.anom-row').forEach((btn) => {
     btn.addEventListener('click', () => openSignalModal(btn.dataset.sigId));
   });
+  if (heldFocus) Array.from(box.querySelectorAll('.anom-row')).find(btn => btn.dataset.sigId === heldFocus)?.focus({ preventScroll: true });
 }
 
 function computeCountryStress(sigs) {

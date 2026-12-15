@@ -20,7 +20,7 @@ export function belongsToRegion(signal, region) {
 export function regionFeed(signals, region, generatedAt, now = Date.now()) {
   const snapshotTime = Date.parse(generatedAt);
   if (!Number.isFinite(snapshotTime) || snapshotTime > now) {
-    return { status: 'unavailable', count: 0, rows: [] };
+    return { status: 'unavailable', count: 0, priorCount: 0, rows: [], nextChangeAt: Infinity };
   }
   const eligible = signals.filter(signal => signal.status === 'active' && signal.value != null &&
     signal.fresh === true && belongsToRegion(signal, region));
@@ -28,8 +28,23 @@ export function regionFeed(signals, region, generatedAt, now = Date.now()) {
   for (const signal of eligible) {
     if (!distinct.has(signal.id)) distinct.set(signal.id, signal);
   }
+  const previous = [...distinct.values()];
+  const snapshotExpiry = snapshotTime + MAX_SNAPSHOT_AGE;
+  const snapshotStale = now >= snapshotExpiry;
+  const current = previous.filter(signal => {
+    const time = Date.parse(signal.ts);
+    return Number.isFinite(time) && time <= snapshotTime && Number.isFinite(signal.freshUntilMs) &&
+      signal.freshUntilMs >= snapshotTime && now <= signal.freshUntilMs;
+  });
+  const historical = snapshotStale || (previous.length > 0 && current.length === 0);
   const score = signal => Number.isFinite(signal.z) ? Math.abs(signal.z) : 0;
-  const rows = [...distinct.values()].filter(signal => signal.anomaly > 0 || score(signal) >= 2)
+  const rows = (historical ? previous : current).filter(signal => signal.anomaly > 0 || score(signal) >= 2)
     .sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id)).slice(0, 4);
-  return { status: now - snapshotTime >= MAX_SNAPSHOT_AGE ? 'stale' : 'fresh', count: distinct.size, rows };
+  return {
+    status: historical ? 'stale' : 'fresh',
+    count: historical ? 0 : current.length,
+    priorCount: previous.length,
+    rows,
+    nextChangeAt: snapshotStale ? Infinity : Math.min(snapshotExpiry, ...current.map(s => s.freshUntilMs + 1)),
+  };
 }

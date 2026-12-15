@@ -165,6 +165,7 @@ body { font-family: var(--font-sans); color: var(--text); }
 .dot.gruen { color: var(--gruen); } .dot.gelb { color: var(--gelb); } .dot.rot { color: var(--rot); } .dot.grau { color: var(--grau); } .dot.io { color: #5b8cff; }
 .tv-url { text-align: right; padding-right: 48px; font-family: var(--font-mono); font-size: 17px; color: var(--cyan); }
 .tv-sources { padding: 0 48px; font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 26px; }
+#tv-map-status:not(:empty)::after { content: " · "; }
 
 .rein { animation: rein 0.7s ease-out both; }
 .rein-karte { animation: aufsteigen 0.6s ease-out both; }

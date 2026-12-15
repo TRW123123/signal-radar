@@ -9,7 +9,6 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/martian-mono-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/vendor/countries-110m.json" as="fetch" type="application/json" crossorigin>
 <link rel="modulepreload" href="js/globus.js">
 <link rel="stylesheet" href="tv.css">
 <script type="module" src="tv.js"></script>
@@ -53,7 +52,7 @@
     <div class="tv-ticker-track"><div class="tv-ticker-run" id="tv-ticker"></div></div>
     <div class="tv-url">site-signal-radar.safak-t.workers.dev</div>
   </footer>
-  <div class="tv-sources" id="tv-sources"></div>
+  <div class="tv-sources"><span id="tv-map-status" role="status"></span><span id="tv-sources"></span></div>
 </div>
 </body>
 </html>

@@ -29,10 +29,11 @@ export function formatUtcWindow(window, locale) {
   return `${date.format(window.start)}, ${time.format(window.start)}–${crossDay ? date.format(window.end) + ', ' : ''}${time.format(window.end)} UTC`;
 }
 
-// These are measured aggregates in scheduled UTC hour buckets, not market
-// series, forecasts or irregular event reports. Do not infer cadence for other IDs.
+// These are published aggregates in complete UTC hour buckets, not spot
+// prices, forecasts or irregular event reports. Do not infer cadence for other IDs.
 const OTHER_HOURLY = new Set([
   'blackout.grid.net_load_de', 'blackout.grid.wind_solar_infeed_de',
+  'blackout.grid.cross_border_net_de_v2',
   'blackout.grid.load_fr', 'blackout.grid.load_es', 'blackout.grid.load_it', 'blackout.grid.load_fi',
   'blackout.plants.nuclear_generation_fr_measured',
   'cyber.physical.solar_wind_feedin_sudden_drop',

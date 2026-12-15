@@ -10,6 +10,9 @@ const HOUR = 60 * 60_000;
 const MIN_ADVANCE = 2 * HOUR;
 const MAX_AGE = 2.75 * HOUR; // Leave 15 minutes for deployment before the UI's three-hour expiry.
 const MAX_BYTES = 25 * 1024 * 1024;
+const READ_TIMEOUT = 12_000;
+const VERIFY_WINDOW = 150_000;
+const VERIFY_INTERVAL = 10_000;
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 export function liveMarker(data) {
@@ -36,10 +39,10 @@ export function shouldMirror({ marker, bytes, deployed, now = Date.now() }) {
   return { eligible: true, reason: 'Geprüfter neuer Stand, Ersatzkopie mindestens zwei Stunden älter' };
 }
 
-async function get(path, cap) {
+async function get(path, cap, timeout = READ_TIMEOUT) {
   const url = new URL(path, origin);
   url.searchParams.set('mirror-check', String(Date.now()));
-  const r = await fetch(url, {redirect:'error', signal: AbortSignal.timeout(12_000), headers:{'cache-control':'no-cache'}});
+  const r = await fetch(url, {redirect:'error', signal: AbortSignal.timeout(timeout), headers:{'cache-control':'no-cache'}});
   if (!r.ok) throw Error(`Cloudflare HTTP ${r.status} für ${path}`);
   const size = Number(r.headers.get('content-length'));
   if (size > cap) { await r.body?.cancel(); throw Error('Cloudflare-Datei zu groß'); }
@@ -48,23 +51,64 @@ async function get(path, cap) {
   return bytes;
 }
 
+// Asset publication can succeed before all public routes serve the same version.
+// Check the small marker before reading the much larger snapshot. This is read-only.
+export async function verifyMirror(
+  {marker, bytes},
+  {read = get, clock = () => performance.now(), sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+   budgetMs = VERIFY_WINDOW, intervalMs = VERIFY_INTERVAL} = {},
+) {
+  if (!pairedLiveSnapshot(marker, bytes)) throw Error('Lokales Snapshot-Paar ist ungültig');
+  const start = clock();
+  const deadline = start + budgetMs;
+  const targetAt = Date.parse(marker.generatedAt);
+  let attempts = 0;
+  let reason = 'no-read';
+  let stage;
+  const readWithinBudget = async (path, cap) => {
+    const remaining = Math.floor(deadline - clock());
+    if (remaining <= 0) throw Error('Read-back deadline');
+    return await read(path, cap, Math.min(remaining, READ_TIMEOUT));
+  };
+  while (clock() < deadline) {
+    attempts++;
+    stage = 'marker';
+    try {
+      const m = await readWithinBudget(markerPath, 2048);
+      let remote;
+      try { remote = JSON.parse(m); } catch { /* malformed origin response */ }
+      if (!liveMarker(remote)) {
+        reason = 'invalid-marker';
+      } else if (Date.parse(remote.generatedAt) < targetAt) {
+        reason = 'older-marker';
+      } else if (remote.generatedAt !== marker.generatedAt || remote.snapshotSha256 !== marker.snapshotSha256
+        || remote.snapshotBytes !== marker.snapshotBytes) {
+        reason = 'different-marker';
+      } else {
+        stage = 'snapshot';
+        const remoteBytes = await readWithinBudget(snapshotPath, MAX_BYTES);
+        if (clock() <= deadline && pairedLiveSnapshot(remote, remoteBytes)) {
+          return {ok:true, attempts, elapsedMs:Math.round(clock() - start)};
+        }
+        reason = 'snapshot-mismatch';
+      }
+    } catch { reason = stage === 'marker' ? 'marker-unreachable' : 'snapshot-unreachable'; }
+    const remaining = deadline - clock();
+    if (remaining <= 0) break;
+    await sleep(Math.min(intervalMs, remaining));
+  }
+  return {ok:false, attempts, elapsedMs:Math.round(clock() - start), reason};
+}
+
 async function main(mode) {
   const [raw, bytes] = await Promise.all([readFile(local + markerPath), readFile(local + snapshotPath)]);
   const marker = JSON.parse(raw);
   if (mode === '--verify') {
-    if (!pairedLiveSnapshot(marker, bytes)) throw Error('Lokales Snapshot-Paar ist ungültig');
-    for (let i = 0; i < 6; i++) {
-      try {
-        const [m, remote] = await Promise.all([get(markerPath, 2048), get(snapshotPath, MAX_BYTES)]);
-        const deployed = JSON.parse(m);
-        if (deployed.snapshotSha256 === marker.snapshotSha256 && pairedLiveSnapshot(deployed, remote)) {
-          console.log(`Cloudflare liefert die genaue Ersatzkopie ${marker.generatedAt} (${marker.snapshotSha256}) aus.`);
-          return;
-        }
-      } catch (e) { console.warn(e.message); }
-      if (i < 5) await new Promise(r => setTimeout(r, 10_000));
-    }
-    throw Error('Cloudflare liefert das veröffentlichte Snapshot-Paar noch nicht exakt aus');
+    const result = await verifyMirror({marker, bytes});
+    const info = `${result.attempts} Prüfungen, ${(result.elapsedMs / 1000).toFixed(1)} s`;
+    if (!result.ok) throw Error(`Cloudflare liefert das erwartete Snapshot-Paar nicht exakt aus (${result.reason}; ${info})`);
+    console.log(`Cloudflare liefert die genaue Ersatzkopie ${marker.generatedAt} (${marker.snapshotSha256}) aus (${info}).`);
+    return;
   }
   let decision;
   try {

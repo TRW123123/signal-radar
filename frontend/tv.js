@@ -3,6 +3,7 @@
 //   Weltlage-Tafel → Globus-Überblick → je Thema: Themen-Tafel, zwei Messwerte mit Zoom auf den Ort → Erde → von vorn.
 // Gezeigt werden nur Messwerte mit Alltagstext aus data/tv-texte.json. Daten: derselbe Snapshot wie die Hauptseite,
 // alle 5 Minuten neu geladen. Parameter: ?s=<nummer> hält eine Szene fest (zum Prüfen), ?tempo=<faktor> beschleunigt.
+import { readingTimeState } from './js/measurement-age.mjs';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { TV_ORDER as ORDER, newestSnapshot, snapshotState, topicState, worldState } from './js/tv-lage.mjs';
 
@@ -37,6 +38,7 @@ let texte = null;
 let globe = null;
 let runde = 0;
 let lastFreshness = null;
+let nextExpiry = Infinity;
 let sceneTimer;
 
 // ---------- Bühne auf das Fenster skalieren, Uhr ----------
@@ -53,8 +55,9 @@ function uhr() {
   const d = new Date();
   $('tv-time').textContent = d.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin' });
   $('tv-date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
-  if (snap && lastFreshness !== snapshotState(snap)) {
+  if (snap && (lastFreshness !== snapshotState(snap) || d.getTime() > nextExpiry)) {
     kopf();
+    laufschrift();
     szenen[i]?.zeigen();
   }
 }
@@ -91,10 +94,14 @@ function messwerte(scenId) {
 
 function anreichern(g, t, scenId) {
   const f = t.faktor ?? 1;
+  const now = Date.now();
+  const reading = readingTimeState(g, now);
+  const recent = reading.status === 'within-window';
+  if (recent) nextExpiry = Math.min(nextExpiry, g.freshUntilMs);
   const zA = Math.abs(g.z ?? 0);
   const hatVergleich = g.z != null && g.baseline?.center != null;
   let ampel = 'grau';
-  if (hatVergleich) ampel = zA >= 3 ? 'rot' : (zA >= 2 || (g.anomaly && g.anomaly > 0)) ? 'gelb' : 'gruen';
+  if (recent && hatVergleich) ampel = zA >= 3 ? 'rot' : (zA >= 2 || (g.anomaly && g.anomaly > 0)) ? 'gelb' : 'gruen';
   const stufe = { rot: 3, gelb: 2, gruen: 1, grau: 0 }[ampel];
   const fmt = (v) => zahl(v * f, t.dezimal);
   let normal = t.normal ?? null;
@@ -107,7 +114,7 @@ function anreichern(g, t, scenId) {
   return {
     ...g, scenarioId: scenId, text: t, ampel, stufe,
     anzeige: fmt(g.value), einheit: t.einheit || g.unit || '',
-    normal, statusText: { rot: 'Stark auffällig', gelb: 'Auffällig', gruen: 'Normal', grau: 'Vergleich im Aufbau' }[ampel],
+    normal, recent, statusText: recent ? { rot: 'Stark auffällig', gelb: 'Auffällig', gruen: 'Normal', grau: 'Vergleich im Aufbau' }[ampel] : ({expired: 'Früherer Wert', unknown: 'Aktualität unbekannt', unverified: 'Datenzeit ungeprüft'}[reading.status]),
   };
 }
 
@@ -122,17 +129,20 @@ const themaLage = (s) => topicState(s, snapshotState(snap));
 const antwort = () => worldState(snap, themaTitel);
 
 function beben24h() {
-  const grenze = Date.now() - 864e5;
-  return ebene('quakes').filter((p) => p.value != null && (!p.t || new Date(p.t).getTime() >= grenze)).sort((a, b) => b.value - a.value);
+  const stand = Date.parse(snap.generatedAt);
+  return ebene('quakes').filter((p) => {
+    const zeit = Date.parse(p.t);
+    return p.value != null && zeit > stand - 864e5 && zeit <= stand;
+  }).sort((a, b) => b.value - a.value);
 }
 
 // ---------- Globus ----------
 function punkte(liste) {
   return liste.filter((m) => m.geo && typeof m.geo.lat === 'number').map((m) => ({
     id: m.id, lat: m.geo.lat, lon: m.geo.lon, marke: m.text.titel, titel: m.text.titel,
-    info: `${m.anzeige} ${m.einheit}`,
+    info: `${m.anzeige} ${m.einheit} · ${m.statusText}`,
     zustand: m.ampel === 'rot' ? 'auf' : m.ampel === 'gelb' ? 'erhoeht' : 'ruhig',
-    staerke: m.stufe / 3, farbe: m.ampel === 'grau' ? (FARBE[m.scenarioId] || '#4fe3ff') : AMPEL_FARBE[m.ampel],
+    staerke: m.stufe / 3, farbe: AMPEL_FARBE[m.ampel],
   }));
 }
 const allePunkte = () => punkte(ORDER.flatMap(messwerte));
@@ -140,7 +150,7 @@ const allePunkte = () => punkte(ORDER.flatMap(messwerte));
 function schichtErde() {
   const out = [];
   for (const p of beben24h().slice(0, 40)) out.push({ lat: p.lat, lon: p.lon, marke: p.label, info: `M ${p.value}`, staerke: p.strength ?? 0.5, form: 'raute', farbe: '#ff4f64' });
-  for (const p of ebene('internet-outages')) out.push({ lat: p.lat, lon: p.lon, marke: p.label, info: 'Internet-Störung', staerke: p.strength ?? 0.5, form: 'raute', farbe: '#5b8cff' });
+  for (const p of ebene('internet-outages')) out.push({ lat: p.lat, lon: p.lon, marke: p.label, info: 'Internet-Störung im Datenstand', staerke: p.strength ?? 0.5, form: 'raute', farbe: '#5b8cff' });
   return out;
 }
 
@@ -198,8 +208,8 @@ function szeneGlobus() {
     <div class="kicker">Messorte · weltweit</div>
     <div class="p-title">Alle Messorte auf einen Blick</div>
     <div class="big-answer ${a.klasse}">${esc(a.kurz)} ${esc(a.satz)}</div>
-    <div class="p-satz">${auff.length ? `Im Datenstand auffällig: ${auff.slice(0, 4).map((m) => esc(m.text.titel)).join(', ')}.` : 'Unter den hier gezeigten Messwerten liegt keiner außerhalb des normalen Bereichs.'}</div>
-    <div class="p-meta">Jeder Punkt ist ein Messwert. Blau heißt normal, gelb auffällig, rot stark auffällig.</div>`);
+    <div class="p-satz">${auff.length ? `Im Datenstand auffällig: ${auff.slice(0, 4).map((m) => esc(m.text.titel)).join(', ')}.` : 'Keine auffällige Reihe mit aktuell gültigem Messwert in dieser Ansicht.'}</div>
+    <div class="p-meta">Jeder Punkt ist ein Messwert. Blau heißt normal, gelb auffällig, rot stark auffällig, grau ohne aktuelle Einstufung.</div>`);
   $('tv-place').innerHTML = '<b>Weltweit</b> · alle Messorte';
   globe.setze({ punkte: allePunkte() });
   globe.zuOrt(10, 28, 1);
@@ -224,7 +234,8 @@ function szeneThema(s) {
   modus(true);
 }
 
-function szeneSpot(s, m) {
+function szeneSpot(s, original) {
+  const m = anreichern(original, original.text, s.id);
   if (!globe) return szeneThema(s);
   setzeAkzent(FARBE[s.id]);
   neu($('tv-panel'), `
@@ -253,11 +264,11 @@ function szeneErde() {
   const beben = beben24h();
   const io = ebene('internet-outages');
   neu($('tv-panel'), `
-    <div class="kicker">Erde · letzte 24 Stunden</div>
+    <div class="kicker">Erde · gespeicherter Stand</div>
     <div class="p-title">Erdbeben und Internet-Ausfälle</div>
-    <div class="p-satz">${beben.length} stärkere Erdbeben weltweit. In ${io.length} Ländern messen Forscher gerade gestörtes Internet.</div>
+    <div class="p-satz">Datenstand: ${esc(zeitDe(new Date(snap.generatedAt)))} Uhr. ${beben.length} gemeldete Erdbeben im 24-Stunden-Fenster vor diesem Stand; ${io.length} Einträge zu Internet-Störungen.</div>
     <div class="ev-list">${beben.slice(0, 5).map((p) => `<div class="ev"><span class="ev-m">${esc(zahl(p.value, 1))}</span><span class="ev-t">${esc(p.label)}</span><span class="ev-z">${esc(p.t ? vor(p.t) : '')}</span></div>`).join('')}</div>
-    <div class="h3">Länder mit Internet-Störungen</div>
+    <div class="h3">Internet-Störungen im letzten Datenstand</div>
     <div class="chips">${io.slice(0, 12).map((p) => `<span class="chip">${esc(p.label)}</span>`).join('')}</div>`);
   const top = beben[0];
   $('tv-place').innerHTML = top ? `<b>Stärkstes Beben</b> · Stärke ${esc(zahl(top.value, 1))}` : '<b>Erde</b>';
@@ -306,10 +317,11 @@ function kopf() {
 let tickerX = 0;
 let tickerBreite = 0;
 function laufschrift() {
+  nextExpiry = Infinity;
   const items = [];
   const alle = ORDER.flatMap(messwerte).sort((a, b) => b.stufe - a.stufe);
   for (const m of alle) {
-    items.push(`<span class="tick"><span class="dot ${m.ampel}">●</span> ${esc(m.text.titel)}: <b>${esc(m.anzeige)} ${esc(m.einheit)}</b>${m.normal ? ` <span class="t-m">(normal ${esc(m.normal)})</span>` : ''}</span>`);
+    items.push(`<span class="tick"><span class="dot ${m.ampel}">●</span> ${esc(m.text.titel)}: <b>${esc(m.anzeige)} ${esc(m.einheit)}</b>${!m.recent ? ` <span class="t-m">(${m.statusText})</span>` : m.normal ? ` <span class="t-m">(normal ${esc(m.normal)})</span>` : ''}</span>`);
   }
   for (const p of beben24h().slice(0, 4)) items.push(`<span class="tick"><span class="dot rot">◆</span> Erdbeben der Stärke ${esc(zahl(p.value, 1))} · ${esc(p.label)} <span class="t-m">${esc(p.t ? vor(p.t) : '')}</span></span>`);
   const run = $('tv-ticker');

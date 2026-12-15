@@ -155,7 +155,7 @@ export function evaluate(def: SignalDef, series: Observation[], now: number, sen
     if (!b) continue;
     const z = directionalZ(def, o.value, b);
     if (i === sorted.length - 1) lastZ = z;
-    const decay = 1 - 0.5 * clamp01(age / hold);
+    const decay = age === 0 ? 1 : 1 - 0.5 * clamp01(age / hold);
     const a = smoothstep(z0, z1, z) * decay;
     if (a > best) {
       best = a;

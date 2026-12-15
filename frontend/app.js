@@ -1,4 +1,5 @@
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
+import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
@@ -348,16 +349,6 @@ function startUtcClock() {
   setInterval(tick, 1000);
 }
 
-async function fetchBestSnapshot() {
-  const localP = fetch('data/snapshot.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const remoteP = fetch(RAW_SNAPSHOT, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const local = await localP;
-  // Race remote with a short timeout so initial paint is never blocked
-  const remote = await Promise.race([remoteP, new Promise((r) => setTimeout(() => r(null), 1600))]);
-  if (remote && (!local || new Date(remote.generatedAt) > new Date(local.generatedAt))) return remote;
-  return local || remote;
-}
-
 function renderStaticI18n() {
   document.documentElement.lang = state.lang;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -699,6 +690,7 @@ function buildSparklineSvg(sig) {
 }
 
 function renderDomainsAndSignals() {
+  if (!state.snapshot) return;
   const scens = state.snapshot.scenarios || [];
   const activeScen = state.selectedScenario === 'all'
     ? null
@@ -1087,6 +1079,7 @@ function selectScenario(id) {
 
 function renderAll() {
   renderStaticI18n();
+  if (!state.snapshot) return;
   renderFreshnessAndKpis();
   renderScenarioMatrix();
   renderVerdictAndTopAnoms();
@@ -1169,40 +1162,61 @@ async function init() {
     });
   });
 
-  // Load data, infra overlays & globe atlas in parallel
-  const [snap, infra, replays, rumors, atlasOk] = await Promise.all([
-    fetchBestSnapshot(),
-    fetch('data/infra-layers.json').then((r) => (r.ok ? r.json() : { cables: [], chokepoints: [], nuclear: [] })).catch(() => ({ cables: [], chokepoints: [], nuclear: [] })),
-    fetch('data/replays/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
-    fetch('data/rumors.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
-    ladeAtlas().then(() => true).catch(() => false),
-  ]);
-
-  if (!snap) {
-    $('verdict-title').textContent = 'Messdaten konnten nicht geladen werden';
-    $('globe-loading').hidden = true;
-    return;
-  }
-
-  state.snapshot = snap;
-  state.infra = infra;
-  state.replays = Array.isArray(replays) ? replays : (replays.events || []);
-  state.rumors = Array.isArray(rumors) ? rumors : (rumors.items || []);
-
-  state.signalMap.clear();
-  for (const s of allActiveSignals('all')) state.signalMap.set(s.id, s);
-
-  if (atlasOk) {
+  // Auxiliary layers must not delay the first valid measurement.
+  const auxiliaryJson = async (url) => {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      return response.ok ? await response.json() : null;
+    } catch { return null; }
+  };
+  void auxiliaryJson('data/infra-layers.json').then((x) => {
+    if (!x || typeof x !== 'object') return;
+    state.infra = x;
+    if (state.snapshot) { renderFreshnessAndKpis(); renderGlobeData(); }
+  });
+  void auxiliaryJson('data/replays/index.json').then((x) => {
+    if (!x) return;
+    state.replays = Array.isArray(x) ? x : (x.events || []);
+    if (state.snapshot) renderReplays();
+  });
+  void auxiliaryJson('data/rumors.json').then((x) => {
+    if (!x) return;
+    state.rumors = Array.isArray(x) ? x : (x.items || []);
+    if (state.snapshot) renderRumors();
+  });
+  const atlasDeadline = setTimeout(() => { $('globe-loading').hidden = true; }, 6500);
+  void ladeAtlas().then(() => {
+    const region = REGIONS[state.selectedRegion] || REGIONS.global;
     state.globe = erstelleGlobus($('globe-canvas'), {
-      start: REGIONS.global.coords,
+      start: region.coords,
       beschriften: 2,
       onPick: (id) => openSignalModal(id),
       onZoom: updateZoomLabel,
     });
-  }
-  $('globe-loading').hidden = true;
+    if (state.selectedRegion !== 'global') state.globe.zuOrt(region.coords[0], region.coords[1], region.zoom);
+    renderGlobeData();
+  }).catch(() => {}).finally(() => {
+    clearTimeout(atlasDeadline);
+    $('globe-loading').hidden = true;
+  });
 
-  renderAll();
+  await readSnapshots({
+    sources: [
+      { url: 'data/snapshot.json', deadline: 4200 },
+      { url: RAW_SNAPSHOT, deadline: 6500 },
+    ],
+    display(snap) {
+      state.snapshot = snap;
+      state.signalMap.clear();
+      for (const s of allActiveSignals('all')) state.signalMap.set(s.id, s);
+      renderAll();
+    },
+  });
+  if (!state.snapshot) {
+    $('verdict-title').textContent = state.lang === 'en'
+      ? 'Measurements could not be loaded' : 'Messdaten konnten nicht geladen werden';
+    $('globe-loading').hidden = true;
+  }
 }
 
 init();

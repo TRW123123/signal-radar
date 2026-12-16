@@ -36,6 +36,17 @@ const SCENARIO_COLORS = {
 const CONTEXT_SOURCES = [
   {
     scenarios: ['all', 'blackout'],
+    tag_de: 'USA · KÜSTENGEWÄSSER',
+    tag_en: 'USA · COASTAL WATERS',
+    title_de: 'New Yorker Hafen: Wasserstand und Tide (NOAA)',
+    title_en: 'New York Harbor water level and tide (NOAA)',
+    sub_de: 'Messwert gegen gleichzeitige astronomische Tide',
+    sub_en: 'Observed level versus same-time astronomical tide',
+    href_de: '/originale/new-york-tide/',
+    href_en: '/originale/new-york-tide/?lang=en',
+  },
+  {
+    scenarios: ['all', 'blackout'],
     tag_de: 'RHEIN · UMWELTKONTEXT',
     tag_en: 'RHINE · ENVIRONMENT CONTEXT',
     title_de: 'Rheinpegel Kaub (WSV)',

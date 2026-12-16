@@ -1,0 +1,42 @@
+{
+  "source": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter",
+  "request": {
+    "station": "8518750",
+    "datum": "MLLW",
+    "units": "metric",
+    "time_zone": "gmt"
+  },
+  "observation": {
+    "metadata": {
+      "id": "8518750",
+      "name": "The Battery",
+      "lat": "40.7006",
+      "lon": "-74.0142"
+    },
+    "data": [
+      {
+        "t": "2026-12-16 21:12",
+        "v": "0.482",
+        "s": "0.068",
+        "f": "1,0,0,0",
+        "q": "p"
+      }
+    ]
+  },
+  "tides": {
+    "predictions": [
+      {
+        "t": "2026-12-16 21:06",
+        "v": "0.632"
+      },
+      {
+        "t": "2026-12-16 21:12",
+        "v": "0.601"
+      },
+      {
+        "t": "2026-12-16 21:18",
+        "v": "0.572"
+      }
+    ]
+  }
+}

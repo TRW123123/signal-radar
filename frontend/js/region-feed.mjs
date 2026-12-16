@@ -2,16 +2,26 @@
 // prove which geography a measurement describes.
 const EU = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' '));
 const MIDEAST = new Set('AE BH EG IL IQ IR JO KW LB OM PS QA SA SY TR YE'.split(' '));
-const VERIFIED_POINT_SCOPE = new Map([
+const VERIFIED_COUNTRY_SCOPE = new Map([
   ['cyber.markets.financial_stress_index', 'US'],
   ['finance.money_market.us_tga_balance', 'US'],
+  ['blackout.grid.cross_border_net_de_v2', 'DE'], // Energy-Charts CBET country=de; scheduled exchange
+  ['blackout.markets.henry_hub_gas', 'US'], // EIA Henry Hub Natural Gas Spot Price, via the attributed mirror
+]);
+// These exact published series are EU aggregates, not measurements at the map marker.
+const VERIFIED_EU_AGGREGATES = new Set([
+  'cyber.physical.storage_level_anomaly_eu', // AGSI+ type=eu
+  'war.energy.eu_gas_storage', // AGSI+ type=eu
+  'blackout.gas.lng_terminal_sendout', // ALSI+ type=eu
+  'blackout.gas.lng_inventory_eu', // ALSI+ type=eu
+  'blackout.gas.storage_fill_eu', // explicitly EU AGSI+ mirror series
 ]);
 const MAX_SNAPSHOT_AGE = 3 * 60 * 60 * 1000;
 
 export function belongsToRegion(signal, region) {
   if (region === 'global') return true;
-  const country = signal.geo?.cc || VERIFIED_POINT_SCOPE.get(signal.id);
-  if (region === 'europe') return EU.has(country);
+  const country = signal.geo?.cc || VERIFIED_COUNTRY_SCOPE.get(signal.id);
+  if (region === 'europe') return EU.has(country) || (!country && VERIFIED_EU_AGGREGATES.has(signal.id));
   if (region === 'us') return country === 'US';
   if (region === 'mideast') return MIDEAST.has(country);
   return false;

@@ -391,6 +391,11 @@ function renderStaticI18n() {
   $('filter-active').textContent = t('filter_active');
 }
 
+function snapshotLayer(layers, id) {
+  const match = layers.find(layer => layer.id === id);
+  return Array.isArray(match?.points) ? match.points : null;
+}
+
 function renderFreshnessAndKpis() {
   const snap = state.snapshot;
   const age = fmtAge(snap.generatedAt);
@@ -408,10 +413,12 @@ function renderFreshnessAndKpis() {
   $('cnt-signals').textContent = String(geoSigs.length);
 
   const layers = snap.layers || [];
-  const findLayer = (id, fallbackIdx) => layers.find((l) => l.id === id) || layers[fallbackIdx];
-  $('cnt-quakes').textContent = String(findLayer('quakes', 0)?.points?.length || 0);
-  $('cnt-nature').textContent = String(findLayer('natural', 1)?.points?.length || 0);
-  $('cnt-ioda').textContent = String(findLayer('ioda-outages', 3)?.points?.length || 0);
+  for (const [label, id] of [['quakes', 'quakes'], ['nature', 'natural'], ['ioda', 'internet-outages']]) {
+    const points = snapshotLayer(layers, id);
+    const count = $('cnt-' + label);
+    count.textContent = points ? String(points.length) : '—';
+    count.title = points ? '' : (state.lang === 'en' ? 'Source not present in this snapshot' : 'Quelle fehlt in diesem Datenstand');
+  }
   $('cnt-meteoalarm').textContent = String(layers.find((l) => l.id === 'meteoalarm')?.points?.length || 0);
   $('cnt-cables').textContent = String(state.infra.cables?.length || 0);
   $('cnt-chokepoints').textContent = String(state.infra.chokepoints?.length || 0);
@@ -622,10 +629,9 @@ function renderGlobeData() {
 
   const schicht = [];
   const layers = state.snapshot.layers || [];
-  const findLayer = (id, fallbackIdx) => layers.find((l) => l.id === id) || layers[fallbackIdx];
 
-  if (state.layers.quakes && findLayer('quakes', 0)?.points) {
-    for (const pt of findLayer('quakes', 0).points) {
+  if (state.layers.quakes) {
+    for (const pt of snapshotLayer(layers, 'quakes') || []) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
         info: pt.value != null ? `M ${pt.value}` : '',
@@ -633,8 +639,8 @@ function renderGlobeData() {
       });
     }
   }
-  if (state.layers.nature && findLayer('natural', 1)?.points) {
-    for (const pt of findLayer('natural', 1).points) {
+  if (state.layers.nature) {
+    for (const pt of snapshotLayer(layers, 'natural') || []) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
         info: state.lang === 'en' ? 'Natural event (NASA EONET)' : 'Naturereignis (NASA EONET)',
@@ -642,8 +648,8 @@ function renderGlobeData() {
       });
     }
   }
-  if (state.layers.ioda && findLayer('ioda-outages', 3)?.points) {
-    for (const pt of findLayer('ioda-outages', 3).points) {
+  if (state.layers.ioda) {
+    for (const pt of snapshotLayer(layers, 'internet-outages') || []) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
         info: state.lang === 'en' ? 'Internet outage (IODA 24h)' : 'Internet-Störung (IODA 24h)',

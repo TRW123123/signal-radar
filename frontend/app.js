@@ -371,6 +371,7 @@ function startUtcClock() {
     const mm = String(now.getUTCMinutes()).padStart(2, '0');
     const ss = String(now.getUTCSeconds()).padStart(2, '0');
     if (el) el.textContent = `UTC ${hh}:${mm}:${ss}`;
+    renderSnapshotFreshness();
     if (state.snapshot && now.getTime() >= state.nextCoverageChange) {
       renderVerdictAndTopAnoms();
       renderGlobeData();
@@ -406,14 +407,26 @@ function quakesInSnapshotWindow(layers, generatedAt) {
   });
 }
 
+function renderSnapshotFreshness() {
+  const snapshot = state.snapshot;
+  if (!snapshot) return;
+  const age = fmtAge(snapshot.generatedAt);
+  const elapsed = Date.now() - Date.parse(snapshot.generatedAt);
+  const level = elapsed >= SNAPSHOT_STALE_MS ? 'stale' : elapsed <= 2 * 3600000 ? 'fresh' : 'delayed';
+  const position = { fresh: '●', delayed: '▲', stale: '■' }[level];
+  const badge = $('freshness-badge');
+  const label = `${position} ${t(level)}`;
+  if (badge.textContent !== label) {
+    badge.className = 'status-badge is-' + level;
+    badge.textContent = label;
+  }
+  const time = $('freshness-time');
+  if (time.textContent !== age.text) time.textContent = age.text;
+}
+
 function renderFreshnessAndKpis() {
   const snap = state.snapshot;
-  const age = fmtAge(snap.generatedAt);
-  const badge = $('freshness-badge');
-  badge.className = 'status-badge ' + (age.hours <= 2 ? 'is-fresh' : age.hours <= 8 ? 'is-delayed' : 'is-stale');
-  badge.textContent = age.hours <= 2 ? `● ${t('fresh')}` : age.hours <= 8 ? `▲ ${t('delayed')}` : `■ ${t('stale')}`;
-  $('freshness-time').textContent = age.text;
-
+  renderSnapshotFreshness();
   const sigs = allActiveSignals(state.selectedScenario);
   const geoSigs = sigs.filter((x) => x.geo && typeof x.geo.lat === 'number');
   const anoms = sigs.filter(isAnomalous);

@@ -4,7 +4,7 @@ import { SNAPSHOT_STALE_MS, topicState } from './js/tv-lage.mjs';
 import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { readSnapshots } from './js/snapshot-race.mjs';
-import { regionFeed } from './js/region-feed.mjs';
+import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 

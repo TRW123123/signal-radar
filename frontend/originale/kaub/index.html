@@ -9,6 +9,13 @@
 <h2><output id="water">—</output></h2>
 <p id="state" role="status">Rohmesswert wird direkt von PEGELONLINE geladen.</p>
 <p id="method">Ungeprüfte Rohdaten der Wasserstraßen- und Schifffahrtsverwaltung des Bundes. Der Messwert beeinflusst keine Radar-Warnstufe.</p>
-<p><a href="https://pegelonline.wsv.de/gast/stammdaten?pegelnr=25700100">WSV · Pegel Kaub</a> · <a href="https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/currentmeasurement.json">WSV · JSON</a></p></main>
+<p><a href="https://pegelonline.wsv.de/gast/stammdaten?pegelnr=25700100">WSV · Pegel Kaub</a> · <a href="https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/currentmeasurement.json">WSV · JSON</a></p><section aria-labelledby="trend-title">
+<h2 id="trend-title">Verlauf am Pegel</h2>
+<label id="trend-label" for="trend-period">Zeitraum</label> <select id="trend-period"><option value="1">24 Stunden</option><option value="7" selected>7 Tage</option></select>
+<p id="trend-status" role="status">Messreihe wird direkt von der WSV geladen.</p>
+<svg id="trend-chart" role="img" aria-labelledby="trend-desc" viewBox="0 0 640 220" width="100%" height="220" hidden><title id="trend-desc">Gemessener Wasserstand in Zentimetern</title></svg>
+<p id="trend-method">UTC-Zeit. Keine Linie über Messlücken von mehr als 45 Minuten. Ungeprüfte Rohdaten, keine Prognose.</p>
+</section></main>
 <script type="module" src="/originale/kaub/view.mjs"></script>
+<script type="module" src="/originale/kaub/trend-view.mjs"></script>
 </html>

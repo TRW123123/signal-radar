@@ -70,7 +70,13 @@ const nyTideHeaders = `/originale/new-york-tide/
   ! Content-Security-Policy
   Content-Security-Policy: ${nyTideCsp}
 `;
-fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders);
+const smhiTempCsp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  "connect-src 'self' https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/1/station-set/all/period/latest-hour/data.json;");
+const smhiTempHeaders = `/originale/schweden-temperatur/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${smhiTempCsp}
+`;
+fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders);
 for (const w of regeln.warnungen) console.log('WARNUNG', w);
 const dateien = fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
 console.log(`${dateien} Dateien, ${regeln.anzahl} Weiterleitungen`);

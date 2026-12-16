@@ -36,6 +36,17 @@ const SCENARIO_COLORS = {
 const CONTEXT_SOURCES = [
   {
     scenarios: ['all', 'blackout'],
+    tag_de: 'EU · SCHWEDEN · TEMPERATUR',
+    tag_en: 'EU · SWEDEN · TEMPERATURE',
+    title_de: 'Schweden: gemessene Temperaturen (SMHI)',
+    title_en: 'Sweden: observed temperatures (SMHI)',
+    sub_de: 'Stationsmedian je Breitenband, keine Prognose',
+    sub_en: 'Station median by latitude band, not a forecast',
+    href_de: '/originale/schweden-temperatur/',
+    href_en: '/originale/schweden-temperatur/?lang=en',
+  },
+  {
+    scenarios: ['all', 'blackout'],
     tag_de: 'USA · KÜSTENGEWÄSSER',
     tag_en: 'USA · COASTAL WATERS',
     title_de: 'New Yorker Hafen: Wasserstand und Tide (NOAA)',

@@ -1214,12 +1214,18 @@ function openSignalModal(sigId) {
 }
 
 function exportLiveCsv() {
+  if (!state.snapshot) return;
+  const capture = state.snapshot.generatedAt;
+  const capturedAt = typeof capture === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(capture) && Number.isFinite(Date.parse(capture))
+    ? new Date(capture).toISOString()
+    : '';
+  const mode = ['live', 'demo', 'replay'].includes(state.snapshot.mode) ? state.snapshot.mode : 'unknown';
   const sigs = allActiveSignals(state.selectedScenario);
-  const rows = [['scenario', 'domain', 'signal_id', 'name', 'value', 'unit', 'baseline', 'z_score', 'timestamp', 'source']];
+  const rows = [['scenario', 'domain', 'signal_id', 'name', 'value', 'unit', 'baseline', 'z_score', 'timestamp', 'source', 'snapshot_generated_at_utc', 'snapshot_mode']];
   for (const s of sigs) {
     rows.push([
       s.scenarioId, s.domainId, s.id, s.name,
-      s.value, s.unit || '', s.baseline?.center ?? '', s.z ?? '', s.ts || '', s.sourceName || '',
+      s.value, s.unit || '', s.baseline?.center ?? '', s.z ?? '', s.ts || '', s.sourceName || '', capturedAt, mode,
     ]);
   }
   const csv = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
@@ -1227,7 +1233,7 @@ function exportLiveCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `signal-radar-${state.selectedScenario}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `signal-radar-${state.selectedScenario}-${capturedAt ? capturedAt.slice(0, 10) : 'undated'}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

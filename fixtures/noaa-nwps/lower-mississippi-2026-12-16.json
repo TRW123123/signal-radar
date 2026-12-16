@@ -1,0 +1,134 @@
+[
+  {
+    "id": "memt1",
+    "cors": "*",
+    "sha": "11e6ebd81fc3f32876d5fda1035b0d8f0399da80cec5dabba097a6043b2a4eda",
+    "data": {
+      "lid": "MEMT1",
+      "usgsId": "07032000",
+      "inService": {
+        "enabled": true,
+        "message": ""
+      },
+      "dataAttribution": [
+        {
+          "abbrev": "US Army Corps of Engineers",
+          "text": "USACE Stages and Discharges",
+          "title": "US Army Corps of Engineers",
+          "url": "https://rivergages.com"
+        },
+        {
+          "abbrev": "USGS",
+          "text": "07032000",
+          "title": "Observations courtesy of U.S. Geological Survey",
+          "url": "https://waterdata.usgs.gov/nwis/inventory/?site_no=07032000"
+        },
+        {
+          "abbrev": "COE",
+          "text": "Website",
+          "title": "Observations courtesy of U.S. Army Corps of Engineers",
+          "url": "https://www2.mvr.usace.army.mil/WaterControl/new/layout.cfm"
+        }
+      ],
+      "status": {
+        "observed": {
+          "primary": 15.35,
+          "primaryUnit": "ft",
+          "validTime": "2026-12-16T22:00:00Z"
+        }
+      },
+      "flood": {
+        "stageUnits": "ft",
+        "categories": {
+          "minor": {
+            "stage": 34
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "vckm6",
+    "cors": "*",
+    "sha": "f41fadcecbe7cddb8f4d2f38491a79727bfeea75d9a297861327eb482c9a5831",
+    "data": {
+      "lid": "VCKM6",
+      "usgsId": "07289000",
+      "inService": {
+        "enabled": true,
+        "message": ""
+      },
+      "dataAttribution": [
+        {
+          "abbrev": "U.S. Army Corps of Engineers",
+          "text": "U.S. Army Corps of Engineers",
+          "title": "U.S. Army Corps of Engineers",
+          "url": "https://www.mvk.usace.army.mil/"
+        },
+        {
+          "abbrev": "COE",
+          "text": "Website",
+          "title": "Observations courtesy of U.S. Army Corps of Engineers",
+          "url": "https://rivergages.mvr.usace.army.mil/WaterControl/shefgraph-wotem2.cfm?sid=CE40FF58&d=7&dt=S"
+        }
+      ],
+      "status": {
+        "observed": {
+          "primary": 24.84,
+          "primaryUnit": "ft",
+          "validTime": "2026-12-16T22:00:00Z"
+        }
+      },
+      "flood": {
+        "stageUnits": "ft",
+        "categories": {
+          "minor": {
+            "stage": 43
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "btrl1",
+    "cors": "*",
+    "sha": "9c6051d16d62de03cd94b2dc618ac2df17ee1f7348e560e5d020cec2a8bcc4da",
+    "data": {
+      "lid": "BTRL1",
+      "usgsId": "",
+      "inService": {
+        "enabled": true,
+        "message": ""
+      },
+      "dataAttribution": [
+        {
+          "abbrev": "U.S. Army Corps of Engineers",
+          "text": "",
+          "title": "U.S. Army Corps of Engineers",
+          "url": ""
+        },
+        {
+          "abbrev": "COE",
+          "text": "Website",
+          "title": "Observations courtesy of U.S. Army Corps of Engineers",
+          "url": "http://www2.mvr.usace.army.mil/WaterControl/stationinfo2.cfm?sid=01160&fid=BTRL1&dt=S"
+        }
+      ],
+      "status": {
+        "observed": {
+          "primary": 16.04,
+          "primaryUnit": "ft",
+          "validTime": "2026-12-16T21:00:00Z"
+        }
+      },
+      "flood": {
+        "stageUnits": "ft",
+        "categories": {
+          "minor": {
+            "stage": 35
+          }
+        }
+      }
+    }
+  }
+]

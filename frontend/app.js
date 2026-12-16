@@ -36,6 +36,17 @@ const SCENARIO_COLORS = {
 const CONTEXT_SOURCES = [
   {
     scenarios: ['all', 'blackout'],
+    tag_de: 'USA · FLUSSPEGEL',
+    tag_en: 'USA · RIVER GAUGES',
+    title_de: 'Mississippi: Pegel und örtliche Hochwasserschwellen (NWS)',
+    title_en: 'Mississippi gauge stages and local flood thresholds (NWS)',
+    sub_de: 'Drei amtliche Pegel im Vergleich zu ihren örtlichen Schwellen',
+    sub_en: 'Three observed gauges compared with their local thresholds',
+    href_de: '/originale/mississippi-hochwasserpegel/',
+    href_en: '/originale/mississippi-hochwasserpegel/?lang=en',
+  },
+  {
+    scenarios: ['all', 'blackout'],
     tag_de: 'EU · SCHWEDEN · TEMPERATUR',
     tag_en: 'EU · SWEDEN · TEMPERATURE',
     title_de: 'Schweden: gemessene Temperaturen (SMHI)',

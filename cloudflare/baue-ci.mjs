@@ -59,7 +59,7 @@ const euFlightHeaders = `/originale/fluege-eu/
   Content-Security-Policy: ${euFlightCsp}
 `;
 const kaubCsp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
-  "connect-src 'self' https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/currentmeasurement.json;");
+  "connect-src 'self' https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/currentmeasurement.json https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json;");
 const kaubHeaders = `/originale/kaub/
   ! Content-Security-Policy
   Content-Security-Policy: ${kaubCsp}

@@ -1047,9 +1047,11 @@ function renderReplays() {
   });
 }
 
+let replayRequest = 0;
 async function loadReplayViewer(id) {
   const meta = state.replays.find((r) => r.id === id);
   if (!meta) return;
+  const request = ++replayRequest;
   document.querySelectorAll('.replay-card').forEach((c) => c.classList.toggle('is-selected', c.dataset.replayId === id));
   const viewer = $('replay-viewer');
   viewer.hidden = false;
@@ -1057,32 +1059,37 @@ async function loadReplayViewer(id) {
   $('replay-viewer-title').textContent = state.lang === 'en' ? (meta.title_en || meta.title_de) : (meta.title_de || meta.title_en);
   $('replay-viewer-summary').textContent = state.lang === 'en' ? (meta.summary_en || meta.summary_de) : (meta.summary_de || meta.summary_en);
 
+  const chart = $('replay-chart');
+  chart.textContent = state.lang === 'en' ? 'Loading the selected case…' : 'Ausgewählter Fall wird geladen…';
   try {
     const res = await fetch(`data/replays/${encodeURIComponent(id)}.json`);
+    if (!res.ok) throw new Error('Replay unavailable');
     const data = await res.json();
+    if (request !== replayRequest || viewer.hidden) return;
     const steps = data.steps || data.frames || data.history || [];
-    if (steps.length < 2) {
-      $('replay-chart').innerHTML = `<p class="anom-empty">Keine Zeitschritte im Replay vorhanden.</p>`;
+    const levels = Array.isArray(steps) ? steps.map(frame => frame?.level ?? frame?.scenario?.level) : [];
+    if (levels.length < 2 || !levels.every(level => Number.isInteger(level) && level >= 0 && level <= 4)) {
+      chart.textContent = state.lang === 'en' ? 'No complete recorded levels for this replay.' : 'Für diesen Fall sind keine vollständigen Stufen gespeichert.';
       return;
     }
     const W = 1000, H = 190, padL = 38, padR = 14, padT = 14, padB = 24;
     const plotW = W - padL - padR, plotH = H - padT - padB;
-    const scores = steps.map((f) => f.score ?? f.scenario?.score ?? 0);
-    const maxV = Math.max(0.4, ...scores);
-    const xOf = (i) => padL + (i / (steps.length - 1)) * plotW;
+    const maxV = 4;
+    const xOf = (i) => padL + (i / (levels.length - 1)) * plotW;
     const yOf = (v) => padT + plotH - (Math.min(maxV, Math.max(0, v)) / maxV) * plotH;
-    const pts = scores.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
-    const area = `${xOf(0).toFixed(1)},${padT + plotH} ${pts} ${xOf(scores.length - 1).toFixed(1)},${padT + plotH}`;
+    const pts = levels.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+    const area = `${xOf(0).toFixed(1)},${padT + plotH} ${pts} ${xOf(levels.length - 1).toFixed(1)},${padT + plotH}`;
     $('replay-chart').innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-        <line x1="${padL}" y1="${yOf(0.25).toFixed(1)}" x2="${W - padR}" y2="${yOf(0.25).toFixed(1)}" stroke="#ffb547" stroke-dasharray="4 4"/>
+      <svg role="img" aria-label="${state.lang === 'en' ? 'Recorded level (0–4) over time' : 'Gespeicherte Stufe (0–4) im Verlauf'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <line x1="${padL}" y1="${yOf(1).toFixed(1)}" x2="${W - padR}" y2="${yOf(1).toFixed(1)}" stroke="#ffb547" stroke-dasharray="4 4"/>
         <polygon points="${area}" fill="rgba(167,139,255,0.16)"/>
         <polyline points="${pts}" fill="none" stroke="#a78bff" stroke-width="2.2"/>
       </svg>
     `;
     viewer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch {
-    $('replay-chart').innerHTML = `<p class="anom-empty">Replay-Datei konnte nicht geladen werden.</p>`;
+    if (request !== replayRequest || viewer.hidden) return;
+    chart.textContent = state.lang === 'en' ? 'The replay could not be loaded.' : 'Replay-Datei konnte nicht geladen werden.';
   }
 }
 
@@ -1268,7 +1275,7 @@ async function init() {
   // Wire controls
   $('btn-all-scenarios').addEventListener('click', () => selectScenario('all'));
   $('btn-export-csv').addEventListener('click', exportLiveCsv);
-  $('replay-close').addEventListener('click', () => { $('replay-viewer').hidden = true; });
+  $('replay-close').addEventListener('click', () => { replayRequest++; $('replay-viewer').hidden = true; });
   $('modal-close').addEventListener('click', () => $('signal-modal').close());
   $('signal-modal').addEventListener('click', (e) => { if (e.target === $('signal-modal')) $('signal-modal').close(); });
 

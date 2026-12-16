@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schweden: gemessene Temperaturen | Signal Radar</title>
+<link rel="stylesheet" href="/baseline.css">
+<nav><a id="back" href="/#blackout">← Zum Radar</a> · <a href="?lang=en" lang="en">English</a> · <a href="?lang=de" lang="de">Deutsch</a></nav>
+<main><h1 id="title">Schweden: gemessene Temperaturen nach Breitenband</h1>
+<p id="method">Median der verfügbaren SMHI-Stationsmessungen derselben Stunde. Nicht nach Fläche gewichtet, kein landesweiter Durchschnitt. Andere Betreiber und unbestätigte Qualitätsstufen sind ausgeschlossen. Keine Prognose oder Warnung.</p>
+<p id="status" role="status">Beobachtungen werden von SMHI geladen.</p>
+<div class="table" tabindex="0" aria-label="Temperatur und Messstellenabdeckung">
+<table><thead><tr><th id="region">Breitenband</th><th id="median">Stationsmedian</th><th id="coverage">SMHI-Stationen genutzt / geliefert</th></tr></thead><tbody id="bands"></tbody></table>
+</div>
+<p><a href="https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/1/station-set/all/period/latest-hour/data.json">SMHI · MetObs</a> · <a href="https://www.smhi.se/data/om-smhis-data/villkor-for-anvandning">CC BY 4.0 · SMHI</a> · <span id="credit">Aggregation: Signal Radar</span></p></main>
+<script type="module" src="/originale/schweden-temperatur/view.mjs"></script>
+</html>

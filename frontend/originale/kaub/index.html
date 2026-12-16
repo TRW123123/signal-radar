@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rheinpegel Kaub | Signal Radar</title>
+<link rel="stylesheet" href="/baseline.css">
+<nav><a id="back" href="/#blackout">← Zum Radar</a> · <a href="?lang=en" lang="en">English</a> · <a href="?lang=de" lang="de">Deutsch</a></nav>
+<main><h1 id="title">Rheinpegel Kaub</h1>
+<p id="limit">Gemessener Wasserstand am Pegel, nicht die Tiefe der Fahrrinne. Keine Aussage zu Schiffsverkehr, Einschränkungen oder Stromausfällen.</p>
+<h2><output id="water">—</output></h2>
+<p id="state" role="status">Rohmesswert wird direkt von PEGELONLINE geladen.</p>
+<p id="method">Ungeprüfte Rohdaten der Wasserstraßen- und Schifffahrtsverwaltung des Bundes. Der Messwert beeinflusst keine Radar-Warnstufe.</p>
+<p><a href="https://pegelonline.wsv.de/gast/stammdaten?pegelnr=25700100">WSV · Pegel Kaub</a> · <a href="https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/currentmeasurement.json">WSV · JSON</a></p></main>
+<script type="module" src="/originale/kaub/view.mjs"></script>
+</html>

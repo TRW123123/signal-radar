@@ -58,7 +58,13 @@ const euFlightHeaders = `/originale/fluege-eu/
   ! Content-Security-Policy
   Content-Security-Policy: ${euFlightCsp}
 `;
-fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders);
+const kaubCsp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  "connect-src 'self' https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/currentmeasurement.json;");
+const kaubHeaders = `/originale/kaub/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${kaubCsp}
+`;
+fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders);
 for (const w of regeln.warnungen) console.log('WARNUNG', w);
 const dateien = fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
 console.log(`${dateien} Dateien, ${regeln.anzahl} Weiterleitungen`);

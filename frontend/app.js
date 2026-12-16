@@ -36,6 +36,17 @@ const SCENARIO_COLORS = {
 const CONTEXT_SOURCES = [
   {
     scenarios: ['all', 'blackout'],
+    tag_de: 'RHEIN · UMWELTKONTEXT',
+    tag_en: 'RHINE · ENVIRONMENT CONTEXT',
+    title_de: 'Rheinpegel Kaub (WSV)',
+    title_en: 'Rhine gauge at Kaub (WSV)',
+    sub_de: 'Gemessener Wasserstand, keine Fahrrinnentiefe',
+    sub_en: 'Measured water level, not channel depth',
+    href_de: '/originale/kaub/',
+    href_en: '/originale/kaub/?lang=en',
+  },
+  {
+    scenarios: ['all', 'blackout'],
     tag_de: 'STROMNETZ · STUNDENWERTE',
     tag_en: 'POWER GRID · HOURLY',
     title_de: 'Stromverbrauch Deutschland (SMARD)',

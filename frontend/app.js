@@ -122,7 +122,7 @@ const I18N = {
     nav_rumors: '05 GERÜCHTE',
     export_csv: 'CSV',
     layer_signals: 'Messpunkte',
-    layer_quakes: 'Erdbeben 24h',
+    layer_quakes: 'Erdbeben vor Datenstand',
     layer_nature: 'Naturereignisse',
     layer_ioda: 'IODA Netz',
     layer_meteoalarm: 'EU-Unwetter',
@@ -185,7 +185,7 @@ const I18N = {
     nav_rumors: '05 RUMORS',
     export_csv: 'CSV',
     layer_signals: 'Signals',
-    layer_quakes: 'Quakes 24h',
+    layer_quakes: 'Quakes before snapshot',
     layer_nature: 'Natural Events',
     layer_ioda: 'IODA Outages',
     layer_meteoalarm: 'EU Weather Alerts',
@@ -396,6 +396,16 @@ function snapshotLayer(layers, id) {
   return Array.isArray(match?.points) ? match.points : null;
 }
 
+function quakesInSnapshotWindow(layers, generatedAt) {
+  const end = Date.parse(generatedAt);
+  const points = snapshotLayer(layers, 'quakes');
+  if (!points || !Number.isFinite(end)) return null;
+  return points.filter(point => {
+    const eventTime = typeof point?.t === 'string' ? Date.parse(point.t) : NaN;
+    return eventTime > end - 864e5 && eventTime <= end;
+  });
+}
+
 function renderFreshnessAndKpis() {
   const snap = state.snapshot;
   const age = fmtAge(snap.generatedAt);
@@ -414,10 +424,18 @@ function renderFreshnessAndKpis() {
 
   const layers = snap.layers || [];
   for (const [label, id] of [['quakes', 'quakes'], ['nature', 'natural'], ['ioda', 'internet-outages']]) {
-    const points = snapshotLayer(layers, id);
+    const points = id === 'quakes' ? quakesInSnapshotWindow(layers, snap.generatedAt) : snapshotLayer(layers, id);
     const count = $('cnt-' + label);
     count.textContent = points ? String(points.length) : '—';
     count.title = points ? '' : (state.lang === 'en' ? 'Source not present in this snapshot' : 'Quelle fehlt in diesem Datenstand');
+  }
+  const quakeLabel = $('cnt-quakes').closest('.layer-check')?.querySelector('[data-i18n=layer_quakes]');
+  const quakeCapture = Date.parse(snap.generatedAt);
+  if (quakeLabel && Number.isFinite(quakeCapture)) {
+    const time = new Date(quakeCapture).toISOString().slice(0,16).replace('T',' ') + ' UTC';
+    const english = state.lang === 'en';
+    quakeLabel.setAttribute('title', english ? `24 hours before ${time}; not live` : `24 Stunden vor ${time}; nicht live`);
+    quakeLabel.textContent = english ? `Quakes · 24 h to ${time}` : `Erdbeben · 24 h bis ${time}`;
   }
   $('cnt-meteoalarm').textContent = String(layers.find((l) => l.id === 'meteoalarm')?.points?.length || 0);
   $('cnt-cables').textContent = String(state.infra.cables?.length || 0);
@@ -631,7 +649,7 @@ function renderGlobeData() {
   const layers = state.snapshot.layers || [];
 
   if (state.layers.quakes) {
-    for (const pt of snapshotLayer(layers, 'quakes') || []) {
+    for (const pt of quakesInSnapshotWindow(layers, state.snapshot.generatedAt) || []) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
         info: pt.value != null ? `M ${pt.value}` : '',

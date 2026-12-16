@@ -64,7 +64,13 @@ const kaubHeaders = `/originale/kaub/
   ! Content-Security-Policy
   Content-Security-Policy: ${kaubCsp}
 `;
-fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders);
+const nyTideCsp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  "connect-src 'self' https://api.tidesandcurrents.noaa.gov/api/prod/datagetter;");
+const nyTideHeaders = `/originale/new-york-tide/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${nyTideCsp}
+`;
+fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders);
 for (const w of regeln.warnungen) console.log('WARNUNG', w);
 const dateien = fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
 console.log(`${dateien} Dateien, ${regeln.anzahl} Weiterleitungen`);

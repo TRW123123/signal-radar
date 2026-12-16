@@ -73,10 +73,11 @@ if (!/Content-Security-Policy/.test(regeln.headers)) { console.error('Sicherheit
 
 const wrangler = {
   name: cfg.worker,
+  main: 'noaa-waves-worker.mjs',
   compatibility_date: '2026-11-01',
   workers_dev: true,
   preview_urls: false,
-  assets: { directory: `../${cfg.dist}`, html_handling: 'auto-trailing-slash', not_found_handling: 'none' },
+  assets: { directory: `../${cfg.dist}`, binding: 'ASSETS', run_worker_first: ["/api/noaa-southeast-waves"], html_handling: 'auto-trailing-slash', not_found_handling: 'none' },
   observability: { enabled: true },
 };
 fs.writeFileSync(path.join(HIER, 'wrangler.jsonc'), JSON.stringify(wrangler, null, 2));

@@ -36,6 +36,17 @@ const SCENARIO_COLORS = {
 const CONTEXT_SOURCES = [
   {
     scenarios: ['all', 'blackout'],
+    tag_de: 'ATLANTIK · UMWELTKONTEXT',
+    tag_en: 'ATLANTIC · ENVIRONMENT CONTEXT',
+    title_de: 'Seegang vor der südöstlichen US-Atlantikküste (NOAA)',
+    title_en: 'Southeast US Atlantic wave observations (NOAA)',
+    sub_de: 'Regionaler Median aus gemessener Wellenhöhe, keine Vorhersage',
+    sub_en: 'Regional median from measured wave heights, not a forecast',
+    href_de: '/originale/seegang-us/',
+    href_en: '/originale/seegang-us/?lang=en',
+  },
+  {
+    scenarios: ['all', 'blackout'],
     tag_de: 'RHEIN · UMWELTKONTEXT',
     tag_en: 'RHINE · ENVIRONMENT CONTEXT',
     title_de: 'Rheinpegel Kaub (WSV)',

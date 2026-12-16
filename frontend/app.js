@@ -125,7 +125,7 @@ const I18N = {
     layer_quakes: 'Erdbeben vor Datenstand',
     layer_nature: 'Naturereignisse',
     layer_ioda: 'IODA Netz',
-    layer_meteoalarm: 'EU-Unwetter',
+    layer_meteoalarm: 'Meteoalarm-Meldungen',
     layer_cables: 'Unterseekabel',
     layer_chokepoints: 'Chokepoints',
     layer_nuclear: 'Kernkraftwerke',
@@ -188,7 +188,7 @@ const I18N = {
     layer_quakes: 'Quakes before snapshot',
     layer_nature: 'Natural Events',
     layer_ioda: 'IODA Outages',
-    layer_meteoalarm: 'EU Weather Alerts',
+    layer_meteoalarm: 'Meteoalarm records',
     layer_cables: 'Subsea Cables',
     layer_chokepoints: 'Chokepoints',
     layer_nuclear: 'Nuclear Sites',
@@ -437,7 +437,7 @@ function renderFreshnessAndKpis() {
     quakeLabel.setAttribute('title', english ? `24 hours before ${time}; not live` : `24 Stunden vor ${time}; nicht live`);
     quakeLabel.textContent = english ? `Quakes · 24 h to ${time}` : `Erdbeben · 24 h bis ${time}`;
   }
-  $('cnt-meteoalarm').textContent = String(layers.find((l) => l.id === 'meteoalarm')?.points?.length || 0);
+  renderMeteoRecords(layers);
   $('cnt-cables').textContent = String(state.infra.cables?.length || 0);
   $('cnt-chokepoints').textContent = String(state.infra.chokepoints?.length || 0);
   $('cnt-nuclear').textContent = String(state.infra.nuclear?.length || 0);
@@ -621,6 +621,35 @@ function computeCountryStress(sigs) {
   return [...byCountry.values()].sort((a, b) => b.anoms - a.anoms || b.maxZ - a.maxZ || b.total - a.total);
 }
 
+function renderMeteoRecords(layers = state.snapshot?.layers || []) {
+  const panel = $('meteo-records');
+  if (!panel) return;
+  const records = snapshotLayer(layers, 'meteoalarm');
+  const en = state.lang === 'en';
+  $('cnt-meteoalarm').textContent = records ? String(records.length) : '—';
+  panel.hidden = !state.layers.meteoalarm;
+  $('meteo-records-title').textContent = en ? 'Weather records without map pins' : 'Wettermeldungen ohne Kartenpunkte';
+  $('meteo-records-note').textContent = records?.length
+    ? (en ? 'Saved provider reports. Radar cannot verify their precise geometry or validity.' : 'Gespeicherte Meldungen des Anbieters. Radar kann genaue Geometrie und Gültigkeit nicht prüfen.')
+    : (en ? 'No records available here. This is not an all-clear.' : 'Hier sind keine Meldungen verfügbar. Das ist keine Entwarnung.');
+  $('meteo-records-list').replaceChildren(...(records || []).map(record => {
+    const row = document.createElement('li');
+    row.textContent = record?.label || (en ? 'Weather report' : 'Wettermeldung');
+    const sent = typeof record?.t === 'string' ? Date.parse(record.t) : NaN;
+    if (Number.isFinite(sent)) row.append(' · ', en ? 'Issued ' : 'Ausgegeben ', new Date(sent).toISOString().slice(0,16).replace('T',' ') + ' UTC');
+    try {
+      const url = new URL(record?.url);
+      if (url.protocol === 'https:' && ['meteoalarm.org','www.meteoalarm.org','feeds.meteoalarm.org'].includes(url.hostname)) {
+        const link = document.createElement('a');
+        link.href = url.href; link.target = '_blank'; link.rel = 'noopener';
+        link.textContent = en ? 'Provider reference' : 'Anbieter-Quelle';
+        row.append(' · ', link);
+      }
+    } catch { /* No verified provider URL in this record. */ }
+    return row;
+  }));
+}
+
 function renderGlobeData() {
   if (!state.globe || !state.snapshot) return;
   const sigs = allActiveSignals(state.selectedScenario);
@@ -675,16 +704,8 @@ function renderGlobeData() {
       });
     }
   }
-  const meteo = layers.find((l) => l.id === 'meteoalarm');
-  if (state.layers.meteoalarm && meteo?.points) {
-    for (const pt of meteo.points) {
-      schicht.push({
-        lat: pt.lat, lon: pt.lon, marke: pt.label,
-        info: state.lang === 'en' ? 'EU Severe Weather (Meteoalarm)' : 'EU-Unwetterwarnung (Meteoalarm)',
-        staerke: pt.strength ?? 0.7, form: 'dreieck', farbe: '#a78bff',
-      });
-    }
-  }
+  // The legacy Atom collector stores feed-country centers, not warning coordinates.
+  // Show provider warning records in the sidebar without placing local pins.
   if (state.layers.chokepoints && state.infra.chokepoints) {
     for (const cp of state.infra.chokepoints) {
       schicht.push({
@@ -1312,6 +1333,7 @@ async function init() {
   document.querySelectorAll('.layer-sidebar input[data-layer]').forEach((cb) => {
     cb.addEventListener('change', () => {
       state.layers[cb.dataset.layer] = cb.checked;
+      if (cb.dataset.layer === 'meteoalarm') renderMeteoRecords();
       renderGlobeData();
     });
   });

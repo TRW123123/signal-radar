@@ -371,7 +371,10 @@ function startUtcClock() {
     const mm = String(now.getUTCMinutes()).padStart(2, '0');
     const ss = String(now.getUTCSeconds()).padStart(2, '0');
     if (el) el.textContent = `UTC ${hh}:${mm}:${ss}`;
-    if (state.snapshot && now.getTime() >= state.nextCoverageChange) renderVerdictAndTopAnoms();
+    if (state.snapshot && now.getTime() >= state.nextCoverageChange) {
+      renderVerdictAndTopAnoms();
+      renderGlobeData();
+    }
     if ($('signal-modal')?.open) renderReadingTime();
   };
   tick();
@@ -680,21 +683,31 @@ function renderGlobeData() {
 
   // Country Stress Heatmap & Ranking Strip
   const countryList = computeCountryStress(sigs);
+  const age = Date.now() - Date.parse(state.snapshot.generatedAt);
+  const historical = !Number.isFinite(age) || age >= SNAPSHOT_STALE_MS;
+  const en = state.lang === 'en';
   const laender = new Map();
   if (state.layers.heatmap) {
     for (const c of countryList) {
       laender.set(c.iso, {
-        auf: c.anoms > 0,
+        auf: !historical && c.anoms > 0,
         farbe: c.maxZ >= 4 ? '#ff4f64' : c.anoms > 0 ? '#ffb547' : '#4fe3ff',
+        ...(historical ? { historyFill: 'rgba(138,148,168,.20)' } : {}),
       });
     }
   }
   $('cnt-heatmap').textContent = String(countryList.length);
   const stressBox = $('stress-pills');
   if (stressBox) {
+    const label = $('stress-strip')?.querySelector('[data-i18n=country_stress]');
+    if (label) label.textContent = historical
+      ? (en ? 'COUNTRY READINGS · HISTORICAL SNAPSHOT:' : 'LÄNDER-MESSREIHEN · LETZTER STAND:')
+      : (en ? 'COUNTRY READINGS IN SNAPSHOT:' : 'LÄNDER-MESSREIHEN IM DATENSTAND:');
     stressBox.innerHTML = countryList.slice(0, 7).map((c) => {
-      const cls = c.maxZ >= 4 ? 'is-hot' : c.anoms > 0 ? 'is-warm' : '';
-      return `<button type="button" class="stress-pill ${cls}" data-fly="${c.lon},${c.lat}">${esc(c.cc)} · ${c.anoms > 0 ? `${c.anoms} auff. (z=${c.maxZ.toFixed(1)})` : `${c.total} OK`}</button>`;
+      const cls = historical ? '' : c.maxZ >= 4 ? 'is-hot' : c.anoms > 0 ? 'is-warm' : '';
+      const series = en ? `${c.total} series` : `${c.total} Reihen`;
+      const summary = c.anoms > 0 ? (en ? `${c.anoms} flagged / ${series}` : `${c.anoms} auffällig / ${series}`) : series;
+      return `<button type="button" class="stress-pill ${cls}" data-fly="${c.lon},${c.lat}">${esc(c.cc)} · ${summary}</button>`;
     }).join('');
     stressBox.querySelectorAll('[data-fly]').forEach((btn) => {
       btn.addEventListener('click', () => {

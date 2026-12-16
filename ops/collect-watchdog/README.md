@@ -57,3 +57,13 @@ ausgelöst. Die letzte Entscheidung kann am privaten D1-Eintrag geprüft werden.
 Höchstgrenzen, freie Worker/Queue/D1-Kapazität und Token vor Aktivierung prüfen.
 Ohne passendes Repo-Token kann die Queue nur beobachten. Ein akzeptierter
 Dispatch bleibt eine Anforderung, keine bestätigte Datenveröffentlichung.
+
+## Beleg für drei echte Veröffentlichungen
+
+`node ops/collect-watchdog/prove-cadence.mjs` prüft die letzten kanonischen
+Marker-Dateiänderungen am jeweiligen unveränderlichen Commit: Live-Modus,
+Dateigröße, SHA-256 und übereinstimmende Snapshot-Zeit. Die zwei neuesten
+Abstände müssen positiv und höchstens 60 Minuten sein. Korrekturen zur
+gleichen Messzeit zählen nicht; bei fehlendem Beleg wird keine Lücke
+übersprungen. Ergänzend den neuesten Snapshot am öffentlichen Ziel und den
+auslösenden Lauf prüfen. Der Helfer misst nur; er ändert nichts am Datentakt.

@@ -30,7 +30,7 @@
 <link rel="modulepreload" href="js/globus.js">
 <link rel="modulepreload" href="assets/vendor/d3-geo.min.js">
 <link rel="stylesheet" href="app.css">
-<script type="module" src="app.js?v=regional-source-scope-1015"></script>
+<script type="module" src="app.js?v=meteo-context-1130"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
@@ -119,9 +119,15 @@
             <label class="layer-check" data-layer-item="meteoalarm unwetter wetter eu">
               <input type="checkbox" data-layer="meteoalarm" checked>
               <span class="swatch sw-violet"></span>
-              <span class="lc-name" data-i18n="layer_meteoalarm">EU-Unwetter</span>
+              <span class="lc-name" data-i18n="layer_meteoalarm">Meteoalarm-Meldungen</span>
               <span class="layer-count" id="cnt-meteoalarm">0</span>
             </label>
+
+            <details id="meteo-records" hidden>
+              <summary id="meteo-records-title">Wettermeldungen ohne Kartenpunkte</summary>
+              <p id="meteo-records-note"></p>
+              <ul id="meteo-records-list"></ul>
+            </details>
 
             <div class="layer-group-lbl" data-i18n="grp_infra">INFRASTRUKTUR</div>
             <label class="layer-check" data-layer-item="cables unterseekabel seekabel">

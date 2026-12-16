@@ -8,7 +8,7 @@ const activeStates = new Set(['requested', 'waiting', 'pending', 'queued', 'in_p
 const githubHeaders = {
   'Accept': 'application/vnd.github+json',
   'User-Agent': userAgent,
-  'X-GitHub-Api-Version': '2022-11-28'
+  'X-GitHub-Api-Version': '2026-03-10'
 };
 const options = () => ({ redirect: 'error', signal: AbortSignal.timeout(8_000) });
 
@@ -78,7 +78,19 @@ export async function inspectAndRecover({ env, now = Date.now(), fetcher = fetch
       ...options(), method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ ref: 'master' }),
     });
-    return { ...result, action: res.ok ? 'dispatch-accepted' : 'dispatch-rejected', status: res.status };
+    if (!res.ok) return { ...result, action: 'dispatch-rejected', status: res.status };
+    // A successful HTTP exchange does not prove a new snapshot was published.
+    const accepted = { ...result, action: 'dispatch-accepted-untracked', status: res.status };
+    if (res.status !== 200) return accepted; // Older 204 or unexpected 2xx: do not retry.
+    try {
+      const body = await res.json();
+      const runId = body?.workflow_run_id;
+      if (!Number.isSafeInteger(runId) || runId <= 0) return accepted;
+      const runUrl = 'https://github.com/TRW123123/signal-radar/actions/runs/' + runId;
+      return { ...accepted, action: 'dispatch-accepted', runId, runUrl };
+    } catch {
+      return accepted; // Do not turn a malformed receipt into a second start.
+    }
   } catch {
     return { ...result, action: 'dispatch-uncertain' }; // no immediate retry after an ambiguous response
   }

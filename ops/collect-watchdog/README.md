@@ -7,8 +7,7 @@ ausgefallene Solltermine; die Messung behauptet keine exakte Queue-Verzögerung.
 Der separate Cloudflare Worker prüft alle 30 Minuten beide Snapshot-Kopien.
 Nur die primäre zählt für die Entscheidung. Ist sie mindestens 45 Minuten alt
 und GitHub meldet weder laufende noch kürzlich gestartete Jobs, fordert der
-Worker den vorhandenen `collect.yml` auf `master` an. Ein HTTP-Status 204
-belegt nur Annahme. Der nächste Snapshot belegt tatsächliche Erholung.
+Worker den vorhandenen `collect.yml` auf `master` an. Eine Annahme ist keine Veröffentlichung. Die API-Version 2026-03-10 liefert bei HTTP 200 eine Workflow-Lauf-ID; der Status enthält dann einen sicheren Link zum Lauf. Bei einer erfolgreichen Antwort ohne verwertbare ID wird nicht erneut gestartet. Erst ein neuer, live ausgewählter Snapshot belegt Erholung.
 Bei unklarer Daten- oder Queue-Lage bleibt er passiv. Es gibt keinen
 HTTP-Auslöser und nichts ändert das bestehende Cron-Intervall.
 

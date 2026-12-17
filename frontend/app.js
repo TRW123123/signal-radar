@@ -35,6 +35,12 @@ const SCENARIO_COLORS = {
 
 const CONTEXT_SOURCES = [
   {
+    scenarios: ['all','blackout'], tag_de: 'ARCHIV · MESSWERTVERGLEICH', tag_en: 'ARCHIVE · OBSERVATION COMPARISON',
+    title_de: 'Zwei Messzeitpunkte vergleichen', title_en: 'Compare two observations (German)',
+    sub_de: 'Exakte Werte und Zeitpunkte als teilbarer Link', sub_en: 'Exact values and timestamps in a shareable link',
+    href_de: '/messwertvergleich/', href_en: '/messwertvergleich/',
+  },
+  {
     scenarios: ['all'], tag_de: 'WELT · ATMOSPHÄRE', tag_en: 'WORLD · ATMOSPHERE',
     title_de: 'CO₂-Konzentration: Welt und Mauna Loa (NOAA)', title_en: 'CO₂ concentration: global and Mauna Loa (NOAA)',
     sub_de: 'Globales Monatsmittel und Stationswoche, getrennte Vergleiche', sub_en: 'Global monthly and station weekly means, separate comparisons',

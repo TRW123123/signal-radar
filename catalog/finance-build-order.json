@@ -573,5 +573,27 @@
     "live": false,
     "why": "Monatliche Einstiege bei WA-zugeordneten NTD Full Reporters als ungewerteter Konjunkturkontext",
     "uncertainty": "FTA kann schätzen und revidieren; 61 Meldereihen/35 Tage sind nur konservativer Teilstandfilter"
+  },
+  {
+    "rank": 23,
+    "collector": "boc-fx-usdcad",
+    "domain": "markets",
+    "domains": [
+      "markets"
+    ],
+    "signals": [
+      "finance.markets.usdcad_boc_reference"
+    ],
+    "endpoints": [
+      "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=60"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "extends": null,
+    "extendsWhat": null,
+    "uncertainty": "Indikativer Geschäfts-Tagesdurchschnitt, keine Handels- oder Krisenwertung; keine fehlenden Tage aufgefüllt.",
+    "why": "Amtliche direkt verlinkte Zentralbank-Quelle, keine vorhandene USD/CAD-Reihe."
   }
 ]

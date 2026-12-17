@@ -187,3 +187,7 @@ Amtliches nationales Aggregat, nrg_cb_gasm, G3000 / IC_CAL_MG / DE / TJ_GCV; Bre
 ### Elexon INDO
 
 Contains BMRS data © Elexon Limited copyright and database right 2026. Lizenz: https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/ . Gilt für die ursprünglichen Elexon-Fixuren in diesem Repository, die aggregierte GB-Zeitreihe und den CSV-Export. Keine Reserve, keine Echtzeit-Warnung, nicht das Vereinigte Königreich insgesamt.
+
+### Bank of Canada Valet FXUSDCAD
+
+Bank of Canada, FXUSDCAD: amtlicher indikativer Geschäfts-Tagesdurchschnitt, CAD je USD. [Terms of Use](https://www.bankofcanada.ca/terms/): Herkunft angeben, Änderungen offenlegen, keine Billigung. Der Quellwert wird numerisch unverändert übernommen; der gemeldete Geschäftstag wird als UTC-Datumsschlüssel kodiert, nicht als Abrufzeitpunkt.

@@ -15,6 +15,8 @@ Bestätigte v4-Punkte: **6 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-006 | bestaetigt | [PR #47](https://github.com/TRW123123/signal-radar/pull/47), Merge `07202c8`; [normaler Push-Lauf 50068752451](https://github.com/TRW123123/signal-radar/actions/runs/50068752451), 27 [echte INDO-Halbstundenwerte](https://raw.githubusercontent.com/TRW123123/signal-radar/d0810a2cbc34d9c35a25a941bdf2ba4b7d52e106/data/series/blackout.grid.demand_gb_elexon_indo.jsonl). [Live](https://site-signal-radar.safak-t.workers.dev/#blackout): Stromnetz → Alle aktiven, 33.707 MW für 13:00–13:30 UTC, Zeitstempel 13:30 UTC und separater Publikationsstand im Rohdatensatz; GB, vorläufig, ungewertet, BMRS-Urheberhinweis. Vorher kein Rohdatensatz. Primärsnapshot 13:53:11.956 UTC, SHA `6291d0473a4026034c4c8beed19de74e38d890d86e46f5d3380014553e43a12c`; [Ersatzkopie 50069541993](https://github.com/TRW123123/signal-radar/actions/runs/50069541993) planmäßig nicht deployt (<2 h). 714/714 Tests, Replay 48/0, London-DST 46/50. Rollback per Revert #47, weiterhin Worker `9ce5161e-a7a0-4bae-a75a-8428bc1fd71f`. Kein Taktlauf. |
 
+| SR-V4-007 | in_arbeit | Bank of Canada FXUSDCAD als bislang fehlende amtliche indikative Geschäfts-Tagesreferenz (CAD je USD). Keine Handels-/Krisenwertung; 716/716 Tests, echtes Valet-Fixture, 38/0 Replay am alten Stichtag. Produktivlauf separat. |
+
 ## Modell – Runde 4/6
 
 Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergleichsfenster und belegte Live-Wirkung keine Modellwertung. Runde 2: kein neuer Modell-Build fällig, +0. Runde 3: kein neuer Modell-Build fällig, +0. Runde 4: kein neuer Modell-Build fällig, +0.

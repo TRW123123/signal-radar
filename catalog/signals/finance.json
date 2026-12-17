@@ -3170,5 +3170,39 @@
       "Fahrplanwechsel",
       "Meldeumfang und Revisionen"
     ]
+  },
+  {
+    "id": "finance.markets.usdcad_boc_reference",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "markets",
+    "name": "US-Dollar in kanadischen Dollar (Bank of Canada, Tagesreferenz)",
+    "plain": "Indikativer Durchschnittskurs der kanadischen Zentralbank: kanadische Dollar je US-Dollar am gemeldeten Geschäftstag. Kein Live-Handelskurs und keine Krisenwertung.",
+    "collector": "boc-fx-usdcad",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "bank-of-canada",
+    "unit": "CAD je USD",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 120,
+      "minPoints": 20
+    },
+    "intervalMinutes": 1440,
+    "maxAgeHours": 120,
+    "status": "active",
+    "sourceName": "Bank of Canada · FXUSDCAD",
+    "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/",
+    "license": "Bank of Canada Terms of Use; source attribution and adaptation disclosure (https://www.bankofcanada.ca/terms/)",
+    "banalCauses": [
+      "Geldpolitik",
+      "Rohstoffpreise",
+      "Feiertage und internationale Marktbewegungen"
+    ]
   }
 ]

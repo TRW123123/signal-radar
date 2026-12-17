@@ -5,6 +5,7 @@ import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
+import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 
@@ -1298,6 +1299,8 @@ function openSignalModal(sigId) {
   if (!sig) return;
   const dlg = $('signal-modal');
   dlg.dataset.sigId = sigId;
+  const receipt = receiptContext(sig, state.snapshot);
+  const en = state.lang === 'en';
   $('modal-kicker').textContent = `${sig.scenarioTitle.toUpperCase()} // ${sig.domainTitle.toUpperCase()}`;
   $('modal-title').textContent = sig.name;
   $('modal-body').innerHTML = `
@@ -1314,6 +1317,33 @@ function openSignalModal(sigId) {
       ${sig.sourceUrl ? `<a href="${esc(sig.sourceUrl)}" target="_blank" rel="noopener">${esc(sig.sourceName || 'Quelle')} ↗</a>` : ''}
     </div>
   `;
+  if (receipt) {
+    const foot = $('modal-body').querySelector('.modal-foot');
+    const btn = document.createElement('button'), status = document.createElement('p');
+    btn.type = 'button';
+    btn.textContent = en ? 'Download reading receipt' : 'Messwertbeleg herunterladen';
+    status.className = 'modal-plain';
+    status.setAttribute('role', 'status');
+    foot.after(btn, status);
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      status.textContent = en ? 'Checking the original Radar row …' : 'Prüfe die veröffentlichte Radar-Zeile …';
+      try {
+        const file = await makeReceipt(receipt, en ? 'en' : 'de');
+        if (!dlg.open || !btn.isConnected) return;
+        const url = URL.createObjectURL(new Blob([file.text], { type: 'text/plain;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = en ? 'Reading receipt downloaded.' : 'Messwertbeleg heruntergeladen.';
+      } catch {
+        status.textContent = en ? 'No receipt: the exact published row could not be verified.'
+          : 'Kein Beleg: Die exakte veröffentlichte Zeile konnte nicht bestätigt werden.';
+      } finally { btn.disabled = false; }
+    });
+  }
   renderReadingTime();
   if (typeof dlg.showModal === 'function') dlg.showModal();
   if (sig.geo && state.globe) state.globe.waehle(sig.id);

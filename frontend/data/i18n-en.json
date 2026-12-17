@@ -2375,6 +2375,11 @@
    "name": "USA: for-hire freight transport activity (BTS monthly index)",
    "plain": "Seasonally adjusted U.S. for-hire freight activity index (monthly average in 2000 = 100). Some inputs are estimates; Radar keeps the first eligible capture without later revisions. Not tonnage or a disruption indicator.",
    "unit": "index points"
+  },
+  "finance.real_economy.eu27_retail_volume": {
+   "name": "EU-27 retail volume (monthly, 2021=100)",
+   "plain": "Price-adjusted EU-27 retail volume index excluding motor vehicle and motorcycle trade, seasonally and calendar adjusted. Not euros. Eurostat can revise values; Radar retains its first capture. An absent source flag does not imply finality.",
+   "unit": "index points"
   }
  }
 }

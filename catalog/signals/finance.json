@@ -3305,5 +3305,38 @@
       "Saisonbereinigung und Revisionen",
       "Änderungen in der Transportnachfrage"
     ]
+  },
+  {
+    "id": "finance.real_economy.eu27_retail_volume",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Einzelhandelsvolumen (Monat, 2021=100)",
+    "plain": "Preisbereinigter Einzelhandelsindex der EU-27 ohne Kfz- und Motorradhandel. Saison- und kalenderbereinigt; keine Umsatzeuros. Eurostat kann revidieren; Radar behält die erste Aufnahme, ein fehlendes Quellkennzeichen beweist keinen Endstand.",
+    "collector": "eurostat-retail-volume-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Eurostat · sts_trtu_m",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saison- und Kalenderbereinigung",
+      "Preisbereinigung und statistische Revisionen"
+    ]
   }
 ]

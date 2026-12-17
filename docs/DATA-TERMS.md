@@ -217,3 +217,9 @@ US-Bundesprodukt NOAA Climate Prediction Center, [Relative ERSSTv6/1991–2020](
 - [USGOV_WORKS: amtliche Metadaten](https://data.bts.gov/api/views/bw6n-ddqk.json), Quelle Bureau of Transportation Statistics; nur nationale aggregierte Indexwerte der Spalte tsi_freight.
 - [BTS Oktober 2026](https://www.bts.gov/newsroom/october-2026-freight-transportation-services-index-tsi-fell-12-september-2026-rose-22): teils geschätzte Eingänge und mögliche Revisionen durch neu berechnete Saisonbereinigung. [BTS Pocket Guide 2026, 6-4](https://rosap.ntl.bts.gov/view/dot/87712/dot_87712_DS1.pdf#page=52) dokumentiert Monatsmittel 2000 = 100.
 - Radar behält die erste geeignete Aufnahme ab 30 Tagen nach Monatsende; der Abrufstempel ist keine Quell-Publikationszeit. Kein aktuelles Ausfall-, Routen- oder Mengenmaß.
+
+## Eurostat sts_trtu_m · EU-27 Einzelhandelsvolumen
+
+- [Eurostat-Wiederverwendungshinweise](https://ec.europa.eu/eurostat/help/copyright-notice): amtliche Statistik mit Eurostat-Quellenangabe wiederverwendbar. Unveränderte Zahlen, Radar-Auswahl und -Darstellung; keine Logos oder Drittinhalte.
+- [Offizielle Reihe](https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/): M / VOL_SLS / G47 / SCA / I21 / EU27_2020; preis-, saison- und kalenderbereinigt, 2021=100, ohne Kfz- und Motorradhandel.
+- [Eurostat Oktober-Mitteilung](https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/4-04122026-ap) nennt Erstschätzungen. Das Fehlen eines API-Merkers ist kein Finalitätsnachweis. Beobachtungs- und Abrufmonat sowie Eurostat-Datensatzrevision bleiben getrennt.

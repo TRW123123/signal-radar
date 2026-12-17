@@ -1302,8 +1302,8 @@ function renderReadingTime() {
     if (line.textContent !== month) line.textContent = month;
     return;
   }
-  const btsMonth = sig.id === 'finance.real_economy.bts_freight_tsi';
-  if (btsMonth) {
+  const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume'].includes(sig.id);
+  if (reportMonth) {
     const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : '';
     if (line.textContent !== month) line.textContent = month;
     return;

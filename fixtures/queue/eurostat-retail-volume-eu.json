@@ -1,0 +1,7 @@
+[
+  {
+    "fixture": "eurostat/eu27-retail-volume-monthly.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_trtu_m?lang=en&freq=M&indic_bt=VOL_SLS&nace_r2=G47&s_adj=SCA&unit=I21&geo=EU27_2020&sinceTimePeriod=2024-01",
+    "maxChars": 20000
+  }
+]

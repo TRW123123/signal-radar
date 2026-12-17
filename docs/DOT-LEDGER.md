@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **9 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **10 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Bestätigte v4-Punkte: **9 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-009 | bestaetigt | [PR #50](https://github.com/TRW123123/signal-radar/pull/50), Merge `7ead4cc`; [normaler Push-Lauf 50086583220](https://github.com/TRW123123/signal-radar/actions/runs/50086583220), [12 echte NESO-Ist-Schätzwerte](https://raw.githubusercontent.com/TRW123123/signal-radar/1508c89359657cd07b8a0c6c060e7bbed8194e10/data/series/blackout.grid.carbon_intensity_gb_neso.jsonl): 133 g CO₂/kWh bis 14:30 UTC, 131 bis 15:00 UTC. Vorher kein Rohdatensatz; [live](https://site-signal-radar.safak-t.workers.dev/#blackout) in Stromnetz → Alle aktiven, 131 im Modal, aus gemessener Erzeugung geschätzt, keine Prognose/kein Score und kein unabhängiger Elexon-Kredit. Primärsnapshot 15:18:48.614 UTC SHA `11040b3f4cdc8156e5435c2d36c546941643e94dca2ff3a3a5696193f918987a`; [Ersatzkopie 50087354753](https://github.com/TRW123123/signal-radar/actions/runs/50087354753) planmäßig nicht deployt. 720/720 Tests und 12/0 Replay. Rollback per Revert #50 bzw. Worker `89f94cde-59a1-4fb7-b1cd-9811965c4d3b`. Kein Taktlauf. |
 
-| SR-V4-010 | in_arbeit | NOAA CPC Relative ERSSTv6 als historische RONI-Dreimonatsreihe, ungewertet. Erste geeignete Speicherung frühestens 180 Tage nach Saisonabschluss, keine vorläufigen Reihenwerte und kein Backtest-As-of-Datum. 723/723 und Replay 60/0; Produktivnachweis separat. |
+| SR-V4-010 | bestaetigt | [PR #51](https://github.com/TRW123123/signal-radar/pull/51), Merge `8d7c7a7`; [normaler Push-Lauf 50094496659](https://github.com/TRW123123/signal-radar/actions/runs/50094496659), [60 echte historische CPC-Dreimonatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/4cd3eb52ae9e3aa813f2aaa1819bdfa165a3a101/data/series/blackout.weather.roni_history_noaa_cpc.jsonl). Vorher kein Rohdatensatz; [live](https://site-signal-radar.safak-t.workers.dev/#blackout) unter Wetter → Alle aktiven, MAM März–Mai 2026 −0,04 °C relative Abweichung, Datum am 31. Mai, mit ≥180 Tagen Lag, ausdrücklich historisch und ungewertet. Neuere SON-Daten nicht enthalten; erster Radar-Abruf als eigener Stempel, nicht Quellenpublikation. Primärsnapshot 15:55:24.162 UTC SHA `9138898086abd04b56e1855f313ce5ef7bb9fc7b65e105d17e58561e881d7849`; [Ersatzkopie 50095248724](https://github.com/TRW123123/signal-radar/actions/runs/50095248724) planmäßig nicht deployt. 723/723, 60/0 Replay, Saisonwechsel und unveränderte Erstaufnahme getestet. Rollback per Revert #51 bzw. Worker `89f94cde-59a1-4fb7-b1cd-9811965c4d3b`. Kein Taktlauf. |
 
 ## Modell – Runde 4/6
 

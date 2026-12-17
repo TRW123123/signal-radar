@@ -22,6 +22,11 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  { id: 'nasa-gistemp-v4', name: 'NASA GISS · GISTEMP v4', collectors: ['nasa-gistemp-loti'],
+    attribution: 'GISTEMP Team · NASA Goddard Institute for Space Studies', attributionUrl: 'https://data.giss.nasa.gov/gistemp/',
+    license: 'Öffentliches NASA-Wissenschaftsprodukt; GISTEMP Team und Lenssen et al. (2024) zitieren', status: 'active-collector',
+    footerNotices: ['NASA GISS, GISTEMP v4; Lenssen et al. (2024), doi:10.1029/2023JD040179; Abrufdatum in der Rohreihe.'],
+  },
   { id: 'mta-ny-open-data', name: 'MTA / NY Open Data', collectors: ['mta-daily-ridership'],
     attribution: 'MTA / NY Open Data', attributionUrl: 'https://data.ny.gov/d/sayj-mze2',
     license: 'OPEN-NY Terms of Use', status: 'active-collector',

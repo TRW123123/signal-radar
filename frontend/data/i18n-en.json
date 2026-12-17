@@ -2365,6 +2365,11 @@
    "name": "New York MTA subway ridership (daily estimate)",
    "plain": "MTA systemwide estimate for a New York service date, not a time of measurement. Radar stores the first complete estimate; later revisions do not overwrite it.",
    "unit": "estimated passenger trips"
+  },
+  "blackout.weather.global_temperature_gistemp_v4": {
+   "name": "World: surface temperature (NASA historical monthly estimate)",
+   "plain": "NASA estimate of global monthly land and ocean surface temperature relative to 1951–1980. First Radar capture after at least 90 days; later revisions are not substituted. No local weather or crisis assessment.",
+   "unit": "°C (anomaly)"
   }
  }
 }

@@ -589,5 +589,25 @@
     "extendsWhat": null,
     "uncertainty": "180 Tage nach Saisonende, erste geeignete Radar-Speicherung, kein tatsächliches Quell-Publikationsdatum und keine endgültig revisionsfreie Serie.",
     "why": "Separater globaler historischer Klimakontext. Niemals lokale Versorgungsaussage oder Bewertungsgrundlage."
+  },
+  {
+    "rank": 25,
+    "collector": "nasa-gistemp-loti",
+    "domain": "weather",
+    "domains": [
+      "weather"
+    ],
+    "signals": [
+      "blackout.weather.global_temperature_gistemp_v4"
+    ],
+    "endpoints": [
+      "https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv"
+    ],
+    "format": "csv",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Globale historische Oberflächentemperatur-Anomalie als ungewerteter Klimahintergrund.",
+    "uncertainty": "NASA GISTEMP v4, Referenz 1951–1980, 90 Tage Abstand; revidierbar, keine Prognose oder aktuelle Ausfallaussage."
   }
 ]

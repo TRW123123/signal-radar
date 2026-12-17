@@ -205,3 +205,9 @@ US-Bundesprodukt NOAA Climate Prediction Center, [Relative ERSSTv6/1991–2020](
 - [OPEN-NY Terms of Use](https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52): widerrufliche Portal-Nutzung unter Bedingungen; keine CC0-Freigabe.
 - Nur offizielle aggregierte Bus- und U-Bahn-Tagesschätzungen der MTA aus [der SODA-API](https://data.ny.gov/d/sayj-mze2). Keine Logos, keine Preise/Mautdaten, keine Reise- oder Standortdaten.
 - Verwendet die erste vollständige Radar-Aufnahme statt späterer Revisionen; die Quelle kann von anderweitigen offiziellen Summen abweichen.
+
+## NASA GISS · GISTEMP v4 (global LOTI)
+
+- [GISTEMP Team, 2024: GISS Surface Temperature Analysis (GISTEMP), version 4, NASA Goddard Institute for Space Studies](https://data.giss.nasa.gov/gistemp/). [Lenssen et al. (2024): A GISTEMPv4 observational uncertainty ensemble](https://doi.org/10.1029/2023JD040179). Das Abrufdatum steht in der Rohreihe.
+- Öffentliche wissenschaftliche NASA-Tabellenwerte; [NASA Science Data Licenses](https://science.data.nasa.gov/about/license) und Quellhinweise beachten. Keine Logos oder anderen Seitenelemente verwendet.
+- Revidierbare globale Land-/Meer-Temperaturabschätzung aus Beobachtungen gegenüber 1951–1980. Radar speichert die erste geeignete Aufnahme nach mindestens 90 Tagen, nicht einen endgültigen NASA-Wert.

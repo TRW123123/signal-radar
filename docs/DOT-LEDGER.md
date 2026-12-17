@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **8 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **9 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Bestätigte v4-Punkte: **8 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-008 | bestaetigt | [PR #49](https://github.com/TRW123123/signal-radar/pull/49), Merge `27ec889`; [regulärer Cloudflare-Deploy 50082310290](https://github.com/TRW123123/signal-radar/actions/runs/50082310290), Produktions-Gate grün, Worker `89f94cde-59a1-4fb7-b1cd-9811965c4d3b`. Vorher kein Abdeckungsaudit. [Live](https://site-signal-radar.safak-t.workers.dev/messwertvergleich/?bereich=indo#indo-abdeckung), Einstieg Blackout: echte Elexon-INDO-Reihe am 17.12. zum Radar-Datenstand 14:30 UTC, 29 gespeichert, 0 fehlen, 0 im Puffer, 19 noch nicht im Datenstand; alle 48 Halbstunden per Filter sichtbar, letztes gespeichertes Intervall 14:00–14:30 UTC mit 34.651 MW. Vorherigen Stromvergleich unverändert geprüft. 718/718 inkl. echter 46/50-Tage und fehlender, widersprüchlicher, späterer Daten. Rollback per Revert #49 bzw. Worker `9ce5161e-a7a0-4bae-a75a-8428bc1fd71f`. Keine Sammlung oder Scoring-Änderung. |
 
-| SR-V4-009 | in_arbeit | NESO GB-C02-Intensität: ausschließlich geschätzter Ist-Wert aus Messdaten des Erzeugungsmixes; nationale Halbstunden, nicht direkt gemessene Emissionen, keine Prognose, kein Score. 720/720 Tests und echte Original-Fixtures, 12/0 Replay. Produktivnachweis noch offen. |
+| SR-V4-009 | bestaetigt | [PR #50](https://github.com/TRW123123/signal-radar/pull/50), Merge `7ead4cc`; [normaler Push-Lauf 50086583220](https://github.com/TRW123123/signal-radar/actions/runs/50086583220), [12 echte NESO-Ist-Schätzwerte](https://raw.githubusercontent.com/TRW123123/signal-radar/1508c89359657cd07b8a0c6c060e7bbed8194e10/data/series/blackout.grid.carbon_intensity_gb_neso.jsonl): 133 g CO₂/kWh bis 14:30 UTC, 131 bis 15:00 UTC. Vorher kein Rohdatensatz; [live](https://site-signal-radar.safak-t.workers.dev/#blackout) in Stromnetz → Alle aktiven, 131 im Modal, aus gemessener Erzeugung geschätzt, keine Prognose/kein Score und kein unabhängiger Elexon-Kredit. Primärsnapshot 15:18:48.614 UTC SHA `11040b3f4cdc8156e5435c2d36c546941643e94dca2ff3a3a5696193f918987a`; [Ersatzkopie 50087354753](https://github.com/TRW123123/signal-radar/actions/runs/50087354753) planmäßig nicht deployt. 720/720 Tests und 12/0 Replay. Rollback per Revert #50 bzw. Worker `89f94cde-59a1-4fb7-b1cd-9811965c4d3b`. Kein Taktlauf. |
 
 ## Modell – Runde 4/6
 

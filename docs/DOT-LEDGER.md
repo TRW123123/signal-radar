@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **12 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **13 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Bestätigte v4-Punkte: **12 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-012 | bestaetigt | [PR #54](https://github.com/TRW123123/signal-radar/pull/54), Merge `de0c3d4`; [regulärer Cloudflare-Deploy 50113525866](https://github.com/TRW123123/signal-radar/actions/runs/50113525866), Worker `3a9f35b4-4c1e-46fd-a5f5-619796b0897c`; [normaler Sammellauf 50113525716](https://github.com/TRW123123/signal-radar/actions/runs/50113525716) 120 neue [echte globale NASA-Land-/Meer-Monatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/ce6e905ddaab6aed52edc01f38ff66fcbda7c860/data/series/blackout.weather.global_temperature_gistemp_v4.jsonl). Vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#blackout) unter Wetter → Alle aktiven: historischer Bezugsmonat August 2026 +1,44 °C zur Basis 1951–1980, Juli +1,24 °C in Rohreihe, NASA-Quelle; keine behauptete Messuhrzeit, keine Krisenwertung oder lokale Wetterableitung. Mindestens 90 Tage Abstand; revidierbare Erstaufnahme, spätere Werte nicht enthalten. Primärsnapshot 17:25:38.571 UTC SHA `c6209aef1f485ed153223a2fa7efc99d59181391eb0272326d8effb2a70a96bc`. 730/730 Tests, 120/0 Replay. Rollback per Revert #54 oder Worker `631596eb-0631-49bb-a0bf-97b6a41ada09`. Kein Taktlauf. |
 
-| SR-V4-013 | in_arbeit | BTS Freight TSI: ungewerteter saisonbereinigter Monatsindex für US-Gütertransport. Keine vorgetäuschte Messzeit, Quellenrevisionen nicht überschrieben; +0 bis echter regulärer Veröffentlichungs- und Browsernachweis. |
+| SR-V4-013 | bestaetigt | [PR #55](https://github.com/TRW123123/signal-radar/pull/55), Merge `4bf4b06`; [regulärer Cloudflare-Deploy 50119888143](https://github.com/TRW123123/signal-radar/actions/runs/50119888143), Worker `7400cc59-7078-4601-b06b-54f38fb56683`; [normaler Sammellauf 50119888167](https://github.com/TRW123123/signal-radar/actions/runs/50119888167) 38 neu veröffentlichte [amtliche BTS-Monatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/be3e37b7ef45368d7ea41f955c56bc9ee66c37f1/data/series/finance.real_economy.bts_freight_tsi.jsonl), vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#finance) unter Realwirtschaft → Alle aktiven, Oktober 2026 136,4 und September 138,1 in Rohreihe; Modal prüft 136,4, Berichtsmonat und BTS-Quelle. Saisonbereinigt, Monatsmittel 2000=100; teils geschätzte Eingänge, Erstaufnahme nach mindestens 30 Tagen, keine Revisionen überschrieben. Kein Tonnen-, Ausfall- oder Krisenindikator. Primärsnapshot 17:56:53.174 UTC SHA `41d7680b0591d38c79028b5631ecfac5f08e2a6345ba7c6285c498e156905bab`. 733/733 Tests, 38/0 Replay. Rollback per Revert #55 oder Worker `3a9f35b4-4c1e-46fd-a5f5-619796b0897c`. Kein Taktlauf. |
 
 ## Verifizierte Betriebsreparatur (kein Erweiterungspunkt)
 

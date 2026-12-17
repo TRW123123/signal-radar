@@ -3136,5 +3136,39 @@
     "sourceName": "Eurostat · sts_inpr_m",
     "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/sts_inpr_m/default/table?lang=en",
     "license": "Eurostat-Wiederverwendung mit Quellenangabe"
+  },
+  {
+    "id": "finance.real_economy.wa_transit_boardings",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Washington (USA): ÖPNV-Einstiege (Monat, Full Reporter)",
+    "plain": "Monatliche Einstiege bei Washington zugeordneten Verkehrsunternehmen der Kategorie Full Reporter; Umstiege zählen erneut und die FTA kann Werte schätzen oder revidieren.",
+    "collector": "fta-washington-boardings",
+    "evidenceClass": "B",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "fta-ntd",
+    "unit": "Einstiege",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 3000,
+    "status": "planned",
+    "sourceName": "FTA / National Transit Database",
+    "sourceUrl": "https://www.transit.dot.gov/ntd/data-product/monthly-module-adjusted-data-release",
+    "license": "USGOV_WORKS, Quelle Federal Transit Administration / National Transit Database",
+    "banalCauses": [
+      "Saison und Feiertage",
+      "Fahrplanwechsel",
+      "Meldeumfang und Revisionen"
+    ]
   }
 ]

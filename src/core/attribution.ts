@@ -23,6 +23,12 @@ const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructur
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
   {
+    id: 'fta-ntd', name: 'FTA / National Transit Database', collectors: ['fta-washington-boardings'],
+    attribution: 'Federal Transit Administration / National Transit Database', attributionUrl: 'https://www.transit.dot.gov/ntd/monthly-ridership',
+    license: 'USGOV_WORKS', status: 'active-collector',
+    footerNotices: ['FTA / National Transit Database: angepasste monatliche Einstiege, Washington zugeordnete Full Reporters; Schätzungen und Revisionen möglich.'],
+  },
+  {
     id: 'eurostat-industrial-production', name: 'Eurostat · sts_inpr_m', collectors: ['eurostat-industrial-production'],
     attribution: 'Eurostat · Industrieproduktion (sts_inpr_m)', attributionUrl: 'https://ec.europa.eu/eurostat/databrowser/view/sts_inpr_m/default/table?lang=en',
     license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',

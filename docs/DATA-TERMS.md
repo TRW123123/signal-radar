@@ -174,3 +174,8 @@ Angaben aus den Übergaben der Collector-Agents; die Bedingungen wurden dort gel
 ## Eurostat – Industrieproduktion
 
 Quelle: Eurostat, sts_inpr_m. Weiterverwendung mit Quellenangabe nach https://ec.europa.eu/eurostat/help/copyright-notice. Nur amtliche nationale Aggregate; keine Logos oder Billigung. Abruf einmal pro Tag im vorhandenen Collector.
+
+
+## Federal Transit Administration / National Transit Database
+
+USGOV_WORKS laut https://data.transportation.gov/api/views/8bui-9xvu.json. Quelle FTA / NTD, Complete Monthly Ridership (with Adjustments and Estimates). Ausschließlich nach Staat und Monat aggregierte Einstiege, keine Einzelbetreiber im Radar; kein Anspruch auf abschließende oder geografisch vollständige Erfassung.

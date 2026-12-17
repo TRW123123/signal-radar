@@ -553,5 +553,25 @@
     "live": false,
     "why": "Amtliche Monatsproduktion als nicht gewerteter Konjunkturkontext; vier Länder, keine Addition oder Krisenwertung",
     "uncertainty": "Replay bestätigt; Live-Pipeline separat nachweisen"
+  },
+  {
+    "rank": 22,
+    "collector": "fta-washington-boardings",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.wa_transit_boardings"
+    ],
+    "endpoints": [
+      "https://data.transportation.gov/resource/8bui-9xvu.json"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Monatliche Einstiege bei WA-zugeordneten NTD Full Reporters als ungewerteter Konjunkturkontext",
+    "uncertainty": "FTA kann schätzen und revidieren; 61 Meldereihen/35 Tage sind nur konservativer Teilstandfilter"
   }
 ]

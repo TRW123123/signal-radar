@@ -35,6 +35,13 @@ const SCENARIO_COLORS = {
 
 const CONTEXT_SOURCES = [
   {
+    scenarios: ['all'], tag_de: 'EU · FLUGPASSAGIERE', tag_en: 'EU · AIR PASSENGERS',
+    title_de: 'Flugpassagiere nach Verkehrsgebiet (Eurostat)',
+    title_en: 'Air passengers by route area (Eurostat)',
+    sub_de: 'Inland, innerhalb und außerhalb der EU', sub_en: 'Domestic, intra-EU and extra-EU traffic',
+    href_de: '/originale/eu-flugverkehr/', href_en: '/originale/eu-flugverkehr/?lang=en',
+  },
+  {
     scenarios: ['all','blackout'], tag_de: 'EU · STROMERZEUGUNG', tag_en: 'EU · POWER GENERATION',
     title_de: 'Frankreich: Wind- und Solarstrom (RTE)',
     title_en: 'France: wind and solar generation (RTE)',

@@ -1,0 +1,12 @@
+# Dot-Ideen · Signal Radar v4
+
+Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einzel-Quellenseiten.
+
+| ID | Status | Idee und nächste Prüfung |
+| --- | --- | --- |
+| SR-V4-001 | provisional | Eurostat-Industrieproduktion als echte Financial-Zeitreihe; öffentliches Ergebnis der Pipeline ausstehend; siehe Ledger. |
+| SR-I-002 | offen | [FTA National Transit Database](https://www.transit.dot.gov/ntd): ausgewählte WA-Monatsaggregate; Aufnahme nur mit reproduzierbarer amtlicher Bereichsdefinition, Monatszeitstempel, Sperre für Teilmeldungen und Originalfixture. |
+| SR-I-003 | offen | [NOAA PSL RONI](https://psl.noaa.gov/data/timeseries/month/data/roni.csv): amtliche beobachtungsgestützte Monatsserie; Dreimonatsfenster, fehlende Sentinelwerte und Publikationsverzug explizit; nur geeigneter ungewerteter Kontext, keine Vorhersage. |
+| SR-I-004 | offen | EIA-Keystatus am echten Repository prüfen; vorhandenen Collector erst bei nachgewiesen geeignetem bestehenden Zugang als aktiviert führen. Keine Werte oder Tokens aus Chat übernehmen. |
+| SR-I-005 | offen | Aus einem einzelnen Messsignal einen nachvollziehbaren Quellenbeleg exportieren; tatsächlichen Bedarf und fehlenden Gleichwert im bestehenden CSV/Link vorher prüfen. |
+| SR-I-006 | offen | Modell-/Backtestabdeckung: gemeinsam beobachtete ruhige Zeit exakt zählen und ohne ausreichende Nenner ausdrücklich nicht evaluieren; separat und nicht mit einer Collector-Aufnahme vermischen. |

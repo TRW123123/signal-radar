@@ -169,3 +169,8 @@ Angaben aus den Übergaben der Collector-Agents; die Bedingungen wurden dort gel
 - **Nutzungsbedingungen:** keine ausdrückliche Lizenz; laut API-Doku Token geheim halten und nur über das Backend abrufen; 8–12 Requests/min.
 - **Pflicht-Quellenangabe:** keine vorgeschrieben; empfohlen „alerts.in.ua“.
 - **Status im Repo:** Collector vorhanden (`alerts-in-ua`, Key `SR_ALERTS_IN_UA_KEY`).
+
+
+## Eurostat – Industrieproduktion
+
+Quelle: Eurostat, sts_inpr_m. Weiterverwendung mit Quellenangabe nach https://ec.europa.eu/eurostat/help/copyright-notice. Nur amtliche nationale Aggregate; keine Logos oder Billigung. Abruf einmal pro Tag im vorhandenen Collector.

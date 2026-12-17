@@ -530,5 +530,28 @@
     "extendsWhat": null,
     "uncertainty": "Messfeld laut Recherche: Date,Index,Inflation; letzter Stand 2026-09-01 336,94 (+0,59); Monatswerte, letzter Eintrag 2026-09 (geprüft 17.11.2026); Oktober-Wert noch nicht gespiegelt.",
     "why": "ohne Key, kostenlos; kleine CSV-Antwort; Historie: seit 1913; max. Gewicht 0.20, 1 Signal(e)"
+  },
+  {
+    "rank": 21,
+    "collector": "eurostat-industrial-production",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.industrial_production_de",
+      "finance.real_economy.industrial_production_fr",
+      "finance.real_economy.industrial_production_it",
+      "finance.real_economy.industrial_production_es"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Amtliche Monatsproduktion als nicht gewerteter Konjunkturkontext; vier Länder, keine Addition oder Krisenwertung",
+    "uncertainty": "Replay bestätigt; Live-Pipeline separat nachweisen"
   }
 ]

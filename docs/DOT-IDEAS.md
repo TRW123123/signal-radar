@@ -5,8 +5,12 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | ID | Status | Idee und nächste Prüfung |
 | --- | --- | --- |
 | SR-V4-001 | bestaetigt | Eurostat-Industrieproduktion als echte Financial-Zeitreihe; 88 Monatswerte via Pipeline und vier sichtbare Karten bestätigt; siehe Ledger. |
-| SR-I-002 | offen | [FTA National Transit Database](https://www.transit.dot.gov/ntd): ausgewählte WA-Monatsaggregate; Offizieller Abruf `8bui-9xvu`, Oktober 2026 22.057.782 Einstiege bei 61 Meldereihen; Aufnahme nur mit reproduzierbarer amtlicher Bereichsdefinition, Monatszeitstempel, Sperre für Teilmeldungen und Originalfixture. |
+| SR-I-002 | in_arbeit | [FTA National Transit Database](https://www.transit.dot.gov/ntd): ausgewählte WA-Monatsaggregate; Offizieller Abruf `8bui-9xvu`, Oktober 2026 22.057.782 Einstiege bei 61 Meldereihen; Aufnahme nur mit reproduzierbarer amtlicher Bereichsdefinition, Monatszeitstempel, Sperre für Teilmeldungen und Originalfixture. |
 | SR-I-003 | offen | [NOAA PSL RONI](https://psl.noaa.gov/data/timeseries/month/data/roni.csv): amtliche beobachtungsgestützte Monatsserie, November 2,090; Dezember-Sentinel −9999; Dreimonatsfenster, fehlende Sentinelwerte und Publikationsverzug explizit; nur geeigneter ungewerteter Kontext, keine Vorhersage. |
 | SR-I-004 | offen | EIA-Keystatus am echten Repository prüfen; vorhandenen Collector erst bei nachgewiesen geeignetem bestehenden Zugang als aktiviert führen. Keine Werte oder Tokens aus Chat übernehmen. |
 | SR-I-005 | offen | Aus einem einzelnen Messsignal einen nachvollziehbaren Quellenbeleg exportieren; tatsächlichen Bedarf und fehlenden Gleichwert im bestehenden CSV/Link vorher prüfen. |
 | SR-I-006 | offen | Modell-/Backtestabdeckung: gemeinsam beobachtete ruhige Zeit exakt zählen und ohne ausreichende Nenner ausdrücklich nicht evaluieren; separat und nicht mit einer Collector-Aufnahme vermischen. |
+
+| SR-I-007 | offen | Industrieproduktion in einem gewählten Monat im vorhandenen Vergleich zeigen; Basisjahr 2021 immer ländereigen, nicht als Mengenvergleich auslegen. Fehlende Monate und Eurostat-Kennzeichen erhalten. |
+
+| SR-I-008 | offen | [PSE Polen](https://api.raporty.pse.pl/api/his-wlk-cal): zivile nationale gemessene Netzlast, Viertelstunden; API belegt. Einheit, UTC/DST, zukünftige Nullwerte und spezifische Wiederverwendung erst klären. |

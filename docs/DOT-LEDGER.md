@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **13 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **14 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Bestätigte v4-Punkte: **13 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-013 | bestaetigt | [PR #55](https://github.com/TRW123123/signal-radar/pull/55), Merge `4bf4b06`; [regulärer Cloudflare-Deploy 50119888143](https://github.com/TRW123123/signal-radar/actions/runs/50119888143), Worker `7400cc59-7078-4601-b06b-54f38fb56683`; [normaler Sammellauf 50119888167](https://github.com/TRW123123/signal-radar/actions/runs/50119888167) 38 neu veröffentlichte [amtliche BTS-Monatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/be3e37b7ef45368d7ea41f955c56bc9ee66c37f1/data/series/finance.real_economy.bts_freight_tsi.jsonl), vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#finance) unter Realwirtschaft → Alle aktiven, Oktober 2026 136,4 und September 138,1 in Rohreihe; Modal prüft 136,4, Berichtsmonat und BTS-Quelle. Saisonbereinigt, Monatsmittel 2000=100; teils geschätzte Eingänge, Erstaufnahme nach mindestens 30 Tagen, keine Revisionen überschrieben. Kein Tonnen-, Ausfall- oder Krisenindikator. Primärsnapshot 17:56:53.174 UTC SHA `41d7680b0591d38c79028b5631ecfac5f08e2a6345ba7c6285c498e156905bab`. 733/733 Tests, 38/0 Replay. Rollback per Revert #55 oder Worker `3a9f35b4-4c1e-46fd-a5f5-619796b0897c`. Kein Taktlauf. |
 
-| SR-V4-014 | in_arbeit | Eurostat EU-27 Einzelhandelsvolumen (M, G47, VOL_SLS, SCA, I21) als ungewerteter Kontext. +0 bis echter regulärer Veröffentlichungs- und Browsernachweis. |
+| SR-V4-014 | bestaetigt | [PR #56](https://github.com/TRW123123/signal-radar/pull/56), Merge `4a89574`; [regulärer Cloudflare-Deploy 50126564100](https://github.com/TRW123123/signal-radar/actions/runs/50126564100), Worker `e18621b8-18fa-495b-ba2b-4fecaf573b0d`; [normaler Sammellauf 50126564129](https://github.com/TRW123123/signal-radar/actions/runs/50126564129), 34 [echte Eurostat-Monatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/d1865c0d9daaf5558c120ef21a15ac6bcd5a7f01/data/series/finance.real_economy.eu27_retail_volume.jsonl), vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#finance) unter Realwirtschaft → Alle aktiven, Browser zeigt Oktober 2026 105,1 Indexpunkte, 2021=100, ohne Kfz- und Motorradhandel, keine Umsatzeuros/Krisenwertung, Eurostat-Quelle und keine Messuhrzeit; September 104,8 in Rohreihe. Eurostat-Datensatzrevision 16.12. 11:00 CET, kein API-Kennzeichen und kein Beleg für endgültigen Stand. Primärsnapshot 18:29:28.510 UTC SHA `72299c2fd26de0cfd172e117d877ec2701c7b1e2c58a5f753a6270a79c03b530`. 736/736 Tests, 34/0 Replay. Rollback per Revert #56 oder Worker `7400cc59-7078-4601-b06b-54f38fb56683`. Kein Taktlauf. |
 
 ## Verifizierte Betriebsreparatur (kein Erweiterungspunkt)
 

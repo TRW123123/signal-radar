@@ -18,3 +18,5 @@ Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergle
 ## Separater Sammeltakt
 
 17.12.2026: letzter belegter erfolgreicher natürlicher geplanter Lauf 09:40:20 UTC ([Run 50022926571](https://github.com/TRW123123/signal-radar/actions/runs/50022926571)); davor 02:47:27 UTC, Abstand 6 h 52 min 53 s ([Run 49962209738](https://github.com/TRW123123/signal-radar/actions/runs/49962209738)); vorher 22:36:41 bzw. 14:52:28 UTC am 16.12. Keine zwei Abstände bis 60 Minuten, daher kein Taktpunkt. Der normale Push-Workflow eines Releases ist kein Beleg für stabilen Stundentakt. Keine manuelle Auslösung.
+
+13:15 CET: +0. Alle vier v4-Einträge bestätigt; keine ausstehende Bestätigung. Neue Quellenbefunde im [Quellenregister](DOT-QUELLEN.md). GeoMet ohne belastbare Zuordnung und geprüfte Vergleichsbasis, Eurostat-Gasverbrauch als nächster Collector-Kandidat. Keine Änderung an der Produktionspipeline oder Sammelroutine.

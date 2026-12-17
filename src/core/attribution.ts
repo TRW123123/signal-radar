@@ -47,6 +47,12 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     footerNotices: ['Contains BMRS data © Elexon Limited copyright and database right 2026.'],
   },
   {
+    id: 'boc-fx-usdcad', name: 'Bank of Canada · FXUSDCAD', collectors: ['boc-fx-usdcad'],
+    attribution: 'Bank of Canada · FXUSDCAD', attributionUrl: 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/',
+    license: 'Bank of Canada Terms of Use', status: 'active-collector',
+    footerNotices: ['Bank of Canada: indikativer täglicher USD/CAD-Referenzwert in kanadischen Dollar je US-Dollar; Wert unverändert, Datumsformat vereinheitlicht, keine Billigung.'],
+  },
+  {
     id: RTE_PROVIDER, name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
     attribution: 'RTE éCO₂mix', attributionUrl: RTE_SOURCE.sourceUrl, license: RTE_SOURCE.license,
     footerNotices: ['Frankreich: nationale Stromdaten von RTE éCO₂mix (ODRÉ), Licence Ouverte 2.0. Viertelstundenwerte zu Stundenmitteln zusammengefasst.'],

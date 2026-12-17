@@ -45,7 +45,10 @@ export function parseTimestamps(body: string): number[] {
 
 export function hourlyCounts(signalId: string, timestamps: number[], now: Date): Observation[] {
   if (timestamps.length < 2) return [];
-  const first = Math.floor(Math.min(...timestamps) / HOUR) * HOUR + HOUR;
+  // Ein großer Tagesexport kann mehr Zeilen als das Argumentlimit der Engine haben.
+  let earliest = Infinity;
+  for (const t of timestamps) earliest = Math.min(earliest, t);
+  const first = Math.floor(earliest / HOUR) * HOUR + HOUR;
   const last = Math.floor(now.getTime() / HOUR) * HOUR;
   const counts = new Map<number, number>();
   for (let h = first; h < last; h += HOUR) counts.set(h, 0);

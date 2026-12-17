@@ -416,6 +416,9 @@ function fmtSignalValue(sig) {
   if (sig.id === 'blackout.prices.us_retail_regular_gasoline' && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   }
+  if (sig.id === 'blackout.prices.eu27_road_diesel' && Number.isFinite(sig.value)) {
+    return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 5, maximumFractionDigits: 5 });
+  }
   return fmtNum(sig.value);
 }
 function fmtAge(iso) {
@@ -1301,7 +1304,7 @@ function renderReadingTime() {
   const words = en
     ? { 'within-window': 'Within the source’s expected update window', expired: 'No newer value in Radar', unknown: 'Freshness not verified', unverified: 'Data timestamp unverified' }
     : { 'within-window': 'Im Aktualisierungsfenster der Quelle', expired: 'Kein neuerer Wert im Radar', unknown: 'Aktualität nicht belegt', unverified: 'Datenzeit nicht bestätigt' };
-  if (sig.id === 'blackout.prices.us_retail_regular_gasoline') {
+  if (['blackout.prices.us_retail_regular_gasoline','blackout.prices.eu27_road_diesel'].includes(sig.id)) {
     const day = time ? `${en ? 'Weekly reference date' : 'Wöchentlicher Referenztag'}: ${time.slice(0, 10)}` : '';
     if (line.textContent !== day) line.textContent = day;
     return;

@@ -670,5 +670,25 @@
     "live": false,
     "why": "Wöchentlicher nationaler US-Normalbenzinpreis für Verbraucher.",
     "uncertainty": "Erhebungspreis einschließlich Steuern, mögliche Revision. Keine Tankstellenreihe, Prognose oder Versorgungslage."
+  },
+  {
+    "rank": 29,
+    "collector": "ec-eu-diesel-price",
+    "domain": "prices",
+    "domains": [
+      "prices"
+    ],
+    "signals": [
+      "blackout.prices.eu27_road_diesel"
+    ],
+    "endpoints": [
+      "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
+    ],
+    "format": "xlsx",
+    "history": false,
+    "verified": true,
+    "live": false,
+    "why": "Gewichteter EU-27 Tankstellenpreis für Straßendiesel einschließlich Steuern.",
+    "uncertainty": "Historischer Wochenreferenztag, keine Versorgungsaussage oder einzelne Tankstelle; Korrekturen möglich."
   }
 ]

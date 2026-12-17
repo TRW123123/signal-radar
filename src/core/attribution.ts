@@ -22,6 +22,11 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  { id: 'ec-eu-diesel-price', name: 'Europäische Kommission · GD Energie · Weekly Oil Bulletin', collectors: ['ec-eu-diesel-price'],
+    attribution: 'European Commission, DG Energy', attributionUrl: 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en',
+    license: 'CC BY 4.0, European Commission reuse policy', status: 'active-collector',
+    footerNotices: ['European Commission, DG Energy · Weekly Oil Bulletin; EU-27 road diesel with taxes selected and converted from EUR/1000 L to EUR/L by Signal Radar.'],
+  },
   { id: 'eia-regular-gasoline-us', name: 'U.S. Energy Information Administration · EMM_EPMR_PTE_NUS_DPG', collectors: ['eia-regular-gasoline-us'],
     attribution: 'U.S. Energy Information Administration', attributionUrl: 'https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epmr_pte_dpgal_w.htm',
     license: 'USGOV_WORKS', status: 'active-collector',

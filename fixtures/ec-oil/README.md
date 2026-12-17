@@ -1,0 +1,2 @@
+European Commission, DG Energy, Weekly Oil Bulletin; latest prices with taxes, published 17 December 2026. Recorded source-card excerpt (only the matching official file link) and byte-for-byte original XLSX encoded in Base64. Reference date in the sheet: 14 December 2026. The Radar selects the weighted EU-27 road diesel figure and converts EUR per 1,000 litres to EUR per litre; no other workbook content is rendered. https://commission.europa.eu/legal-notice_en
+4f3c107c5b7bc117239e86d7d8d3f4870e137fea8e6d44810eb5e219f50f0d8e  original XLSX decoded from diesel.xlsx.b64

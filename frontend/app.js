@@ -35,6 +35,13 @@ const SCENARIO_COLORS = {
 
 const CONTEXT_SOURCES = [
   {
+    scenarios: ['all','blackout'], tag_de: 'EU · STROMERZEUGUNG', tag_en: 'EU · POWER GENERATION',
+    title_de: 'Frankreich: Wind- und Solarstrom (RTE)',
+    title_en: 'France: wind and solar generation (RTE)',
+    sub_de: '24 Stunden: Wind an Land, auf See und Solar', sub_en: '24 hours of onshore wind, offshore wind and solar',
+    href_de: '/originale/frankreich-strommix/', href_en: '/originale/frankreich-strommix/?lang=en',
+  },
+  {
     scenarios: ['all'], tag_de: 'EU · GRUNDWASSER', tag_en: 'EU · GROUNDWATER',
     title_de: 'Frankreich: Grundwasser im Wochenvergleich (Hub’Eau)',
     title_en: 'France: groundwater comparison (Hub’Eau)',

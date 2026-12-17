@@ -2370,6 +2370,11 @@
    "name": "World: surface temperature (NASA historical monthly estimate)",
    "plain": "NASA estimate of global monthly land and ocean surface temperature relative to 1951–1980. First Radar capture after at least 90 days; later revisions are not substituted. No local weather or crisis assessment.",
    "unit": "°C (anomaly)"
+  },
+  "finance.real_economy.bts_freight_tsi": {
+   "name": "USA: for-hire freight transport activity (BTS monthly index)",
+   "plain": "Seasonally adjusted U.S. for-hire freight activity index (monthly average in 2000 = 100). Some inputs are estimates; Radar keeps the first eligible capture without later revisions. Not tonnage or a disruption indicator.",
+   "unit": "index points"
   }
  }
 }

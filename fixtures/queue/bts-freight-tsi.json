@@ -1,0 +1,7 @@
+[
+  {
+    "fixture": "bts/freight-tsi-monthly.json",
+    "url": "https://data.bts.gov/resource/bw6n-ddqk.json?%24select=obs_date%2Ctsi_freight&%24order=obs_date+DESC&%24limit=38",
+    "maxChars": 7500
+  }
+]

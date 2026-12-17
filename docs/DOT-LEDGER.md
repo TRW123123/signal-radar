@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **11 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **12 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Bestätigte v4-Punkte: **11 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-011 | bestaetigt | [PR #53](https://github.com/TRW123123/signal-radar/pull/53), Merge `1f9820e`; [regulärer Cloudflare-Deploy 50106918696](https://github.com/TRW123123/signal-radar/actions/runs/50106918696), Worker `631596eb-0631-49bb-a0bf-97b6a41ada09`, und [normaler Sammellauf 50106918640](https://github.com/TRW123123/signal-radar/actions/runs/50106918640): 58 neue echte Beobachtungen, vorher beide Reihen nicht vorhanden. [Bus](https://raw.githubusercontent.com/TRW123123/signal-radar/13e5a7a5a9527ec08b0e7b41e65a944b3b2bdbe4/data/series/finance.real_economy.mta_bus_ridership.jsonl) 1.318.485 und [U-Bahn](https://raw.githubusercontent.com/TRW123123/signal-radar/13e5a7a5a9527ec08b0e7b41e65a944b3b2bdbe4/data/series/finance.real_economy.mta_subway_ridership.jsonl) 4.441.546 am New Yorker Verkehrstag 15.12., getrennte MTA-weite Schätzungen, keine Einzelpersonen oder Krisenwertung. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#finance): Realwirtschaft → Alle aktiven, beide Werte, Quelldatum ohne UTC-Messuhrzeit, Quellenlink und Erstaufnahmehinweis im Browser geprüft. Primärsnapshot 16:54:53.586 UTC SHA `a52fedd06ceb781ac1168d0a4f132cbada349ad9df0cb36531ae2bdec1126b47`. 727/727 Tests, 58/0 Replay. Rollback per Revert #53 oder Worker `89f94cde-59a1-4fb7-b1cd-9811965c4d3b`. Kein Taktlauf. |
 
-| SR-V4-012 | in_arbeit | GISTEMP v4: globale monatliche Oberflächen-Temperaturabweichung zu 1951–1980, ungewertet und mit 90 Tagen Verzögerung. +0 bis echter regulärer Veröffentlichungs- und Browsernachweis. |
+| SR-V4-012 | bestaetigt | [PR #54](https://github.com/TRW123123/signal-radar/pull/54), Merge `de0c3d4`; [regulärer Cloudflare-Deploy 50113525866](https://github.com/TRW123123/signal-radar/actions/runs/50113525866), Worker `3a9f35b4-4c1e-46fd-a5f5-619796b0897c`; [normaler Sammellauf 50113525716](https://github.com/TRW123123/signal-radar/actions/runs/50113525716) 120 neue [echte globale NASA-Land-/Meer-Monatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/ce6e905ddaab6aed52edc01f38ff66fcbda7c860/data/series/blackout.weather.global_temperature_gistemp_v4.jsonl). Vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#blackout) unter Wetter → Alle aktiven: historischer Bezugsmonat August 2026 +1,44 °C zur Basis 1951–1980, Juli +1,24 °C in Rohreihe, NASA-Quelle; keine behauptete Messuhrzeit, keine Krisenwertung oder lokale Wetterableitung. Mindestens 90 Tage Abstand; revidierbare Erstaufnahme, spätere Werte nicht enthalten. Primärsnapshot 17:25:38.571 UTC SHA `c6209aef1f485ed153223a2fa7efc99d59181391eb0272326d8effb2a70a96bc`. 730/730 Tests, 120/0 Replay. Rollback per Revert #54 oder Worker `631596eb-0631-49bb-a0bf-97b6a41ada09`. Kein Taktlauf. |
 
 ## Verifizierte Betriebsreparatur (kein Erweiterungspunkt)
 

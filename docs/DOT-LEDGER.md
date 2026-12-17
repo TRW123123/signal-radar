@@ -19,6 +19,8 @@ Bestätigte v4-Punkte: **8 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-008 | bestaetigt | [PR #49](https://github.com/TRW123123/signal-radar/pull/49), Merge `27ec889`; [regulärer Cloudflare-Deploy 50082310290](https://github.com/TRW123123/signal-radar/actions/runs/50082310290), Produktions-Gate grün, Worker `89f94cde-59a1-4fb7-b1cd-9811965c4d3b`. Vorher kein Abdeckungsaudit. [Live](https://site-signal-radar.safak-t.workers.dev/messwertvergleich/?bereich=indo#indo-abdeckung), Einstieg Blackout: echte Elexon-INDO-Reihe am 17.12. zum Radar-Datenstand 14:30 UTC, 29 gespeichert, 0 fehlen, 0 im Puffer, 19 noch nicht im Datenstand; alle 48 Halbstunden per Filter sichtbar, letztes gespeichertes Intervall 14:00–14:30 UTC mit 34.651 MW. Vorherigen Stromvergleich unverändert geprüft. 718/718 inkl. echter 46/50-Tage und fehlender, widersprüchlicher, späterer Daten. Rollback per Revert #49 bzw. Worker `9ce5161e-a7a0-4bae-a75a-8428bc1fd71f`. Keine Sammlung oder Scoring-Änderung. |
 
+| SR-V4-009 | in_arbeit | NESO GB-C02-Intensität: ausschließlich geschätzter Ist-Wert aus Messdaten des Erzeugungsmixes; nationale Halbstunden, nicht direkt gemessene Emissionen, keine Prognose, kein Score. 720/720 Tests und echte Original-Fixtures, 12/0 Replay. Produktivnachweis noch offen. |
+
 ## Modell – Runde 4/6
 
 Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergleichsfenster und belegte Live-Wirkung keine Modellwertung. Runde 2: kein neuer Modell-Build fällig, +0. Runde 3: kein neuer Modell-Build fällig, +0. Runde 4: kein neuer Modell-Build fällig, +0.

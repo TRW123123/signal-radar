@@ -53,6 +53,12 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     footerNotices: ['Bank of Canada: indikativer täglicher USD/CAD-Referenzwert in kanadischen Dollar je US-Dollar; Wert unverändert, Datumsformat vereinheitlicht, keine Billigung.'],
   },
   {
+    id: 'neso-intensity-gb', name: 'Carbon Intensity API · NESO and partners', collectors: ['neso-intensity-gb'],
+    attribution: 'Carbon Intensity API · NESO and partners', attributionUrl: 'https://www.carbonintensity.org.uk/',
+    license: 'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)', status: 'active-collector',
+    footerNotices: ['CO₂-Intensität: Carbon Intensity API, NESO und Partner, CC BY 4.0. Aus gemessener Erzeugung geschätzt; als UTC-Intervallende angezeigt.'],
+  },
+  {
     id: RTE_PROVIDER, name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
     attribution: 'RTE éCO₂mix', attributionUrl: RTE_SOURCE.sourceUrl, license: RTE_SOURCE.license,
     footerNotices: ['Frankreich: nationale Stromdaten von RTE éCO₂mix (ODRÉ), Licence Ouverte 2.0. Viertelstundenwerte zu Stundenmitteln zusammengefasst.'],

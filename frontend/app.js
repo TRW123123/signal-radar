@@ -35,6 +35,13 @@ const SCENARIO_COLORS = {
 
 const CONTEXT_SOURCES = [
   {
+    scenarios: ['all'], tag_de: 'EU · GRUNDWASSER', tag_en: 'EU · GROUNDWATER',
+    title_de: 'Frankreich: Grundwasser im Wochenvergleich (Hub’Eau)',
+    title_en: 'France: groundwater comparison (Hub’Eau)',
+    sub_de: 'Drei Messstellen, je Standort sieben Tage zurück', sub_en: 'Three wells compared with their own reading seven days earlier',
+    href_de: '/originale/frankreich-grundwasser/', href_en: '/originale/frankreich-grundwasser/?lang=en',
+  },
+  {
     scenarios: ['all', 'blackout'],
     tag_de: 'EU · SCHIENENVERKEHR',
     tag_en: 'EU · RAIL PASSENGERS',

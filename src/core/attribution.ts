@@ -59,6 +59,12 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     footerNotices: ['CO₂-Intensität: Carbon Intensity API, NESO und Partner, CC BY 4.0. Aus gemessener Erzeugung geschätzt; als UTC-Intervallende angezeigt.'],
   },
   {
+    id: 'noaa-cpc-roni-history', name: 'NOAA Climate Prediction Center · Relative ERSSTv6', collectors: ['noaa-cpc-roni-history'],
+    attribution: 'NOAA Climate Prediction Center · Relative ERSSTv6', attributionUrl: 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/',
+    license: 'US federal public data; credit NOAA CPC', status: 'active-collector',
+    footerNotices: ['NOAA CPC · Relative ERSSTv6, 1991–2020; historische Dreimonatswerte mindestens 180 Tage nach Saisonende, ungewertet.'],
+  },
+  {
     id: RTE_PROVIDER, name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
     attribution: 'RTE éCO₂mix', attributionUrl: RTE_SOURCE.sourceUrl, license: RTE_SOURCE.license,
     footerNotices: ['Frankreich: nationale Stromdaten von RTE éCO₂mix (ODRÉ), Licence Ouverte 2.0. Viertelstundenwerte zu Stundenmitteln zusammengefasst.'],

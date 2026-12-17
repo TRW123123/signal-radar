@@ -3404,5 +3404,38 @@
       "Anpassungen der nationalen Erfassung",
       "Schätzungen und Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.canada_rail_tonnes",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kanada: Gütermenge auf der Schiene (Monat)",
+    "plain": "Monatliche Gütermenge der gewerblichen Eisenbahnen Kanadas, einschließlich aus den USA übernommener Fracht. Tonnen, keine Tonnenkilometer oder Verkehrslage. Nicht saisonbereinigt; Radar speichert die erste geeignete Aufnahme ab 30 Tagen, spätere Revisionen sind möglich.",
+    "collector": "statcan-rail-tonnage",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "statcan",
+    "unit": "t",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Statistics Canada · Monthly railway carloadings (23-10-0216-01)",
+    "sourceUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2310021601",
+    "license": "Statistics Canada Open Licence; Adapted from Statistics Canada, Monthly railway carloadings (23-10-0216-01), reference month as displayed. This does not constitute an endorsement by Statistics Canada of this product.",
+    "banalCauses": [
+      "Saison und Feiertage",
+      "Datenrevisionen"
+    ]
   }
 ]

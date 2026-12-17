@@ -696,5 +696,25 @@
     "live": false,
     "why": "Siedlungsabfall-Aufkommen im EU-27-Aggregat als ungewerteter historischer Kontext zur Materialwirtschaft.",
     "uncertainty": "Angefallen, nicht behandelt oder recycelt; Eurostat ergänzt fehlende Werte und revidiert. Historischer erster Radar-Stand nach 12 Monaten."
+  },
+  {
+    "rank": 29,
+    "collector": "statcan-rail-tonnage",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.canada_rail_tonnes"
+    ],
+    "endpoints": [
+      "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Monatliche Gütermenge der gewerblichen Eisenbahnen Kanadas.",
+    "uncertainty": "Tonnen ohne Entfernungsgewichtung; Radar-Erstaufnahme, mögliche Revision."
   }
 ]

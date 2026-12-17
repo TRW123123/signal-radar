@@ -2376,6 +2376,11 @@
    "plain": "Seasonally adjusted U.S. for-hire freight activity index (monthly average in 2000 = 100). Some inputs are estimates; Radar keeps the first eligible capture without later revisions. Not tonnage or a disruption indicator.",
    "unit": "index points"
   },
+  "finance.real_economy.canada_rail_tonnes": {
+   "name": "Canada: railway freight tonnage (monthly)",
+   "plain": "Monthly tonnes carried by Canadian for-hire railways, including traffic received from the U.S. Not tonne-kilometres, seasonally adjusted data, or current traffic. Radar stores the first eligible capture after 30 days; later revisions are possible.",
+   "unit": "t"
+  },
   "finance.real_economy.eu27_retail_volume": {
    "name": "EU-27 retail volume (monthly, 2021=100)",
    "plain": "Price-adjusted EU-27 retail volume index excluding motor vehicle and motorcycle trade, seasonally and calendar adjusted. Not euros. Eurostat can revise values; Radar retains its first capture. An absent source flag does not imply finality.",

@@ -1295,7 +1295,8 @@ function renderReadingTime() {
   const words = en
     ? { 'within-window': 'Within the source’s expected update window', expired: 'No newer value in Radar', unknown: 'Freshness not verified', unverified: 'Data timestamp unverified' }
     : { 'within-window': 'Im Aktualisierungsfenster der Quelle', expired: 'Kein neuerer Wert im Radar', unknown: 'Aktualität nicht belegt', unverified: 'Datenzeit nicht bestätigt' };
-  const detail = time ? `${en ? 'Data time' : 'Datenzeit'}: ${time.slice(0, 10)} · ${time.slice(11, 16)} UTC` : '';
+  const mtaDay = ['finance.real_economy.mta_bus_ridership', 'finance.real_economy.mta_subway_ridership'].includes(sig.id);
+  const detail = !time ? '' : mtaDay ? `${en ? 'New York service date' : 'New Yorker Verkehrstag'}: ${time.slice(0, 10)}` : `${en ? 'Data time' : 'Datenzeit'}: ${time.slice(0, 10)} · ${time.slice(11, 16)} UTC`;
   const text = [detail, words[status]].filter(Boolean).join(' · ');
   if (line.textContent !== text) line.textContent = text;
 }

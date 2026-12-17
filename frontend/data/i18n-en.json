@@ -2355,6 +2355,16 @@
    "name": "IODA: reachable networks India (ping)",
    "plain": "How many networks in India can be reached from outside. In a large blackout this drops sharply.",
    "unit": "/24 networks"
+  },
+  "finance.real_economy.mta_bus_ridership": {
+   "name": "New York MTA bus ridership (daily estimate)",
+   "plain": "MTA systemwide estimate for a New York service date, not a time of measurement. Radar stores the first complete estimate; later revisions do not overwrite it.",
+   "unit": "estimated passenger trips"
+  },
+  "finance.real_economy.mta_subway_ridership": {
+   "name": "New York MTA subway ridership (daily estimate)",
+   "plain": "MTA systemwide estimate for a New York service date, not a time of measurement. Radar stores the first complete estimate; later revisions do not overwrite it.",
+   "unit": "estimated passenger trips"
   }
  }
 }

@@ -22,6 +22,11 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  { id: 'mta-ny-open-data', name: 'MTA / NY Open Data', collectors: ['mta-daily-ridership'],
+    attribution: 'MTA / NY Open Data', attributionUrl: 'https://data.ny.gov/d/sayj-mze2',
+    license: 'OPEN-NY Terms of Use', status: 'active-collector',
+    footerNotices: ['MTA / NY Open Data: getrennte Tagesschätzungen für Bus und U-Bahn; Revisionen möglich.'],
+  },
   {
     id: 'fta-ntd', name: 'FTA / National Transit Database', collectors: ['fta-washington-boardings'],
     attribution: 'Federal Transit Administration / National Transit Database', attributionUrl: 'https://www.transit.dot.gov/ntd/monthly-ridership',

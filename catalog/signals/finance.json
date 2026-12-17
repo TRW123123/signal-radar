@@ -3204,5 +3204,73 @@
       "Rohstoffpreise",
       "Feiertage und internationale Marktbewegungen"
     ]
+  },
+  {
+    "id": "finance.real_economy.mta_bus_ridership",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "New York MTA: Bus-Fahrgastaufkommen (Tagesschätzung)",
+    "plain": "MTA-weite Tagesschätzung; New Yorker Verkehrstag (keine Messuhrzeit). Radar speichert die erste vollständige Schätzung, spätere Revisionen werden nicht überschrieben.",
+    "collector": "mta-daily-ridership",
+    "evidenceClass": "B",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "mta-ny-open-data",
+    "unit": "geschätzte Fahrgastfahrten",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 120,
+      "minPoints": 30
+    },
+    "intervalMinutes": 1440,
+    "maxAgeHours": 96,
+    "status": "active",
+    "sourceName": "MTA / NY Open Data",
+    "sourceUrl": "https://data.ny.gov/d/sayj-mze2",
+    "license": "OPEN-NY Terms of Use: widerrufliche Nutzung, Quelle MTA / NY Open Data",
+    "banalCauses": [
+      "Wochentag und Feiertage",
+      "Fahrplanwechsel",
+      "Schätzung und Revisionen"
+    ]
+  },
+  {
+    "id": "finance.real_economy.mta_subway_ridership",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "New York MTA: U-Bahn-Fahrgastaufkommen (Tagesschätzung)",
+    "plain": "MTA-weite Tagesschätzung; New Yorker Verkehrstag (keine Messuhrzeit). Radar speichert die erste vollständige Schätzung, spätere Revisionen werden nicht überschrieben.",
+    "collector": "mta-daily-ridership",
+    "evidenceClass": "B",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "mta-ny-open-data",
+    "unit": "geschätzte Fahrgastfahrten",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 120,
+      "minPoints": 30
+    },
+    "intervalMinutes": 1440,
+    "maxAgeHours": 96,
+    "status": "active",
+    "sourceName": "MTA / NY Open Data",
+    "sourceUrl": "https://data.ny.gov/d/sayj-mze2",
+    "license": "OPEN-NY Terms of Use: widerrufliche Nutzung, Quelle MTA / NY Open Data",
+    "banalCauses": [
+      "Wochentag und Feiertage",
+      "Fahrplanwechsel",
+      "Schätzung und Revisionen"
+    ]
   }
 ]

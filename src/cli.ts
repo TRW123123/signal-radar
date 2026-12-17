@@ -84,6 +84,9 @@ if (!skipLivePublish && (cmd === 'run' || cmd === 'collect') && opt('prune-days'
   const days = Number(opt('prune-days'));
   if (!Number.isFinite(days) || days <= 0) throw new Error('--prune-days braucht eine positive Zahl');
   const need = new Map(catalog.signals.map((s) => [s.id, s.status === 'retired' ? Infinity : (s.baseline?.windowDays ?? 0)]));
+  // The unscored CONUS month comparison requires a fixed 1991-2020 reference cohort.
+  const conusReference = 'blackout.weather.conus_monthly_precip_noaa';
+  if (need.has(conusReference)) need.set(conusReference, Math.max(need.get(conusReference) ?? 0, 16437));
   const n = pruneAll(dataDir, days, (id) => need.get(id) ?? 0, now.getTime());
   console.log(`Kürzen auf ${days} Tage: ${n} Reihen verkleinert`);
 }

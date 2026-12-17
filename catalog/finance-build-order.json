@@ -736,5 +736,26 @@
     "live": false,
     "why": "Inländische Industrie-Erzeugerpreise der EU-27, getrennt von Verbraucherpreisen und Produktionsvolumen.",
     "uncertainty": "Nicht saisonbereinigt; statistisch ergänzte Werte gekennzeichnet und Änderungen nach Erstaufnahme möglich."
+  },
+  {
+    "rank": 31,
+    "collector": "eurostat-construction-volume",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.construction_volume_de",
+      "finance.real_economy.construction_volume_fr"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_copr_m?lang=en&freq=M&unit=I21&s_adj=SCA&nace_r2=F&geo=DE&geo=FR&sinceTimePeriod=2024-01"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Bauproduktionsvolumen (NACE F), zwei eigenständige Landesindizes.",
+    "uncertainty": "Keine absoluten Mengen oder EU-Aggregate; Eurostat kann revidieren."
   }
 ]

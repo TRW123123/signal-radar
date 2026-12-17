@@ -3470,5 +3470,73 @@
       "Saisonale Preiseffekte",
       "Statistische Ergänzungen und Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.construction_volume_de",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Bauproduktion Deutschland (Monat, 2021=100)",
+    "plain": "Monatlicher Index der Bauproduktion (NACE F), saison- und kalenderbereinigt, bezogen auf das eigene Basisjahr 2021. Keine absoluten Mengen, Preise, Baugenehmigungen oder Krisenwertung. Eurostat kann revidieren; Radar bewahrt den ersten geeigneten Stand. Ein fehlendes Quellkennzeichen beweist keinen Endstand.",
+    "collector": "eurostat-construction-volume",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2160,
+    "status": "active",
+    "sourceName": "Eurostat · sts_copr_m",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/sts_copr_m/default/table?lang=en",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saisonbereinigung und Revisionen",
+      "Nachfrageschwankungen",
+      "Projekt- und Kalenderverlauf"
+    ]
+  },
+  {
+    "id": "finance.real_economy.construction_volume_fr",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Bauproduktion Frankreich (Monat, 2021=100)",
+    "plain": "Monatlicher Index der Bauproduktion (NACE F), saison- und kalenderbereinigt, bezogen auf das eigene Basisjahr 2021. Keine absoluten Mengen, Preise, Baugenehmigungen oder Krisenwertung. Eurostat kann revidieren; Radar bewahrt den ersten geeigneten Stand. Ein fehlendes Quellkennzeichen beweist keinen Endstand.",
+    "collector": "eurostat-construction-volume",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2160,
+    "status": "active",
+    "sourceName": "Eurostat · sts_copr_m",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/sts_copr_m/default/table?lang=en",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saisonbereinigung und Revisionen",
+      "Nachfrageschwankungen",
+      "Projekt- und Kalenderverlauf"
+    ]
   }
 ]

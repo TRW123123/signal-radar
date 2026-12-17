@@ -4,7 +4,11 @@ Bestätigte v4-Punkte: **0 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
-| SR-V4-001 | provisional | Eurostat `sts_inpr_m` B–D, DE/FR/IT/ES, `eurostat-industrial-production`. Original-Fixture, 88 Monatswerte im Replay; niemals in die Krisenwertung einbezogen. Live-Pipeline und öffentliche Zeitreihen nach Veröffentlichung noch gesondert nachweisen. |
+| SR-V4-001 | in_arbeit | Eurostat `sts_inpr_m` B–D, DE/FR/IT/ES, `eurostat-industrial-production`. Original-Fixture, 88 Monatswerte im Replay; niemals in die Krisenwertung einbezogen. Merge 47c558f. Automatischer Push-Lauf [50008840356](https://github.com/TRW123123/signal-radar/actions/runs/50008840356) läuft; noch kein öffentlicher Nachweis. |
+
+## Modell – Runde 1/6
+
++0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergleichsfenster und belegte Live-Wirkung keine Modellwertung.
 
 ## Separater Sammeltakt
 

@@ -3136,5 +3136,38 @@
       "Natürliche Temperaturschwankungen",
       "Datenrevisionen und Analysemethodik"
     ]
+  },
+  {
+    "id": "blackout.weather.conus_monthly_precip_noaa",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "weather",
+    "name": "Zusammenhängende USA: Niederschlag (historischer Monatswert)",
+    "plain": "Flächenmittel der monatlichen Niederschlagshöhe in den zusammenhängenden USA, ohne Alaska und Hawaii. Historisch mit mindestens 30 Tagen Abstand; NOAA kann Werte revidieren. Kein lokaler Wetter-, Dürre- oder Hochwasserindikator.",
+    "collector": "noaa-conus-precipitation",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "noaa-cpc",
+    "unit": "Zoll",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "NOAA NCEI · Climate at a Glance",
+    "sourceUrl": "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/",
+    "license": "U.S. federal public data; credit NOAA NCEI Climate at a Glance",
+    "banalCauses": [
+      "Saisonale Niederschlagsschwankungen",
+      "Messnetz und Datenrevisionen"
+    ]
   }
 ]

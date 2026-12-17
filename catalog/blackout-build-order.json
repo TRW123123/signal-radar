@@ -609,5 +609,25 @@
     "live": false,
     "why": "Globale historische Oberflächentemperatur-Anomalie als ungewerteter Klimahintergrund.",
     "uncertainty": "NASA GISTEMP v4, Referenz 1951–1980, 90 Tage Abstand; revidierbar, keine Prognose oder aktuelle Ausfallaussage."
+  },
+  {
+    "rank": 26,
+    "collector": "noaa-conus-precipitation",
+    "domain": "weather",
+    "domains": [
+      "weather"
+    ],
+    "signals": [
+      "blackout.weather.conus_monthly_precip_noaa"
+    ],
+    "endpoints": [
+      "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/national/time-series/110/pcp/1/0/2025-2026.csv"
+    ],
+    "format": "csv",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Historisches CONUS-Flächenmittel der Niederschlagshöhe, ohne Wertung.",
+    "uncertainty": "Monatswert in Zoll, 30 Tage Lag, keine lokale Aussage und revidierbar."
   }
 ]

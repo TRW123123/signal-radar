@@ -2390,6 +2390,11 @@
    "name": "EU-27 municipal waste per capita (historical annual figure)",
    "plain": "Municipal waste generated per resident each year: household waste plus similar waste from, for example, offices and shops. Not a recycling rate. Radar retains its first eligible capture; Eurostat may revise earlier years.",
    "unit": "kg per resident"
+  },
+  "blackout.weather.conus_monthly_precip_noaa": {
+   "name": "Contiguous U.S. precipitation (historical monthly value)",
+   "plain": "Area-average monthly precipitation depth for the contiguous U.S., excluding Alaska and Hawaii. At least 30 days delayed; NOAA may revise values. Not a local weather, drought or flood indicator.",
+   "unit": "inches"
   }
  }
 }

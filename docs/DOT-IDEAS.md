@@ -36,4 +36,6 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-029 | bestaetigt (SR-V4-019) | [DWD CDC](https://opendata.dwd.de/climate_environment/CDC/regional_averages_DE/monthly/air_temperature_mean/) historisches Deutschland-Flächenmittel, Oktober 2026 10,62 °C; regulär veröffentlicht und öffentlich verifiziert. |
 | SR-I-030 | bestaetigt (SR-V4-020) | [EIA US-Regular](https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epmr_pte_dpgal_w.htm): 3,393 USD/US-gal am 14.12., 3,464 USD am 07.12.; echter ungewerteter Wochenerhebungspreis, getrennt vom EIA-Key-Thema. |
 
-| SR-I-031 | offen | [Eurostat sts_inppd_m](https://ec.europa.eu/eurostat/databrowser/view/sts_inppd_m/): EU-27 inländische industrielle Erzeugerpreise B–D, nicht Produktionsvolumen, Oktober 2026 142,2 (rechnerisch ergänzt); genaue Reihe auf Duplikat prüfen und November ohne Wert nicht ausweisen. |
+| SR-I-031 | bestaetigt (SR-V4-021) | [Eurostat sts_inppd_m](https://ec.europa.eu/eurostat/databrowser/view/sts_inppd_m/): EU-27 inländische industrielle Erzeugerpreise B–D, nicht Produktionsvolumen, Oktober 2026 142,2 (rechnerisch ergänzt); als eigene Reihe verifiziert; November ohne Wert nicht angezeigt. |
+
+| SR-I-032 | offen | [EU-Kommission Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en): EU-27 gewichteter Diesel-Wochenpreis, 14.12.2026 1,90131 EUR/L. Vor Bau Duplikat, Herkunft und XLSX-Innendatum trotz potenziell abweichendem Dateinamen prüfen. |

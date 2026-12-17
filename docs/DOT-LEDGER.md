@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **14 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **15 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Bestätigte v4-Punkte: **14 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-014 | bestaetigt | [PR #56](https://github.com/TRW123123/signal-radar/pull/56), Merge `4a89574`; [regulärer Cloudflare-Deploy 50126564100](https://github.com/TRW123123/signal-radar/actions/runs/50126564100), Worker `e18621b8-18fa-495b-ba2b-4fecaf573b0d`; [normaler Sammellauf 50126564129](https://github.com/TRW123123/signal-radar/actions/runs/50126564129), 34 [echte Eurostat-Monatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/d1865c0d9daaf5558c120ef21a15ac6bcd5a7f01/data/series/finance.real_economy.eu27_retail_volume.jsonl), vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#finance) unter Realwirtschaft → Alle aktiven, Browser zeigt Oktober 2026 105,1 Indexpunkte, 2021=100, ohne Kfz- und Motorradhandel, keine Umsatzeuros/Krisenwertung, Eurostat-Quelle und keine Messuhrzeit; September 104,8 in Rohreihe. Eurostat-Datensatzrevision 16.12. 11:00 CET, kein API-Kennzeichen und kein Beleg für endgültigen Stand. Primärsnapshot 18:29:28.510 UTC SHA `72299c2fd26de0cfd172e117d877ec2701c7b1e2c58a5f753a6270a79c03b530`. 736/736 Tests, 34/0 Replay. Rollback per Revert #56 oder Worker `7400cc59-7078-4601-b06b-54f38fb56683`. Kein Taktlauf. |
 
-| SR-V4-015 | in_arbeit | Eurostat EU-Straßengüterverkehr (Q, TOTAL, TOTAL, MIO_TKM) ohne Malta als ungewerteter Transportkontext. +0 bis echter regulärer Veröffentlichungs- und Browsernachweis. |
+| SR-V4-015 | bestaetigt | [PR #57](https://github.com/TRW123123/signal-radar/pull/57), Merge `19f5d1b`; [regulärer Cloudflare-Deploy 50130222668](https://github.com/TRW123123/signal-radar/actions/runs/50130222668), Worker `63fe61aa-d3ce-4b59-83d1-a27c44780414`; [normaler Sammellauf 50130222749](https://github.com/TRW123123/signal-radar/actions/runs/50130222749) mit 21 neuen [amtlichen Eurostat-Quartalswerten](https://raw.githubusercontent.com/TRW123123/signal-radar/aa4c96666d25c0c95a83ca1fc1dc43f70967a2b0/data/series/finance.real_economy.eu27_road_freight_tkm.jsonl), vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#finance) unter Realwirtschaft → Alle aktiven, Browser zeigt Q1 2026 467.690 Mio. Tonnenkilometer und Eurostat; Q1 2025 477.336 in Rohreihe, kein Q2 2026. Stichprobenschätzung der EU-Meldeländer ohne Malta, keine Saisonbereinigung, keine Echtzeitverkehrs- oder Krisenaussage. Fünf Kalendermonate Lag, Quellrevision und Radar-Erstaufnahme getrennt; kein API-Flag bedeutet keinen endgültigen Stand. Primärsnapshot 18:47:44.608 UTC SHA `9ddf4138c8850fc96ffca4b505dec026625e295723c89dbc43cc6b9d12fb68d4`. 739/739 Tests, 21/0 Replay. Rollback per Revert #57 oder Worker `e18621b8-18fa-495b-ba2b-4fecaf573b0d`. Kein Taktlauf. |
 
 ## Verifizierte Betriebsreparatur (kein Erweiterungspunkt)
 

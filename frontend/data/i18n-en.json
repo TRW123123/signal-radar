@@ -2379,6 +2379,7 @@
    "plain": "Seasonally adjusted U.S. for-hire freight activity index (monthly average in 2000 = 100). Some inputs are estimates; Radar keeps the first eligible capture without later revisions. Not tonnage or a disruption indicator.",
    "unit": "index points"
   },
+  "finance.real_economy.canada_headline_cpi": {"name":"Canada: all-items consumer price index (2002=100)","plain":"National monthly all-items CPI, not seasonally adjusted. Index points are not an inflation rate; a monthly difference is not a year-over-year comparison and may be seasonal. Radar keeps its first eligible capture; revisions are possible.","unit":"index points"},
   "finance.real_economy.canada_rail_tonnes": {
    "name": "Canada: railway freight tonnage (monthly)",
    "plain": "Monthly tonnes carried by Canadian for-hire railways, including traffic received from the U.S. Not tonne-kilometres, seasonally adjusted data, or current traffic. Radar stores the first eligible capture after 30 days; later revisions are possible.",

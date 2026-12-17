@@ -757,5 +757,25 @@
     "live": false,
     "why": "Bauproduktionsvolumen (NACE F), zwei eigenständige Landesindizes.",
     "uncertainty": "Keine absoluten Mengen oder EU-Aggregate; Eurostat kann revidieren."
+  },
+  {
+    "rank": 32,
+    "collector": "statcan-canada-cpi",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.canada_headline_cpi"
+    ],
+    "endpoints": [
+      "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorByReferencePeriodRange?vectorIds=41690973&startRefPeriod=2024-12-01&endReferencePeriod=2026-11-30"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Kanada nationaler Verbraucherpreisindex aller Waren und Dienstleistungen.",
+    "uncertainty": "Basis 2002, nicht saisonbereinigt; keine Inflationsrate oder Prognose."
   }
 ]

@@ -3538,5 +3538,38 @@
       "Nachfrageschwankungen",
       "Projekt- und Kalenderverlauf"
     ]
+  },
+  {
+    "id": "finance.real_economy.canada_headline_cpi",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kanada: Verbraucherpreisindex (Monat, 2002=100)",
+    "plain": "Nationaler Verbraucherpreisindex für alle Waren und Dienstleistungen (2002=100), nicht saisonbereinigt. Indexpunkte sind keine Inflationsrate; ein Monatsunterschied ist kein Vorjahresvergleich und kann saisonal sein. Radar bewahrt den ersten geeigneten Stand; Korrekturen sind möglich.",
+    "collector": "statcan-canada-cpi",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "statcan",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Statistics Canada · Consumer Price Index, monthly, not seasonally adjusted (18-10-0004-01)",
+    "sourceUrl": "https://doi.org/10.25318/1810000401-eng",
+    "license": "Statistics Canada Open Licence; Adapted from Statistics Canada, Consumer Price Index, monthly, not seasonally adjusted (18-10-0004-01), reference month as displayed. This does not constitute an endorsement by Statistics Canada of this product.",
+    "banalCauses": [
+      "Saison und Feiertage",
+      "Datenrevisionen"
+    ]
   }
 ]

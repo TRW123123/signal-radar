@@ -3070,5 +3070,38 @@
       "Witterung und Importe",
       "Revision der Schätzung"
     ]
+  },
+  {
+    "id": "blackout.weather.roni_history_noaa_cpc",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "weather",
+    "name": "Tropischer Pazifik: RONI-Dreimonatswert (historisch, NOAA CPC)",
+    "plain": "Relative Abweichung der Meeresoberflächentemperatur im tropischen Pazifik, als Dreimonatswert. Nur Saisons, die seit mindestens 180 Tagen abgeschlossen sind. Kein lokaler Wetter-, Strom- oder Krisenindikator.",
+    "collector": "noaa-cpc-roni-history",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "noaa-cpc",
+    "unit": "°C (relative Abweichung)",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 2190,
+      "minPoints": 24
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2160,
+    "status": "active",
+    "sourceName": "NOAA Climate Prediction Center · Relative ERSSTv6",
+    "sourceUrl": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/",
+    "license": "US federal public data; credit NOAA Climate Prediction Center (https://www.noaa.gov/office-education/outreach-communication/faq)",
+    "banalCauses": [
+      "Natürliche Schwankungen im tropischen Pazifik",
+      "Methoden- oder Datenrevisionen"
+    ]
   }
 ]

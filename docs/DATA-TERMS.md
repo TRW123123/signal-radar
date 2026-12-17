@@ -195,3 +195,7 @@ Bank of Canada, FXUSDCAD: amtlicher indikativer Geschäfts-Tagesdurchschnitt, CA
 ### NESO GB Carbon Intensity
 
 Carbon Intensity API · NESO and partners, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [Methodik](https://www.carbonintensity.org.uk/) und [API-Lizenz](https://api.carbonintensity.org.uk/). Unveränderter numerischer Schätzwert aus gemessener Erzeugung (Feld actual), Zeitreihenschlüssel UTC-Intervallende, auf abgeschlossenes angefragtes Fenster beschränkt. Keine direkte Emissionsmessung oder Prognose; Quelle kann Werte nachträglich revidieren.
+
+### NOAA CPC RONI (historisch)
+
+US-Bundesprodukt NOAA Climate Prediction Center, [Relative ERSSTv6/1991–2020](https://www.cpc.ncep.noaa.gov/data/indices/index.shtml), nur historischer Kontext. Stichtag ist das inklusive Saisonende, keine Veröffentlichungszeit. Radar wartet mindestens 180 Tage nach dem letzten Saisontag und behält die erste geeignete Aufnahme ohne spätere Überschreibung. Keine Behauptung, dass so erfasste Werte endgültig sind oder damals bereits publiziert waren; kein As-of-Backtest-Eingang. Daten nahe dem Publikationsdatum werden nicht übernommen.

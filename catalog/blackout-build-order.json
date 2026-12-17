@@ -567,5 +567,27 @@
     "extendsWhat": null,
     "uncertainty": "Nationale beobachtungsbasierte Ist-Schätzung, kann revidiert werden; keine unabhängige Konvergenz zu Elexon, kein Score.",
     "why": "Lizenzierte nationale Quelle für den separaten Strommix-Kontext; Fenster sechs Stunden."
+  },
+  {
+    "rank": 24,
+    "collector": "noaa-cpc-roni-history",
+    "domain": "weather",
+    "domains": [
+      "weather"
+    ],
+    "signals": [
+      "blackout.weather.roni_history_noaa_cpc"
+    ],
+    "endpoints": [
+      "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
+    ],
+    "format": "ascii",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "extends": null,
+    "extendsWhat": null,
+    "uncertainty": "180 Tage nach Saisonende, erste geeignete Radar-Speicherung, kein tatsächliches Quell-Publikationsdatum und keine endgültig revisionsfreie Serie.",
+    "why": "Separater globaler historischer Klimakontext. Niemals lokale Versorgungsaussage oder Bewertungsgrundlage."
   }
 ]

@@ -545,5 +545,27 @@
     "extendsWhat": null,
     "uncertainty": "INDO ist vorläufiger beobachteter Bedarf in Großbritannien, nie ITSDO oder Reserve; Publikationsstempel getrennt. Ungewertet.",
     "why": "Eigenständige amtliche Halbstundenreihe, lizenzierter keyloser Abruf für genau einen britischen Settlement Day."
+  },
+  {
+    "rank": 23,
+    "collector": "neso-intensity-gb",
+    "domain": "grid",
+    "domains": [
+      "grid"
+    ],
+    "signals": [
+      "blackout.grid.carbon_intensity_gb_neso"
+    ],
+    "endpoints": [
+      "https://api.carbonintensity.org.uk/intensity/"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "extends": null,
+    "extendsWhat": null,
+    "uncertainty": "Nationale beobachtungsbasierte Ist-Schätzung, kann revidiert werden; keine unabhängige Konvergenz zu Elexon, kein Score.",
+    "why": "Lizenzierte nationale Quelle für den separaten Strommix-Kontext; Fenster sechs Stunden."
   }
 ]

@@ -3036,5 +3036,39 @@
       "Witterung und Nachfrageschwankungen",
       "Vorläufige Veröffentlichung"
     ]
+  },
+  {
+    "id": "blackout.grid.carbon_intensity_gb_neso",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "grid",
+    "name": "Großbritannien: CO₂-Intensität des Stroms (NESO, Halbstunde)",
+    "plain": "Aus gemessener Erzeugung geschätzte CO₂-Intensität des britischen Stroms je Kilowattstunde. Keine direkte Emissionsmessung, keine Vorhersage und keine Krisenwertung.",
+    "collector": "neso-intensity-gb",
+    "evidenceClass": "B",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "elexon",
+    "unit": "g CO₂/kWh",
+    "baseline": {
+      "method": "hour-of-week",
+      "windowDays": 28,
+      "minPoints": 48
+    },
+    "intervalMinutes": 30,
+    "maxAgeHours": 2,
+    "status": "active",
+    "sourceName": "Carbon Intensity API · NESO and partners",
+    "sourceUrl": "https://www.carbonintensity.org.uk/",
+    "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+    "banalCauses": [
+      "Tageszeit, Nachfrage und Erzeugungsmix",
+      "Witterung und Importe",
+      "Revision der Schätzung"
+    ]
   }
 ]

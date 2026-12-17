@@ -1,6 +1,6 @@
 # Status
 
-Automatisch erzeugt von `scripts/status_report.py` am 2026-12-17 14:29 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
+Automatisch erzeugt von `scripts/status_report.py` am 2026-12-17 15:17 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
 
 Quellen der Zahlen: `catalog/scenarios.json`, `catalog/signals/*.json`, die geladenen Collectors (`src/collectors/*.ts`) und deren Kopfkommentar (`VERIFIED:`). Aufgezeichnete echte Antworten unter `fixtures/` stammen vom 2026-11-17T00:16:13Z.
 
@@ -12,13 +12,13 @@ Signale eines Szenarios = Katalog-Einträge plus Signale, die ein Collector zus�
 |---|---|---:|---:|---:|---:|---:|
 | `cyber` | Cyberangriff | 9 | 306 | 119 | 187 | 37 |
 | `war` | Kriegseskalation | 7 | 178 | 64 | 114 | 30 |
-| `blackout` | Blackout und Energiekrise | 7 | 94 | 39 | 55 | 3 |
+| `blackout` | Blackout und Energiekrise | 7 | 95 | 40 | 55 | 3 |
 | `ai` | KI-Vorfall | 6 | 77 | 19 | 58 | 16 |
 | `finance` | Finanzkrise und Bankenstress | 7 | 83 | 36 | 47 | 6 |
 | `nuclear` | Nuklearer Zwischenfall | 6 | 79 | 28 | 51 | 10 |
 | `bio` | Pandemie und Ausbrüche | 8 | 85 | 25 | 60 | 11 |
 
-Summe (je Signal einmal): **902 Signale**, davon **330 mit Collector**, 572 nur katalogisiert. Davon stehen 790 in den Katalog-Dateien und 112 nur im Collector.
+Summe (je Signal einmal): **903 Signale**, davon **331 mit Collector**, 572 nur katalogisiert. Davon stehen 791 in den Katalog-Dateien und 112 nur im Collector.
 
 ## Signale je Szenario und Bereich
 
@@ -56,7 +56,7 @@ Summe (je Signal einmal): **902 Signale**, davon **330 mit Collector**, 572 nur 
 
 | Bereich | Titel | Gewicht | Signale | mit Collector | Klasse D |
 |---|---|---:|---:|---:|---:|
-| `grid` | Stromnetz | 1 | 25 | 13 | 0 |
+| `grid` | Stromnetz | 1 | 26 | 14 | 0 |
 | `gas` | Gasversorgung | 1 | 15 | 7 | 0 |
 | `prices` | Energiepreise | 0.8 | 8 | 2 | 0 |
 | `weather` | Wetter | 0.9 | 10 | 2 | 0 |
@@ -194,6 +194,7 @@ Summe (je Signal einmal): **902 Signale**, davon **330 mit Collector**, 572 nur 
 | `metaculus` | nein | (ungeprüft bis Key). Format aus der OpenAPI-Spezifikation; 403 ohne Token echt geprüft. | `SR_METACULUS_KEY` | 1 | 360 | ja |
 | `msrc-cvrf` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 2 | 1440 | ja |
 | `nasa-firms` | ja | (Live-Lauf Actions 20.11.2026, Run 44717048752): 10 Werte mit Key; Area-Endpunkt damit bestätigt. Welche der Signale im Einzelnen Werte hatten, ist im Lauf-Log nachzusehen (Summe 10). | `SR_FIRMS_KEY` | 5 | 360 | ja |
+| `neso-intensity-gb` | ja | (original NESO ranges and fixture replay; live run separately verified). | nein | 1 | 30 | ja |
 | `netztransparenz` | ja | (13.12.2026, echte Antworten mit Client-Token, fixtures/netztransparenz/*.csv). | `SR_NETZTRANSPARENZ_CLIENT_ID` + `SR_NETZTRANSPARENZ_CLIENT_SECRET` | 4 | 60 | ja |
 | `nina-warnings` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 3 | 15 | nein |
 | `noaa-swpc` | ja | (17.11.2026, echte Antwort: Array von Objekten { time_tag "2026-11-10T00:00:00" (UTC ohne Z), Kp, a_running, station_count }, 56 Einträge = 7 Tage, Kp 0-3,7). | nein | 1 | 180 | ja |
@@ -233,13 +234,13 @@ Summe (je Signal einmal): **902 Signale**, davon **330 mit Collector**, 572 nur 
 ## Summen
 
 - Szenarien: 7 (cyber, war, blackout, ai, finance, nuclear, bio)
-- Signale gesamt: 902, davon mit Collector 330, nur katalogisiert 572
-- Collectors: 102, davon mit Pflicht-Key 24 (SR_ABUSECH_KEY, SR_AGSI_KEY, SR_AISSTREAM_KEY, SR_ALERTS_IN_UA_KEY, SR_ALSI_KEY, SR_CLOUDFLARE_KEY, SR_COINGECKO_KEY, SR_EIA_KEY, SR_FAA_NOTAM_PASS, SR_FAA_NOTAM_USER, SR_FINGRID_KEY, SR_FIRMS_KEY, SR_FRED_KEY, SR_GFW_KEY, SR_GITHUB_KEY, SR_METACULUS_KEY, SR_NETZTRANSPARENZ_CLIENT_ID, SR_NETZTRANSPARENZ_CLIENT_SECRET, SR_OTX_KEY, SR_REDDIT_PASS, SR_REDDIT_USER, SR_SAM_GOV_KEY, SR_SPACE_TRACK_PASS, SR_SPACE_TRACK_USER)
-- Von Collectors deklarierte Signale (Summe über Collectors): 330
+- Signale gesamt: 903, davon mit Collector 331, nur katalogisiert 572
+- Collectors: 103, davon mit Pflicht-Key 24 (SR_ABUSECH_KEY, SR_AGSI_KEY, SR_AISSTREAM_KEY, SR_ALERTS_IN_UA_KEY, SR_ALSI_KEY, SR_CLOUDFLARE_KEY, SR_COINGECKO_KEY, SR_EIA_KEY, SR_FAA_NOTAM_PASS, SR_FAA_NOTAM_USER, SR_FINGRID_KEY, SR_FIRMS_KEY, SR_FRED_KEY, SR_GFW_KEY, SR_GITHUB_KEY, SR_METACULUS_KEY, SR_NETZTRANSPARENZ_CLIENT_ID, SR_NETZTRANSPARENZ_CLIENT_SECRET, SR_OTX_KEY, SR_REDDIT_PASS, SR_REDDIT_USER, SR_SAM_GOV_KEY, SR_SPACE_TRACK_PASS, SR_SPACE_TRACK_USER)
+- Von Collectors deklarierte Signale (Summe über Collectors): 331
 
 | VERIFIED | Collectors | Signale dieser Collectors |
 |---|---:|---:|
-| ja | 83 | 279 |
+| ja | 84 | 280 |
 | teilweise | 4 | 16 |
 | nein | 10 | 20 |
 | fehlt | 5 | 15 |

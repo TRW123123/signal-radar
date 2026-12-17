@@ -191,3 +191,7 @@ Contains BMRS data © Elexon Limited copyright and database right 2026. Lizenz: 
 ### Bank of Canada Valet FXUSDCAD
 
 Bank of Canada, FXUSDCAD: amtlicher indikativer Geschäfts-Tagesdurchschnitt, CAD je USD. [Terms of Use](https://www.bankofcanada.ca/terms/): Herkunft angeben, Änderungen offenlegen, keine Billigung. Der Quellwert wird numerisch unverändert übernommen; der gemeldete Geschäftstag wird als UTC-Datumsschlüssel kodiert, nicht als Abrufzeitpunkt.
+
+### NESO GB Carbon Intensity
+
+Carbon Intensity API · NESO and partners, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [Methodik](https://www.carbonintensity.org.uk/) und [API-Lizenz](https://api.carbonintensity.org.uk/). Unveränderter numerischer Schätzwert aus gemessener Erzeugung (Feld actual), Zeitreihenschlüssel UTC-Intervallende, auf abgeschlossenes angefragtes Fenster beschränkt. Keine direkte Emissionsmessung oder Prognose; Quelle kann Werte nachträglich revidieren.

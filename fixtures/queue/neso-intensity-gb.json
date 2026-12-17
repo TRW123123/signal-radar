@@ -1,0 +1,1 @@
+[{"fixture": "neso-gb-intensity-replay.json", "url": "https://api.carbonintensity.org.uk/intensity/2026-11-16T18:00Z/2026-11-17T00:00Z", "maxChars": 10000}, {"fixture": "neso-gb-intensity.json", "url": "https://api.carbonintensity.org.uk/intensity/2026-12-17T13:00Z/2026-12-17T14:30Z", "maxChars": 4000}]

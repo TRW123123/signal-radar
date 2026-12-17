@@ -417,7 +417,7 @@ function fmtSignalValue(sig) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   }
   if (sig.id === 'blackout.prices.eu27_road_diesel' && Number.isFinite(sig.value)) {
-    return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 5, maximumFractionDigits: 5 });
+    return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
   }
   return fmtNum(sig.value);
 }

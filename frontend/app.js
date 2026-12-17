@@ -1308,6 +1308,15 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
+  if (sig.id === 'finance.real_economy.eu27_municipal_waste_generated') {
+    const flag = typeof sig.observationFlag === 'string' && /^[a-z](?:\s*[a-z]){0,7}$/.test(sig.observationFlag) ? sig.observationFlag : '';
+    const year = time ? `${en ? 'Historical reporting year' : 'Historisches Berichtsjahr'}: ${time.slice(0, 4)}` : '';
+    const flagLabel = flag ? `${en ? 'Source flag' : 'Quellkennzeichen'}: ${flag}` : '';
+    const imputed = flag.includes('i') ? (en ? 'Value imputed by Eurostat or reporting agencies' : 'Wert von Eurostat oder einer meldenden Stelle rechnerisch ergänzt') : '';
+    const label = [year, flagLabel, imputed].filter(Boolean).join(' · ');
+    if (line.textContent !== label) line.textContent = label;
+    return;
+  }
   const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume'].includes(sig.id);
   if (reportMonth) {
     const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : '';

@@ -1,0 +1,7 @@
+[
+  {
+    "fixture": "eurostat/eu27-municipal-waste-per-capita.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/env_wasmun?lang=en&freq=A&wst_oper=GEN&unit=KG_HAB&geo=EU27_2020&sinceTimePeriod=2016",
+    "maxChars": 20000
+  }
+]

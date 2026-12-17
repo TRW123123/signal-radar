@@ -62,6 +62,13 @@ export async function buildSnapshot(catalog: Catalog, store: Store, opts: Snapsh
   }
   // Required source notices for every signal that shows data in this snapshot (planned signals without data need none).
   const shown: SignalView[] = scenarios.flatMap((sc) => [...sc.domains.flatMap((d) => d.signals), ...sc.anomalies, ...sc.attentionSignals]);
+  // Attach only controlled status for this specific unscored source, matched by observation key.
+  const waste = 'finance.real_economy.eu27_municipal_waste_generated';
+  for (const v of shown) {
+    if (v.id !== waste || v.ts === null) continue;
+    const flag = series.get(waste)?.findLast(o => o.ts === v.ts)?.meta?.status;
+    if (typeof flag === 'string' && /^[a-z](?:\s*[a-z]){0,7}$/.test(flag)) v.observationFlag = flag;
+  }
   // map layers older than three days are dropped: a stale layer would show yesterday's world as today's
   const storedLayers = Object.values((await store.getJson<Record<string, MapLayer>>('layers')) ?? {});
   const layers = storedLayers.filter((l) => opts.now.getTime() - Date.parse(l.ts) < 3 * 86400_000);

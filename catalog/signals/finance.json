@@ -3371,5 +3371,38 @@
       "Saison und Feiertage",
       "Stichprobenschätzungen und Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.eu27_municipal_waste_generated",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Siedlungsabfall pro Kopf (historischer Jahreswert)",
+    "plain": "Angefallener Siedlungsabfall pro Einwohner und Jahr: Haushaltsabfall plus vergleichbarer Abfall aus z. B. Büros und Geschäften. Keine Recyclingquote. Radar speichert die erste geeignete Aufnahme; Eurostat kann ältere Jahre revidieren.",
+    "collector": "eurostat-municipal-waste-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "kg je Einwohner",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 4018,
+      "minPoints": 5
+    },
+    "intervalMinutes": 525600,
+    "maxAgeHours": 26000,
+    "status": "active",
+    "sourceName": "Eurostat · env_wasmun",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/env_wasmun/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Anpassungen der nationalen Erfassung",
+      "Schätzungen und Revisionen"
+    ]
   }
 ]

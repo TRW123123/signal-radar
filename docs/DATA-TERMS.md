@@ -211,3 +211,9 @@ US-Bundesprodukt NOAA Climate Prediction Center, [Relative ERSSTv6/1991–2020](
 - [GISTEMP Team, 2024: GISS Surface Temperature Analysis (GISTEMP), version 4, NASA Goddard Institute for Space Studies](https://data.giss.nasa.gov/gistemp/). [Lenssen et al. (2024): A GISTEMPv4 observational uncertainty ensemble](https://doi.org/10.1029/2023JD040179). Das Abrufdatum steht in der Rohreihe.
 - Öffentliche wissenschaftliche NASA-Tabellenwerte; [NASA Science Data Licenses](https://science.data.nasa.gov/about/license) und Quellhinweise beachten. Keine Logos oder anderen Seitenelemente verwendet.
 - Revidierbare globale Land-/Meer-Temperaturabschätzung aus Beobachtungen gegenüber 1951–1980. Radar speichert die erste geeignete Aufnahme nach mindestens 90 Tagen, nicht einen endgültigen NASA-Wert.
+
+## U.S. DOT · Bureau of Transportation Statistics (Freight TSI)
+
+- [USGOV_WORKS: amtliche Metadaten](https://data.bts.gov/api/views/bw6n-ddqk.json), Quelle Bureau of Transportation Statistics; nur nationale aggregierte Indexwerte der Spalte tsi_freight.
+- [BTS Oktober 2026](https://www.bts.gov/newsroom/october-2026-freight-transportation-services-index-tsi-fell-12-september-2026-rose-22): teils geschätzte Eingänge und mögliche Revisionen durch neu berechnete Saisonbereinigung. [BTS Pocket Guide 2026, 6-4](https://rosap.ntl.bts.gov/view/dot/87712/dot_87712_DS1.pdf#page=52) dokumentiert Monatsmittel 2000 = 100.
+- Radar behält die erste geeignete Aufnahme ab 30 Tagen nach Monatsende; der Abrufstempel ist keine Quell-Publikationszeit. Kein aktuelles Ausfall-, Routen- oder Mengenmaß.

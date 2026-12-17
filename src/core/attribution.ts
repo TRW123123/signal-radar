@@ -22,6 +22,11 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  { id: 'bts-freight-tsi', name: 'U.S. DOT · Bureau of Transportation Statistics', collectors: ['bts-freight-tsi'],
+    attribution: 'U.S. DOT · Bureau of Transportation Statistics', attributionUrl: 'https://data.bts.gov/d/bw6n-ddqk',
+    license: 'USGOV_WORKS', status: 'active-collector',
+    footerNotices: ['BTS: saisonbereinigter US-Gütertransport-Monatsindex, Monatsmittel 2000 = 100; Eingänge teils geschätzt.'],
+  },
   { id: 'nasa-gistemp-v4', name: 'NASA GISS · GISTEMP v4', collectors: ['nasa-gistemp-loti'],
     attribution: 'GISTEMP Team · NASA Goddard Institute for Space Studies', attributionUrl: 'https://data.giss.nasa.gov/gistemp/',
     license: 'Öffentliches NASA-Wissenschaftsprodukt; GISTEMP Team und Lenssen et al. (2024) zitieren', status: 'active-collector',

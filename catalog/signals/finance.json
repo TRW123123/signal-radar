@@ -3272,5 +3272,38 @@
       "Fahrplanwechsel",
       "Schätzung und Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.bts_freight_tsi",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "USA: Gütertransport-Leistung (BTS-Monatsindex)",
+    "plain": "Saisonbereinigter US-Index der beauftragten Gütertransporte, Monatsmittel 2000 = 100. Eingänge teils geschätzt; Radar behält die erste geeignete Aufnahme ohne spätere Revisionen. Keine Tonnenangabe und kein Ausfallindikator.",
+    "collector": "bts-freight-tsi",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "bts-freight-tsi",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1156,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "U.S. DOT · Bureau of Transportation Statistics",
+    "sourceUrl": "https://data.bts.gov/d/bw6n-ddqk",
+    "license": "Public Domain U.S. Government; Quelle Bureau of Transportation Statistics",
+    "banalCauses": [
+      "Saisonbereinigung und Revisionen",
+      "Änderungen in der Transportnachfrage"
+    ]
   }
 ]

@@ -1302,6 +1302,12 @@ function renderReadingTime() {
     if (line.textContent !== month) line.textContent = month;
     return;
   }
+  const btsMonth = sig.id === 'finance.real_economy.bts_freight_tsi';
+  if (btsMonth) {
+    const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : '';
+    if (line.textContent !== month) line.textContent = month;
+    return;
+  }
   const detail = !time ? '' : mtaDay ? `${en ? 'New York service date' : 'New Yorker Verkehrstag'}: ${time.slice(0, 10)}` : `${en ? 'Data time' : 'Datenzeit'}: ${time.slice(0, 10)} · ${time.slice(11, 16)} UTC`;
   const text = [detail, words[status]].filter(Boolean).join(' · ');
   if (line.textContent !== text) line.textContent = text;

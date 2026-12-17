@@ -100,7 +100,13 @@ const frPowerHeaders = `/originale/frankreich-strommix/
   ! Content-Security-Policy
   Content-Security-Policy: ${frPowerCsp}
 `;
-fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders + missGaugeHeaders + railEuHeaders + frGroundHeaders + frPowerHeaders);
+const airEuCsp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  "connect-src 'self' https://ec.europa.eu;");
+const airEuHeaders = `/originale/eu-flugverkehr/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${airEuCsp}
+`;
+fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders + missGaugeHeaders + railEuHeaders + frGroundHeaders + frPowerHeaders + airEuHeaders);
 for (const w of regeln.warnungen) console.log('WARNUNG', w);
 const dateien = fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
 console.log(`${dateien} Dateien, ${regeln.anzahl} Weiterleitungen`);

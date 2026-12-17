@@ -1,0 +1,8 @@
+# Dot-Quellen · Signal Radar
+
+Quellenrecherche, keine Aussage zur produktiven Anbindung; offene Umsetzung siehe [DOT-IDEAS](DOT-IDEAS.md).
+
+| Quelle | Zugang und Nutzungsbedingungen | Denkbarer Nutzen / Aufwand | Offener Nachweis |
+| --- | --- | --- | --- |
+| [ECCC MSC GeoMet – Hydrometrie](https://api.weather.gc.ca/collections/hydrometric-realtime) | Öffentliche GeoMet-Abfrage ohne Schlüssel; [ECCC End-Use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/), Herkunft/Nutzungsangaben ausweisen. Scout fand 112 Treffer in der räumlich und zeitlich begrenzten Abfrage am 17.12.2026 10:00–11:15 UTC. | Mittlerer Aufwand: zivile regionale Flusspegel als ungewerteter Kontext; nur bei belastbarer Abdeckung in bereits geeignetem Szenario oder Modell. | Standortstichprobe, einheitliche Messparameter, gemeinsame Zeitfenster, fehlende Werte und stationsbezogene historische Vergleichswerte. Nicht über Einzugsgebiete summieren, keine Ortung von Personen oder kritischen Anlagen. Keine Aktivierung belegt. |
+| [NOAA PSL / CPC – RONI](https://psl.noaa.gov/enso/dashboard.html) | Öffentlich ohne Schlüssel; [NOAA-Reuse-Hinweise](https://www.noaa.gov/office-education/outreach-communication/faq); NOAA / Quelle nennen. [NOAA-Änderungsmeldung](https://psl.noaa.gov/data/notices/) und Dashboard nennen ERSSTv6, [ältere PSL-Datenliste](https://psl.noaa.gov/data/timeseries/month/) beschreibt noch ERSSTv5. | Mittlerer Aufwand: beobachtungsbasierter, ungewerteter Klimakontext. Ein Monatslabel steht für ein überlappendes Dreimonatsfenster, nicht für einen Einzelmonat oder eine Prognose. | Exakte Quelldatei und Methodenversion eindeutig zuordnen; Sentinelwerte nie als Messwert publizieren, keine Vermischung von v5 und v6. Keine Aktivierung belegt. |

@@ -1,0 +1,1 @@
+[{"fixture":"eurostat/sts-inpr-m-bd-sca-i21.json","url":"https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?lang=en&freq=M&unit=I21&s_adj=SCA&nace_r2=B-D&geo=DE&geo=FR&geo=IT&geo=ES&sinceTimePeriod=2025-01","maxChars":6500}]

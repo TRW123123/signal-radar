@@ -23,6 +23,12 @@ const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructur
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
   {
+    id: 'eurostat-industrial-production', name: 'Eurostat · sts_inpr_m', collectors: ['eurostat-industrial-production'],
+    attribution: 'Eurostat · Industrieproduktion (sts_inpr_m)', attributionUrl: 'https://ec.europa.eu/eurostat/databrowser/view/sts_inpr_m/default/table?lang=en',
+    license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',
+    footerNotices: ['Industrieproduktionsindex: Eurostat, sts_inpr_m; saison- und kalenderbereinigt, je Land 2021=100.'],
+  },
+  {
     id: RTE_PROVIDER, name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
     attribution: 'RTE éCO₂mix', attributionUrl: RTE_SOURCE.sourceUrl, license: RTE_SOURCE.license,
     footerNotices: ['Frankreich: nationale Stromdaten von RTE éCO₂mix (ODRÉ), Licence Ouverte 2.0. Viertelstundenwerte zu Stundenmitteln zusammengefasst.'],

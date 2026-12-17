@@ -716,5 +716,25 @@
     "live": false,
     "why": "Monatliche Gütermenge der gewerblichen Eisenbahnen Kanadas.",
     "uncertainty": "Tonnen ohne Entfernungsgewichtung; Radar-Erstaufnahme, mögliche Revision."
+  },
+  {
+    "rank": 30,
+    "collector": "eurostat-producer-prices-eu",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.eu27_domestic_producer_prices"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_m?lang=en&freq=M&indic_bt=PRC_PRR_DOM&nace_r2=B-D&s_adj=NSA&unit=I21&geo=EU27_2020&sinceTimePeriod=2024-01"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Inländische Industrie-Erzeugerpreise der EU-27, getrennt von Verbraucherpreisen und Produktionsvolumen.",
+    "uncertainty": "Nicht saisonbereinigt; statistisch ergänzte Werte gekennzeichnet und Änderungen nach Erstaufnahme möglich."
   }
 ]

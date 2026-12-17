@@ -3437,5 +3437,38 @@
       "Saison und Feiertage",
       "Datenrevisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.eu27_domestic_producer_prices",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Industrielle Erzeugerpreise im Inland (2021=100)",
+    "plain": "Index der industriellen Verkaufspreise im jeweiligen Inland (EU-27, NACE B–D, 2021=100), nicht saisonbereinigt. Keine Verbraucherpreise oder Produktionsmengen. Eurostat kann revidieren; Radar behält die erste geeignete Aufnahme. Ein fehlendes Quellkennzeichen bedeutet nicht endgültig.",
+    "collector": "eurostat-producer-prices-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Eurostat · sts_inppd_m",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/sts_inppd_m/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saisonale Preiseffekte",
+      "Statistische Ergänzungen und Revisionen"
+    ]
   }
 ]

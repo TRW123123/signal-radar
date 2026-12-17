@@ -1,0 +1,7 @@
+[
+  {
+    "fixture": "nasa/gistemp-v4-global-loti.csv",
+    "url": "https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv",
+    "maxChars": 40000
+  }
+]

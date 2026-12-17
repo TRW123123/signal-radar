@@ -183,3 +183,7 @@ USGOV_WORKS laut https://data.transportation.gov/api/views/8bui-9xvu.json. Quell
 ### Eurostat: deutscher Erdgasverbrauch (Monat)
 
 Amtliches nationales Aggregat, nrg_cb_gasm, G3000 / IC_CAL_MG / DE / TJ_GCV; Brennwertbasis. Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice). Keine Krisenwertung und keine Aussage zum aktuellen Netzbetrieb.
+
+### Elexon INDO
+
+Contains BMRS data © Elexon Limited copyright and database right 2026. Lizenz: https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/ . Gilt für die ursprünglichen Elexon-Fixuren in diesem Repository, die aggregierte GB-Zeitreihe und den CSV-Export. Keine Reserve, keine Echtzeit-Warnung, nicht das Vereinigte Königreich insgesamt.

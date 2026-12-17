@@ -523,5 +523,27 @@
     "extendsWhat": null,
     "uncertainty": "Replay verifiziert, Produktivlauf separat. Monatsbericht statt Wochenreihe/Netzstress; nicht gewertet.",
     "why": "Amtliche nationale Aggregatstatistik, maximal ein begrenzter öffentlicher Abruf pro Tag."
+  },
+  {
+    "rank": 22,
+    "collector": "elexon-indo",
+    "domain": "grid",
+    "domains": [
+      "grid"
+    ],
+    "signals": [
+      "blackout.grid.demand_gb_elexon_indo"
+    ],
+    "endpoints": [
+      "https://data.elexon.co.uk/bmrs/api/v1/demand/outturn"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "extends": null,
+    "extendsWhat": null,
+    "uncertainty": "INDO ist vorläufiger beobachteter Bedarf in Großbritannien, nie ITSDO oder Reserve; Publikationsstempel getrennt. Ungewertet.",
+    "why": "Eigenständige amtliche Halbstundenreihe, lizenzierter keyloser Abruf für genau einen britischen Settlement Day."
   }
 ]

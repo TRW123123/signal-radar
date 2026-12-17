@@ -39,4 +39,6 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-031 | bestaetigt (SR-V4-021) | [Eurostat sts_inppd_m](https://ec.europa.eu/eurostat/databrowser/view/sts_inppd_m/): EU-27 inländische industrielle Erzeugerpreise B–D, nicht Produktionsvolumen, Oktober 2026 142,2 (rechnerisch ergänzt); als eigene Reihe verifiziert; November ohne Wert nicht angezeigt. |
 
 | SR-I-032 | bestaetigt (SR-V4-022) | [EU-Kommission Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en): EU-27 gewichteter Diesel-Wochenpreis, 14.12.2026 1,90131 EUR/L. Eigenständige Reihe; Datum aus dem offiziellen Arbeitsblatt statt Dateiname, Live-Nachweis im Ledger. |
-| SR-I-033 | in_arbeit | Eurostat sts_copr_m Bauproduktion Deutschland/Frankreich, NACE F/SCA und eigenes Basisjahr 2021; keine EU-Aggregat- oder Mengenrangliste. Oktober 90,9 und 87,3. |
+| SR-I-033 | bestaetigt (SR-V4-024) | Eurostat sts_copr_m Bauproduktion Deutschland/Frankreich, NACE F/SCA und eigenes Basisjahr 2021; keine EU-Aggregat- oder Mengenrangliste. Oktober 90,9 und 87,3. |
+
+| SR-I-034 | offen | [Statistics Canada nationaler Verbraucherpreisindex, 18-10-0004-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401), Vektor 41690973, Monatsindex ohne Saisonbereinigung, Oktober/November 2026 170,4/169,3. Nicht mit Inflationsrate verwechseln; Lizenzhinweis, Quelle und Duplikate prüfen. |

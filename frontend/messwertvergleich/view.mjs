@@ -11,7 +11,7 @@ function render(){
  const va=rows.get(a.value),vb=rows.get(b.value),delta=vb-va,unit=' '+series[k.value][1];
  out.textContent=date(a.value)+': '+format.format(va)+unit+' · '+date(b.value)+': '+format.format(vb)+unit+' · B minus A: '+(delta>0?'+':'')+format.format(delta)+unit+'.';
  const hash=new URLSearchParams({rev:ref,reihe:k.value,a:a.value,b:b.value});
- share.href='#'+hash;share.hidden=false;history.replaceState(null,'',share.href);
+ share.href='#'+hash;share.hidden=false;if(!new URLSearchParams(location.search).has('bereich'))history.replaceState(null,'',share.href);
 }
 async function load(pinned){
  const token=++attempt;rows=null;for(const e of [a,b]){e.disabled=true;e.replaceChildren();}

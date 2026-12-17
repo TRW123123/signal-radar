@@ -22,6 +22,11 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  { id: 'noaa-conus-precipitation', name: 'NOAA NCEI · Climate at a Glance', collectors: ['noaa-conus-precipitation'],
+    attribution: 'NOAA NCEI · Climate at a Glance', attributionUrl: 'https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/',
+    license: 'Public U.S. federal data', status: 'active-collector',
+    footerNotices: ['NOAA NCEI: monatliches Flächenmittel der Niederschlagshöhe, zusammenhängende USA.'],
+  },
   { id: 'eurostat-municipal-waste-eu', name: 'Eurostat · env_wasmun', collectors: ['eurostat-municipal-waste-eu'],
     attribution: 'Eurostat · EU-Siedlungsabfall', attributionUrl: 'https://ec.europa.eu/eurostat/databrowser/view/env_wasmun/',
     license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',

@@ -235,3 +235,7 @@ US-Bundesprodukt NOAA Climate Prediction Center, [Relative ERSSTv6/1991–2020](
 - [Eurostat-Wiederverwendungshinweise](https://ec.europa.eu/eurostat/help/copyright-notice): offizielle Werte mit Eurostat-Quellenangabe. Unveränderte Zahlen, Radar-Auswahl und -Darstellung, keine Logos oder Drittinhalte.
 - [Datensatz](https://ec.europa.eu/eurostat/databrowser/view/env_wasmun/), [Methodik](https://ec.europa.eu/eurostat/cache/metadata/en/env_wasmun_esms.htm) und [Eurostat-Kennzeichen](https://ec.europa.eu/eurostat/data/database). A / GEN / KG_HAB / EU27_2020; nicht Behandlung oder Recycling. i bedeutet von Eurostat oder einer meldenden Stelle rechnerisch ergänzt.
 - [Früherer Eurostat-Stand](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260330-1) meldete 517 kg je Einwohner für 2024; die im Dezember abgerufene revidierte Version meldet 513 (i). Radar hält die Erstaufnahme nach mindestens zwölf Kalendermonaten fest und ersetzt sie nicht durch spätere Revisionen.
+
+## NOAA NCEI · Climate at a Glance
+
+Offizielle öffentliche US-Bundesstatistik, Quellenangabe [NOAA NCEI Climate at a Glance](https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/). Nur unveränderte numerische Monatsaggregate in Zoll (CONUS), keine Originalgrafiken oder Logos. Revisionsvorbehalt; Radar-Erstaufnahme ab 30 Tagen.

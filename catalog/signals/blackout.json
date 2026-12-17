@@ -3002,5 +3002,39 @@
       "Kalender und industrielle Nachfrage",
       "Statistische Revisionen"
     ]
+  },
+  {
+    "id": "blackout.grid.demand_gb_elexon_indo",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "grid",
+    "name": "Großbritannien: Strombedarf (Halbstunde, Elexon INDO)",
+    "plain": "Vorläufiger beobachteter Strombedarf für Großbritannien, Stand zum Ende der Halbstunde. Nicht der Bedarf des gesamten Vereinigten Königreichs; keine Krisenwertung.",
+    "collector": "elexon-indo",
+    "evidenceClass": "B",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "elexon",
+    "unit": "MW",
+    "baseline": {
+      "method": "hour-of-week",
+      "windowDays": 28,
+      "minPoints": 48
+    },
+    "intervalMinutes": 30,
+    "maxAgeHours": 2,
+    "status": "active",
+    "sourceName": "Contains BMRS data © Elexon Limited copyright and database right 2026.",
+    "sourceUrl": "https://data.elexon.co.uk/bmrs/api/v1/demand/outturn",
+    "license": "https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/",
+    "banalCauses": [
+      "Tageszeit, Wochentag und Feiertage",
+      "Witterung und Nachfrageschwankungen",
+      "Vorläufige Veröffentlichung"
+    ]
   }
 ]

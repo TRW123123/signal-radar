@@ -41,6 +41,12 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     footerNotices: ['Deutscher Erdgasverbrauch: Eurostat, nrg_cb_gasm, abgeschlossener Monat in TJ (Brennwert); ungewertet.'],
   },
   {
+    id: 'elexon-indo', name: 'Contains BMRS data © Elexon Limited copyright and database right 2026.', collectors: ['elexon-indo'],
+    attribution: 'Contains BMRS data © Elexon Limited copyright and database right 2026.', attributionUrl: 'https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/',
+    license: 'BMRS open data', status: 'active-collector',
+    footerNotices: ['Contains BMRS data © Elexon Limited copyright and database right 2026.'],
+  },
+  {
     id: RTE_PROVIDER, name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
     attribution: 'RTE éCO₂mix', attributionUrl: RTE_SOURCE.sourceUrl, license: RTE_SOURCE.license,
     footerNotices: ['Frankreich: nationale Stromdaten von RTE éCO₂mix (ODRÉ), Licence Ouverte 2.0. Viertelstundenwerte zu Stundenmitteln zusammengefasst.'],

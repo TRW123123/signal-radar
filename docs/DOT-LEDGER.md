@@ -13,6 +13,8 @@ Bestätigte v4-Punkte: **5 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-005 | bestaetigt | [PR #46](https://github.com/TRW123123/signal-radar/pull/46), Merge `359f937`; [normaler Push-Lauf 50062900661](https://github.com/TRW123123/signal-radar/actions/runs/50062900661), [Cloudflare-Spiegel 50063637954](https://github.com/TRW123123/signal-radar/actions/runs/50063637954) inklusive Rücklese-Gate. [23 amtliche Eurostat-Monatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/25bb743e577a183f28dbdc3aabb01e88d3eb4490/data/series/blackout.gas.consumption_monthly_de_eurostat.jsonl), Oktober 225.133,2 / November 316.447,4 TJ Brennwert; vorher Reihe nicht vorhanden. [Live](https://site-signal-radar.safak-t.workers.dev/#blackout): Gasversorgung → Alle aktiven, neuer Wert/Quellenlink, ausdrücklich keine Versorgungsaussage und kein Score. Snapshot 13:22:57.926 UTC, SHA-256 `f8ec0ffd5ffe1b4e99b19a70365dfa37298f4a9bdb2ff5990e4204463b18018a`. 711/711 Tests, Replay 22/0. Rollback per Revert oder Worker `926a8d30-b0f8-4dea-8a1a-7edc119256e3`. Kein natürlicher Taktlauf. |
 
+| SR-V4-006 | in_arbeit | Elexon INDO: initial veröffentlichte gemessene nationale Stromnachfrage Großbritanniens (nicht UK, nicht ITSDO), ungewertet. 714/714 Tests; echte 46/48/50-DST-Antworten, Replay 48/0; keine Live-Bestätigung vor realem Datenlauf. |
+
 ## Modell – Runde 4/6
 
 Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergleichsfenster und belegte Live-Wirkung keine Modellwertung. Runde 2: kein neuer Modell-Build fällig, +0. Runde 3: kein neuer Modell-Build fällig, +0. Runde 4: kein neuer Modell-Build fällig, +0.

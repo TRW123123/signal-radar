@@ -2385,6 +2385,11 @@
    "name": "EU-27 road freight activity (quarter, excluding Malta)",
    "plain": "Estimated freight activity by goods vehicles registered in reporting countries, excluding Malta: weight times distance. Not seasonally adjusted or a measure of present traffic on EU roads. Radar retains its first eligible capture; Eurostat can revise values.",
    "unit": "million tonne-kilometres"
+  },
+  "finance.real_economy.eu27_municipal_waste_generated": {
+   "name": "EU-27 municipal waste per capita (historical annual figure)",
+   "plain": "Municipal waste generated per resident each year: household waste plus similar waste from, for example, offices and shops. Not a recycling rate. Radar retains its first eligible capture; Eurostat may revise earlier years.",
+   "unit": "kg per resident"
   }
  }
 }

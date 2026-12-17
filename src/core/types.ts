@@ -247,6 +247,8 @@ export interface BanalRule {
 // ---------- engine output / frontend contract ----------
 
 export interface SignalView {
+  /** Optional controlled observation flag for display only, never scored. */
+  observationFlag?: string;
   id: string;
   name: string;
   plain: string;

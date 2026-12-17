@@ -22,6 +22,11 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  { id: 'eurostat-municipal-waste-eu', name: 'Eurostat · env_wasmun', collectors: ['eurostat-municipal-waste-eu'],
+    attribution: 'Eurostat · EU-Siedlungsabfall', attributionUrl: 'https://ec.europa.eu/eurostat/databrowser/view/env_wasmun/',
+    license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',
+    footerNotices: ['Eurostat env_wasmun; EU-27, Siedlungsabfall-Aufkommen in kg je Einwohner; Auswahl und Darstellung: Signal Radar.'],
+  },
   { id: 'eurostat-road-freight-eu', name: 'Eurostat · road_go_tq_tott', collectors: ['eurostat-road-freight-eu'],
     attribution: 'Eurostat · EU Straßengüterverkehr', attributionUrl: 'https://ec.europa.eu/eurostat/databrowser/view/road_go_tq_tott/',
     license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',

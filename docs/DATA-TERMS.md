@@ -229,3 +229,9 @@ US-Bundesprodukt NOAA Climate Prediction Center, [Relative ERSSTv6/1991–2020](
 - [Eurostat-Wiederverwendungshinweise](https://ec.europa.eu/eurostat/help/copyright-notice): offizielle Werte mit Quellenangabe. Unveränderte Zahlen, Radar-Auswahl und -Darstellung, keine Logos oder Drittinhalte.
 - [Offizielle Reihe](https://ec.europa.eu/eurostat/databrowser/view/road_go_tq_tott/): Q / TOTAL / TOTAL / MIO_TKM / EU27_2020. Laut [Metadaten §§3, 4, 17, 18](https://ec.europa.eu/eurostat/cache/metadata/en/road_go_esms.htm) hochgerechnete Stichproben der Zulassungsländer, ohne Malta, keine Saisonbereinigung, nationale und EU-Aggregate können später revidiert werden.
 - Kein territorialer Echtzeitverkehr. Quartal, Eurostat-Revision und Radar-Abruf getrennt; Radar behält die Erstaufnahme nach mindestens fünf Kalendermonaten.
+
+## Eurostat env_wasmun · EU-Siedlungsabfall
+
+- [Eurostat-Wiederverwendungshinweise](https://ec.europa.eu/eurostat/help/copyright-notice): offizielle Werte mit Eurostat-Quellenangabe. Unveränderte Zahlen, Radar-Auswahl und -Darstellung, keine Logos oder Drittinhalte.
+- [Datensatz](https://ec.europa.eu/eurostat/databrowser/view/env_wasmun/), [Methodik](https://ec.europa.eu/eurostat/cache/metadata/en/env_wasmun_esms.htm) und [Eurostat-Kennzeichen](https://ec.europa.eu/eurostat/data/database). A / GEN / KG_HAB / EU27_2020; nicht Behandlung oder Recycling. i bedeutet von Eurostat oder einer meldenden Stelle rechnerisch ergänzt.
+- [Früherer Eurostat-Stand](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260330-1) meldete 517 kg je Einwohner für 2024; die im Dezember abgerufene revidierte Version meldet 513 (i). Radar hält die Erstaufnahme nach mindestens zwölf Kalendermonaten fest und ersetzt sie nicht durch spätere Revisionen.

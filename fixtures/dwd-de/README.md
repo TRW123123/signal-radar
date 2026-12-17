@@ -1,0 +1,3 @@
+Deutscher Wetterdienst, Climate Data Center, monthly area mean air temperature, regional_averages_DE/air_temperature_mean, official unmodified October and November tables, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) per [DWD CDC Terms of Use](https://opendata.dwd.de/climate_environment/CDC/Terms_of_use.pdf). The Radar selects the Deutschland column and transforms the month to an internal storage key; the files themselves are unchanged.
+b6418943fc296e5be1746f99ac5f743feab81077a5ee45d741a0b51ae0a24615  fixtures/dwd-de/tm-10.txt
+2f7c86f82009bbe5505e198d16cea5a398f7e96caa415f8db25b89d83e2f9185  fixtures/dwd-de/tm-11.txt

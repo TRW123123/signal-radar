@@ -22,6 +22,11 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  { id: 'dwd-de-monthly-temperature', name: 'Deutscher Wetterdienst · Climate Data Center', collectors: ['dwd-de-monthly-temperature'],
+    attribution: 'Deutscher Wetterdienst (DWD) · Monthly area mean air temperature', attributionUrl: 'https://opendata.dwd.de/climate_environment/CDC/regional_averages_DE/monthly/air_temperature_mean/',
+    license: 'CC BY 4.0', status: 'active-collector',
+    footerNotices: ['Deutscher Wetterdienst (DWD) · Climate Data Center, CC BY 4.0. Deutschland-Spalte ausgewählt und für Signal Radar aufbereitet.'],
+  },
   { id: 'noaa-conus-precipitation', name: 'NOAA NCEI · Climate at a Glance', collectors: ['noaa-conus-precipitation'],
     attribution: 'NOAA NCEI · Climate at a Glance', attributionUrl: 'https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/',
     license: 'Public U.S. federal data', status: 'active-collector',

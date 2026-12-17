@@ -3169,5 +3169,38 @@
       "Saisonale Niederschlagsschwankungen",
       "Messnetz und Datenrevisionen"
     ]
+  },
+  {
+    "id": "blackout.weather.de_monthly_temperature_dwd",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "weather",
+    "name": "Deutschland: Monatsmittel der Lufttemperatur",
+    "plain": "Flächenmittel für Deutschland aus gerasterten DWD-Daten in °C, kein Stationswert und keine Abweichung vom Klimamittel. Historisch, mindestens 30 Tage Abstand; der DWD kann Werte revidieren. Keine lokale Wetterlage oder Warnung.",
+    "collector": "dwd-de-monthly-temperature",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "dwd",
+    "unit": "°C",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Deutscher Wetterdienst · Climate Data Center",
+    "sourceUrl": "https://opendata.dwd.de/climate_environment/CDC/regional_averages_DE/monthly/air_temperature_mean/",
+    "license": "CC BY 4.0; Deutscher Wetterdienst (DWD), Climate Data Center; Deutschland-Spalte ausgewählt und für Signal Radar aufbereitet.",
+    "banalCauses": [
+      "Saisonale Temperaturschwankungen",
+      "Datenrevisionen"
+    ]
   }
 ]

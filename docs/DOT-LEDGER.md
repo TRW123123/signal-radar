@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **7 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **8 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Bestätigte v4-Punkte: **7 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-007 | bestaetigt | [PR #48](https://github.com/TRW123123/signal-radar/pull/48), Merge `75efc566`; [normaler Push-Lauf 50076394379](https://github.com/TRW123123/signal-radar/actions/runs/50076394379), 60 [amtliche, indikative USD/CAD-Geschäftstagswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/d2c5448c5dbdf2ebd6cda64bff08d49c794ec9e6/data/series/finance.markets.usdcad_boc_reference.jsonl): 16.12. 1,4470 CAD je USD, 15.12. 1,4412. Vorher kein Rohdatensatz. [Live](https://site-signal-radar.safak-t.workers.dev/#finance): Märkte → Alle aktiven, gerundet 1,45 und Bank-of-Canada-Quelle, kein Live-Handelskurs und ungewertet. Primärsnapshot 14:30:46.654 UTC SHA `efafde3d709fbd8a999cc7d014b5d6e8b411ffc8ef1eefdc7916d3f26334dce3`; [Worker-Ersatzkopie 50077218603](https://github.com/TRW123123/signal-radar/actions/runs/50077218603) planmäßig nicht erneuert (<2 h). 716/716 Tests, Replay 38/0. Rollback per Revert #48, bisherige Worker-Version `9ce5161e-a7a0-4bae-a75a-8428bc1fd71f`. Kein Taktlauf. |
 
-| SR-V4-008 | in_arbeit | Abdeckungsprüfung der Elexon-INDO-Reihe im bestehenden Messwertvergleich. Zeigt pro britischem Abrechnungstag echte Radar-Lücken, Halbstunden im Meldepuffer und nach Datenstand; keine Aussage über fehlende Primärdaten oder Sammelrhythmus. Tests und Live-Nachweis getrennt. |
+| SR-V4-008 | bestaetigt | [PR #49](https://github.com/TRW123123/signal-radar/pull/49), Merge `27ec889`; [regulärer Cloudflare-Deploy 50082310290](https://github.com/TRW123123/signal-radar/actions/runs/50082310290), Produktions-Gate grün, Worker `89f94cde-59a1-4fb7-b1cd-9811965c4d3b`. Vorher kein Abdeckungsaudit. [Live](https://site-signal-radar.safak-t.workers.dev/messwertvergleich/?bereich=indo#indo-abdeckung), Einstieg Blackout: echte Elexon-INDO-Reihe am 17.12. zum Radar-Datenstand 14:30 UTC, 29 gespeichert, 0 fehlen, 0 im Puffer, 19 noch nicht im Datenstand; alle 48 Halbstunden per Filter sichtbar, letztes gespeichertes Intervall 14:00–14:30 UTC mit 34.651 MW. Vorherigen Stromvergleich unverändert geprüft. 718/718 inkl. echter 46/50-Tage und fehlender, widersprüchlicher, späterer Daten. Rollback per Revert #49 bzw. Worker `9ce5161e-a7a0-4bae-a75a-8428bc1fd71f`. Keine Sammlung oder Scoring-Änderung. |
 
 ## Modell – Runde 4/6
 

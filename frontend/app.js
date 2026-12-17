@@ -35,6 +35,12 @@ const SCENARIO_COLORS = {
 
 const CONTEXT_SOURCES = [
   {
+    scenarios: ['all'], tag_de: 'USA · ARBEITSMARKT', tag_en: 'US · LABOR MARKET',
+    title_de: 'US-Arbeitsmarkt: drei Monatsquoten (BLS)', title_en: 'US labor market: three monthly rates (BLS)',
+    sub_de: 'Arbeitslosenquote, Beschäftigungsquote und Erwerbsbeteiligung', sub_en: 'Unemployment, employment and participation with their denominators',
+    href_de: '/originale/usa-arbeitsmarkt/', href_en: '/originale/usa-arbeitsmarkt/?lang=en',
+  },
+  {
     scenarios: ['all'], tag_de: 'USA/KANADA · GEWÄSSERARCHIV', tag_en: 'US/CANADA · WATER ARCHIVE',
     title_de: 'Große Seen: Wassertemperatur im Saisonvergleich (NOAA)', title_en: 'Great Lakes water temperature vs seasonal mean (NOAA)',
     sub_de: 'Sechs Seen, fest datierter Archivausschnitt', sub_en: 'Six lakes, explicitly dated archive',

@@ -35,6 +35,12 @@ const SCENARIO_COLORS = {
 
 const CONTEXT_SOURCES = [
   {
+    scenarios: ['all'], tag_de: 'WELT · ATMOSPHÄRE', tag_en: 'WORLD · ATMOSPHERE',
+    title_de: 'CO₂-Konzentration: Welt und Mauna Loa (NOAA)', title_en: 'CO₂ concentration: global and Mauna Loa (NOAA)',
+    sub_de: 'Globales Monatsmittel und Stationswoche, getrennte Vergleiche', sub_en: 'Global monthly and station weekly means, separate comparisons',
+    href_de: '/originale/co2-atmosphaere/', href_en: '/originale/co2-atmosphaere/?lang=en',
+  },
+  {
     scenarios: ['all'], tag_de: 'EU · FLUGPASSAGIERE', tag_en: 'EU · AIR PASSENGERS',
     title_de: 'Flugpassagiere nach Verkehrsgebiet (Eurostat)',
     title_en: 'Air passengers by route area (Eurostat)',

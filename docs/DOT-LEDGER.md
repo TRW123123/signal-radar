@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **3 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **4 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ Bestätigte v4-Punkte: **3 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-003 | bestaetigt | [PR #44](https://github.com/TRW123123/signal-radar/pull/44), Merge `43daf545`; [Workflow 50030990601](https://github.com/TRW123123/signal-radar/actions/runs/50030990601) und Produktions-Gate erfolgreich; Worker `6d4d128c-b11e-40f5-876e-ccf50533eab7`. Vorher: nur zwei Messzeitpunkte innerhalb derselben Stromreihe. [Live im bestehenden Vergleich](https://site-signal-radar.safak-t.workers.dev/messwertvergleich/?bereich=industrie#industrie), Einstieg Finanzkrise: echte Radar-Zeitreihen DE/FR/IT/ES, wählbarer gemeinsamer Monat; Oktober 89,4/103,6/94,4/103,6 (ES vorläufig), September-Wechsel und Länderfilter geprüft. Basis 2021 jeweils pro Land, keine Mengen/Krisenwertung; alter exakter Strom-Link unverändert. 706/706 Tests inklusive fehlender/überlanger Antwort. [Datenstand](https://raw.githubusercontent.com/TRW123123/signal-radar/7a1099727c1038039a668e9fbfa3255450eda4d1/frontend/data/snapshot-freshness.json) echter planmäßiger Lauf 09:40:29.110 UTC, keine neue Sammlung für diesen Frontend-Schritt ausgelöst. Revert #44 bzw. Worker-Rollback `09487e19-2757-4855-9c63-32758752f663`. |
 
-| SR-V4-004 | in_arbeit | Einzelmesswertbeleg für Eurostat-Industrie und FTA-Washington. Exakte Radar-Zeile mit Quellenkennung, Prüfsumme und Meldestatus nur bei abgeglichenem Monat/Wert; Veröffentlichung und Browser-Download noch zu bestätigen. |
+| SR-V4-004 | bestaetigt | [PR #45](https://github.com/TRW123123/signal-radar/pull/45), Merge `c45efe5`; [Cloudflare-Push 50041711571](https://github.com/TRW123123/signal-radar/actions/runs/50041711571) inklusive Produktions-Gate, aktiver Worker `926a8d30-b0f8-4dea-8a1a-7edc119256e3`. Vorher: im Signaldialog nur Primärlink, kein portabler Einzelbeleg. [Live](https://site-signal-radar.safak-t.workers.dev/#finance): Realwirtschaft → Alle aktiven → Messwert → Messwertbeleg herunterladen. Zwei echte öffentliche Chrome-Downloads gelesen, Originalzeilen und SHA-256 unabhängig gegen veröffentlichte Radar-Zeitreihen geprüft: Spanien 103,6 (Eurostat p, `dca30a3944…`), Washington 22.057.782 Einstiege (FTA, 61 Meldereihen, Schätz-/Revisionshinweis, `8deb796b89…`), Oktober 2026; Radar-Datenstand 09:40:29.110 UTC. 709/709 Tests, kein neuer Sammellauf für diesen Frontend-Schritt. Revert #45 bzw. Worker-Rollback `6d4d128c-b11e-40f5-876e-ccf50533eab7`. |
 
 ## Modell – Runde 4/6
 

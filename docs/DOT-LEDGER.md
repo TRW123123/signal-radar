@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **6 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **7 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Bestätigte v4-Punkte: **6 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-006 | bestaetigt | [PR #47](https://github.com/TRW123123/signal-radar/pull/47), Merge `07202c8`; [normaler Push-Lauf 50068752451](https://github.com/TRW123123/signal-radar/actions/runs/50068752451), 27 [echte INDO-Halbstundenwerte](https://raw.githubusercontent.com/TRW123123/signal-radar/d0810a2cbc34d9c35a25a941bdf2ba4b7d52e106/data/series/blackout.grid.demand_gb_elexon_indo.jsonl). [Live](https://site-signal-radar.safak-t.workers.dev/#blackout): Stromnetz → Alle aktiven, 33.707 MW für 13:00–13:30 UTC, Zeitstempel 13:30 UTC und separater Publikationsstand im Rohdatensatz; GB, vorläufig, ungewertet, BMRS-Urheberhinweis. Vorher kein Rohdatensatz. Primärsnapshot 13:53:11.956 UTC, SHA `6291d0473a4026034c4c8beed19de74e38d890d86e46f5d3380014553e43a12c`; [Ersatzkopie 50069541993](https://github.com/TRW123123/signal-radar/actions/runs/50069541993) planmäßig nicht deployt (<2 h). 714/714 Tests, Replay 48/0, London-DST 46/50. Rollback per Revert #47, weiterhin Worker `9ce5161e-a7a0-4bae-a75a-8428bc1fd71f`. Kein Taktlauf. |
 
-| SR-V4-007 | in_arbeit | Bank of Canada FXUSDCAD als bislang fehlende amtliche indikative Geschäfts-Tagesreferenz (CAD je USD). Keine Handels-/Krisenwertung; 716/716 Tests, echtes Valet-Fixture, 38/0 Replay am alten Stichtag. Produktivlauf separat. |
+| SR-V4-007 | bestaetigt | [PR #48](https://github.com/TRW123123/signal-radar/pull/48), Merge `75efc566`; [normaler Push-Lauf 50076394379](https://github.com/TRW123123/signal-radar/actions/runs/50076394379), 60 [amtliche, indikative USD/CAD-Geschäftstagswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/d2c5448c5dbdf2ebd6cda64bff08d49c794ec9e6/data/series/finance.markets.usdcad_boc_reference.jsonl): 16.12. 1,4470 CAD je USD, 15.12. 1,4412. Vorher kein Rohdatensatz. [Live](https://site-signal-radar.safak-t.workers.dev/#finance): Märkte → Alle aktiven, gerundet 1,45 und Bank-of-Canada-Quelle, kein Live-Handelskurs und ungewertet. Primärsnapshot 14:30:46.654 UTC SHA `efafde3d709fbd8a999cc7d014b5d6e8b411ffc8ef1eefdc7916d3f26334dce3`; [Worker-Ersatzkopie 50077218603](https://github.com/TRW123123/signal-radar/actions/runs/50077218603) planmäßig nicht erneuert (<2 h). 716/716 Tests, Replay 38/0. Rollback per Revert #48, bisherige Worker-Version `9ce5161e-a7a0-4bae-a75a-8428bc1fd71f`. Kein Taktlauf. |
 
 ## Modell – Runde 4/6
 

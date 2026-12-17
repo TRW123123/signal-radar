@@ -17,6 +17,8 @@ Bestätigte v4-Punkte: **7 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-007 | bestaetigt | [PR #48](https://github.com/TRW123123/signal-radar/pull/48), Merge `75efc566`; [normaler Push-Lauf 50076394379](https://github.com/TRW123123/signal-radar/actions/runs/50076394379), 60 [amtliche, indikative USD/CAD-Geschäftstagswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/d2c5448c5dbdf2ebd6cda64bff08d49c794ec9e6/data/series/finance.markets.usdcad_boc_reference.jsonl): 16.12. 1,4470 CAD je USD, 15.12. 1,4412. Vorher kein Rohdatensatz. [Live](https://site-signal-radar.safak-t.workers.dev/#finance): Märkte → Alle aktiven, gerundet 1,45 und Bank-of-Canada-Quelle, kein Live-Handelskurs und ungewertet. Primärsnapshot 14:30:46.654 UTC SHA `efafde3d709fbd8a999cc7d014b5d6e8b411ffc8ef1eefdc7916d3f26334dce3`; [Worker-Ersatzkopie 50077218603](https://github.com/TRW123123/signal-radar/actions/runs/50077218603) planmäßig nicht erneuert (<2 h). 716/716 Tests, Replay 38/0. Rollback per Revert #48, bisherige Worker-Version `9ce5161e-a7a0-4bae-a75a-8428bc1fd71f`. Kein Taktlauf. |
 
+| SR-V4-008 | in_arbeit | Abdeckungsprüfung der Elexon-INDO-Reihe im bestehenden Messwertvergleich. Zeigt pro britischem Abrechnungstag echte Radar-Lücken, Halbstunden im Meldepuffer und nach Datenstand; keine Aussage über fehlende Primärdaten oder Sammelrhythmus. Tests und Live-Nachweis getrennt. |
+
 ## Modell – Runde 4/6
 
 Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergleichsfenster und belegte Live-Wirkung keine Modellwertung. Runde 2: kein neuer Modell-Build fällig, +0. Runde 3: kein neuer Modell-Build fällig, +0. Runde 4: kein neuer Modell-Build fällig, +0.

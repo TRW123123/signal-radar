@@ -54,6 +54,12 @@ const CONTEXT_SOURCES = [
     href_de: '/messwertvergleich/', href_en: '/messwertvergleich/',
   },
   {
+    scenarios: ['blackout'], tag_de: 'GB · DATENABDECKUNG', tag_en: 'GB · DATA COVERAGE',
+    title_de: 'Fehlende Halbstunden in der britischen Stromreihe', title_en: 'Check gaps in GB power demand data (German)',
+    sub_de: 'Gespeicherte INDO-Werte und Lücken je Abrechnungstag', sub_en: 'Saved INDO readings and gaps by settlement date',
+    href_de: '/messwertvergleich/?bereich=indo#indo-abdeckung', href_en: '/messwertvergleich/?bereich=indo#indo-abdeckung',
+  },
+  {
     scenarios: ['finance'], tag_de: 'EU · REALWIRTSCHAFT', tag_en: 'EU · REAL ECONOMY',
     title_de: 'Industrieproduktion im gleichen Monat vergleichen', title_en: 'Compare industrial production in the same month (German)',
     sub_de: 'DE, FR, IT und ES, jeweils im Verhältnis zum eigenen Basisjahr 2021', sub_en: 'DE, FR, IT and ES, each relative to its own 2021 baseline',

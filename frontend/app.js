@@ -412,6 +412,12 @@ function fmtNum(v) {
   return n.toLocaleString(loc, { maximumFractionDigits: 2 });
 }
 
+function fmtSignalValue(sig) {
+  if (sig.id === 'blackout.prices.us_retail_regular_gasoline' && Number.isFinite(sig.value)) {
+    return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  }
+  return fmtNum(sig.value);
+}
 function fmtAge(iso) {
   if (!iso) return { text: '–', hours: 99 };
   const ms = Date.now() - new Date(iso).getTime();
@@ -715,7 +721,7 @@ function renderRegionFeed() {
           <div class="anom-sub">${esc(sig.scenarioTitle)} · ${esc(sig.domainTitle)}${baseTxt ? ' · ' + esc(baseTxt) : ''}</div>
         </div>
         <div class="anom-nums">
-          <div class="anom-val">${fmtNum(sig.value)} ${esc(sig.unit || '')}</div>
+          <div class="anom-val">${fmtSignalValue(sig)} ${esc(sig.unit || '')}</div>
           <div class="anom-z ${crit ? 'crit' : ''}">${esc(deviationText(sig))}</div>
           ${heldText(sig) ? `<div class="anom-z">${esc(heldText(sig))}</div>` : ''}
         </div>
@@ -792,7 +798,7 @@ function renderGlobeData() {
         lon: sig.geo.lon,
         marke: sig.geo.label || sig.name,
         titel: sig.name,
-        info: `${fmtNum(sig.value)} ${sig.unit || ''}${Number.isFinite(sig.currentZ) ? ` · ${deviationText(sig)}` : ''}${heldText(sig) ? ` · ${heldText(sig)}` : ''}`,
+        info: `${fmtSignalValue(sig)} ${sig.unit || ''}${Number.isFinite(sig.currentZ) ? ` · ${deviationText(sig)}` : ''}${heldText(sig) ? ` · ${heldText(sig)}` : ''}`,
         zustand: zAbs >= 3 ? 'auf' : anom ? 'erhoeht' : 'ruhig',
         staerke: Math.min(1, zAbs / 6),
         farbe: zAbs >= 3 ? '#ff4f64' : anom ? '#ffb547' : (SCENARIO_COLORS[sig.scenarioId] || '#4fe3ff'),
@@ -1012,7 +1018,7 @@ function renderDomainsAndSignals() {
         </div>
         <p class="sig-plain">${esc(sig.plain || '')}</p>
         <div class="sig-metrics">
-          <div class="sig-value">${fmtNum(sig.value)}<span class="sig-unit">${esc(sig.unit || '')}</span></div>
+          <div class="sig-value">${fmtSignalValue(sig)}<span class="sig-unit">${esc(sig.unit || '')}</span></div>
           <div class="sig-base">${esc(baseTxt)}</div>
         </div>
         ${heldText(sig) ? `<p class="sig-plain">${esc(deviationText(sig))} · ${esc(heldText(sig))}</p>` : ''}
@@ -1295,6 +1301,11 @@ function renderReadingTime() {
   const words = en
     ? { 'within-window': 'Within the source’s expected update window', expired: 'No newer value in Radar', unknown: 'Freshness not verified', unverified: 'Data timestamp unverified' }
     : { 'within-window': 'Im Aktualisierungsfenster der Quelle', expired: 'Kein neuerer Wert im Radar', unknown: 'Aktualität nicht belegt', unverified: 'Datenzeit nicht bestätigt' };
+  if (sig.id === 'blackout.prices.us_retail_regular_gasoline') {
+    const day = time ? `${en ? 'Weekly reference date' : 'Wöchentlicher Referenztag'}: ${time.slice(0, 10)}` : '';
+    if (line.textContent !== day) line.textContent = day;
+    return;
+  }
   const mtaDay = ['finance.real_economy.mta_bus_ridership', 'finance.real_economy.mta_subway_ridership'].includes(sig.id);
   const gistemp = ['blackout.weather.global_temperature_gistemp_v4', 'blackout.weather.conus_monthly_precip_noaa', 'blackout.weather.de_monthly_temperature_dwd'].includes(sig.id);
   if (gistemp) {
@@ -1340,7 +1351,7 @@ function openSignalModal(sigId) {
   $('modal-body').innerHTML = `
     <p class="modal-plain">${esc(sig.plain || '')}</p>
     <div class="modal-kv">
-      <div><span>${state.lang === 'en' ? 'LAST VALUE' : 'LETZTER WERT'}</span><strong>${fmtNum(sig.value)} ${esc(sig.unit || '')}</strong></div>
+      <div><span>${state.lang === 'en' ? 'LAST VALUE' : 'LETZTER WERT'}</span><strong>${fmtSignalValue(sig)} ${esc(sig.unit || '')}</strong></div>
       <div><span>${state.lang === 'en' ? 'BASELINE' : 'NORMALWERT'}</span><strong>${sig.baseline?.center != null ? fmtNum(sig.baseline.center) : '–'}</strong></div>
       <div><span>${state.lang === 'en' ? 'DEVIATION' : 'ABWEICHUNG'}</span><strong>${esc(deviationText(sig))}</strong></div>
     </div>

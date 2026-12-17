@@ -650,5 +650,25 @@
     "live": false,
     "why": "Nationales Flächenmittel der Lufttemperatur.",
     "uncertainty": "Historisch, gerastert, ungewertet; Radar-Erstaufnahme nach 30 Tagen."
+  },
+  {
+    "rank": 28,
+    "collector": "eia-regular-gasoline-us",
+    "domain": "prices",
+    "domains": [
+      "prices"
+    ],
+    "signals": [
+      "blackout.prices.us_retail_regular_gasoline"
+    ],
+    "endpoints": [
+      "https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epmr_pte_dpgal_w.htm"
+    ],
+    "format": "html",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Wöchentlicher nationaler US-Normalbenzinpreis für Verbraucher.",
+    "uncertainty": "Erhebungspreis einschließlich Steuern, mögliche Revision. Keine Tankstellenreihe, Prognose oder Versorgungslage."
   }
 ]

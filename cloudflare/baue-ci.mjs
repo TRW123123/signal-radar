@@ -106,7 +106,13 @@ const airEuHeaders = `/originale/eu-flugverkehr/
   ! Content-Security-Policy
   Content-Security-Policy: ${airEuCsp}
 `;
-fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders + missGaugeHeaders + railEuHeaders + frGroundHeaders + frPowerHeaders + airEuHeaders);
+const co2Csp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  "connect-src 'self' https://gml.noaa.gov;");
+const co2Headers = `/originale/co2-atmosphaere/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${co2Csp}
+`;
+fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders + missGaugeHeaders + railEuHeaders + frGroundHeaders + frPowerHeaders + airEuHeaders + co2Headers);
 for (const w of regeln.warnungen) console.log('WARNUNG', w);
 const dateien = fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
 console.log(`${dateien} Dateien, ${regeln.anzahl} Weiterleitungen`);

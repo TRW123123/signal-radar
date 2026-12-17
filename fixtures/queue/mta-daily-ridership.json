@@ -1,0 +1,7 @@
+[
+  {
+    "fixture": "mta/daily-bus-subway.json",
+    "url": "https://data.ny.gov/resource/sayj-mze2.json?%24select=date%2Cmode%2Ccount&%24where=mode+IN+%28%27Bus%27%2C%27Subway%27%29+AND+date+%3E%3D+%272026-11-17T00%3A00%3A00.000%27+AND+date+%3C+%272026-12-17T00%3A00%3A00.000%27&%24order=date+ASC%2Cmode+ASC&%24limit=80",
+    "maxChars": 12000
+  }
+]

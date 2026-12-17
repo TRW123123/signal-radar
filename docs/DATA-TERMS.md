@@ -199,3 +199,9 @@ Carbon Intensity API · NESO and partners, [CC BY 4.0](https://creativecommons.o
 ### NOAA CPC RONI (historisch)
 
 US-Bundesprodukt NOAA Climate Prediction Center, [Relative ERSSTv6/1991–2020](https://www.cpc.ncep.noaa.gov/data/indices/index.shtml), nur historischer Kontext. Stichtag ist das inklusive Saisonende, keine Veröffentlichungszeit. Radar wartet mindestens 180 Tage nach dem letzten Saisontag und behält die erste geeignete Aufnahme ohne spätere Überschreibung. Keine Behauptung, dass so erfasste Werte endgültig sind oder damals bereits publiziert waren; kein As-of-Backtest-Eingang. Daten nahe dem Publikationsdatum werden nicht übernommen.
+
+## MTA / NY Open Data (sayj-mze2)
+
+- [OPEN-NY Terms of Use](https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52): widerrufliche Portal-Nutzung unter Bedingungen; keine CC0-Freigabe.
+- Nur offizielle aggregierte Bus- und U-Bahn-Tagesschätzungen der MTA aus [der SODA-API](https://data.ny.gov/d/sayj-mze2). Keine Logos, keine Preise/Mautdaten, keine Reise- oder Standortdaten.
+- Verwendet die erste vollständige Radar-Aufnahme statt späterer Revisionen; die Quelle kann von anderweitigen offiziellen Summen abweichen.

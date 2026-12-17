@@ -595,5 +595,26 @@
     "extendsWhat": null,
     "uncertainty": "Indikativer Geschäfts-Tagesdurchschnitt, keine Handels- oder Krisenwertung; keine fehlenden Tage aufgefüllt.",
     "why": "Amtliche direkt verlinkte Zentralbank-Quelle, keine vorhandene USD/CAD-Reihe."
+  },
+  {
+    "rank": 24,
+    "collector": "mta-daily-ridership",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.mta_bus_ridership",
+      "finance.real_economy.mta_subway_ridership"
+    ],
+    "endpoints": [
+      "https://data.ny.gov/resource/sayj-mze2.json"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Zivile tägliche MTA-weite Bus- und U-Bahn-Tagesschätzungen; ungewerteter Realwirtschaftskontext.",
+    "uncertainty": "Bus und Subway getrennt; erste vollständige Radar-Aufnahme, keine Revisionen oder fehlenden Tage überschrieben."
   }
 ]

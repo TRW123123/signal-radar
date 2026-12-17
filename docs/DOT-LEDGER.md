@@ -9,9 +9,11 @@ Bestätigte v4-Punkte: **3 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-003 | bestaetigt | [PR #44](https://github.com/TRW123123/signal-radar/pull/44), Merge `43daf545`; [Workflow 50030990601](https://github.com/TRW123123/signal-radar/actions/runs/50030990601) und Produktions-Gate erfolgreich; Worker `6d4d128c-b11e-40f5-876e-ccf50533eab7`. Vorher: nur zwei Messzeitpunkte innerhalb derselben Stromreihe. [Live im bestehenden Vergleich](https://site-signal-radar.safak-t.workers.dev/messwertvergleich/?bereich=industrie#industrie), Einstieg Finanzkrise: echte Radar-Zeitreihen DE/FR/IT/ES, wählbarer gemeinsamer Monat; Oktober 89,4/103,6/94,4/103,6 (ES vorläufig), September-Wechsel und Länderfilter geprüft. Basis 2021 jeweils pro Land, keine Mengen/Krisenwertung; alter exakter Strom-Link unverändert. 706/706 Tests inklusive fehlender/überlanger Antwort. [Datenstand](https://raw.githubusercontent.com/TRW123123/signal-radar/7a1099727c1038039a668e9fbfa3255450eda4d1/frontend/data/snapshot-freshness.json) echter planmäßiger Lauf 09:40:29.110 UTC, keine neue Sammlung für diesen Frontend-Schritt ausgelöst. Revert #44 bzw. Worker-Rollback `09487e19-2757-4855-9c63-32758752f663`. |
 
-## Modell – Runde 3/6
+| SR-V4-004 | in_arbeit | Einzelmesswertbeleg für Eurostat-Industrie und FTA-Washington. Exakte Radar-Zeile mit Quellenkennung, Prüfsumme und Meldestatus nur bei abgeglichenem Monat/Wert; Veröffentlichung und Browser-Download noch zu bestätigen. |
 
-Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergleichsfenster und belegte Live-Wirkung keine Modellwertung. Runde 2: kein neuer Modell-Build fällig, +0. Runde 3: kein neuer Modell-Build fällig, +0.
+## Modell – Runde 4/6
+
+Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergleichsfenster und belegte Live-Wirkung keine Modellwertung. Runde 2: kein neuer Modell-Build fällig, +0. Runde 3: kein neuer Modell-Build fällig, +0. Runde 4: kein neuer Modell-Build fällig, +0.
 
 ## Separater Sammeltakt
 

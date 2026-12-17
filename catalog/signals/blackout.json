@@ -3235,5 +3235,38 @@
       "Saison und Feiertage",
       "Schätzung und Revisionen"
     ]
+  },
+  {
+    "id": "blackout.prices.eu27_road_diesel",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "prices",
+    "name": "EU-27: Dieselpreis an der Tankstelle (Woche)",
+    "plain": "Gewichteter EU-27-Preis für Straßendiesel einschließlich Steuern, von Euro je 1.000 Liter in Euro je Liter umgerechnet. Wochenreferenz der EU-Kommission, keine Aussage über einzelne Tankstellen, Heizöl oder Versorgung. Radar behält die erste geeignete Aufnahme; Korrekturen sind möglich.",
+    "collector": "ec-eu-diesel-price",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eu-oil-bulletin",
+    "unit": "EUR/L",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 180,
+      "minPoints": 8
+    },
+    "intervalMinutes": 10080,
+    "maxAgeHours": 300,
+    "status": "active",
+    "sourceName": "Europäische Kommission · GD Energie · Weekly Oil Bulletin",
+    "sourceUrl": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
+    "license": "EU Commission reuse, CC BY 4.0 unless otherwise stated; European Commission DG Energy; EU-27 road diesel selected and converted to EUR/L.",
+    "banalCauses": [
+      "Saison und Steuern",
+      "Schätzungen und Revisionen"
+    ]
   }
 ]

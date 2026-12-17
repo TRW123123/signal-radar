@@ -37,3 +37,6 @@
 {"t":"2026-12-16T19:00:00.000Z","v":-7.521,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-16T20:00:00.000Z","v":-8.302,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-16T21:00:00.000Z","v":-9.198,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-16T23:00:00.000Z","v":-13.107,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-17T00:00:00.000Z","v":-14.249,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-17T01:00:00.000Z","v":-13.709,"m":{"method":"published_sum","quarterHours":4}}

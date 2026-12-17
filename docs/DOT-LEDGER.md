@@ -11,9 +11,13 @@ Bestätigte v4-Punkte: **4 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-004 | bestaetigt | [PR #45](https://github.com/TRW123123/signal-radar/pull/45), Merge `c45efe5`; [Cloudflare-Push 50041711571](https://github.com/TRW123123/signal-radar/actions/runs/50041711571) inklusive Produktions-Gate, aktiver Worker `926a8d30-b0f8-4dea-8a1a-7edc119256e3`. Vorher: im Signaldialog nur Primärlink, kein portabler Einzelbeleg. [Live](https://site-signal-radar.safak-t.workers.dev/#finance): Realwirtschaft → Alle aktiven → Messwert → Messwertbeleg herunterladen. Zwei echte öffentliche Chrome-Downloads gelesen, Originalzeilen und SHA-256 unabhängig gegen veröffentlichte Radar-Zeitreihen geprüft: Spanien 103,6 (Eurostat p, `dca30a3944…`), Washington 22.057.782 Einstiege (FTA, 61 Meldereihen, Schätz-/Revisionshinweis, `8deb796b89…`), Oktober 2026; Radar-Datenstand 09:40:29.110 UTC. 709/709 Tests, kein neuer Sammellauf für diesen Frontend-Schritt. Revert #45 bzw. Worker-Rollback `6d4d128c-b11e-40f5-876e-ccf50533eab7`. |
 
+| SR-V4-005 | in_arbeit | Eurostat-Erdgasverbrauch DE (Monatsreihe TJ Brennwert); ungewertet. 711/711 Tests, echte Original-Fixture, 22 Monatswerte ohne Replay-Fehler am Fixture-Stichtag; November zusätzlich am Aufzeichnungsdatum geprüft (316.447,400 TJ). Produktivlauf separat. |
+
 ## Modell – Runde 4/6
 
 Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergleichsfenster und belegte Live-Wirkung keine Modellwertung. Runde 2: kein neuer Modell-Build fällig, +0. Runde 3: kein neuer Modell-Build fällig, +0. Runde 4: kein neuer Modell-Build fällig, +0.
+
+14:15: Modell +0. Elexon-Archiv: 48/48 Halbstunden für Ereignistag und beide ruhigen Vergleichstage; keine nachgewiesene wirksame Änderung. 96 ruhige Einzeldomänen-Intervalle, keine gemeinsam auswertbare Beobachtung für drei unabhängige Bereiche (N=0). Keine Kalibrierung behauptet.
 
 ## Separater Sammeltakt
 

@@ -1,0 +1,1 @@
+[{"fixture": "eurostat/nrg-cb-gasm-de-tj-gcv.json", "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_gasm?lang=en&freq=M&nrg_bal=IC_CAL_MG&siec=G3000&unit=TJ_GCV&geo=DE&sinceTimePeriod=2025-01", "maxChars": 6500}]

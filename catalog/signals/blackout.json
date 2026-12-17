@@ -2968,5 +2968,39 @@
     "format": "json",
     "notes": "Störfaktor-Filter. Messfeld laut Recherche: date, localName je Feiertag.",
     "extends": null
+  },
+  {
+    "id": "blackout.gas.consumption_monthly_de_eurostat",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "gas",
+    "name": "Deutschland: Erdgasverbrauch (Monat, Eurostat)",
+    "plain": "Amtlicher Erdgasverbrauch für den abgeschlossenen Berichtsmonat in Terajoule auf Brennwertbasis. Keine Aussage über die aktuelle Gasversorgung.",
+    "collector": "eurostat-gas-consumption-de",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "TJ (Brennwert)",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2160,
+    "status": "active",
+    "sourceName": "Eurostat · nrg_cb_gasm",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table?lang=en",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Heizbedarf und Witterung",
+      "Kalender und industrielle Nachfrage",
+      "Statistische Revisionen"
+    ]
   }
 ]

@@ -35,6 +35,12 @@ const SCENARIO_COLORS = {
 
 const CONTEXT_SOURCES = [
   {
+    scenarios: ['all'], tag_de: 'USA/KANADA · GEWÄSSERARCHIV', tag_en: 'US/CANADA · WATER ARCHIVE',
+    title_de: 'Große Seen: Wassertemperatur im Saisonvergleich (NOAA)', title_en: 'Great Lakes water temperature vs seasonal mean (NOAA)',
+    sub_de: 'Sechs Seen, fest datierter Archivausschnitt', sub_en: 'Six lakes, explicitly dated archive',
+    href_de: '/originale/grosse-seen-wassertemperatur/', href_en: '/originale/grosse-seen-wassertemperatur/?lang=en',
+  },
+  {
     scenarios: ['all','blackout'], tag_de: 'ARCHIV · MESSWERTVERGLEICH', tag_en: 'ARCHIVE · OBSERVATION COMPARISON',
     title_de: 'Zwei Messzeitpunkte vergleichen', title_en: 'Compare two observations (German)',
     sub_de: 'Exakte Werte und Zeitpunkte als teilbarer Link', sub_en: 'Exact values and timestamps in a shareable link',

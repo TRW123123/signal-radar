@@ -1,5 +1,4 @@
 {
-  "blackout.weather.de_monthly_temperature_dwd": {"name":"Germany: monthly mean air temperature","plain":"Germany-wide area mean derived from DWD gridded observations. Historical, at least 30 days delayed; DWD may revise values. Not a local reading, temperature anomaly or weather alert.","unit":"°C"},
  "scenarios": {
   "cyber": {
    "title": "Cyberattack",
@@ -252,6 +251,8 @@
   }
  },
  "signals": {
+   "blackout.prices.us_retail_regular_gasoline": {"name":"U.S. regular retail gasoline (weekly)","plain":"National EIA survey estimate for regular gasoline, all formulations, including taxes, in USD per U.S. gallon. Weekly reference date; no individual stations, crude oil price or forecast. Radar keeps the first eligible capture; EIA may revise it.","unit":"USD/U.S. gal"},
+   "blackout.weather.de_monthly_temperature_dwd": {"name":"Germany: monthly mean air temperature","plain":"Germany-wide area mean derived from DWD gridded observations. Historical, at least 30 days delayed; DWD may revise values. Not a local reading, temperature anomaly or weather alert.","unit":"°C"},
   "ai.platforms.hf_malware_hosting": {
    "name": "Malware URLs on huggingface.co",
    "plain": "Counts reported malicious URLs hosted on Hugging Face.",

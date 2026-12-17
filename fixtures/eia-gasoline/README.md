@@ -1,0 +1,2 @@
+Original public U.S. Energy Information Administration weekly release table, 15 December 2026. Source: https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epmr_pte_dpgal_w.htm ; https://www.eia.gov/about/copyrights_reuse.php . Only the national regular gasoline price facts, inclusive of taxes, are extracted. No page HTML is rendered by Signal Radar.
+36224b3a43877392e33bdc294e3274198490224c8e2fb6992ff1e6097de40705  fixtures/eia-gasoline/weekly-regular-retail.html

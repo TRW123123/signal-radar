@@ -3202,5 +3202,38 @@
       "Saisonale Temperaturschwankungen",
       "Datenrevisionen"
     ]
+  },
+  {
+    "id": "blackout.prices.us_retail_regular_gasoline",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "prices",
+    "name": "USA: Normalbenzin an der Tankstelle (Woche)",
+    "plain": "Nationaler EIA-Erhebungspreis für US-Normalbenzin aller Rezepturen einschließlich Steuern, in US-Dollar je US-Gallone. Wöchentlicher Referenztag, keine einzelnen Tankstellen, kein Rohölpreis und keine Prognose. Radar speichert die erste geeignete Aufnahme; Korrekturen sind möglich.",
+    "collector": "eia-regular-gasoline-us",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eia",
+    "unit": "USD/US-gal",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 180,
+      "minPoints": 8
+    },
+    "intervalMinutes": 10080,
+    "maxAgeHours": 300,
+    "status": "active",
+    "sourceName": "U.S. Energy Information Administration · EMM_EPMR_PTE_NUS_DPG",
+    "sourceUrl": "https://www.eia.gov/dnav/pet/pet_pri_gnd_a_epmr_pte_dpgal_w.htm",
+    "license": "U.S. federal public data; credit U.S. Energy Information Administration",
+    "banalCauses": [
+      "Saison und Feiertage",
+      "Schätzung und Revisionen"
+    ]
   }
 ]

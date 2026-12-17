@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **15 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **16 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Bestätigte v4-Punkte: **15 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-015 | bestaetigt | [PR #57](https://github.com/TRW123123/signal-radar/pull/57), Merge `19f5d1b`; [regulärer Cloudflare-Deploy 50130222668](https://github.com/TRW123123/signal-radar/actions/runs/50130222668), Worker `63fe61aa-d3ce-4b59-83d1-a27c44780414`; [normaler Sammellauf 50130222749](https://github.com/TRW123123/signal-radar/actions/runs/50130222749) mit 21 neuen [amtlichen Eurostat-Quartalswerten](https://raw.githubusercontent.com/TRW123123/signal-radar/aa4c96666d25c0c95a83ca1fc1dc43f70967a2b0/data/series/finance.real_economy.eu27_road_freight_tkm.jsonl), vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#finance) unter Realwirtschaft → Alle aktiven, Browser zeigt Q1 2026 467.690 Mio. Tonnenkilometer und Eurostat; Q1 2025 477.336 in Rohreihe, kein Q2 2026. Stichprobenschätzung der EU-Meldeländer ohne Malta, keine Saisonbereinigung, keine Echtzeitverkehrs- oder Krisenaussage. Fünf Kalendermonate Lag, Quellrevision und Radar-Erstaufnahme getrennt; kein API-Flag bedeutet keinen endgültigen Stand. Primärsnapshot 18:47:44.608 UTC SHA `9ddf4138c8850fc96ffca4b505dec026625e295723c89dbc43cc6b9d12fb68d4`. 739/739 Tests, 21/0 Replay. Rollback per Revert #57 oder Worker `e18621b8-18fa-495b-ba2b-4fecaf573b0d`. Kein Taktlauf. |
 
-| SR-V4-016 | in_arbeit | Amtliches EU-27-Siedlungsabfall-Aufkommen, kg je Einwohner; historischer Kontext mit Quellkennzeichen, keine Wertung. +0 bis echter regulärer Veröffentlichungs- und Browsernachweis. |
+| SR-V4-016 | bestaetigt | [PR #58](https://github.com/TRW123123/signal-radar/pull/58), Merge `e67c790`; [regulärer Cloudflare-Deploy 50136279546](https://github.com/TRW123123/signal-radar/actions/runs/50136279546), Worker `16c4518b-b99b-41fc-bca0-5164a18e977d`; [normaler Sammellauf 50136279710](https://github.com/TRW123123/signal-radar/actions/runs/50136279710) mit 9 neuen [amtlichen Eurostat-Jahreswerten](https://raw.githubusercontent.com/TRW123123/signal-radar/0371ffcfea3cfbc71a644d28d1f5d12d6c667c6e/data/series/finance.real_economy.eu27_municipal_waste_generated.jsonl), vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#finance) unter Realwirtschaft → Alle aktiven; im Browser 2024 513 kg je Einwohner, Kennzeichen `i` (rechnerisch ergänzt) und Eurostat-Quelle, keine Recyclingquote oder Krisenwertung. 2023 510 in Rohreihe. Quellenrevision 15.10.2026, historisches Berichtsjahr/12 Monate Mindestabstand, keine behauptete Uhrzeit und keine späteren Revisionen überschrieben. Primärsnapshot 19:17:37.581 UTC SHA `01c8c775e98714f9de32de45e7cd63daa05fd9344126d330dab680c117835c91`. 742/742 Tests, 9/0 Replay. Rollback per Revert #58 oder Worker `63fe61aa-d3ce-4b59-83d1-a27c44780414`. Kein Taktlauf. |
 
 ## Verifizierte Betriebsreparatur (kein Erweiterungspunkt)
 

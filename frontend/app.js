@@ -1296,7 +1296,7 @@ function renderReadingTime() {
     ? { 'within-window': 'Within the source’s expected update window', expired: 'No newer value in Radar', unknown: 'Freshness not verified', unverified: 'Data timestamp unverified' }
     : { 'within-window': 'Im Aktualisierungsfenster der Quelle', expired: 'Kein neuerer Wert im Radar', unknown: 'Aktualität nicht belegt', unverified: 'Datenzeit nicht bestätigt' };
   const mtaDay = ['finance.real_economy.mta_bus_ridership', 'finance.real_economy.mta_subway_ridership'].includes(sig.id);
-  const gistemp = ['blackout.weather.global_temperature_gistemp_v4', 'blackout.weather.conus_monthly_precip_noaa'].includes(sig.id);
+  const gistemp = ['blackout.weather.global_temperature_gistemp_v4', 'blackout.weather.conus_monthly_precip_noaa', 'blackout.weather.de_monthly_temperature_dwd'].includes(sig.id);
   if (gistemp) {
     const month = time ? `${en ? 'Historical observation month' : 'Historischer Bezugsmonat'}: ${time.slice(0, 7)}` : '';
     if (line.textContent !== month) line.textContent = month;

@@ -32,3 +32,5 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 
 | SR-I-026 | duplikat | [FRED ICSA](https://fred.stlouisfed.org/series/ICSA): US-Erstanträge, saisonbereinigt, 181.000 am 12.12.2026 laut DOL; mögliche Revision, bereits unverändert in `src/collectors/fred.ts` als `finance.real_economy.jobless_claims` vorhanden. |
 | SR-I-027 | offen | CONUS-Niederschlag im selben Kalendermonat im vorhandenen Vergleich einordnen; echte historische Abdeckung/Provenienz prüfen, keine NOAA-Normalwerte oder Warnung vortäuschen. |
+| SR-I-028 | offen | [NOAA GLERL/USNIC](https://www.glerl.noaa.gov/data/ice/) tägliche historische Eisfläche aller Großen Seen; 16.12. offiziell 0,10 %, reguläre Dot-Cloud-Quelle aber zweimal HTTP 503. Erneut nur im normalen Zugriff prüfen. Keine Navigation oder Wertung. |
+| SR-I-029 | in_arbeit | [DWD CDC](https://opendata.dwd.de/climate_environment/CDC/regional_averages_DE/monthly/air_temperature_mean/) historisches Deutschland-Flächenmittel, Oktober 2026 10,62 °C; echte Veröffentlichung noch zu prüfen. |

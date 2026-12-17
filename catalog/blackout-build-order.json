@@ -629,5 +629,26 @@
     "live": false,
     "why": "Historisches CONUS-Flächenmittel der Niederschlagshöhe, ohne Wertung.",
     "uncertainty": "Monatswert in Zoll, 30 Tage Lag, keine lokale Aussage und revidierbar."
+  },
+  {
+    "rank": 27,
+    "collector": "dwd-de-monthly-temperature",
+    "domain": "weather",
+    "domains": [
+      "weather"
+    ],
+    "signals": [
+      "blackout.weather.de_monthly_temperature_dwd"
+    ],
+    "endpoints": [
+      "https://opendata.dwd.de/climate_environment/CDC/regional_averages_DE/monthly/air_temperature_mean/regional_averages_tm_10.txt",
+      "https://opendata.dwd.de/climate_environment/CDC/regional_averages_DE/monthly/air_temperature_mean/regional_averages_tm_11.txt"
+    ],
+    "format": "semicolon",
+    "history": false,
+    "verified": true,
+    "live": false,
+    "why": "Nationales Flächenmittel der Lufttemperatur.",
+    "uncertainty": "Historisch, gerastert, ungewertet; Radar-Erstaufnahme nach 30 Tagen."
   }
 ]

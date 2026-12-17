@@ -53,6 +53,12 @@ const CONTEXT_SOURCES = [
     href_de: '/messwertvergleich/', href_en: '/messwertvergleich/',
   },
   {
+    scenarios: ['finance'], tag_de: 'EU · REALWIRTSCHAFT', tag_en: 'EU · REAL ECONOMY',
+    title_de: 'Industrieproduktion im gleichen Monat vergleichen', title_en: 'Compare industrial production in the same month (German)',
+    sub_de: 'DE, FR, IT und ES, jeweils im Verhältnis zum eigenen Basisjahr 2021', sub_en: 'DE, FR, IT and ES, each relative to its own 2021 baseline',
+    href_de: '/messwertvergleich/?bereich=industrie#industrie', href_en: '/messwertvergleich/?bereich=industrie#industrie',
+  },
+  {
     scenarios: ['all'], tag_de: 'WELT · ATMOSPHÄRE', tag_en: 'WORLD · ATMOSPHERE',
     title_de: 'CO₂-Konzentration: Welt und Mauna Loa (NOAA)', title_en: 'CO₂ concentration: global and Mauna Loa (NOAA)',
     sub_de: 'Globales Monatsmittel und Stationswoche, getrennte Vergleiche', sub_en: 'Global monthly and station weekly means, separate comparisons',

@@ -63,7 +63,7 @@ export async function buildSnapshot(catalog: Catalog, store: Store, opts: Snapsh
   // Required source notices for every signal that shows data in this snapshot (planned signals without data need none).
   const shown: SignalView[] = scenarios.flatMap((sc) => [...sc.domains.flatMap((d) => d.signals), ...sc.anomalies, ...sc.attentionSignals]);
   // Attach only controlled status for this specific unscored source, matched by observation key.
-  const flaggedEurostat = new Set(['finance.real_economy.eu27_municipal_waste_generated','finance.real_economy.eu27_domestic_producer_prices']);
+  const flaggedEurostat = new Set(['finance.real_economy.eu27_municipal_waste_generated','finance.real_economy.eu27_domestic_producer_prices','finance.real_economy.construction_volume_de','finance.real_economy.construction_volume_fr']);
   for (const v of shown) {
     if (!flaggedEurostat.has(v.id) || v.ts === null) continue;
     const flag = series.get(v.id)?.findLast(o => o.ts === v.ts)?.meta?.status;

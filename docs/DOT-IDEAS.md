@@ -38,4 +38,4 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 
 | SR-I-031 | bestaetigt (SR-V4-021) | [Eurostat sts_inppd_m](https://ec.europa.eu/eurostat/databrowser/view/sts_inppd_m/): EU-27 inländische industrielle Erzeugerpreise B–D, nicht Produktionsvolumen, Oktober 2026 142,2 (rechnerisch ergänzt); als eigene Reihe verifiziert; November ohne Wert nicht angezeigt. |
 
-| SR-I-032 | offen | [EU-Kommission Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en): EU-27 gewichteter Diesel-Wochenpreis, 14.12.2026 1,90131 EUR/L. Vor Bau Duplikat, Herkunft und XLSX-Innendatum trotz potenziell abweichendem Dateinamen prüfen. |
+| SR-I-032 | bestaetigt (SR-V4-022) | [EU-Kommission Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en): EU-27 gewichteter Diesel-Wochenpreis, 14.12.2026 1,90131 EUR/L. Eigenständige Reihe; Datum aus dem offiziellen Arbeitsblatt statt Dateiname, Live-Nachweis im Ledger. |

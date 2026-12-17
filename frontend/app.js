@@ -36,6 +36,17 @@ const SCENARIO_COLORS = {
 const CONTEXT_SOURCES = [
   {
     scenarios: ['all', 'blackout'],
+    tag_de: 'EU · SCHIENENVERKEHR',
+    tag_en: 'EU · RAIL PASSENGERS',
+    title_de: 'Bahnverkehr: Fahrgastzahlen im Quartalsvergleich (Eurostat)',
+    title_en: 'Rail passengers: quarterly comparison (Eurostat)',
+    sub_de: 'Vier Länder und gleiches Vorjahresquartal, keine Störungsmeldung',
+    sub_en: 'Four countries and same quarter last year, not an outage feed',
+    href_de: '/originale/bahn-eu/',
+    href_en: '/originale/bahn-eu/?lang=en',
+  },
+  {
+    scenarios: ['all', 'blackout'],
     tag_de: 'USA · FLUSSPEGEL',
     tag_en: 'USA · RIVER GAUGES',
     title_de: 'Mississippi: Pegel und örtliche Hochwasserschwellen (NWS)',

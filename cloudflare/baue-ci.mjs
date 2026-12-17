@@ -82,7 +82,13 @@ const missGaugeHeaders = `/originale/mississippi-hochwasserpegel/
   ! Content-Security-Policy
   Content-Security-Policy: ${missGaugeCsp}
 `;
-fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders + missGaugeHeaders);
+const railEuCsp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  "connect-src 'self' https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/rail_pa_quartal;");
+const railEuHeaders = `/originale/bahn-eu/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${railEuCsp}
+`;
+fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders + missGaugeHeaders + railEuHeaders);
 for (const w of regeln.warnungen) console.log('WARNUNG', w);
 const dateien = fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
 console.log(`${dateien} Dateien, ${regeln.anzahl} Weiterleitungen`);

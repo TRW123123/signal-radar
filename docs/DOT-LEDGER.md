@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **18 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Bestätigte v4-Punkte: **19 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Bestätigte v4-Punkte: **18 / 100**. Frühere v3-Arbeiten bleiben historisch.
 
 | SR-V4-017 | bestaetigt | [PR #59](https://github.com/TRW123123/signal-radar/pull/59), `d5d2c15`; [Sammellauf 50142008039](https://github.com/TRW123123/signal-radar/actions/runs/50142008039) 22 neue [amtliche NOAA-Monatswerte](https://raw.githubusercontent.com/TRW123123/signal-radar/8e0c2737572c4fadbd9717d9e27f02f41d651c25/data/series/blackout.weather.conus_monthly_precip_noaa.jsonl), vorher keine Reihe. [Öffentlich](https://site-signal-radar.safak-t.workers.dev/#blackout) unter Wetter → Alle aktiven: 2,37 Zoll im Oktober 2026 samt NOAA-Link, historisches Flächenmittel CONUS, 30-Tage-Lag, ohne Prognose/Krisenwertung; November noch nicht enthalten. Primärsnapshot 19:46:21.002 UTC SHA `783fff041730c928f242731c01ab5d54b5b48288a6566fd036a67098705c5d9c`. [Deploy 50142007808](https://github.com/TRW123123/signal-radar/actions/runs/50142007808) Worker `b8778714-6abc-44bb-a1c5-0978d72aa7f0`; Revert #59 oder Worker `16c4518b-b99b-41fc-bca0-5164a18e977d`. 745 Tests, 22/0 Replay. Kein Taktlauf. |
 | SR-V4-018 | bestaetigt | [PR #60](https://github.com/TRW123123/signal-radar/pull/60) `0cda014`: Statistics Canada WDS 23-10-0216-01/v74869, kanadische Gütermenge in Tonnen, ungewertet. 748 Tests; vorab keine Reihe; automatischer [Collect 50148360502](https://github.com/TRW123123/signal-radar/actions/runs/50148360502) schrieb 24/24. [Unveränderliche Rohreihe](https://github.com/TRW123123/signal-radar/blob/cf8a9d42125bc5a7908b9b39cfe96312685cfa97/data/series/finance.real_economy.canada_rail_tonnes.jsonl), Snapshot 20:18:27.801 UTC. Öffentlicher Browser [Finanzkrise → Realwirtschaft → Alle aktiven](https://site-signal-radar.safak-t.workers.dev/#finance): 32.622.960 t, Berichtsmonat 2026-09, Originalquelle; August 32.849.419 t. [Deploy 50148360565](https://github.com/TRW123123/signal-radar/actions/runs/50148360565); Rollback Revert #60 / Worker `b8778714-6abc-44bb-a1c5-0978d72aa7f0`. |
-| SR-V4-019 | in_arbeit | DWD-Flächenmittel Lufttemperatur Deutschland in °C, historischer Monatswert. Originalfixture und Replay, Produktion ausstehend (+0). |
+| SR-V4-019 | bestaetigt | [PR #61](https://github.com/TRW123123/signal-radar/pull/61) `f127b41`: zuvor kein DWD-Deutschland-Flächenmittel. [Automatischer Collect 50155515068](https://github.com/TRW123123/signal-radar/actions/runs/50155515068) und [Deploy 50155514983](https://github.com/TRW123123/signal-radar/actions/runs/50155514983) grün, 751 Tests. [Originalbasierter Rohwert](https://github.com/TRW123123/signal-radar/blob/1ec87c0c83e53c0bfed19e53c9483f07f3fae418/data/series/blackout.weather.de_monthly_temperature_dwd.jsonl): Oktober 10,62 °C. [Öffentlicher Browser](https://site-signal-radar.safak-t.workers.dev/#blackout), Wetter → Alle aktiven, 10,6 °C gerundet, historischer Bezugsmonat 2026-10, DWD-Quelle, keine Wertung. Snapshot 20:55:31.072 UTC. November bis zur 30-Tage-Grenze ausgeschlossen. Rollback Revert #61 / Worker `47c7948d-8f24-4ce4-8c74-38314bb935ed`. |
 
 ## Verifizierte Betriebsreparatur (kein Erweiterungspunkt)
 

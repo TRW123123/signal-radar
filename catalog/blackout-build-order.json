@@ -501,5 +501,27 @@
     "extendsWhat": null,
     "uncertainty": "Endpunkt aus der Recherche, nicht geprüft (verified=false); Messfeld laut Recherche: Verbrauchsdaten Tabelle/Grafik; Datei-URL nicht geprüft.; Lizenz: unklar",
     "why": "ohne Key, kostenlos; kleine CSV-Antwort; Historie: ab 2018; max. Gewicht 0.50, 1 Signal(e)"
+  },
+  {
+    "rank": 21,
+    "collector": "eurostat-gas-consumption-de",
+    "domain": "gas",
+    "domains": [
+      "gas"
+    ],
+    "signals": [
+      "blackout.gas.consumption_monthly_de_eurostat"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_cb_gasm?lang=en&freq=M&nrg_bal=IC_CAL_MG&siec=G3000&unit=TJ_GCV&geo=DE&sinceTimePeriod=2025-01"
+    ],
+    "format": "json-stat 2.0",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "extends": null,
+    "extendsWhat": null,
+    "uncertainty": "Replay verifiziert, Produktivlauf separat. Monatsbericht statt Wochenreihe/Netzstress; nicht gewertet.",
+    "why": "Amtliche nationale Aggregatstatistik, maximal ein begrenzter öffentlicher Abruf pro Tag."
   }
 ]

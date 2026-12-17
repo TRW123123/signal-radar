@@ -35,6 +35,12 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     footerNotices: ['Industrieproduktionsindex: Eurostat, sts_inpr_m; saison- und kalenderbereinigt, je Land 2021=100.'],
   },
   {
+    id: 'eurostat-gas-consumption-de', name: 'Eurostat · nrg_cb_gasm', collectors: ['eurostat-gas-consumption-de'],
+    attribution: 'Eurostat · Erdgasverbrauch Deutschland (nrg_cb_gasm)', attributionUrl: 'https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table?lang=en',
+    license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',
+    footerNotices: ['Deutscher Erdgasverbrauch: Eurostat, nrg_cb_gasm, abgeschlossener Monat in TJ (Brennwert); ungewertet.'],
+  },
+  {
     id: RTE_PROVIDER, name: RTE_SOURCE.sourceName, collectors: [], sourceNameHints: [RTE_SOURCE.sourceName],
     attribution: 'RTE éCO₂mix', attributionUrl: RTE_SOURCE.sourceUrl, license: RTE_SOURCE.license,
     footerNotices: ['Frankreich: nationale Stromdaten von RTE éCO₂mix (ODRÉ), Licence Ouverte 2.0. Viertelstundenwerte zu Stundenmitteln zusammengefasst.'],

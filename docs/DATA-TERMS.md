@@ -179,3 +179,7 @@ Quelle: Eurostat, sts_inpr_m. Weiterverwendung mit Quellenangabe nach https://ec
 ## Federal Transit Administration / National Transit Database
 
 USGOV_WORKS laut https://data.transportation.gov/api/views/8bui-9xvu.json. Quelle FTA / NTD, Complete Monthly Ridership (with Adjustments and Estimates). Ausschließlich nach Staat und Monat aggregierte Einstiege, keine Einzelbetreiber im Radar; kein Anspruch auf abschließende oder geografisch vollständige Erfassung.
+
+### Eurostat: deutscher Erdgasverbrauch (Monat)
+
+Amtliches nationales Aggregat, nrg_cb_gasm, G3000 / IC_CAL_MG / DE / TJ_GCV; Brennwertbasis. Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice). Keine Krisenwertung und keine Aussage zum aktuellen Netzbetrieb.

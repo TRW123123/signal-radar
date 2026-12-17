@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahnverkehr im Quartalsvergleich | Signal Radar</title>
+<link rel="stylesheet" href="/baseline.css">
+<nav><a id="back" href="/#blackout">← Zum Radar</a> · <a href="?lang=en" lang="en">English</a> · <a href="?lang=de" lang="de">Deutsch</a></nav>
+<main><h1 id="title">Bahnverkehr: Fahrgastzahlen im Quartalsvergleich</h1>
+<p id="intro">Vergleicht gemeldete Fahrgastzahlen mit demselben Quartal des Vorjahres. Nur Betreiber mit detaillierter Meldepflicht, keine vollständige Abdeckung. Quartalsstatistik, kein Live-Betriebs- oder Ausfallsignal.</p>
+<label id="label" for="quarter">Quartal</label> <select id="quarter" disabled></select><p id="status" role="status">Lade Eurostat-Daten.</p>
+<div class="table" tabindex="0" aria-label="Quartalsvergleich"><table><thead><tr><th id="country">Land</th><th id="this">Gemeldet (in Mio.)</th><th id="prev">Vorjahresquartal (in Mio.)</th><th id="pct">Veränderung zum Vorjahr</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="note">Fehlende Werte sind keine Nullen. Bei Reihenbruch oder einer Null im Vorjahr wird keine Veränderung berechnet. Quellkennzeichen stehen in Klammern.</p>
+<p><a href="https://ec.europa.eu/eurostat/databrowser/view/rail_pa_quartal/default/table">Eurostat · rail_pa_quartal</a> · <a href="https://ec.europa.eu/eurostat/help/copyright-notice">Eurostat reuse notice</a></p></main>
+<script type="module" src="/originale/bahn-eu/view.mjs"></script>
+</html>

@@ -88,7 +88,13 @@ const railEuHeaders = `/originale/bahn-eu/
   ! Content-Security-Policy
   Content-Security-Policy: ${railEuCsp}
 `;
-fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders + missGaugeHeaders + railEuHeaders);
+const frGroundCsp = basisCsp.replace("connect-src 'self' https://raw.githubusercontent.com;",
+  "connect-src 'self' https://hubeau.eaufrance.fr;");
+const frGroundHeaders = `/originale/frankreich-grundwasser/
+  ! Content-Security-Policy
+  Content-Security-Policy: ${frGroundCsp}
+`;
+fs.writeFileSync(path.join(dist, '_headers'), regeln.headers + smardHeaders + rteHeaders + euFlightHeaders + kaubHeaders + nyTideHeaders + smhiTempHeaders + missGaugeHeaders + railEuHeaders + frGroundHeaders);
 for (const w of regeln.warnungen) console.log('WARNUNG', w);
 const dateien = fs.readdirSync(dist, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
 console.log(`${dateien} Dateien, ${regeln.anzahl} Weiterleitungen`);

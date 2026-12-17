@@ -636,5 +636,25 @@
     "live": false,
     "why": "Amtlicher nationaler US-Monatsindex für gewerblichen Gütertransport als ungewerteter Realwirtschaftskontext.",
     "uncertainty": "Saisonbereinigt, Monatsmittel 2000=100; teils geschätzte Eingänge und Revisionen, Radar-Erstaufnahme."
+  },
+  {
+    "rank": 26,
+    "collector": "eurostat-retail-volume-eu",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.eu27_retail_volume"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_trtu_m?lang=en&freq=M&indic_bt=VOL_SLS&nace_r2=G47&s_adj=SCA&unit=I21&geo=EU27_2020&sinceTimePeriod=2024-01"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Preisbereinigter Einzelhandelsindex der EU-27 statt nominalem Umsatz oder Industrieproduktion; ungewertet.",
+    "uncertainty": "2021=100, ohne Kfz- und Motorradhandel; Kennzeichen in Rohdaten, Revisionen nach Radar-Erstaufnahme nicht übernommen."
   }
 ]

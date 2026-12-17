@@ -223,3 +223,9 @@ US-Bundesprodukt NOAA Climate Prediction Center, [Relative ERSSTv6/1991–2020](
 - [Eurostat-Wiederverwendungshinweise](https://ec.europa.eu/eurostat/help/copyright-notice): amtliche Statistik mit Eurostat-Quellenangabe wiederverwendbar. Unveränderte Zahlen, Radar-Auswahl und -Darstellung; keine Logos oder Drittinhalte.
 - [Offizielle Reihe](https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/): M / VOL_SLS / G47 / SCA / I21 / EU27_2020; preis-, saison- und kalenderbereinigt, 2021=100, ohne Kfz- und Motorradhandel.
 - [Eurostat Oktober-Mitteilung](https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/4-04122026-ap) nennt Erstschätzungen. Das Fehlen eines API-Merkers ist kein Finalitätsnachweis. Beobachtungs- und Abrufmonat sowie Eurostat-Datensatzrevision bleiben getrennt.
+
+## Eurostat road_go_tq_tott · EU-Straßengüterverkehr
+
+- [Eurostat-Wiederverwendungshinweise](https://ec.europa.eu/eurostat/help/copyright-notice): offizielle Werte mit Quellenangabe. Unveränderte Zahlen, Radar-Auswahl und -Darstellung, keine Logos oder Drittinhalte.
+- [Offizielle Reihe](https://ec.europa.eu/eurostat/databrowser/view/road_go_tq_tott/): Q / TOTAL / TOTAL / MIO_TKM / EU27_2020. Laut [Metadaten §§3, 4, 17, 18](https://ec.europa.eu/eurostat/cache/metadata/en/road_go_esms.htm) hochgerechnete Stichproben der Zulassungsländer, ohne Malta, keine Saisonbereinigung, nationale und EU-Aggregate können später revidiert werden.
+- Kein territorialer Echtzeitverkehr. Quartal, Eurostat-Revision und Radar-Abruf getrennt; Radar behält die Erstaufnahme nach mindestens fünf Kalendermonaten.

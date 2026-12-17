@@ -2380,6 +2380,11 @@
    "name": "EU-27 retail volume (monthly, 2021=100)",
    "plain": "Price-adjusted EU-27 retail volume index excluding motor vehicle and motorcycle trade, seasonally and calendar adjusted. Not euros. Eurostat can revise values; Radar retains its first capture. An absent source flag does not imply finality.",
    "unit": "index points"
+  },
+  "finance.real_economy.eu27_road_freight_tkm": {
+   "name": "EU-27 road freight activity (quarter, excluding Malta)",
+   "plain": "Estimated freight activity by goods vehicles registered in reporting countries, excluding Malta: weight times distance. Not seasonally adjusted or a measure of present traffic on EU roads. Radar retains its first eligible capture; Eurostat can revise values.",
+   "unit": "million tonne-kilometres"
   }
  }
 }

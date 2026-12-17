@@ -656,5 +656,25 @@
     "live": false,
     "why": "Preisbereinigter Einzelhandelsindex der EU-27 statt nominalem Umsatz oder Industrieproduktion; ungewertet.",
     "uncertainty": "2021=100, ohne Kfz- und Motorradhandel; Kennzeichen in Rohdaten, Revisionen nach Radar-Erstaufnahme nicht übernommen."
+  },
+  {
+    "rank": 27,
+    "collector": "eurostat-road-freight-eu",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.eu27_road_freight_tkm"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/road_go_tq_tott?lang=en&freq=Q&tra_type=TOTAL&tra_oper=TOTAL&unit=MIO_TKM&geo=EU27_2020&sinceTimePeriod=2021-Q1"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Geschätzte aggregierte Quartals-Transportleistung der EU-Meldeländer ohne Malta, Realeinheit Tonnenkilometer.",
+    "uncertainty": "Nicht saisonbereinigt, keine Fahrzeug-, Strecken- oder territorialen Beobachtungen. Erstaufnahme nach fünf Kalendermonaten, spätere Revisionen möglich."
   }
 ]

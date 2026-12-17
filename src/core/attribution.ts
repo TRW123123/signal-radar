@@ -22,6 +22,11 @@ export const SHADOWSERVER_CREDIT = '© The Shadowserver Foundation';
 const GIE_NOTICE = `Gasspeicher- und LNG-Daten: ${GIE_CREDIT} (Gas Infrastructure Europe).`;
 
 export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
+  { id: 'eurostat-road-freight-eu', name: 'Eurostat · road_go_tq_tott', collectors: ['eurostat-road-freight-eu'],
+    attribution: 'Eurostat · EU Straßengüterverkehr', attributionUrl: 'https://ec.europa.eu/eurostat/databrowser/view/road_go_tq_tott/',
+    license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',
+    footerNotices: ['Eurostat road_go_tq_tott; Quartalswerte, EU-Meldeländer ohne Malta, Stichprobenschätzungen; Darstellung: Signal Radar.'],
+  },
   { id: 'eurostat-retail-volume-eu', name: 'Eurostat · sts_trtu_m', collectors: ['eurostat-retail-volume-eu'],
     attribution: 'Eurostat · EU-27 Einzelhandelsvolumen', attributionUrl: 'https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/',
     license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',

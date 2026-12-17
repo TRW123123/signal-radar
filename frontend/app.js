@@ -1302,6 +1302,12 @@ function renderReadingTime() {
     if (line.textContent !== month) line.textContent = month;
     return;
   }
+  if (sig.id === 'finance.real_economy.eu27_road_freight_tkm') {
+    const quarter = time ? Math.ceil(Number(time.slice(5, 7)) / 3) : NaN;
+    const label = quarter >= 1 && quarter <= 4 ? `${en ? 'Reported quarter' : 'Berichtsquartal'}: ${time.slice(0, 4)}-Q${quarter}` : '';
+    if (line.textContent !== label) line.textContent = label;
+    return;
+  }
   const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume'].includes(sig.id);
   if (reportMonth) {
     const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : '';

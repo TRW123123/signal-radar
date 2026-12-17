@@ -3338,5 +3338,38 @@
       "Saison- und Kalenderbereinigung",
       "Preisbereinigung und statistische Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.eu27_road_freight_tkm",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Straßengüterverkehr (Quartal, ohne Malta)",
+    "plain": "Geschätzte Transportleistung der in den Meldeländern zugelassenen Güterfahrzeuge, ohne Malta: Gewicht mal Strecke in Millionen Tonnenkilometern. Nicht saisonbereinigt und kein Maß für Verkehr auf EU-Straßen heute. Radar übernimmt den ersten geeigneten Stand; Eurostat kann revidieren.",
+    "collector": "eurostat-road-freight-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Mio. Tonnenkilometer",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 2191,
+      "minPoints": 8
+    },
+    "intervalMinutes": 129600,
+    "maxAgeHours": 7200,
+    "status": "active",
+    "sourceName": "Eurostat · road_go_tq_tott",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/road_go_tq_tott/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saison und Feiertage",
+      "Stichprobenschätzungen und Revisionen"
+    ]
   }
 ]

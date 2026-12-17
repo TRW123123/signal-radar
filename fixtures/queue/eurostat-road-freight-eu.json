@@ -1,0 +1,7 @@
+[
+  {
+    "fixture": "eurostat/eu27-road-freight-quarterly.json",
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/road_go_tq_tott?lang=en&freq=Q&tra_type=TOTAL&tra_oper=TOTAL&unit=MIO_TKM&geo=EU27_2020&sinceTimePeriod=2021-Q1",
+    "maxChars": 20000
+  }
+]

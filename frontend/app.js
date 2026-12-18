@@ -515,6 +515,10 @@ function startUtcClock() {
       updateSection02Assessments();
       renderGlobeData();
     }
+    if (state.snapshot) for (const node of document.querySelectorAll('[data-bfs-sample]')) {
+      const sig = state.signalMap.get(node.closest('[data-sig-id]')?.dataset.sigId || $('signal-modal').dataset.sigId);
+      if (sig) { const txt = bfsSampleText(sig,now.getTime()); if (node.textContent !== txt) node.textContent = txt; }
+    }
     if ($('signal-modal')?.open) renderReadingTime();
   };
   tick();
@@ -1005,6 +1009,23 @@ function updateSection02Assessments() {
   }
 }
 
+function bfsSampleText(sig, now = Date.now()) {
+  const count = sig.id === 'nuclear.radiation.bfs_stations_above_normal';
+  if (!count && sig.id !== 'nuclear.radiation.bfs_median_dose_rate') return '';
+  const en = state.lang === 'en';
+  const n = sig.bfsSample?.measured, target = sig.bfsSample?.target;
+  const time = readingTimeState(sig,now);
+  if (!time.time || !Number.isInteger(n) || !Number.isInteger(target) || n < 10 || n > target || target !== 15 ||
+      (count && (!Number.isInteger(sig.value) || sig.value < 0 || sig.value > n)))
+    return en ? 'Number of sampled stations unavailable. Not a nationwide assessment.' : 'Anzahl der ausgewerteten Messstellen nicht verfügbar. Keine Aussage für ganz Deutschland.';
+  const hour = time.time.slice(0,16).replace('T',' ') + ' UTC';
+  const label = time.status === 'within-window' && snapshotAvailability(state.snapshot,now).live ? '' : (en ? 'Archived reading. ' : 'Früherer Messwert. ');
+  const scope = en ? `German sample: ${n} of ${target} intended stations. Latest measurement hour: ${hour}. Not a nationwide assessment.`
+    : `Deutsche Stichprobe: ${n} von ${target} vorgesehenen Messstellen. Neueste Messstunde: ${hour}. Keine Aussage für ganz Deutschland.`;
+  return label + (count ? (en ? `${sig.value} of ${n} sampled stations above this indicator’s cutoff of 0.3 µSv/h. `
+    : `${sig.value} von ${n} ausgewerteten Messstellen über der Zählschwelle dieser Anzeige (0,3 µSv/h). `) : '') + scope;
+}
+
 function renderDomainsAndSignals() {
   if (!state.snapshot) return;
   const scens = state.snapshot.scenarios || [];
@@ -1089,7 +1110,7 @@ function renderDomainsAndSignals() {
           <div class="sig-title">${esc(sig.name)}</div>
           <span class="sig-badge ${badgeClass}">${esc(badgeText)}</span>
         </div>
-        <p class="sig-plain">${esc(sig.plain || '')}</p>
+        <p class="sig-plain"${bfsSampleText(sig) ? ' data-bfs-sample' : ''}>${esc(bfsSampleText(sig) || sig.plain || '')}</p>
         <div class="sig-metrics">
           <div class="sig-value">${fmtSignalValue(sig)}<span class="sig-unit">${esc(sig.unit || '')}</span></div>
           <div class="sig-base">${esc(baseTxt)}</div>
@@ -1485,7 +1506,7 @@ function openSignalModal(sigId) {
   $('modal-kicker').textContent = `${sig.scenarioTitle.toUpperCase()} // ${sig.domainTitle.toUpperCase()}`;
   $('modal-title').textContent = sig.name;
   $('modal-body').innerHTML = `
-    <p class="modal-plain">${esc(sig.plain || '')}</p>
+    <p class="modal-plain"${bfsSampleText(sig) ? ' data-bfs-sample' : ''}>${esc(bfsSampleText(sig) || sig.plain || '')}</p>
     <div class="modal-kv">
       <div><span>${state.lang === 'en' ? 'LAST VALUE' : 'LETZTER WERT'}</span><strong>${fmtSignalValue(sig)} ${esc(sig.unit || '')}</strong></div>
       <div><span>${state.lang === 'en' ? 'BASELINE' : 'NORMALWERT'}</span><strong>${sig.baseline?.center != null ? fmtNum(sig.baseline.center) : '–'}</strong></div>

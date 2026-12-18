@@ -57,3 +57,5 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-041 | bestaetigt (SR-V4-032) | NOAA/NSIDC Sea Ice Index V4 G02135, Arctic daily extent, 16.12.2026 11,104 Mio. km²; aggregiert, ohne Routen oder Gefahrenaussage. [PR #74](https://github.com/TRW123123/signal-radar/pull/74), regulär gesammelt und öffentlich mit Abrufdatum und DOI verifiziert. |
 
 | SR-I-042 | bestaetigt (SR-V4-033) | Globaler nominaler FAO-Gesamtindex, 132,0 November 2026, 133,7 Oktober in der abgerufenen Revision, kein Dezember. Nur FAO-eigener Gesamtwert, keine Krisenwertung. [PR #75](https://github.com/TRW123123/signal-radar/pull/75), regelhaft gesammelt und öffentlich mit Abrufdatum/CC BY 4.0 verifiziert. |
+
+| SR-I-043 | bestaetigt (SR-V4-034) | Eurostat EU27-Quote offener Stellen jvs_q_r21, B–T, alle Größen, nicht saisonbereinigt. 1,9 % Q3 2026, 2,0 % Q2, kein Q4. [PR #76](https://github.com/TRW123123/signal-radar/pull/76), regulär gesammelt und öffentlich verifiziert. |

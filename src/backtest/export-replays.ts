@@ -20,7 +20,7 @@ import { fileStore } from '../core/store.ts';
 import type { Observation, SignalDef } from '../core/types.ts';
 import { type BacktestEvent, type BacktestResult, computeTimeline, DAY, HOUR } from './lib.ts';
 import { probeSignalDefs, probesOf } from './history-adapters.ts';
-import { buildReplay, fitReplay, judgeSawIt, priorNoiseCounts, replayWindow, type ReplayIndexEntry, strictBlackoutReplayEvaluation, strictSvbReplayEvaluation, summarize } from './replays.ts';
+import { buildReplay, fitReplay, judgeSawIt, priorNoiseCounts, replayWindow, type ReplayIndexEntry, strictBlackoutReplayEvaluation, strictSvbReplayEvaluation, strictMetaReplayEvaluation, summarize } from './replays.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
@@ -112,7 +112,7 @@ for (const f of readdirSync(resultsDir).filter((x) => /^history-.+\.json$/.test(
   writeFileSync(join(outDir, `${id}.json`), json);
   written.push(`${id}.json`);
   const measured = new Set(replay.frames.flatMap((fr) => fr.signals.map((s) => s.id))).size;
-  const strictEvaluation = strictBlackoutReplayEvaluation(ev, res) ?? strictSvbReplayEvaluation(ev, res);
+  const strictEvaluation = strictBlackoutReplayEvaluation(ev, res) ?? strictSvbReplayEvaluation(ev, res) ?? strictMetaReplayEvaluation(ev, res);
   const s = strictEvaluation?.outcome === 'nicht prüfbar'
     ? { de:'Zu wenige vergleichbare Bereiche im Prüffenster. Der gespeicherte Verlauf belegt keine Erkennung und kein Verpassen.',
         en:'Too few comparable domains in the evaluation window. The archived replay establishes neither a detection nor a miss.' }

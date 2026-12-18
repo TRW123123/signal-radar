@@ -3301,5 +3301,38 @@
       "Saison und räumliche Mittelung",
       "Nachträgliche Qualitätskontrolle"
     ]
+  },
+  {
+    "id": "blackout.weather.arctic_daily_ice_extent_nsidc",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "weather",
+    "name": "Arktis: Meereisausdehnung (Tageswert)",
+    "plain": "Arktisweites NOAA/NSIDC-Tagesaggregat der Meereisausdehnung, nicht die tatsächliche Eisfläche oder das Eisvolumen. Nur Beobachtungen ohne ausgewiesene Datenlücke. Keine regionale Prognose, Navigations- oder Gefahrenaussage; Radar behält die Erstaufnahme.",
+    "collector": "nsidc-arctic-extent",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "noaa-nsidc",
+    "unit": "Mio. km²",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 120,
+      "minPoints": 30
+    },
+    "intervalMinutes": 1440,
+    "maxAgeHours": 168,
+    "status": "active",
+    "sourceName": "NOAA/NSIDC · Sea Ice Index V4 (G02135)",
+    "sourceUrl": "https://doi.org/10.7265/a98x-0f50",
+    "license": "NSIDC-Datennutzung unter Angabe von Datensatz, Teilmenge und Abrufdatum.",
+    "banalCauses": [
+      "Saisonale Schwankung",
+      "Produktrevisionen"
+    ]
   }
 ]

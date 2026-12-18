@@ -249,6 +249,7 @@ export interface BanalRule {
 export interface SignalView {
   /** Optional controlled observation flag for display only, never scored. */
   observationFlag?: string;
+  dataAccessDate?: string;
   id: string;
   name: string;
   plain: string;

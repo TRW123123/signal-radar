@@ -51,3 +51,5 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-038 | bestaetigt (SR-V4-029) | [Eurostat tour_occ_nim](https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nim/) EU-27, 322.645.427 erfasste Übernachtungen im September 2026; nicht saisonbereinigt, keine eindeutigen Gäste oder Störungsmeldung. Kein Oktoberwert. [PR #71](https://github.com/TRW123123/signal-radar/pull/71), 33 echte historische Monatswerte und öffentliche Karte bestätigt; bisherige Karten unverändert erreichbar. |
 
 | SR-I-039 | bestaetigt (SR-V4-030) | Met Office HadEWP tägliches Niederschlags-Flächenmittel England und Wales; am 15.12.2026 vorläufig 5,67 mm, ohne lokale Warnung oder Prognose. [PR #72](https://github.com/TRW123123/signal-radar/pull/72), regulär gesammelt und öffentlich verifiziert. |
+
+| SR-I-040 | bestaetigt (SR-V4-031) | Reserve Bank of Australia F1 FIRMMCRTD ausschließlich RBA-eigene Zielzinsreihe. 17.12.2026 4,85 % p.a., 18.12. leer; wirksam seit 09.12., nicht ab Tabellentag. [PR #73](https://github.com/TRW123123/signal-radar/pull/73), Sammlung und öffentlicher Radar verifiziert. |

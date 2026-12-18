@@ -4186,5 +4186,91 @@
       "Stichprobenstreuung und Bereinigung",
       "Datenrevisionen"
     ]
+  },
+  {
+    "id": "cyber.finance.mempool_fee_spike",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "crypto",
+    "name": "Bitcoin: empfohlener Gebührensatz (Kontext)",
+    "plain": "Empfohlener Bitcoin-Gebührensatz in Satoshi je virtuellem Byte (sat/vB), keine gezahlte Gebühr und kein Hinweis auf einen Cyberangriff. Nur Kontext.",
+    "evidenceClass": "A",
+    "direction": "up",
+    "kind": "gauge",
+    "weight": 0,
+    "manipulability": "medium",
+    "independenceGroup": "mempool-space",
+    "collector": "mempool-space",
+    "unit": "sat/vB",
+    "baseline": {
+      "method": "hour-of-week",
+      "windowDays": 28,
+      "minPoints": 48
+    },
+    "intervalMinutes": 5,
+    "status": "planned",
+    "sourceName": "mempool.space REST API",
+    "sourceUrl": "https://mempool.space/docs/api/rest",
+    "license": "AGPL-Software, API frei",
+    "rationale": "Reiner Markt- und Warteschlangenkontext ohne Angriffszuordnung; historische Rohdaten-ID bleibt unverändert.",
+    "banalCauses": [
+      "Ordinals/Inscriptions",
+      "Marktrallye",
+      "Ordinals-Hypes",
+      "Preissprünge"
+    ],
+    "endpoint": "https://mempool.space/api/v1/fees/recommended",
+    "auth": "none",
+    "history": "/api/v1/mining/... und Fee-Statistiken je Block",
+    "priority": 3,
+    "verified": false,
+    "leadTime": "none",
+    "format": "json",
+    "notes": "Historische Rohdaten-ID beibehalten; die Reihe zählt nicht als Cyber-Messreihe und nicht zur Finanzkrisenwertung.",
+    "observationOnly": true
+  },
+  {
+    "id": "cyber.finance.mempool_size",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "crypto",
+    "name": "Bitcoin: Größe der Warteschlange (Kontext)",
+    "plain": "Bitcoin-Warteschlange in virtuellen Megabyte, keine Transaktionszahl und kein Hinweis auf einen Cyberangriff. Nur Kontext.",
+    "evidenceClass": "A",
+    "direction": "up",
+    "kind": "gauge",
+    "weight": 0,
+    "manipulability": "medium",
+    "independenceGroup": "mempool-space",
+    "collector": "mempool-space",
+    "unit": "MvB",
+    "baseline": {
+      "method": "hour-of-week",
+      "windowDays": 28,
+      "minPoints": 48
+    },
+    "intervalMinutes": 5,
+    "status": "planned",
+    "sourceName": "mempool.space REST API",
+    "sourceUrl": "https://mempool.space/docs/api/rest",
+    "license": "AGPL-Software, API frei",
+    "rationale": "Reiner Markt- und Warteschlangenkontext ohne Angriffszuordnung; historische Rohdaten-ID bleibt unverändert.",
+    "banalCauses": [
+      "Ordinals/Inscriptions",
+      "Marktrallye",
+      "Ordinals-Hypes",
+      "Preissprünge"
+    ],
+    "endpoint": "https://mempool.space/api/mempool",
+    "auth": "none",
+    "history": "/api/v1/mining/... und Fee-Statistiken je Block",
+    "priority": 3,
+    "verified": false,
+    "leadTime": "none",
+    "format": "json",
+    "notes": "Historische Rohdaten-ID beibehalten; die Reihe zählt nicht als Cyber-Messreihe und nicht zur Finanzkrisenwertung.",
+    "observationOnly": true
   }
 ]

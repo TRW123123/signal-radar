@@ -902,8 +902,8 @@
    "geoLabel": "US money market, New York"
   },
   "cyber.finance.mempool_fee_spike": {
-   "name": "Bitcoin: recommended fee",
-   "plain": "How much a fast Bitcoin transfer costs; it rises when many people move money at the same time.",
+   "name": "Bitcoin: recommended fee rate (context)",
+   "plain": "Recommended Bitcoin fee rate in satoshis per virtual byte, not an actual fee paid and not evidence of a cyberattack. Context only.",
    "unit": "sat/vB"
   },
   "cyber.services.sec_8k_item105_daily_count": {
@@ -1991,8 +1991,8 @@
    "unit": "IP addresses"
   },
   "cyber.finance.mempool_size": {
-   "name": "Bitcoin: size of the queue",
-   "plain": "How many Bitcoin transfers are waiting for confirmation; it grows during a rush or disruptions.",
+   "name": "Bitcoin: size of the queue (context)",
+   "plain": "Bitcoin transaction queue in virtual megabytes, not a transaction count and not evidence of a cyberattack. Context only.",
    "unit": "MvB"
   },
   "cyber.vuln.msrc_cve_publications": {

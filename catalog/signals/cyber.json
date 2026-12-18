@@ -5027,48 +5027,6 @@
     "notes": "Wöchentliche Daten, tägliche Auswertung möglich über Eurosystem. Saison herausrechnen. Zusammengeführt aus: cyber.market.cash_in_circulation. Alternative Quellen: fred. Messfeld laut Recherche: Banknotenumlauf in Mio EUR (Reihenschlüssel ungeprüft). Bundesbank: api.statistiken.bundesbank.de/rest."
   },
   {
-    "id": "cyber.finance.mempool_fee_spike",
-    "scenarios": [
-      "cyber"
-    ],
-    "domain": "finance",
-    "name": "Bitcoin Mempool/Fees",
-    "plain": "Gebühren steigen, wenn viele Menschen Geld bewegen.",
-    "evidenceClass": "A",
-    "direction": "up",
-    "kind": "count",
-    "weight": 0.3,
-    "manipulability": "medium",
-    "independenceGroup": "mempool-space",
-    "collector": "mempool-space",
-    "unit": "Anzahl",
-    "baseline": {
-      "method": "hour-of-week",
-      "windowDays": 28,
-      "minPoints": 48
-    },
-    "intervalMinutes": 5,
-    "status": "planned",
-    "sourceName": "mempool.space REST API",
-    "sourceUrl": "https://mempool.space/docs/api/rest",
-    "license": "AGPL-Software, API frei",
-    "rationale": "Fluchtbewegung in Krypto.",
-    "banalCauses": [
-      "Ordinals/Inscriptions",
-      "Marktrallye",
-      "Ordinals-Hypes",
-      "Preissprünge"
-    ],
-    "endpoint": "https://mempool.space/api/v1/fees/recommended",
-    "auth": "none",
-    "history": "/api/v1/mining/... und Fee-Statistiken je Block",
-    "priority": 3,
-    "verified": false,
-    "leadTime": "hours",
-    "format": "json",
-    "notes": "Zusammengeführt aus: cyber.market.bitcoin_tx_and_mempool. Alternative Quellen: blockchain-charts. Messfeld laut Recherche: fastestFee, halfHourFee, hourFee in sat/vB; /api/mempool liefert count und vsize. Beim Abruf rate-limitiert (ungeprüft)."
-  },
-  {
     "id": "cyber.services.sec_8k_item105_same_vendor_cluster",
     "scenarios": [
       "cyber"

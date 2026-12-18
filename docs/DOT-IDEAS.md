@@ -55,3 +55,5 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-040 | bestaetigt (SR-V4-031) | Reserve Bank of Australia F1 FIRMMCRTD ausschließlich RBA-eigene Zielzinsreihe. 17.12.2026 4,85 % p.a., 18.12. leer; wirksam seit 09.12., nicht ab Tabellentag. [PR #73](https://github.com/TRW123123/signal-radar/pull/73), Sammlung und öffentlicher Radar verifiziert. |
 
 | SR-I-041 | bestaetigt (SR-V4-032) | NOAA/NSIDC Sea Ice Index V4 G02135, Arctic daily extent, 16.12.2026 11,104 Mio. km²; aggregiert, ohne Routen oder Gefahrenaussage. [PR #74](https://github.com/TRW123123/signal-radar/pull/74), regulär gesammelt und öffentlich mit Abrufdatum und DOI verifiziert. |
+
+| SR-I-042 | bestaetigt (SR-V4-033) | Globaler nominaler FAO-Gesamtindex, 132,0 November 2026, 133,7 Oktober in der abgerufenen Revision, kein Dezember. Nur FAO-eigener Gesamtwert, keine Krisenwertung. [PR #75](https://github.com/TRW123123/signal-radar/pull/75), regelhaft gesammelt und öffentlich mit Abrufdatum/CC BY 4.0 verifiziert. |

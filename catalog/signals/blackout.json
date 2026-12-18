@@ -5,8 +5,8 @@
       "blackout"
     ],
     "domain": "grid",
-    "name": "Netzfrequenz Deutschland: Abweichung von 50 Hz",
-    "plain": "Wie stark schwankt die Frequenz im Stromnetz? Starke Abweichungen zeigen, dass Erzeugung und Verbrauch nicht mehr im Gleichgewicht sind.",
+    "name": "Netzfrequenz Kontinentaleuropa: größte Abweichung",
+    "plain": "Kontinentaleuropäisches Verbundnetz, Messreihe aus Deutschland. Größte Abweichung von 50 Hz in den letzten vier Minuten jeder Stunde; keine Messung über die ganze Stunde und kein Nachweis eines lokalen Stromausfalls.",
     "evidenceClass": "A",
     "direction": "up",
     "kind": "gauge",

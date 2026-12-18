@@ -1,5 +1,4 @@
 [
-  {"appliesTo":["*.frequency_*_de","*.grid.frequency_de_deviation"],"lat":50.11,"lon":8.68,"label":"Stromnetz Kontinentaleuropa","kind":"point"},
   {"appliesTo":["*.grid.frequency_nordic_deviation"],"lat":62,"lon":15,"label":"Stromnetz Nordeuropa","kind":"region"},
   {"appliesTo":["blackout.gas.storage_by_site_critical"],"lat":52.58,"lon":8.51,"label":"Gasspeicher Rehden","kind":"point"},
   {"appliesTo":["blackout.gas.storage_fill_eu","blackout.gas.lng_*","war.energy.eu_gas_storage","cyber.physical.storage_level_anomaly_eu","cyber.physical.generation_unit_outages_eu","cyber.physical.cross_border_flow_anomaly","blackout.plants.entsoe_unavailability_gen","nuclear.plants.entsoe_unavailability_nuclear","nuclear.plants.entsoe_nuclear_generation_per_unit","nuclear.radiation.uradmonitor_europe","*.wastewater.eu_ww","*.clinical.ecdc_*","*.mortality.euromomo","*.banks.eu_bank_index","*.radiation.eurdep_europe_median","*.radiation.eurdep_stations_above_normal_baltic_nordic","*.physical.eurocontrol_delays_it"],"lat":50,"lon":10,"label":"Europäische Union","kind":"region"},

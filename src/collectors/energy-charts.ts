@@ -260,15 +260,15 @@ const collector: Collector = {
   intervalMinutes: 60,
   signals: [
     {
-      ...common, id: DE_FREQUENCY_DEVIATION, name: 'Netzfrequenz-Abweichung (Maximum der letzten 4 Minuten je Stunde)',
-      plain: 'Die Netzfrequenz soll bei 50 Hz bleiben; die größte Abweichung in einem 4-Minuten-Ausschnitt je Stunde zeigt, ob Erzeugung und Verbrauch aus dem Gleichgewicht geraten.',
+      ...common, id: DE_FREQUENCY_DEVIATION, name: "Netzfrequenz Kontinentaleuropa: größte Abweichung",
+      plain: "Kontinentaleuropäisches Verbundnetz, Messreihe aus Deutschland. Größte Abweichung von 50 Hz in den letzten vier Minuten jeder Stunde; keine Messung über die ganze Stunde und kein Nachweis eines lokalen Stromausfalls.",
       direction: 'up', kind: 'gauge', weight: 0.5, unit: 'mHz', holdHours: 6,
       baseline: { method: 'hour-of-week', windowDays: 28, minPoints: 48 },
       thresholds: { absFloor: 5 },
     },
     {
-      ...common, id: DE_FREQUENCY_VARIATION, name: 'Netzfrequenz-Unruhe (Standardabweichung, 4-Minuten-Ausschnitt je Stunde)',
-      plain: 'Wie stark die Netzfrequenz in einem 4-Minuten-Ausschnitt je Stunde schwankt; ein ruhiges Netz liegt eng bei 50 Hz.',
+      ...common, id: DE_FREQUENCY_VARIATION, name: "Netzfrequenz Kontinentaleuropa: Streuung",
+      plain: "Kontinentaleuropäisches Verbundnetz, Messreihe aus Deutschland. Standardabweichung in den letzten vier Minuten jeder Stunde; keine Messung über die ganze Stunde und kein Nachweis eines lokalen Stromausfalls.",
       direction: 'up', kind: 'gauge', weight: 0.3, unit: 'mHz', holdHours: 6,
       baseline: { method: 'hour-of-week', windowDays: 28, minPoints: 48 },
       thresholds: { absFloor: 3 },

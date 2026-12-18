@@ -1,3 +1,4 @@
+import { continentalFrequencyReading, isContinentalFrequency } from './js/continental-frequency.mjs';
 import { fedLoanReading } from './js/fed-loan-scope.mjs';
 import { pjmDemandReading } from './js/pjm-scope.mjs';
 // Asset revision: tv-age-mime1
@@ -108,7 +109,7 @@ function messwerte(scenId) {
 }
 
 function anreichern(g, t, scenId) {
-  const scoped = fedLoanReading(pjmDemandReading(g));
+  const scoped = continentalFrequencyReading(fedLoanReading(pjmDemandReading(g)));
   if (scoped !== g) { g = scoped; t = {...t,titel:g.name,satz:g.plain}; }
   const f = t.faktor ?? 1;
   const now = Date.now();
@@ -266,7 +267,7 @@ function szeneSpot(s, original) {
     <div class="p-meta">Verlauf der letzten Messungen${m.baseline?.center != null ? ', grünes Band = normaler Bereich' : ''} · ${esc(vor(m.ts))}</div>`);
   const mitOrt = m.geo && typeof m.geo.lat === 'number';
   const [lon, lat] = mitOrt ? [m.geo.lon, m.geo.lat] : BLICK[s.id];
-  $('tv-place').innerHTML = mitOrt ? `<b>${esc(m.geo.label)}</b>` : m.id === 'ai.compute.datacenter_load_pjm' ? '<b>PJM-Regelgebiet</b> · kein Einzelstandort' : '<b>Weltweit gemessen</b>';
+  $('tv-place').innerHTML = mitOrt ? `<b>${esc(m.geo.label)}</b>` : m.id === 'ai.compute.datacenter_load_pjm' ? '<b>PJM-Regelgebiet</b> · kein Einzelstandort' : isContinentalFrequency(m.id) ? '<b>Kontinentaleuropäisches Verbundnetz</b> · kein Einzelstandort' : '<b>Weltweit gemessen</b>';
   globe.drehen(false);
   globe.setze({ punkte: punkte(messwerte(s.id)) });
   globe.waehle?.(m.id);

@@ -125,8 +125,8 @@ const collector: Collector = {
   intervalMinutes: 60,
   signals: [
     {
-      ...common, id: S_FREQ, domain: 'grid', name: 'Netzfrequenz Deutschland: Abweichung von 50 Hz (Maximum der letzten 4 Minuten je Stunde)',
-      plain: 'Die Netzfrequenz soll bei 50 Hz bleiben; starke Abweichungen zeigen, dass Erzeugung und Verbrauch aus dem Gleichgewicht geraten.',
+      ...common, id: S_FREQ, geo: undefined, domain: 'grid', name: "Netzfrequenz Kontinentaleuropa: größte Abweichung",
+      plain: "Kontinentaleuropäisches Verbundnetz, Messreihe aus Deutschland. Größte Abweichung von 50 Hz in den letzten vier Minuten jeder Stunde; keine Messung über die ganze Stunde und kein Nachweis eines lokalen Stromausfalls.",
       direction: 'up', weight: 0.9, unit: 'mHz', intervalMinutes: 60, holdHours: 6, baseline: hourly, thresholds: { absFloor: 5 },
       independenceGroup: 'energy-charts', license: CCBY, sourceName: 'Energy-Charts (Fraunhofer ISE)', sourceUrl: 'https://api.energy-charts.info/',
       banalCauses: ['Handelsviertelstunden-Sprünge', 'Kraftwerks- oder Leitungsausfall', 'Stundenwechsel-Rampen der Erzeugung'],

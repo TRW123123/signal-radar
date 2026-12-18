@@ -497,10 +497,9 @@
    "geoLabel": "Germany"
   },
   "blackout.grid.frequency_de_deviation": {
-   "name": "Germany grid frequency: deviation from 50 Hz (hourly maximum)",
-   "plain": "The grid frequency is supposed to stay at 50 Hz; large deviations show that generation and consumption are getting out of balance.",
-   "unit": "mHz",
-   "geoLabel": "Germany"
+   "name": "Continental European grid frequency: maximum deviation",
+   "plain": "Continental European synchronous grid, measurement series from Germany. Largest deviation from 50 Hz in the last four minutes of each hour; not a full-hour reading, not a local outage indicator.",
+   "unit": "mHz"
   },
   "blackout.grid.balancing_energy_activation": {
    "name": "Balancing energy activation, Germany",
@@ -974,10 +973,9 @@
    "unit": "USD per CHF"
   },
   "cyber.physical.frequency_deviation_de": {
-   "name": "Grid frequency deviation (maximum of the last 4 minutes per hour)",
-   "plain": "The grid frequency is supposed to stay at 50 Hz; the largest deviation in a 4-minute window each hour shows whether generation and consumption are getting out of balance.",
-   "unit": "mHz",
-   "geoLabel": "Continental European power grid"
+   "name": "Continental European grid frequency: maximum deviation",
+   "plain": "Continental European synchronous grid, measurement series from Germany. Largest deviation from 50 Hz in the last four minutes of each hour; not a full-hour reading, not a local outage indicator.",
+   "unit": "mHz"
   },
   "cyber.physical.generation_unit_outages_eu": {
    "name": "Unplanned power plant outages, EU",
@@ -1851,10 +1849,9 @@
    "geoLabel": "Euro money market, Frankfurt"
   },
   "cyber.physical.frequency_stddev_de": {
-   "name": "Grid frequency unrest (standard deviation, 4-minute window per hour)",
-   "plain": "How strongly the grid frequency fluctuates in a 4-minute window each hour; a calm grid stays tightly around 50 Hz.",
-   "unit": "mHz",
-   "geoLabel": "Continental European power grid"
+   "name": "Continental European grid frequency: variation",
+   "plain": "Continental European synchronous grid, measurement series from Germany. Standard deviation in the last four minutes of each hour; not a full-hour reading, not a local outage indicator.",
+   "unit": "mHz"
   },
   "cyber.physical.us_ground_delay_programs": {
    "name": "US airports with a ground delay program",

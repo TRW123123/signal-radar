@@ -104,3 +104,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-014, abgeschlossen:** In der Nuklear-Ansicht ist der neutrale historische Prüf-Fall erreichbar. Er macht die fehlende Vergleichsabdeckung sichtbar und zeigt nur die gespeicherten Stufen. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-015, abgeschlossen:** Korrekte Fed-H.4.1-Begriffe und direkte Quellen für Gesamtbestand und enthaltenen Primärkredit; Daten, Reihen und Modell unverändert. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-016, abgeschlossen:** Kontinentaleuropäische Frequenz aus der deutschen Messreihe als Verbundmessung ohne Ortsmarke angezeigt; Vier-Minuten-Fenster und unveränderte Messwerte belegt. [Belege und Grenzen](DOT-LEDGER.md).

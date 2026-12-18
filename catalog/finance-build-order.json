@@ -1041,5 +1041,25 @@
     "live": false,
     "why": "Amtliche Euroraum-Bruttosparquote, ungewerteter Quartalskontext.",
     "uncertainty": "Fester EA21-Gebietsstand, S14 und S15, SCA, Revisionen möglich."
+  },
+  {
+    "rank": 46,
+    "collector": "ecb-ea-m3-growth",
+    "domain": "money_market",
+    "domains": [
+      "money_market"
+    ],
+    "signals": [
+      "finance.money_market.ea_m3_annual_growth_ecb"
+    ],
+    "endpoints": [
+      "https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.V.M30.X.I.U2.2300.Z01.A?startPeriod=2024-01&format=csvdata"
+    ],
+    "format": "csv",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Amtliche Geldmengenentwicklung M3 gegenüber Vorjahr, ohne Krisenwertung.",
+    "uncertainty": "Euroraum in wechselnder Zusammensetzung, Erstaufnahme, keine Prognose."
   }
 ]

@@ -72,9 +72,9 @@ export async function buildSnapshot(catalog: Catalog, store: Store, opts: Snapsh
       if (v.id === 'war.markets.food_prices' && typeof y === 'number' && Number.isInteger(y) && y >= 2000 && y <= opts.now.getUTCFullYear()) v.sourceUpdateYear = y;
       if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) v.dataAccessDate = d;
     }
-    if ((!flaggedEurostat.has(v.id) && v.id !== 'finance.credit.ea_house_purchase_loan_rate_ecb' && v.id !== 'finance.markets.jp_neer_bis') || v.ts === null) continue;
+    if ((!flaggedEurostat.has(v.id) && v.id !== 'finance.money_market.ea_m3_annual_growth_ecb' && v.id !== 'finance.credit.ea_house_purchase_loan_rate_ecb' && v.id !== 'finance.markets.jp_neer_bis') || v.ts === null) continue;
     const flag = series.get(v.id)?.findLast(o => o.ts === v.ts)?.meta?.status;
-    if (typeof flag === 'string' && ((v.id === 'finance.credit.ea_house_purchase_loan_rate_ecb' || v.id === 'finance.markets.jp_neer_bis') ? ['A','E','P'].includes(flag) : /^[a-z](?:\s*[a-z]){0,7}$/.test(flag))) v.observationFlag = flag;
+    if (typeof flag === 'string' && ((v.id === 'finance.money_market.ea_m3_annual_growth_ecb' || v.id === 'finance.credit.ea_house_purchase_loan_rate_ecb' || v.id === 'finance.markets.jp_neer_bis') ? ['A','E','P'].includes(flag) : /^[a-z](?:\s*[a-z]){0,7}$/.test(flag))) v.observationFlag = flag;
   }
   // map layers older than three days are dropped: a stale layer would show yesterday's world as today's
   const storedLayers = Object.values((await store.getJson<Record<string, MapLayer>>('layers')) ?? {});

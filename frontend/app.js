@@ -422,7 +422,7 @@ function fmtSignalValue(sig) {
   if (sig.id === 'blackout.prices.eu27_road_diesel' && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
   }
-  if ((sig.id.startsWith('finance.real_economy.canada_goods_trade_') || sig.id === 'war.markets.food_prices') && Number.isFinite(sig.value)) {
+  if ((sig.id === 'finance.money_market.ea_m3_annual_growth_ecb' || sig.id.startsWith('finance.real_economy.canada_goods_trade_') || sig.id === 'war.markets.food_prices') && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   }
   return fmtNum(sig.value);
@@ -1368,7 +1368,7 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
-  if (sig.id === 'finance.credit.ea_house_purchase_loan_rate_ecb') {
+  if (sig.id === 'finance.money_market.ea_m3_annual_growth_ecb' || sig.id === 'finance.credit.ea_house_purchase_loan_rate_ecb') {
     const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0,7)}` : '';
     const status = sig.observationFlag === 'P' ? (en ? 'Provisional (ECB P)' : 'Vorläufig (EZB P)') :
       sig.observationFlag === 'E' ? (en ? 'Estimated (ECB E)' : 'Geschätzt (EZB E)') : '';

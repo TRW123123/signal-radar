@@ -3802,5 +3802,38 @@
       "Zinsentscheidungen",
       "Bankarbeitstage"
     ]
+  },
+  {
+    "id": "finance.real_economy.eu27_job_vacancy_rate",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Quote offener Stellen (Quartal)",
+    "plain": "Anteil der offenen Stellen an allen offenen und besetzten Stellen im erfassten EU-27-Aggregat B–T (NACE Rev. 2.1), alle Betriebsgrößen. Nicht saisonbereinigt; keine Arbeitslosenquote, Zahl der Personen oder Stellenanzeigen. Eurostat kann revidieren; Radar behält die Erstaufnahme.",
+    "collector": "eurostat-job-vacancy-rate-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "%",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 129600,
+    "maxAgeHours": 4400,
+    "status": "active",
+    "sourceName": "Eurostat · jvs_q_r21",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/jvs_q_r21/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saisonalität und Meldeverfahren",
+      "Statistische Revisionen"
+    ]
   }
 ]

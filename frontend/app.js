@@ -1338,6 +1338,13 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
+  if (sig.id === 'finance.real_economy.eu27_job_vacancy_rate') {
+    const quarter = time ? Math.ceil(Number(time.slice(5,7))/3) : NaN;
+    const label = quarter >= 1 && quarter <= 4 ? `${en ? 'Reported quarter' : 'Berichtsquartal'}: ${time.slice(0,4)}-Q${quarter}` : '';
+    const flag = typeof sig.observationFlag === 'string' && /^[a-z](?:\s*[a-z]){0,7}$/.test(sig.observationFlag) ? `${en ? 'Source flag' : 'Quellkennzeichen'}: ${sig.observationFlag}` : '';
+    if (line.textContent !== [label,flag].filter(Boolean).join(' · ')) line.textContent = [label,flag].filter(Boolean).join(' · ');
+    return;
+  }
   const mtaDay = ['finance.real_economy.mta_bus_ridership', 'finance.real_economy.mta_subway_ridership'].includes(sig.id);
   const gistemp = ['blackout.weather.global_temperature_gistemp_v4', 'blackout.weather.conus_monthly_precip_noaa', 'blackout.weather.de_monthly_temperature_dwd'].includes(sig.id);
   if (gistemp) {

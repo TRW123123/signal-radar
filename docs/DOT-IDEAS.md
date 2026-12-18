@@ -65,3 +65,5 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-045 | bestaetigt (SR-V4-036) | NOAA GML/INSTAAR: globales Monatsmittel atmosphärischen Methans, August 2026 1933,73 ppb, Juli 1930,19 ppb laut Originaldatei. Konzentration, keine Emissionsmenge, kein lokaler Messwert. [PR #78](https://github.com/TRW123123/signal-radar/pull/78), Regulär gesammelt und öffentlich verifiziert. |
 
 | SR-I-046 | in_arbeit (SR-V4-037) | EZB MIR Wohnimmobilienkauf-Kredite im Euroraum, tatsächliches Neugeschäft AAR/NDER, Oktober 2026 3,69 % p.a. vorläufig, September 3,62 %, kein November. [PR #79](https://github.com/TRW123123/signal-radar/pull/79), Produktions-Nachweis steht aus. |
+
+| SR-I-047 | in_arbeit (SR-V4-038) | Met Office HadCET tägliches Mittel der Lufttemperatur für Central England, 9,8 °C am 16.12.2026 vorläufig. Keine UK-weite Messung, Anomalie oder lokale Prognose. [PR #81](https://github.com/TRW123123/signal-radar/pull/81), Produktionsnachweis steht aus. |

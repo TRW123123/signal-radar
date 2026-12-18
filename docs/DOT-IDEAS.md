@@ -102,3 +102,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **NVD-Kurzprüfung, offen (+0):** Die beobachteten 44 Einträge am abgeschlossenen UTC-Tag 17.12. sind plausibel (offizielle Aggregatantworten: 43 in einer Suchgruppe, 1 in einer anderen; Gruppenüberschneidung nicht bestätigt). Das sind Datenbankveröffentlichungen, keine aktuelle Betriebsstörung. [PR #108](https://github.com/TRW123123/signal-radar/pull/108) ist ein getesteter Entwurf gegen unvollständige Eingabedaten; kein solcher Lieferfehler beobachtet, kein Sammeltakt oder Scoring geändert. NVD-Quelle und verifizierte Live-Ausführung bleiben getrennte Nachweise.
 
 - **SR-REL-014, abgeschlossen:** In der Nuklear-Ansicht ist der neutrale historische Prüf-Fall erreichbar. Er macht die fehlende Vergleichsabdeckung sichtbar und zeigt nur die gespeicherten Stufen. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-015, abgeschlossen:** Korrekte Fed-H.4.1-Begriffe und direkte Quellen für Gesamtbestand und enthaltenen Primärkredit; Daten, Reihen und Modell unverändert. [Belege und Grenzen](DOT-LEDGER.md).

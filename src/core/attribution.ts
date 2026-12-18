@@ -101,6 +101,7 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     license: 'Statistics Canada Open Licence', status: 'active-collector',
     footerNotices: ['Adapted from Statistics Canada, Canadian international merchandise trade (12-10-0011-01), reference month as displayed. This does not constitute an endorsement by Statistics Canada of this product.'],
   },
+  { id: 'statcan-canada-unemployment-rate', name: 'Statistics Canada · Labour Force Survey', collectors: ['statcan-canada-unemployment-rate'], attribution: 'Statistics Canada · 14-10-0287-01', attributionUrl: 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701', license: 'Statistics Canada Open Licence', status: 'active-collector', footerNotices: ['Adapted from Statistics Canada, Labour force characteristics, monthly, seasonally adjusted (14-10-0287-01), reference month as displayed. This does not constitute an endorsement by Statistics Canada of this product.'] },
   { id: 'statcan-canada-cpi', name: 'Statistics Canada · Consumer Price Index', collectors: ['statcan-canada-cpi'],
     attribution: 'Statistics Canada · CPI 18-10-0004-01', attributionUrl: 'https://doi.org/10.25318/1810000401-eng',
     license: 'Statistics Canada Open Licence', status: 'active-collector',

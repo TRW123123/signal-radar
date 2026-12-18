@@ -4153,5 +4153,38 @@
       "Veränderungen im Geldmengenmix und statistische Bereinigungen",
       "Statistische Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.canada_unemployment_rate_statcan",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kanada: Arbeitslosenquote (Monat, saisonbereinigt)",
+    "plain": "Saisonbereinigte nationale Arbeitslosenquote laut Labour Force Survey für Personen ab 15 Jahren in den zehn Provinzen Kanadas: Anteil der Arbeitslosen an den Erwerbspersonen, nicht an der gesamten Bevölkerung. Stichprobenschätzung, keine Anträge auf Leistungen oder Prognose. Radar behält die Erstaufnahme; Statistics Canada kann revidieren.",
+    "collector": "statcan-canada-unemployment-rate",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "statcan",
+    "unit": "%",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Statistics Canada · Labour force characteristics, monthly, seasonally adjusted (14-10-0287-01)",
+    "sourceUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701",
+    "license": "Statistics Canada Open Licence; Adapted from Statistics Canada, Labour force characteristics, monthly, seasonally adjusted (14-10-0287-01), reference month as displayed. This does not constitute an endorsement by Statistics Canada of this product.",
+    "banalCauses": [
+      "Stichprobenstreuung und Bereinigung",
+      "Datenrevisionen"
+    ]
   }
 ]

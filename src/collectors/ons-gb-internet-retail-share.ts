@@ -44,7 +44,7 @@ export function parse(raw:string, now:Date):Observation[]{
  return [...out.entries()].filter(([p])=>!dupes.has(p)).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v);
 }
 export const signal:SignalDef={id:signalId,scenarios:['finance'],domain:'real_economy',name:'Großbritannien: Online-Anteil am Einzelhandelsumsatz (Monat)',
- plain:'Nationaler Monatsindex der realen Bruttowertschöpfung des Vereinigten Königreichs (ONS J4MC, verkettetes Volumen, saisonbereinigt). Indexpunkte, kein Wachstum in Prozent und kein nominaler Geldwert. ONS kann revidieren oder die Referenz ändern; Radar behält die erste geeignete Aufnahme.',
+ plain:'Monatlicher Anteil des Online-Umsatzes am gesamten Einzelhandelsumsatz in Großbritannien, nicht im gesamten Vereinigten Königreich. Umsatzanteil, keine Verkaufsmenge oder Transaktionszahl. ONS kann revidieren; Radar behält die Erstaufnahme.',
  collector:id,evidenceClass:'A',direction:'both',kind:'gauge',weight:0,observationOnly:true,manipulability:'low',independenceGroup:'ons',unit:'%',
  baseline:{method:'rolling',windowDays:760,minPoints:12},intervalMinutes:43200,maxAgeHours:2600,status:'active',sourceName,sourceUrl,license,
  banalCauses:['Jahreszeitliche Nachfrage','Datenrevisionen']};

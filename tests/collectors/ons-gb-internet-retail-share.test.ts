@@ -10,3 +10,9 @@ test('wrong unit and future publication fail closed; missing value not filled',(
  assert.throws(()=>parse(raw.replace('"unit": "%"','"unit": "GBP"'),now));assert.throws(()=>parse(raw,new Date('2026-12-17T23:59Z')));
  const x=JSON.parse(raw);x.months.at(-1).value='';assert.equal(parse(JSON.stringify(x),now).at(-1)?.meta?.period,'2026-10');
 });
+test('live ONS collector and catalog descriptions agree, without GVA or unsupported seasonal labels',()=>{
+ const catalog=JSON.parse(readFileSync('catalog/signals/finance.json','utf8'));
+ assert.equal(signal.plain,catalog.find(x=>x.id===signal.id).plain);
+ assert.match(signal.plain,/Online-Umsatzes.*Großbritannien/);
+ assert.doesNotMatch(signal.plain,/Bruttowertschöpfung|saisonbereinigt/);
+});

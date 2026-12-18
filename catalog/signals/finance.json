@@ -4087,5 +4087,38 @@
       "Saisonbereinigung",
       "Datenrevisionen und Änderungen der Indexreferenz"
     ]
+  },
+  {
+    "id": "finance.real_economy.ea21_household_gross_saving_rate",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Euroraum (21): Bruttosparquote der Haushalte (Quartal)",
+    "plain": "Saison- und kalenderbereinigte Bruttosparquote im Euroraum (21 Länder) für private Haushalte und private Organisationen ohne Erwerbszweck. Bruttosparen in Prozent des um Ansprüche aus Alterssicherung bereinigten verfügbaren Bruttoeinkommens. Kein Anteil sparender Personen, kein Sparzins und keine Prognose. Radar behält die Erstaufnahme; Eurostat kann revidieren.",
+    "collector": "eurostat-household-saving-rate-ea21",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "%",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 129600,
+    "maxAgeHours": 4400,
+    "status": "active",
+    "sourceName": "Eurostat · teina500",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/teina500/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saisonalität und Meldeverfahren",
+      "Statistische Revisionen"
+    ]
   }
 ]

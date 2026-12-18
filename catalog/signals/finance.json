@@ -4021,5 +4021,38 @@
     "sourceName": "Eurostat · apro_mk_colm",
     "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/view/apro_mk_colm",
     "license": "Eurostat-Wiederverwendung mit Quellenangabe"
+  },
+  {
+    "id": "finance.real_economy.eu27_bankruptcy_declarations",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Formelle Insolvenzerklärungen (Quartalsindex, 2021=100)",
+    "plain": "Quartalsindex formeller Insolvenzerklärungen in ausgewählten Wirtschaftszweigen der EU-27 (NACE B–S ohne O und S94), saison- und kalenderbereinigt. Keine Fallzahl, Quote, Unternehmensschließung oder Prognose. Radar behält die Erstaufnahme; Eurostat kann revidieren.",
+    "collector": "eurostat-bankruptcy-declarations-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 129600,
+    "maxAgeHours": 4400,
+    "status": "active",
+    "sourceName": "Eurostat · sts_rb_q",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/sts_rb_q/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saisonalität und Meldeverfahren",
+      "Statistische Revisionen"
+    ]
   }
 ]

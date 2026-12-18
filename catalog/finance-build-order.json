@@ -919,5 +919,25 @@
     "live": false,
     "why": "Tatsächliche Wohnimmobilien-Kaufpreise als ungewerteter EU27-Wohnungsmarktkontext.",
     "uncertainty": "2015=100, keine Angebotspreise oder Miete, Radar-Erstaufnahme."
+  },
+  {
+    "rank": 40,
+    "collector": "ecb-house-purchase-loan-rate",
+    "domain": "credit",
+    "domains": [
+      "credit"
+    ],
+    "signals": [
+      "finance.credit.ea_house_purchase_loan_rate_ecb"
+    ],
+    "endpoints": [
+      "https://data-api.ecb.europa.eu/service/data/MIR/M.U2.B.A2C.A.R.A.2250.EUR.N?startPeriod=2024-01&format=csvdata"
+    ],
+    "format": "csv",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Euroraum: Finanzierungskosten des Neugeschäfts für Wohnimmobilienkäufe, ungewertet.",
+    "uncertainty": "AAR/NDER und % p.a., kein APRC; EZB-Status und Radar-Erstaufnahme."
   }
 ]

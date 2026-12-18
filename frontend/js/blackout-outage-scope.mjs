@@ -3,7 +3,6 @@ import {readingTimeState} from './measurement-age.mjs?v=tv-age-mime1';
 const direct = new Set([
   'blackout.outages.dso_fault_portals_de',
   'blackout.outages.ukpn_enedis_open_data',
-  'blackout.outages.ukraine_grid_restrictions',
   'blackout.outages.us_outage_counts_eaglei',
 ]);
 const otherInternet = new Set(['blackout.outages.cloudflare_radar_outages','blackout.outages.rtt_internet_probe_dach']);
@@ -32,7 +31,9 @@ export function blackoutOutageScope(scenarioId, domain, snapshotLive, now, lang)
 }
 export function blackoutInternetReading(signal,lang) {
   if(!ioda(signal.id))return signal;
-  return {...signal,plain:lang==='en'
+  const match=/^blackout\.outages\.ioda_ping_([a-z]{2})$/.exec(signal.id);
+  const area=match ? ' ('+match[1].toUpperCase()+')' : '';
+  return {...signal,name:(lang==='en' ? 'IODA: internet reachability' : 'IODA: Internet-Erreichbarkeit')+area,plain:lang==='en'
     ? 'IODA observes aggregate internet reachability. This is not a direct power-outage measurement and does not establish its cause.'
     : 'IODA beobachtet die Internet-Erreichbarkeit in aggregierter Form. Das ist keine direkte Stromausfallmessung und kein Nachweis der Ursache.'};
 }

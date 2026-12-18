@@ -1,6 +1,6 @@
 # Dot-Ideen · Signal Radar v4
 
-Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einzel-Quellenseiten.
+Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge belegen Auslieferung nach dem früheren Maßstab, keine Frühwarnwirkung. Nach der Zielkorrektur zählen ausschließlich überprüfbare Verbesserungen an einem der sieben Szenarien; die Belege stehen im Abschnitt `SR-REL` des [Ledgers](DOT-LEDGER.md). Ungewerteter Kontext zählt nicht. Kein neuer Proxy und keine neuen Einzel-Quellenseiten.
 
 | ID | Status | Idee und nächste Prüfung |
 | --- | --- | --- |
@@ -80,4 +80,4 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 
 | SR-I-053 | bestaetigt (SR-V4-044) | EZB BSI M3-Wachstum zum Vorjahr, wechselnder Euroraum, vorläufiger Oktober, kein Geldbestand. [PR #88](https://github.com/TRW123123/signal-radar/pull/88), regulär veröffentlicht und im öffentlichen Chrome mit 3,6 %, Okt 2026 / EZB P und Originalquelle verifiziert. |
 
-| SR-I-054 | in_arbeit (SR-V4-045) | Statistics Canada, nationale Arbeitslosenquote (LFS), 6,4 % November, kein Dezember. Regulärer Live-Nachweis ausstehend. |
+| SR-I-054 | kontext_nicht_gewertet (SR-V4-045) | Statistics Canada, nationale Arbeitslosenquote (LFS), 6,4 % November, kein Dezember. Normaler Push sammelte die Reihe; keine weitere Promotion, kein nachgewiesener Szenarioeffekt. |

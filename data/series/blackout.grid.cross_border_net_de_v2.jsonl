@@ -71,3 +71,4 @@
 {"t":"2026-12-18T07:00:00.000Z","v":0.254,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-18T08:00:00.000Z","v":-1.136,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-18T09:00:00.000Z","v":-2.732,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-18T10:00:00.000Z","v":-2.772,"m":{"method":"published_sum","quarterHours":4}}

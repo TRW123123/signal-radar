@@ -73,7 +73,7 @@ export function strictMetaReplayEvaluation(event: BacktestEvent, result: Backtes
   if (event.id !== 'facebook-bgp-2021-10' || event.kind !== 'event' || result.scenario !== 'cyber') return undefined;
   const x = evaluateResults([{ file: event.id, result }], [event]).events[0];
   return { schema:1 as const, steps:x.steps, medianDomains:x.domainsWithDataMedian,
-    minDomains:MIN_DOMAINS, outcome:x.outcome, expected:x.expectedDomains.length, fired:x.expectedHit.length } as const;
+    minDomains:MIN_DOMAINS, outcome:x.outcome, expected:x.expectedDomains.length, fired:x.expectedHit.length, priorEpisodes:priorNoiseCounts(result,Date.parse(event.start)).get('cyber.routing.bgp_updates_as32934') ?? 0 } as const;
 }
 
 export interface ReplayIndexEntry {

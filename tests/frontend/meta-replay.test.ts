@@ -10,9 +10,10 @@ test('real Meta outage replay is weak not detected, with separate measured scope
   const bytes = json('/backtest/results/history-'+id+'.json');
   const idx = json('/frontend/data/replays/index.json').find((e:{id:string})=>e.id===id);
   assert.deepEqual(strictMetaReplayEvaluation(event,bytes),idx.strictEvaluation);
-  assert.deepEqual(idx.strictEvaluation,{schema:1,steps:34,medianDomains:4,minDomains:3,outcome:'schwach',expected:4,fired:1});
+  assert.deepEqual(idx.strictEvaluation,{schema:1,steps:34,medianDomains:4,minDomains:3,outcome:'schwach',expected:4,fired:1,priorEpisodes:2});
   assert.equal(metaReplayAssessment(idx,'de')?.label,'SCHWACHES SIGNAL');
   assert.match(metaReplayAssessment(idx,'de')!.summary,/1 von 4.*keine Frühwarnung/);
+  assert.match(metaReplayAssessment(idx,'de')!.summary,/2 frühere Ausschläge/);
   assert.match(metaReplayAssessment(idx,'en')!.summary,/not a confirmed detection/);
   assert.equal(metaReplayAssessment({...idx,strictEvaluation:null},'de')?.label,'NICHT PRÜFBAR');
   assert.equal(metaReplayAssessment({...idx,id:'other'},'de'),null);

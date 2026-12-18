@@ -839,5 +839,25 @@
     "live": false,
     "why": "Britische reale Bruttowertschöpfung national als ungewerteter Realwirtschaftskontext.",
     "uncertainty": "Kettenvolumen, saisonbereinigter Monatsindex; keine Wachstumsrate, Referenzbasis aus Serien-JSON nicht gesichert, Radar-Erstaufnahme."
+  },
+  {
+    "rank": 36,
+    "collector": "eurostat-accommodation-nights-eu",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.eu27_accommodation_nights"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_nim?lang=en&freq=M&c_resid=TOTAL&nace_r2=I551-I553&unit=NR&geo=EU27_2020&sinceTimePeriod=2024-01"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Offizielle Monatsanzahl der Übernachtungen in erfassten EU-27 Beherbergungsbetrieben, ungewerteter Realwirtschaftskontext.",
+    "uncertainty": "Absolutzahl, nicht saisonbereinigt, keine Personenanzahl oder Vollerhebung. Revisionen möglich, Radar-Erstaufnahme."
   }
 ]

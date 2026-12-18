@@ -1326,7 +1326,7 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
-  if (['finance.real_economy.eu27_municipal_waste_generated','finance.real_economy.eu27_domestic_producer_prices','finance.real_economy.eu27_business_services_volume','finance.real_economy.construction_volume_de','finance.real_economy.construction_volume_fr'].includes(sig.id)) {
+  if (['finance.real_economy.eu27_municipal_waste_generated','finance.real_economy.eu27_domestic_producer_prices','finance.real_economy.eu27_business_services_volume','finance.real_economy.eu27_accommodation_nights','finance.real_economy.construction_volume_de','finance.real_economy.construction_volume_fr'].includes(sig.id)) {
     const monthly = sig.id !== 'finance.real_economy.eu27_municipal_waste_generated';
     const flag = typeof sig.observationFlag === 'string' && /^[a-z](?:\s*[a-z]){0,7}$/.test(sig.observationFlag) ? sig.observationFlag : '';
     const year = time ? (monthly ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : `${en ? 'Historical reporting year' : 'Historisches Berichtsjahr'}: ${time.slice(0, 4)}`) : '';

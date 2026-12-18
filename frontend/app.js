@@ -422,6 +422,10 @@ function fmtNum(v) {
   return n.toLocaleString(loc, { maximumFractionDigits: 2 });
 }
 
+function displaySignalUnit(sig) {
+  return sig.id === 'nuclear.radiation.bfs_stations_above_normal' ? (state.lang === 'en' ? 'stations' : 'Stationen') : (sig.unit || '');
+}
+
 function fmtSignalValue(sig) {
   if ((sig.id === 'finance.real_economy.ea21_household_gross_saving_rate' || sig.id === 'finance.real_economy.eu27_house_price_index' || sig.id === 'blackout.weather.global_monthly_methane_noaa' || sig.id === 'finance.credit.ea_house_purchase_loan_rate_ecb' || sig.id === 'finance.markets.jp_neer_bis' || sig.id.startsWith('finance.real_economy.milk_deliveries_')) && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -514,6 +518,10 @@ function startUtcClock() {
       renderVerdictAndTopAnoms();
       updateSection02Assessments();
       renderGlobeData();
+    }
+    if (state.snapshot) for (const node of document.querySelectorAll('[data-bfs-sample]')) {
+      const sig = state.signalMap.get(node.closest('[data-sig-id]')?.dataset.sigId || $('signal-modal').dataset.sigId);
+      if (sig) { const txt = bfsSampleText(sig,now.getTime()); if (node.textContent !== txt) node.textContent = txt; }
     }
     if ($('signal-modal')?.open) renderReadingTime();
   };
@@ -753,7 +761,7 @@ function renderRegionFeed() {
           <div class="anom-sub">${esc(sig.scenarioTitle)} · ${esc(sig.domainTitle)}${baseTxt ? ' · ' + esc(baseTxt) : ''}</div>
         </div>
         <div class="anom-nums">
-          <div class="anom-val">${fmtSignalValue(sig)} ${esc(sig.unit || '')}</div>
+          <div class="anom-val">${fmtSignalValue(sig)} ${esc(displaySignalUnit(sig))}</div>
           <div class="anom-z ${crit ? 'crit' : ''}">${esc(deviationText(sig))}</div>
           ${heldText(sig) ? `<div class="anom-z">${esc(heldText(sig))}</div>` : ''}
         </div>
@@ -830,7 +838,7 @@ function renderGlobeData() {
         lon: sig.geo.lon,
         marke: sig.geo.label || sig.name,
         titel: sig.name,
-        info: `${fmtSignalValue(sig)} ${sig.unit || ''}${Number.isFinite(sig.currentZ) ? ` · ${deviationText(sig)}` : ''}${heldText(sig) ? ` · ${heldText(sig)}` : ''}`,
+        info: `${fmtSignalValue(sig)} ${displaySignalUnit(sig)}${Number.isFinite(sig.currentZ) ? ` · ${deviationText(sig)}` : ''}${heldText(sig) ? ` · ${heldText(sig)}` : ''}`,
         zustand: zAbs >= 3 ? 'auf' : anom ? 'erhoeht' : 'ruhig',
         staerke: Math.min(1, zAbs / 6),
         farbe: zAbs >= 3 ? '#ff4f64' : anom ? '#ffb547' : (SCENARIO_COLORS[sig.scenarioId] || '#4fe3ff'),
@@ -1005,6 +1013,23 @@ function updateSection02Assessments() {
   }
 }
 
+function bfsSampleText(sig, now = Date.now()) {
+  const count = sig.id === 'nuclear.radiation.bfs_stations_above_normal';
+  if (!count && sig.id !== 'nuclear.radiation.bfs_median_dose_rate') return '';
+  const en = state.lang === 'en';
+  const n = sig.bfsSample?.measured, target = sig.bfsSample?.target;
+  const time = readingTimeState(sig,now);
+  if (!time.time || !Number.isInteger(n) || !Number.isInteger(target) || n < 10 || n > target || target !== 15 ||
+      (count && (!Number.isInteger(sig.value) || sig.value < 0 || sig.value > n)))
+    return en ? 'Number of sampled stations unavailable. Not a nationwide assessment.' : 'Anzahl der ausgewerteten Messstellen nicht verfügbar. Keine Aussage für ganz Deutschland.';
+  const hour = time.time.slice(0,16).replace('T',' ') + ' UTC';
+  const label = time.status === 'within-window' && snapshotAvailability(state.snapshot,now).live ? '' : (en ? 'Archived reading. ' : 'Früherer Messwert. ');
+  const scope = en ? `German sample: ${n} of ${target} intended stations. Latest measurement hour: ${hour}. Not a nationwide assessment.`
+    : `Deutsche Stichprobe: ${n} von ${target} vorgesehenen Messstellen. Neueste Messstunde: ${hour}. Keine Aussage für ganz Deutschland.`;
+  return label + (count ? (en ? `${sig.value} of ${n} sampled stations above this indicator’s cutoff of 0.3 µSv/h. `
+    : `${sig.value} von ${n} ausgewerteten Messstellen über der Zählschwelle dieser Anzeige (0,3 µSv/h). `) : '') + scope;
+}
+
 function renderDomainsAndSignals() {
   if (!state.snapshot) return;
   const scens = state.snapshot.scenarios || [];
@@ -1089,9 +1114,9 @@ function renderDomainsAndSignals() {
           <div class="sig-title">${esc(sig.name)}</div>
           <span class="sig-badge ${badgeClass}">${esc(badgeText)}</span>
         </div>
-        <p class="sig-plain">${esc(sig.plain || '')}</p>
+        <p class="sig-plain"${bfsSampleText(sig) ? ' data-bfs-sample' : ''}>${esc(bfsSampleText(sig) || sig.plain || '')}</p>
         <div class="sig-metrics">
-          <div class="sig-value">${fmtSignalValue(sig)}<span class="sig-unit">${esc(sig.unit || '')}</span></div>
+          <div class="sig-value">${fmtSignalValue(sig)}<span class="sig-unit">${esc(displaySignalUnit(sig))}</span></div>
           <div class="sig-base">${esc(baseTxt)}</div>
         </div>
         ${heldText(sig) ? `<p class="sig-plain">${esc(deviationText(sig))} · ${esc(heldText(sig))}</p>` : ''}
@@ -1118,6 +1143,11 @@ function renderDomainsAndSignals() {
   grid.querySelectorAll('.sig-card').forEach((card) => {
     card.addEventListener('click', (e) => {
       if (e.target.closest('a')) return;
+      openSignalModal(card.dataset.sigId);
+    });
+    if (card.querySelector('[data-bfs-sample]')) card.addEventListener('keydown', e => {
+      if (e.target !== card || e.key !== 'Enter') return;
+      e.preventDefault();
       openSignalModal(card.dataset.sigId);
     });
   });
@@ -1485,9 +1515,9 @@ function openSignalModal(sigId) {
   $('modal-kicker').textContent = `${sig.scenarioTitle.toUpperCase()} // ${sig.domainTitle.toUpperCase()}`;
   $('modal-title').textContent = sig.name;
   $('modal-body').innerHTML = `
-    <p class="modal-plain">${esc(sig.plain || '')}</p>
+    <p class="modal-plain"${bfsSampleText(sig) ? ' data-bfs-sample' : ''}>${esc(bfsSampleText(sig) || sig.plain || '')}</p>
     <div class="modal-kv">
-      <div><span>${state.lang === 'en' ? 'LAST VALUE' : 'LETZTER WERT'}</span><strong>${fmtSignalValue(sig)} ${esc(sig.unit || '')}</strong></div>
+      <div><span>${state.lang === 'en' ? 'LAST VALUE' : 'LETZTER WERT'}</span><strong>${fmtSignalValue(sig)} ${esc(displaySignalUnit(sig))}</strong></div>
       <div><span>${state.lang === 'en' ? 'BASELINE' : 'NORMALWERT'}</span><strong>${sig.baseline?.center != null ? fmtNum(sig.baseline.center) : '–'}</strong></div>
       <div><span>${state.lang === 'en' ? 'DEVIATION' : 'ABWEICHUNG'}</span><strong>${esc(deviationText(sig))}</strong></div>
     </div>

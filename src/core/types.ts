@@ -247,6 +247,8 @@ export interface BanalRule {
 // ---------- engine output / frontend contract ----------
 
 export interface SignalView {
+  /** Optional BfS observation denominator; presentation only. */
+  bfsSample?: { measured: number; target: number };
   /** Optional controlled observation flag for display only, never scored. */
   observationFlag?: string;
   dataAccessDate?: string;

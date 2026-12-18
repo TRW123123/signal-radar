@@ -371,7 +371,7 @@
   "steps": 40
  },
  {
-  "id": "svb-bank-crisis-2023-03",
+  "strictEvaluation":{"schema":1,"steps":120,"medianDomains":4,"minDomains":3,"outcome":"schwach","noMoneyMarket":true},"id":"svb-bank-crisis-2023-03",
   "kind": "event",
   "title_de": "Bankenkrise März 2023 (Silicon Valley Bank, Credit Suisse)",
   "title_en": "Banking crisis of March 2023 (Silicon Valley Bank, Credit Suisse)",

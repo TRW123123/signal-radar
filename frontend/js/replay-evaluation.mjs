@@ -1,6 +1,10 @@
 // Historic evaluation applies only where the matching strict cohort was exported.
 export function blackoutReplayAssessment(replay, lang) {
   if (replay?.scenario !== 'blackout' || !['event','control'].includes(replay.kind)) return null;
+  return readStrictEvaluation(replay, lang);
+}
+
+function readStrictEvaluation(replay, lang) {
   const en = lang === 'en';
   const a = replay.strictEvaluation;
   const ready = a?.schema === 1 && Number.isSafeInteger(a.steps) && a.steps > 0 &&
@@ -27,4 +31,17 @@ export function blackoutReplayAssessment(replay, lang) {
     : outcome === 'schwach' ? (en ? 'The archived data show only a weak signal, not a confirmed detection.' : 'Die Archivdaten zeigen nur ein schwaches Signal, keine bestätigte Erkennung.')
     : (en ? 'Result of this historical test only.' : 'Nur das Ergebnis dieses historischen Tests.');
   return { label:labels[en ? 1 : 0], css:labels[2], summary:`${lead} ${result}` };
+}
+
+
+// The full historic bank case, not a result inferred from the shortened playback.
+export const SVB_REPLAY_ID = 'svb-bank-crisis-2023-03';
+export function svbReplayAssessment(replay, lang) {
+  if (replay?.id !== SVB_REPLAY_ID || replay.scenario !== 'finance' || replay.kind !== 'event') return null;
+  const en = lang === 'en';
+  const base = readStrictEvaluation(replay, lang);
+  const a = replay.strictEvaluation;
+  const scope = a?.schema === 1 && a.noMoneyMarket === true ?
+    (en ? ' No money-market observations in this archive.' : ' Keine Geldmarktdaten in diesem Archiv.') : '';
+  return {...base, summary:base.summary + scope};
 }

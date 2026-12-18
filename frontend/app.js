@@ -1145,6 +1145,11 @@ function renderDomainsAndSignals() {
       if (e.target.closest('a')) return;
       openSignalModal(card.dataset.sigId);
     });
+    if (card.querySelector('[data-bfs-sample]')) card.addEventListener('keydown', e => {
+      if (e.target !== card || e.key !== 'Enter') return;
+      e.preventDefault();
+      openSignalModal(card.dataset.sigId);
+    });
   });
 
   // Curated Context Sources Strip

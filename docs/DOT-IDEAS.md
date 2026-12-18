@@ -89,3 +89,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-009, abgeschlossen:** Abgeschlossene Berichtstage der gemeldeten KI-Störungsbeginne von fortlaufender Verfügbarkeit getrennt; die KI-Ansicht verlinkt direkt auf beide offiziellen Statusseiten. [Belege und Grenzen](DOT-LEDGER.md). Keine neue Datenquelle oder laufende Verfügbarkeitsmessung.
 
 - **SR-REL-010, vorläufig:** OpenAI-Archiv nicht jenseits belegter vollständiger UTC-Tage als Nullwert auslegen. Historische Daten nicht nachschreiben, Claude-Zeitraum unverändert. [Belege und Grenzen](DOT-LEDGER.md). Reguläre echte Ausführung und Prüfung am Ziel noch offen.
+
+- **SR-REL-010, abgeschlossen:** Der [reguläre Produktionslauf](https://github.com/TRW123123/signal-radar/actions/runs/50353412133) hat 17 belegte OpenAI-Tage verarbeitet, keine früheren ergänzt und alle drei bestehenden Reihen unverändert gelassen. Unabhängige öffentliche Sichtprüfung belegt die beibehaltenen Werte. [Belege und Grenzen](DOT-LEDGER.md).

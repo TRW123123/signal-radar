@@ -1,11 +1,13 @@
 // Asset revision: tv-age-mime1
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
-import { SNAPSHOT_STALE_MS, topicState } from './js/tv-lage.mjs';
+import { SNAPSHOT_STALE_MS } from './js/tv-lage.mjs';
 import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
+import { scenarioAssessment, assessmentExplanation } from './js/scenario-assessment.mjs';
+import { snapshotAvailability } from './js/snapshot-availability.js';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 
@@ -382,6 +384,7 @@ const state = {
   copernicusPilot: undefined,
   selectedRegion: 'global',
   nextCoverageChange: Infinity,
+  nextAssessmentChange: Infinity,
   selectedDomain: null,
   sigFilter: 'anomalous',
   layers: {
@@ -500,7 +503,7 @@ function startUtcClock() {
     const ss = String(now.getUTCSeconds()).padStart(2, '0');
     if (el) el.textContent = `UTC ${hh}:${mm}:${ss}`;
     renderSnapshotFreshness();
-    if (state.snapshot && now.getTime() >= state.nextCoverageChange) {
+    if (state.snapshot && now.getTime() >= Math.min(state.nextCoverageChange, state.nextAssessmentChange)) {
       renderVerdictAndTopAnoms();
       renderGlobeData();
     }
@@ -539,8 +542,8 @@ function renderSnapshotFreshness() {
   const snapshot = state.snapshot;
   if (!snapshot) return;
   const age = fmtAge(snapshot.generatedAt);
-  const elapsed = Date.now() - Date.parse(snapshot.generatedAt);
-  const level = elapsed >= SNAPSHOT_STALE_MS ? 'stale' : elapsed <= 2 * 3600000 ? 'fresh' : 'delayed';
+  const availability = snapshotAvailability(snapshot);
+  const level = availability.stale ? 'stale' : availability.live ? 'fresh' : 'delayed';
   const position = { fresh: '●', delayed: '▲', stale: '■' }[level];
   const badge = $('freshness-badge');
   const label = `${position} ${t(level)}`;
@@ -591,16 +594,15 @@ function renderScenarioMatrix() {
 
   list.innerHTML = scens.map((s) => {
     const active = state.selectedScenario === s.id;
-    const lvl = Math.min(4, Math.max(0, s.level || 0));
     return `
       <button type="button" role="tab" aria-selected="${active}"
-        class="scen-btn lvl-${lvl} ${active ? 'is-active' : ''}" data-scen="${esc(s.id)}">
+        class="scen-btn ${active ? 'is-active' : ''}" data-scen="${esc(s.id)}">
         <div class="scen-top">
           <span class="scen-name">${esc(scenTitle(s))}</span>
-          <span class="scen-lvl l${lvl}">L${lvl}</span>
+          <span class="scen-lvl">—</span>
         </div>
         <div class="scen-bars">
-          <div class="seg-meter l${lvl}"><span></span><span></span><span></span><span></span></div>
+          <div class="seg-meter"><span></span><span></span><span></span><span></span></div>
           <span class="scen-dom">${s.activeDomains || 0}/${(s.domains || []).length}</span>
         </div>
       </button>
@@ -612,74 +614,87 @@ function renderScenarioMatrix() {
   });
 }
 
+function updateScenarioTabAssessments() {
+  const now = Date.now();
+  const en = state.lang === 'en';
+  const scens = state.snapshot.scenarios || [];
+  const assessed = new Map(scens.map(s => [s.id, scenarioAssessment(state.snapshot, s, now)]));
+  for (const btn of $('scenario-list').querySelectorAll('[data-scen]')) {
+    const a = assessed.get(btn.dataset.scen);
+    if (!a) continue;
+    const chip = btn.querySelector('.scen-lvl');
+    const meter = btn.querySelector('.seg-meter');
+    const level = a.capturedLevel;
+    const usable = a.state === 'assessed';
+    const historicAlert = !usable && level > 0;
+    for (let n = 0; n <= 4; n++) btn.classList.toggle(`lvl-${n}`, usable && level === n);
+    chip.className = usable ? `scen-lvl l${level}` : 'scen-lvl';
+    chip.textContent = usable ? `L${level}` : historicAlert ? `${en ? 'Last' : 'Stand'}: L${level}` : '—';
+    chip.title = usable ? '' : assessmentExplanation(a, state.lang).title;
+    meter.className = usable ? `seg-meter l${level}` : 'seg-meter';
+  }
+  return assessed;
+}
+
 function renderVerdictAndTopAnoms() {
   const scens = state.snapshot.scenarios || [];
-  let maxLevel = 0;
-  let activeDoms = 0;
-  let totalDoms = 0;
-  let title = '';
-  let text = '';
-  let kicker = '';
-  let assessmentUnavailable = false;
+  const assessments = updateScenarioTabAssessments();
+  state.nextAssessmentChange = Math.min(...[...assessments.values()].map(x => x.nextChangeAt));
+  let maxLevel = 0, activeDoms = 0, totalDoms = 0, title = '', text = '', kicker = '';
+  let assessmentUnavailable = false, historical = false, historicalAlertOnly = false;
   const en = state.lang === 'en';
-  const stale = Date.now() >= Date.parse(state.snapshot.generatedAt) + SNAPSHOT_STALE_MS;
 
   if (state.selectedScenario === 'all') {
-    const assessed = scens.filter(s => topicState(s, 'fresh').klasse !== 'grau');
+    const assessed = scens.filter(s => assessments.get(s.id).state === 'assessed');
+    const elevated = scens.filter(s => assessments.get(s.id).capturedLevel > 0).sort((a, b) => b.level - a.level);
     assessmentUnavailable = assessed.length === 0;
-    const elevated = assessed.filter((s) => s.level > 0).sort((a, b) => b.level - a.level);
-    maxLevel = elevated.length ? elevated[0].level : 0;
+    historical = assessmentUnavailable && scens.every(s => assessments.get(s.id).state === 'not-current');
+    maxLevel = Math.max(0, ...elevated.filter(s => assessments.get(s.id).state === 'assessed').map(s => s.level));
+    historicalAlertOnly = elevated.length > 0 && maxLevel === 0;
     activeDoms = scens.reduce((acc, s) => acc + (s.activeDomains || 0), 0);
     totalDoms = scens.reduce((acc, s) => acc + (s.domains || []).length, 0);
     kicker = t('global_kicker');
-    const partial = assessed.filter(s => s.coverage.domainsWithData < s.coverage.domainsTotal).length;
+    const partial = assessed.filter(s => assessments.get(s.id).comparable < s.domains.length).length;
     const counts = en ? `${assessed.length} of 7 topics assessed; ${partial} partly covered.`
       : `${assessed.length} von 7 Themen bewertet; ${partial} davon nur teilweise abgedeckt.`;
-    if (elevated.length) {
-      const names = elevated.map((s) => `${scenTitle(s)} (L${s.level})`).join(', ');
-      title = en ? 'Elevated in the last snapshot' : 'Erhöhte Stufe im letzten Datenstand';
-      text = `${names}. ${counts}`;
-    } else {
-      title = assessed.length ? (en ? 'No elevated level in the last snapshot' : 'Keine erhöhte Stufe im letzten Datenstand')
-        : (en ? 'Too little data for an assessment' : 'Zu wenig Daten für eine Bewertung');
-      text = counts + (en ? ' This is not an all-clear.' : ' Das ist keine Entwarnung.');
-    }
+    title = assessmentUnavailable
+      ? (en ? 'No reliable assessment' : 'Keine belastbare Aussage')
+      : elevated.length ? (en ? 'Elevated in the last snapshot' : 'Erhöhte Stufe im letzten Datenstand')
+      : (en ? 'No elevated level in the assessed topics' : 'Keine erhöhte Stufe in den bewerteten Themen');
+    const names = elevated.map(s => `${scenTitle(s)} (L${s.level})`).join(', ');
+    const last = names ? (en ? `Last snapshot: ${names}. ` : `Letzter Datenstand: ${names}. `) : '';
+    text = last + counts + (en ? ' This is not an all-clear.' : ' Das ist keine Entwarnung.');
   } else {
-    const s = scens.find((x) => x.id === state.selectedScenario) || scens[0];
-    assessmentUnavailable = topicState(s, 'fresh').klasse === 'grau';
-    maxLevel = s.level || 0;
+    const s = scens.find(x => x.id === state.selectedScenario) || scens[0];
+    const a = assessments.get(s.id);
+    assessmentUnavailable = a.state !== 'assessed';
+    historical = a.state === 'not-current';
+    maxLevel = a.capturedLevel ?? 0;
     activeDoms = s.activeDomains || 0;
     totalDoms = (s.domains || []).length;
     kicker = `${t('scen_kicker')} // ${scenTitle(s).toUpperCase()}`;
-    title = `${scenTitle(s)}: ${levelLabelFor(s)}`;
-    text = s.verdict || '';
-  }
-
-  if (stale) {
-    title = en ? 'No current assessment' : 'Kein aktuelles Lagebild';
-    text = en ? 'The last snapshot is at least three hours old. Values below are historical.'
-      : 'Der letzte Datenstand ist mindestens drei Stunden alt. Die Werte unten zeigen den früheren Stand.';
+    const explanation = assessmentExplanation(a, state.lang);
+    title = `${scenTitle(s)}: ${assessmentUnavailable ? explanation.title : levelLabelFor(s)}`;
+    const storedAlert = a.capturedLevel > 0 ? (en ? ` Level in the last snapshot: L${a.capturedLevel}.`
+      : ` Stufe im letzten Datenstand: L${a.capturedLevel}.`) : '';
+    text = assessmentUnavailable ? explanation.text + storedAlert : (s.verdict || '');
   }
 
   $('stage-subtitle').textContent = state.selectedScenario === 'all'
-    ? t('all_domains_sub')
-    : scenTitle(scens.find((x) => x.id === state.selectedScenario) || scens[0]);
-
+    ? t('all_domains_sub') : scenTitle(scens.find(x => x.id === state.selectedScenario) || scens[0]);
   $('verdict-kicker').textContent = kicker;
   $('verdict-title').textContent = title;
   $('verdict-text').textContent = text;
   const chip = $('verdict-level-chip');
-  chip.className = stale || assessmentUnavailable ? 'level-chip' : `level-chip l${Math.min(4, maxLevel)}`;
-  chip.textContent = stale ? (en ? 'LAST SNAPSHOT' : 'LETZTER STAND')
+  chip.className = assessmentUnavailable || historicalAlertOnly ? 'level-chip' : `level-chip l${Math.min(4, maxLevel)}`;
+  chip.textContent = historical || historicalAlertOnly ? (en ? 'LAST SNAPSHOT' : 'LETZTER STAND')
     : assessmentUnavailable ? (en ? 'NOT ASSESSED' : 'NICHT BEWERTET') : `${t('lvl')} ${maxLevel}`;
   $('conv-stat').textContent = `${activeDoms} / ${totalDoms}`;
 
   document.querySelectorAll('#conv-steps .conv-step').forEach((el) => {
     const step = Number(el.dataset.step);
     el.classList.remove('is-hit', 'is-hot');
-    if (activeDoms >= step) {
-      el.classList.add(step >= 2 ? 'is-hot' : 'is-hit');
-    }
+    if (activeDoms >= step) el.classList.add(step >= 2 ? 'is-hot' : 'is-hit');
   });
 
   renderRegionFeed();

@@ -1,6 +1,6 @@
 import { providerDayReading, STATUS_LINKS } from './js/ai-provider-day.mjs';
 import { pjmDemandReading } from './js/pjm-scope.mjs';
-import { blackoutReplayAssessment, svbReplayAssessment, metaReplayAssessment, SVB_REPLAY_ID } from './js/replay-evaluation.mjs?v=meta-replay-v2';
+import { blackoutReplayAssessment, svbReplayAssessment, metaReplayAssessment, nuclearArchiveAssessment, NUCLEAR_ARCHIVE, SVB_REPLAY_ID } from './js/replay-evaluation.mjs?v=nuclear-archive-v1';
 // Asset revision: tv-age-mime1
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
 import { SNAPSHOT_STALE_MS } from './js/tv-lage.mjs';
@@ -1294,6 +1294,14 @@ function renderTimelineChart() {
 
 function renderReplays() {
   const grid = $('replay-grid');
+  const viewer = $('replay-viewer');
+  if (!viewer.hidden && viewer.dataset.replayId === NUCLEAR_ARCHIVE.id) {
+    if (state.selectedScenario !== 'nuclear') { replayRequest++; viewer.hidden = true; }
+    else {
+      $('replay-viewer-title').textContent = state.lang === 'en' ? NUCLEAR_ARCHIVE.title_en : NUCLEAR_ARCHIVE.title_de;
+      $('replay-viewer-summary').textContent = nuclearArchiveAssessment(NUCLEAR_ARCHIVE,state.lang).summary;
+    }
+  }
   const list = (state.replays || [])
     .filter((r) => r.kind === 'event')
     .slice(0, 9);
@@ -1302,10 +1310,12 @@ function renderReplays() {
     if (svb) list.push(svb);
   }
 
+  if (state.selectedScenario === 'nuclear') list.push(NUCLEAR_ARCHIVE);
+
   grid.innerHTML = list.map((r) => {
     const maxL = r.peakLevel ?? r.maxLevel ?? 0;
     const outcome = r.outcome || (maxL >= 1 ? 'seen' : 'missed');
-    const strict = blackoutReplayAssessment(r, state.lang) ?? svbReplayAssessment(r, state.lang) ?? metaReplayAssessment(r, state.lang);
+    const strict = blackoutReplayAssessment(r, state.lang) ?? svbReplayAssessment(r, state.lang) ?? metaReplayAssessment(r, state.lang) ?? nuclearArchiveAssessment(r, state.lang);
     const badgeCls = strict?.css ?? (outcome === 'seen' || outcome === 'detected' ? 'rep-seen' : outcome === 'partial' ? 'rep-part' : 'rep-miss');
     const badgeTxt = strict?.label ?? (outcome === 'seen' || outcome === 'detected' ? t('seen') : outcome === 'partial' ? t('part') : t('miss'));
     const title = state.lang === 'en' ? (r.title_en || r.title_de) : (r.title_de || r.title_en);
@@ -1314,7 +1324,7 @@ function renderReplays() {
     return `
       <button type="button" class="replay-card" data-replay-id="${esc(r.id)}">
         <div class="rep-top">
-          <span class="rep-date">${esc(dateStr)} · ${esc((r.scenario || '').toUpperCase())}</span>
+          <span class="rep-date">${dateStr ? esc(dateStr) + ' · ' : ''}${esc((r.scenario || '').toUpperCase())}</span>
           <span class="rep-badge ${badgeCls}">${badgeTxt}</span>
         </div>
         <div class="rep-title">${esc(title)}</div>
@@ -1331,15 +1341,17 @@ function renderReplays() {
 
 let replayRequest = 0;
 async function loadReplayViewer(id) {
-  const meta = state.replays.find((r) => r.id === id);
+  const meta = id === NUCLEAR_ARCHIVE.id && state.selectedScenario === 'nuclear'
+    ? NUCLEAR_ARCHIVE : state.replays.find((r) => r.id === id);
   if (!meta) return;
   const request = ++replayRequest;
   document.querySelectorAll('.replay-card').forEach((c) => c.classList.toggle('is-selected', c.dataset.replayId === id));
   const viewer = $('replay-viewer');
+  viewer.dataset.replayId = id;
   viewer.hidden = false;
-  $('replay-kicker').textContent = `REKONSTRUKTION // ${(meta.date || '').slice(0, 10)} · ${(meta.scenario || '').toUpperCase()}`;
+  $('replay-kicker').textContent = `REKONSTRUKTION // ${meta.date ? meta.date.slice(0,10) + ' · ' : ''}${(meta.scenario || '').toUpperCase()}`;
   $('replay-viewer-title').textContent = state.lang === 'en' ? (meta.title_en || meta.title_de) : (meta.title_de || meta.title_en);
-  $('replay-viewer-summary').textContent = (blackoutReplayAssessment(meta, state.lang) ?? svbReplayAssessment(meta, state.lang) ?? metaReplayAssessment(meta, state.lang))?.summary ??
+  $('replay-viewer-summary').textContent = (blackoutReplayAssessment(meta, state.lang) ?? svbReplayAssessment(meta, state.lang) ?? metaReplayAssessment(meta, state.lang) ?? nuclearArchiveAssessment(meta, state.lang))?.summary ??
     (state.lang === 'en' ? (meta.summary_en || meta.summary_de) : (meta.summary_de || meta.summary_en));
 
   const chart = $('replay-chart');

@@ -3703,5 +3703,38 @@
       "Preise und Wechselkurse",
       "Revisionen und Kalenderanpassung"
     ]
+  },
+  {
+    "id": "finance.real_economy.uk_monthly_gva",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Vereinigtes Königreich: Reale Bruttowertschöpfung (Monatsindex)",
+    "plain": "Nationaler Monatsindex der realen Bruttowertschöpfung des Vereinigten Königreichs (ONS ECY2, verkettetes Volumen, saisonbereinigt). Indexpunkte, kein Wachstum in Prozent und kein nominaler Geldwert. ONS kann revidieren oder die Referenz ändern; Radar behält die erste geeignete Aufnahme.",
+    "collector": "ons-uk-gva",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "ons",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 760,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Office for National Statistics · ECY2/MGDP",
+    "sourceUrl": "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ecy2/mgdp",
+    "license": "Contains public sector information licensed under the Open Government Licence v3.0. Source: Office for National Statistics, series ECY2.",
+    "banalCauses": [
+      "Saisonbereinigung",
+      "Datenrevisionen und Änderungen der Indexreferenz"
+    ]
   }
 ]

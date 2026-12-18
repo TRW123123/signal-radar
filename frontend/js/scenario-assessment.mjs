@@ -15,16 +15,16 @@ function comparableReading(row, stamp, now) {
 export function nuclearScope(snapshot, scenario, assessment, lang, now = Date.now()) {
   if (scenario?.id !== 'nuclear' || assessment?.state !== 'assessed') return null;
   const en = lang === 'en', stamp = Date.parse(snapshot?.generatedAt);
-  const names = en ? { radiation:'radiation', plants:'plant reports', alerts:'official warnings' }
-    : { radiation:'Strahlung', plants:'Kraftwerksdaten', alerts:'amtliche Warnmeldungen' };
+  const names = en ? { radiation:'radiation', plants:'plant reports' }
+    : { radiation:'Strahlung', plants:'Kraftwerksdaten' };
   const missing = Object.entries(names).filter(([id]) => !scenario.domains?.find(d => d.id === id)?.signals?.some(row => comparableReading(row,stamp,now))).map(([,name]) => name);
   if (!missing.length) return null;
   const radiation = scenario.domains?.find(d => d.id === 'radiation')?.signals?.filter(row => comparableReading(row,stamp,now)) ?? [];
   const bfsOnly = radiation.length > 0 && radiation.every(row => ['nuclear.radiation.bfs_median_dose_rate','nuclear.radiation.bfs_stations_above_normal'].includes(row.id));
   return {
     title: assessment.capturedLevel === 0 ? (en ? 'No elevation in the readings compared' : 'Keine erhöhte Stufe in den verglichenen Messwerten') : null,
-    text: en ? `No current comparable readings: ${missing.join(', ')}. These readings cannot rule out a nuclear incident.${bfsOnly ? ' The German BfS sample does not cover other regions.' : ''}`
-      : `Keine aktuell vergleichbaren Messwerte: ${missing.join(', ')}. Diese Messwerte schließen einen nuklearen Zwischenfall nicht aus.${bfsOnly ? ' Die deutsche BfS-Stichprobe erlaubt keine Aussage über andere Regionen.' : ''}`,
+    text: en ? `No current comparable readings: ${missing.join(', ')}. Official reports do not enter this measurement assessment. These readings cannot rule out a nuclear incident.${bfsOnly ? ' The German BfS sample does not cover other regions.' : ''}`
+      : `Keine aktuell vergleichbaren Messwerte: ${missing.join(', ')}. Amtliche Meldungen fließen nicht in die Messwertung ein. Diese Messwerte schließen einen nuklearen Zwischenfall nicht aus.${bfsOnly ? ' Die deutsche BfS-Stichprobe erlaubt keine Aussage über andere Regionen.' : ''}`,
   };
 }
 

@@ -34,7 +34,7 @@ export async function readSnapshots({ sources, display, fetcher = fetch }) {
     if (!renderable(candidate)) return;
     if (latest && Date.parse(candidate.generatedAt) <= Date.parse(latest.generatedAt)) return;
     latest = candidate;
-    display(candidate);
+    display(candidate, url);
   }));
   return latest;
 }

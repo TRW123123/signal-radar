@@ -5,8 +5,8 @@
       "finance"
     ],
     "domain": "money_market",
-    "name": "Fed Discount Window: Kredite",
-    "plain": "Wie viel Banken sich in der Not direkt bei der Fed leihen.",
+    "name": "Fed Discount Window: Primärkredit",
+    "plain": "Ausstehender Primärkredit am Mittwoch. Er ist im Gesamtbestand der Fed-Kredite enthalten und kein zusätzlicher Betrag.",
     "evidenceClass": "A",
     "direction": "up",
     "kind": "gauge",
@@ -22,8 +22,8 @@
     },
     "intervalMinutes": 10080,
     "status": "planned",
-    "sourceName": "Fed Data Download Program (H.4.1)",
-    "sourceUrl": "https://www.federalreserve.gov/datadownload/Choose.aspx?rel=H41",
+    "sourceName": "Federal Reserve H.4.1 via FRED (WLCFLPCL)",
+    "sourceUrl": "https://fred.stlouisfed.org/series/WLCFLPCL",
     "license": "gemeinfrei (US Government)",
     "rationale": "Primärkredit-Sprünge gingen SVB-Fall (März 2023: 153 Mrd USD) voraus bzw. folgten Tag für Tag.",
     "banalCauses": [
@@ -37,7 +37,7 @@
     "verified": false,
     "leadTime": "coincident",
     "format": "csv",
-    "notes": "FRED-Reihen: WLCFLPCL, WORAL (Repo), WLCFLL. Alternative Quellen: fred. Messfeld laut Recherche: Spalten Primary credit, Secondary credit, Seasonal credit (Wochendurchschnitt und Mittwochsstand)",
+    "notes": "WLCFLPCL: Mittwochsstand des Primärkredits, im Gesamtbestand WLCFLL enthalten.",
     "extends": null
   },
   {
@@ -127,8 +127,8 @@
       "finance"
     ],
     "domain": "money_market",
-    "name": "Fed: sonstige Kredite an Institute",
-    "plain": "Zeigt Sondernotfall-Programme und Rettungskredite der Fed.",
+    "name": "Fed-Kredite: Gesamtbestand",
+    "plain": "Gesamtbestand der Fed-Kredite am Mittwoch. Enthält den Primärkredit; nicht die separate Position „Sonstige Kreditgewährungen“.",
     "evidenceClass": "A",
     "direction": "up",
     "kind": "gauge",
@@ -144,10 +144,10 @@
     },
     "intervalMinutes": 1440,
     "status": "needs-key",
-    "sourceName": "FRED API (St. Louis Fed)",
-    "sourceUrl": "https://fred.stlouisfed.org/docs/api/fred/series_observations.html",
+    "sourceName": "Federal Reserve H.4.1 via FRED (WLCFLL)",
+    "sourceUrl": "https://fred.stlouisfed.org/series/WLCFLL",
     "license": "FRED API Terms of Use: Pflichthinweis \"not endorsed\" im Dashboard, keine FRED-Logos; Drittanbieter-Serien nur mit Erlaubnis des Rechteinhabers",
-    "rationale": "H.4.1 \"Other credit extension\" sprang bei FDIC-Brückenbanken im März 2023.",
+    "rationale": "H.4.1: Gesamtbestand der ausgewiesenen Kredite, einschließlich Primärkredit.",
     "banalCauses": [
       "Altprogramme laufen aus"
     ],

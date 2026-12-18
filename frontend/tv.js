@@ -1,3 +1,4 @@
+import { fedLoanReading } from './js/fed-loan-scope.mjs';
 import { pjmDemandReading } from './js/pjm-scope.mjs';
 // Asset revision: tv-age-mime1
 // Signal Radar TV: Abspiel-Ansicht für einen Dauer-Livestream (YouTube über OBS oder Chrome + ffmpeg).
@@ -107,7 +108,7 @@ function messwerte(scenId) {
 }
 
 function anreichern(g, t, scenId) {
-  const scoped = pjmDemandReading(g);
+  const scoped = fedLoanReading(pjmDemandReading(g));
   if (scoped !== g) { g = scoped; t = {...t,titel:g.name,satz:g.plain}; }
   const f = t.faktor ?? 1;
   const now = Date.now();

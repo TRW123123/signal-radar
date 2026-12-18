@@ -867,8 +867,8 @@
    "unit": "advisories/week"
   },
   "cyber.finance.sofr_tail": {
-   "name": "SOFR: spread of 99th percentile minus median",
-   "plain": "How much more the most expensive US repo (short-term secured lending) deals pay in interest compared with the normal case; it widens when money is scarce.",
+   "name": "SOFR spread: 99th percentile minus median",
+   "plain": "Difference between the volume-weighted 99th percentile and median of rates on overnight repos secured by U.S. Treasury securities. Neither an average nor the highest rate; not an early warning on its own.",
    "unit": "basis points",
    "geoLabel": "US money market, New York"
   },
@@ -1165,8 +1165,8 @@
    "geoLabel": "US money market, New York"
   },
   "finance.money_market.sofr_tail": {
-   "name": "SOFR: upper spread",
-   "plain": "How far the most expensive overnight money deals in the USA deviate from the average; stress shows up at the edge first.",
+   "name": "SOFR spread: 99th percentile minus median",
+   "plain": "Difference between the volume-weighted 99th percentile and median of rates on overnight repos secured by U.S. Treasury securities. Neither an average nor the highest rate; not an early warning on its own.",
    "unit": "basis points",
    "geoLabel": "US money market, New York"
   },

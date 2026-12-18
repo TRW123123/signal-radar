@@ -1,3 +1,4 @@
+import { sofrTailReading } from './js/sofr-scope.mjs';
 import { continentalFrequencyReading } from './js/continental-frequency.mjs';
 import { providerDayReading, STATUS_LINKS } from './js/ai-provider-day.mjs';
 import { fedLoanReading } from './js/fed-loan-scope.mjs';
@@ -501,7 +502,7 @@ function allActiveSignals(scenarioId = 'all') {
     for (const d of (s.domains || [])) {
       for (const sig of (d.signals || [])) {
         if (sig.status === 'active' && sig.value != null) {
-          out.push({ ...continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(sig,state.lang),state.lang),state.lang),state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: d.title, domainId: d.id });
+          out.push({ ...sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(sig,state.lang),state.lang),state.lang),state.lang),state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: d.title, domainId: d.id });
         }
       }
     }
@@ -1547,7 +1548,7 @@ function renderReadingTime() {
 function openSignalModal(sigId) {
   const stored = state.signalMap.get(sigId);
   if (!stored) return;
-  const sig = continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(stored,state.lang),state.lang),state.lang),state.lang);
+  const sig = sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(stored,state.lang),state.lang),state.lang),state.lang),state.lang);
   const dlg = $('signal-modal');
   dlg.dataset.sigId = sigId;
   const receipt = receiptContext(sig, state.snapshot);

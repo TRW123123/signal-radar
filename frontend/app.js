@@ -1,3 +1,4 @@
+import { blackoutOutageScope, blackoutOutageTitle, blackoutInternetReading } from './js/blackout-outage-scope.mjs';
 import { sofrTailReading } from './js/sofr-scope.mjs';
 import { continentalFrequencyReading } from './js/continental-frequency.mjs';
 import { providerDayReading, STATUS_LINKS } from './js/ai-provider-day.mjs';
@@ -397,6 +398,7 @@ const state = {
   selectedRegion: 'global',
   nextCoverageChange: Infinity,
   nextAssessmentChange: Infinity,
+  nextOutageScopeChange: Infinity,
   selectedDomain: null,
   sigFilter: 'anomalous',
   layers: {
@@ -502,7 +504,7 @@ function allActiveSignals(scenarioId = 'all') {
     for (const d of (s.domains || [])) {
       for (const sig of (d.signals || [])) {
         if (sig.status === 'active' && sig.value != null) {
-          out.push({ ...sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(sig,state.lang),state.lang),state.lang),state.lang),state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: d.title, domainId: d.id });
+          out.push({ ...blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(sig,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: s.id === 'blackout' && d.id === 'outages' ? blackoutOutageTitle(state.lang) : d.title, domainId: d.id });
         }
       }
     }
@@ -523,6 +525,8 @@ function startUtcClock() {
       renderVerdictAndTopAnoms();
       updateSection02Assessments();
       renderGlobeData();
+    } else if (state.snapshot && now.getTime() >= state.nextOutageScopeChange) {
+      updateSection02Assessments();
     }
     if (state.snapshot) for (const node of document.querySelectorAll('[data-bfs-sample]')) {
       const sig = state.signalMap.get(node.closest('[data-sig-id]')?.dataset.sigId || $('signal-modal').dataset.sigId);
@@ -1000,6 +1004,7 @@ function buildSparklineSvg(sig) {
 // place at expiry so a person navigating its buttons doesn't lose focus.
 function updateSection02Assessments() {
   const box = $('domain-bars');
+  state.nextOutageScopeChange=Infinity;
   const scens = state.snapshot?.scenarios || [];
   const en = state.lang === 'en';
   const now = Date.now();
@@ -1028,6 +1033,18 @@ function updateSection02Assessments() {
     const raised = card.dataset.raised === 'true';
     card.classList.toggle('is-active', current && present && raised);
     const bar = card.querySelector('.dom-progress');
+    const outageDomain = state.selectedScenario === 'blackout' && card.dataset.dom === 'outages'
+      ? scens.find(s=>s.id==='blackout')?.domains?.find(d=>d.id==='outages') : null;
+    const scope = blackoutOutageScope(state.selectedScenario,outageDomain,snapshotAvailability(state.snapshot,now).live,now,state.lang);
+    if (scope) {
+      state.nextOutageScopeChange=scope.nextExpiry;
+      card.querySelector('.dom-name').textContent = blackoutOutageTitle(state.lang);
+      card.querySelector('.dom-meta').textContent = scope.detail;
+      card.querySelector('.dom-tag').textContent = scope.tag +
+        (raised ? (en ? ' · DEVIATION IN SNAPSHOT' : ' · ABWEICHUNG IM DATENSTAND') : '');
+      if(bar)bar.style.display = current && scope.directCount>0 ? '' : 'none';
+      continue;
+    }
     if (bar) bar.style.display = current ? '' : 'none';
     card.querySelector('.dom-tag').textContent = !present
       ? (en ? 'NO READINGS' : 'KEINE WERTE')
@@ -1548,12 +1565,12 @@ function renderReadingTime() {
 function openSignalModal(sigId) {
   const stored = state.signalMap.get(sigId);
   if (!stored) return;
-  const sig = sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(stored,state.lang),state.lang),state.lang),state.lang),state.lang);
+  const sig = blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(stored,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang);
   const dlg = $('signal-modal');
   dlg.dataset.sigId = sigId;
   const receipt = receiptContext(sig, state.snapshot);
   const en = state.lang === 'en';
-  $('modal-kicker').textContent = `${sig.scenarioTitle.toUpperCase()} // ${sig.domainTitle.toUpperCase()}`;
+  $('modal-kicker').textContent = `${sig.scenarioTitle.toUpperCase()} // ${sig.scenarioId === 'blackout' && sig.domainId === 'outages' ? blackoutOutageTitle(state.lang).toUpperCase() : sig.domainTitle.toUpperCase()}`;
   $('modal-title').textContent = sig.name;
   $('modal-body').innerHTML = `
     <p class="modal-plain"${bfsSampleText(sig) ? ' data-bfs-sample' : ''}>${esc(bfsSampleText(sig) || sig.plain || '')}</p>

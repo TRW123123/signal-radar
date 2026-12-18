@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {blackoutOutageScope,blackoutInternetReading} from '../../frontend/js/blackout-outage-scope.mjs';
+const now=Date.parse('2026-12-18T23:15:00Z');
+const current={status:'active',value:0,ts:'2026-12-18T21:00:00Z',fresh:true,freshUntilMs:now+60_000};
+const p={...current,id:'blackout.outages.dso_fault_portals_de',value:5};
+const i={...current,id:'blackout.outages.ioda_ping_de',value:100};
+const calc=(signals:unknown[],live=true,lang='de',time=now)=>blackoutOutageScope('blackout',{id:'outages',signals},live,time,lang)!;
+test('direct, indirect, mixed and absent evidence do not turn internet coverage into a power finding',()=>{
+ assert.equal(calc([p]).state,'direct');assert.equal(calc([i]).state,'indirect');
+ assert.equal(calc([p,i]).state,'mixed');assert.equal(calc([]).state,'missing');
+ assert.equal(calc([i,{...p, value:null}]).state,'indirect');
+ assert.equal(calc([p,i],false).state,'missing');
+ assert.equal(calc([i,{...p,freshUntilMs:now}]).nextExpiry,now+1);
+ assert.equal(calc([p,i],false).nextExpiry,Infinity);
+ assert.equal(calc([p,i],true,'de',now+60_001).state,'missing');
+ assert.equal(calc([i,{...p, freshUntilMs:now-1}]).state,'indirect');
+ assert.equal(calc([{...p,ts:null}]).state,'missing');
+ assert.equal(calc([{...p,id:'blackout.outages.unknown_future_source'}]).state,'missing');
+ assert.equal(calc([{...p,id:'blackout.outages.ukraine_grid_restrictions'}]).state,'missing');
+ assert.match(calc([i]).detail,/0 aktuelle direkte.*1 aktuelle.*belegt oder widerlegt/);
+ assert.equal(calc([p,i],true,'en').tag,'DIRECT + INTERNET DATA');
+ assert.equal(blackoutOutageScope('cyber',{id:'outages'},true,now,'de'),null);
+ assert.equal(blackoutOutageScope('blackout',{id:'grid'},true,now,'de'),null);
+ const row=blackoutInternetReading(i,'en');
+ assert.equal(row.value,i.value);assert.match(row.plain,/not a direct power-outage/);assert.equal(row.name,'IODA: internet reachability (DE)');
+ assert.equal(blackoutInternetReading(p),p);
+});

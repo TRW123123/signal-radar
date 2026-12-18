@@ -1,6 +1,6 @@
 # Status
 
-Automatisch erzeugt von `scripts/status_report.py` am 2026-12-18 11:27 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
+Automatisch erzeugt von `scripts/status_report.py` am 2026-12-18 12:19 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
 
 Quellen der Zahlen: `catalog/scenarios.json`, `catalog/signals/*.json`, die geladenen Collectors (`src/collectors/*.ts`) und deren Kopfkommentar (`VERIFIED:`). Aufgezeichnete echte Antworten unter `fixtures/` stammen vom 2026-11-17T00:16:13Z.
 
@@ -10,15 +10,15 @@ Signale eines Szenarios = Katalog-Einträge plus Signale, die ein Collector zus�
 
 | Szenario | Titel | Bereiche | Signale | davon mit Collector | davon nur katalogisiert | davon Klasse D (Aufmerksamkeit, nie gewertet) |
 |---|---|---:|---:|---:|---:|---:|
-| `cyber` | Cyberangriff | 9 | 306 | 119 | 187 | 37 |
+| `cyber` | Cyberangriff | 9 | 304 | 117 | 187 | 37 |
 | `war` | Kriegseskalation | 7 | 178 | 65 | 113 | 30 |
 | `blackout` | Blackout und Energiekrise | 7 | 105 | 50 | 55 | 3 |
 | `ai` | KI-Vorfall | 6 | 77 | 19 | 58 | 16 |
-| `finance` | Finanzkrise und Bankenstress | 7 | 113 | 66 | 47 | 6 |
+| `finance` | Finanzkrise und Bankenstress | 7 | 115 | 68 | 47 | 6 |
 | `nuclear` | Nuklearer Zwischenfall | 6 | 79 | 28 | 51 | 10 |
 | `bio` | Pandemie und Ausbrüche | 8 | 85 | 25 | 60 | 11 |
 
-Summe (je Signal einmal): **943 Signale**, davon **372 mit Collector**, 571 nur katalogisiert. Davon stehen 831 in den Katalog-Dateien und 112 nur im Collector.
+Summe (je Signal einmal): **943 Signale**, davon **372 mit Collector**, 571 nur katalogisiert. Davon stehen 832 in den Katalog-Dateien und 111 nur im Collector.
 
 ## Signale je Szenario und Bereich
 
@@ -31,7 +31,7 @@ Summe (je Signal einmal): **943 Signale**, davon **372 mit Collector**, 571 nur 
 | `dns_core` | Kern-Dienste | 0.9 | 19 | 3 | 0 |
 | `threat` | Angriffs-Telemetrie | 0.9 | 43 | 23 | 2 |
 | `vuln` | Schwachstellen | 0.7 | 27 | 15 | 0 |
-| `finance` | Zahlungsverkehr | 1 | 25 | 11 | 0 |
+| `finance` | Zahlungsverkehr | 1 | 23 | 9 | 0 |
 | `services` | Dienste und Firmenmeldungen | 0.8 | 23 | 7 | 0 |
 | `markets` | Märkte und Insider | 0.6 | 30 | 12 | 0 |
 | `physical` | Strom, Verkehr, Funk | 0.9 | 45 | 15 | 0 |
@@ -87,7 +87,7 @@ Summe (je Signal einmal): **943 Signale**, davon **372 mit Collector**, 571 nur 
 | `credit` | Kreditaufschläge | 1 | 14 | 9 | 0 |
 | `banks` | Banken | 1 | 15 | 5 | 0 |
 | `volatility` | Schwankungen | 0.8 | 5 | 2 | 0 |
-| `crypto` | Krypto | 0.5 | 6 | 1 | 0 |
+| `crypto` | Krypto | 0.5 | 8 | 3 | 0 |
 | `real_economy` | Realwirtschaft | 0.6 | 41 | 35 | 0 |
 | `markets` | Märkte | 0.5 | 8 | 4 | 0 |
 | `attention` | (kein Szenario-Bereich: Aufmerksamkeit oder Kontext, nie gewertet) | – | 6 | 0 | 6 |

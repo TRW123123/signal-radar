@@ -1,8 +1,8 @@
-// Bitcoin-Mempool: empfohlene Gebühr und Größe der Warteschlange (Proxy für Krypto-Infrastruktur-Störungen und Fluchtbewegungen).
+// Bitcoin-Mempool: empfohlene Gebühr und Größe der Warteschlange (ausschließlich Markt- und Netzwerkauslastungskontext).
 // Source: mempool.space REST API, kein Key. Doku: https://mempool.space/docs/api/rest
 // Lizenz: Software AGPL, API frei nutzbar bei fairer Nutzung (ein Abruf je Lauf, 2 Requests).
 // Gemessen: fastestFee (sat/vB) und Mempool-Größe (vsize in Megabyte virtuell), jeweils Momentwert.
-// Keine Historie über diese Endpunkte: die Baseline baut sich über die Läufe auf.
+// Keine historische Angriffszuordnung; beide Messungen bleiben ungewerteter Kontext.
 // Harmlose Ursachen: Ordinals/Inscriptions/Runes-Wellen, Kursrallyes, Halving, Blockfindungs-Zufall (Gebühren schwanken stündlich).
 // VERIFIED: ja (17.11.2026, echte Antworten: fastestFee 2 sat/vB, Warteschlange 76 535 Transaktionen / 32,65 MvB; die Pool-Antwort enthält ein langes fee_histogram, die Werte sind plausibel).
 
@@ -23,9 +23,10 @@ export function parsePool(body: Pool): { vMB: number; count: number | null } {
   return { vMB: Math.round(vsize / 1e4) / 100, count: num(body.count) };
 }
 
+// Historic series IDs stay unchanged; files, timestamps and collector inputs remain stable.
 const common = {
-  scenarios: ['cyber'], domain: 'finance', evidenceClass: 'A' as const, direction: 'up' as const, kind: 'gauge' as const,
-  manipulability: 'medium' as const, independenceGroup: 'mempool-space', collector: 'mempool-space',
+  scenarios: ['finance'], domain: 'crypto', evidenceClass: 'A' as const, direction: 'up' as const, kind: 'gauge' as const,
+  observationOnly: true, weight: 0, manipulability: 'medium' as const, independenceGroup: 'mempool-space', collector: 'mempool-space',
   intervalMinutes: 15, holdHours: 6, license: 'API frei, faire Nutzung',
   baseline: { method: 'rolling' as const, windowDays: 14, minPoints: 48 },
 };
@@ -37,14 +38,12 @@ const collector: Collector = {
   intervalMinutes: 15,
   signals: [
     {
-      ...common, id: 'cyber.finance.mempool_fee_spike', name: 'Bitcoin: empfohlene Gebühr', weight: 0.3, unit: 'sat/vB',
-      plain: 'Wie viel eine schnelle Bitcoin-Überweisung kostet; steigt, wenn viele gleichzeitig Geld bewegen.',
-      thresholds: { absFloor: 2 },
+      ...common, id: 'cyber.finance.mempool_fee_spike', name: 'Bitcoin: empfohlener Gebührensatz (Kontext)', unit: 'sat/vB',
+      plain: 'Empfohlener Bitcoin-Gebührensatz in Satoshi je virtuellem Byte (sat/vB), keine gezahlte Gebühr und kein Hinweis auf einen Cyberangriff. Nur Kontext.',
     },
     {
-      ...common, id: 'cyber.finance.mempool_size', name: 'Bitcoin: Größe der Warteschlange', weight: 0.25, unit: 'MvB',
-      plain: 'Wie viele Bitcoin-Überweisungen auf Bestätigung warten; wächst bei Ansturm oder Störungen.',
-      thresholds: { absFloor: 1 },
+      ...common, id: 'cyber.finance.mempool_size', name: 'Bitcoin: Größe der Warteschlange (Kontext)', unit: 'MvB',
+      plain: 'Bitcoin-Warteschlange in virtuellen Megabyte, keine Transaktionszahl und kein Hinweis auf einen Cyberangriff. Nur Kontext.',
     },
   ],
   async collect(ctx) {

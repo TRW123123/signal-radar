@@ -1,6 +1,6 @@
 import { providerDayReading, STATUS_LINKS } from './js/ai-provider-day.mjs';
 import { pjmDemandReading } from './js/pjm-scope.mjs';
-import { blackoutReplayAssessment, svbReplayAssessment, metaReplayAssessment, SVB_REPLAY_ID } from './js/replay-evaluation.mjs?v=meta-replay-v1';
+import { blackoutReplayAssessment, svbReplayAssessment, metaReplayAssessment, SVB_REPLAY_ID } from './js/replay-evaluation.mjs?v=meta-replay-v2';
 // Asset revision: tv-age-mime1
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
 import { SNAPSHOT_STALE_MS } from './js/tv-lage.mjs';
@@ -1829,7 +1829,7 @@ async function init() {
     state.infra = x;
     if (state.snapshot) { renderFreshnessAndKpis(); renderGlobeData(); }
   });
-  void auxiliaryJson('data/replays/index.json?v=meta-replay-v1').then((x) => {
+  void auxiliaryJson('data/replays/index.json?v=meta-replay-v2').then((x) => {
     if (!x) return;
     state.replays = Array.isArray(x) ? x : (x.events || []);
     if (state.snapshot) renderReplays();

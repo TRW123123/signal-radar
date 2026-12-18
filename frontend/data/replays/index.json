@@ -252,7 +252,7 @@
   "steps": 40
  },
  {
-  "strictEvaluation":{"schema":1,"steps":34,"medianDomains":4,"minDomains":3,"outcome":"schwach","expected":4,"fired":1},"id":"facebook-bgp-2021-10",
+  "strictEvaluation":{"schema":1,"steps":34,"medianDomains":4,"minDomains":3,"outcome":"schwach","expected":4,"fired":1,"priorEpisodes":2},"id":"facebook-bgp-2021-10",
   "kind": "event",
   "title_de": "Facebook/Meta verschwindet aus dem Internet (BGP-Rücknahme, DNS unerreichbar)",
   "title_en": "Facebook/Meta disappears from the internet (BGP withdrawal, DNS unreachable)",

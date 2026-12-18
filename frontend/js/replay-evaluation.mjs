@@ -56,5 +56,8 @@ export function metaReplayAssessment(replay, lang) {
   const scope = !support ? '' : lang === 'en'
     ? ` Only ${a.fired} of ${a.expected} expected domains showed a deviation in that window. This does not establish an early warning.`
     : ` Nur ${a.fired} von ${a.expected} erwarteten Bereichen zeigten im Prüffenster eine Abweichung. Das belegt keine Frühwarnung.`;
-  return {...base, summary:base.summary + scope};
+  const prior = support && Number.isSafeInteger(a.priorEpisodes) && a.priorEpisodes > 0
+    ? (lang === 'en' ? ` The same measurement had ${a.priorEpisodes} earlier deviation episodes in the archived comparison period.`
+      : ` Dieselbe Messreihe hatte im archivierten Vergleichszeitraum bereits ${a.priorEpisodes} frühere Ausschläge.`) : '';
+  return {...base, summary:base.summary + scope + prior};
 }

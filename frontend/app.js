@@ -422,7 +422,7 @@ function fmtSignalValue(sig) {
   if (sig.id === 'blackout.prices.eu27_road_diesel' && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
   }
-  if ((sig.id === 'finance.money_market.ea_m3_annual_growth_ecb' || sig.id.startsWith('finance.real_economy.canada_goods_trade_') || sig.id === 'war.markets.food_prices') && Number.isFinite(sig.value)) {
+  if ((sig.id === 'finance.real_economy.canada_unemployment_rate_statcan' || sig.id === 'finance.money_market.ea_m3_annual_growth_ecb' || sig.id.startsWith('finance.real_economy.canada_goods_trade_') || sig.id === 'war.markets.food_prices') && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   }
   return fmtNum(sig.value);
@@ -1399,7 +1399,7 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
-  const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume', 'finance.real_economy.canada_rail_tonnes','finance.real_economy.canada_headline_cpi','finance.real_economy.uk_monthly_gva'].includes(sig.id) || sig.id.startsWith('finance.real_economy.canada_goods_trade_');
+  const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume', 'finance.real_economy.canada_rail_tonnes','finance.real_economy.canada_unemployment_rate_statcan','finance.real_economy.canada_headline_cpi','finance.real_economy.uk_monthly_gva'].includes(sig.id) || sig.id.startsWith('finance.real_economy.canada_goods_trade_');
   if (reportMonth) {
     const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : '';
     if (line.textContent !== month) line.textContent = month;

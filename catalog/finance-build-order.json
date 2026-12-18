@@ -1061,5 +1061,25 @@
     "live": false,
     "why": "Amtliche Geldmengenentwicklung M3 gegenüber Vorjahr, ohne Krisenwertung.",
     "uncertainty": "Euroraum in wechselnder Zusammensetzung, Erstaufnahme, keine Prognose."
+  },
+  {
+    "rank": 47,
+    "collector": "statcan-canada-unemployment-rate",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.canada_unemployment_rate_statcan"
+    ],
+    "endpoints": [
+      "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorByReferencePeriodRange?vectorIds=2062815&startRefPeriod=2024-12-01&endReferencePeriod=2026-11-30"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Amtliche nationale Arbeitslosenquote Kanadas, ungewerteter Monatskontext.",
+    "uncertainty": "Saisonbereinigte Stichprobenschätzung, 15+, Nenner Erwerbspersonen; keine Leistungsanträge."
   }
 ]

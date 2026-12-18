@@ -7,7 +7,7 @@ import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
-import { scenarioAssessment, assessmentExplanation, nuclearScope } from './js/scenario-assessment.mjs?v=nuclear-direct-scope-v1';
+import { scenarioAssessment, assessmentExplanation, nuclearScope } from './js/scenario-assessment.mjs?v=nuclear-direct-scope-v2';
 import { snapshotAvailability } from './js/snapshot-availability.js';
 import { createSnapshotRefresh } from './js/snapshot-refresh.js';
 import { readDashboardReserve, validDashboardUpdate } from './js/dashboard-refresh.mjs';

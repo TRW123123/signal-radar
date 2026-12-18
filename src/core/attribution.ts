@@ -88,6 +88,7 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     license: 'Eurostat-Wiederverwendung mit Quellenangabe', status: 'active-collector',
     footerNotices: ['Eurostat sts_trtu_m; EU-27, G47, saison- und kalenderbereinigtes Volumen, 2021=100. Auswahl und Darstellung: Signal Radar.'],
   },
+  { id: 'ons-gb-internet-retail-share', name: 'Office for National Statistics · J4MC/DRSI', collectors: ['ons-gb-internet-retail-share'], attribution: 'Office for National Statistics · J4MC/DRSI', attributionUrl: 'https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/j4mc/drsi', license: 'Open Government Licence v3.0', status: 'active-collector', footerNotices: ['Great Britain internet share of retail sales.'] },
   { id: 'ons-uk-gva', name: 'Office for National Statistics · ECY2/MGDP', collectors: ['ons-uk-gva'],
     attribution: 'Office for National Statistics · Gross Value Added (ECY2)', attributionUrl: 'https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ecy2/mgdp',
     license: 'Open Government Licence v3.0', status: 'active-collector',

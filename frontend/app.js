@@ -1355,6 +1355,11 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
+  if (sig.id === 'finance.real_economy.gb_online_retail_sales_share_ons') {
+    const label = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0,7)}` : '';
+    if (line.textContent !== label) line.textContent = label;
+    return;
+  }
   if (sig.id === 'finance.markets.jp_neer_bis') {
     const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0,7)}` : '';
     const status = sig.observationFlag === 'P' ? (en ? 'Provisional (BIS P)' : 'Vorläufig (BIS P)') :

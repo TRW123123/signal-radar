@@ -251,6 +251,7 @@
   }
  },
  "signals": {
+  "finance.real_economy.gb_online_retail_sales_share_ons": {"name": "Great Britain: Internet share of retail sales (monthly)", "plain": "Share of total retail expenditure in Great Britain, not all of the UK. Not a volume or number of transactions. ONS can revise; Radar retains first captures.", "unit": "%"},
   "finance.real_economy.eu27_bankruptcy_declarations": {"name": "EU-27: Formal bankruptcy declarations (quarterly index, 2021=100)", "plain": "Seasonally and calendar adjusted official index for EU-27 NACE B–S excluding O and S94. Not a case count, rate, business closures or a forecast. Radar retains first captures.", "unit": "index points"},
   "finance.real_economy.milk_deliveries_de": {"name": "Cow milk deliveries to dairies: Germany (monthly)", "plain": "National monthly deliveries of raw cow milk, not seasonally adjusted. No EU total, prices or animal health assessment. First capture.", "unit": "thousand t"},
   "finance.real_economy.milk_deliveries_fr": {"name": "Cow milk deliveries to dairies: France (monthly)", "plain": "National monthly deliveries of raw cow milk, not seasonally adjusted. No EU total, prices or animal health assessment. First capture.", "unit": "thousand t"},

@@ -1,0 +1,373 @@
+{
+  "type": "timeseries",
+  "uri": "/businessindustryandtrade/retailindustry/timeseries/j4mc/drsi",
+  "description": {
+    "title": "Internet sales as a percentage of total retail sales (ratio) (%)",
+    "cdid": "J4MC",
+    "datasetId": "DRSI",
+    "unit": "%",
+    "releaseDate": "2026-12-18T00:00:00.000Z"
+  },
+  "months": [
+    {
+      "date": "2023 DEC",
+      "value": "28.1",
+      "label": "2023 DEC",
+      "year": "2023",
+      "month": "December",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2025-01-17T00:00:00.000Z"
+    },
+    {
+      "date": "2024 JAN",
+      "value": "27.3",
+      "label": "2024 JAN",
+      "year": "2024",
+      "month": "January",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2024-08-15T23:00:00.000Z"
+    },
+    {
+      "date": "2024 FEB",
+      "value": "25.9",
+      "label": "2024 FEB",
+      "year": "2024",
+      "month": "February",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2024-09-19T23:00:00.000Z"
+    },
+    {
+      "date": "2024 MAR",
+      "value": "25.8",
+      "label": "2024 MAR",
+      "year": "2024",
+      "month": "March",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2024-09-19T23:00:00.000Z"
+    },
+    {
+      "date": "2024 APR",
+      "value": "26.3",
+      "label": "2024 APR",
+      "year": "2024",
+      "month": "April",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2025-02-21T00:00:00.000Z"
+    },
+    {
+      "date": "2024 MAY",
+      "value": "26.6",
+      "label": "2024 MAY",
+      "year": "2024",
+      "month": "May",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2025-05-22T23:00:00.000Z"
+    },
+    {
+      "date": "2024 JUN",
+      "value": "26.2",
+      "label": "2024 JUN",
+      "year": "2024",
+      "month": "June",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2025-01-17T00:00:00.000Z"
+    },
+    {
+      "date": "2024 JUL",
+      "value": "26.9",
+      "label": "2024 JUL",
+      "year": "2024",
+      "month": "July",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2024-11-22T00:00:00.000Z"
+    },
+    {
+      "date": "2024 AUG",
+      "value": "25.5",
+      "label": "2024 AUG",
+      "year": "2024",
+      "month": "August",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2025-07-24T23:00:00.000Z"
+    },
+    {
+      "date": "2024 SEP",
+      "value": "27.0",
+      "label": "2024 SEP",
+      "year": "2024",
+      "month": "September",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2025-12-19T00:00:00.000Z"
+    },
+    {
+      "date": "2024 OCT",
+      "value": "27.7",
+      "label": "2024 OCT",
+      "year": "2024",
+      "month": "October",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2025-01-17T00:00:00.000Z"
+    },
+    {
+      "date": "2024 NOV",
+      "value": "30.3",
+      "label": "2024 NOV",
+      "year": "2024",
+      "month": "November",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2025-12-19T00:00:00.000Z"
+    },
+    {
+      "date": "2024 DEC",
+      "value": "29.0",
+      "label": "2024 DEC",
+      "year": "2024",
+      "month": "December",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-01-23T00:00:00.000Z"
+    },
+    {
+      "date": "2025 JAN",
+      "value": "26.8",
+      "label": "2025 JAN",
+      "year": "2025",
+      "month": "January",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-02-20T00:00:00.000Z"
+    },
+    {
+      "date": "2025 FEB",
+      "value": "25.9",
+      "label": "2025 FEB",
+      "year": "2025",
+      "month": "February",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-01-23T00:00:00.000Z"
+    },
+    {
+      "date": "2025 MAR",
+      "value": "26.6",
+      "label": "2025 MAR",
+      "year": "2025",
+      "month": "March",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-01-23T00:00:00.000Z"
+    },
+    {
+      "date": "2025 APR",
+      "value": "26.2",
+      "label": "2025 APR",
+      "year": "2025",
+      "month": "April",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-02-20T00:00:00.000Z"
+    },
+    {
+      "date": "2025 MAY",
+      "value": "26.1",
+      "label": "2025 MAY",
+      "year": "2025",
+      "month": "May",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-06-18T23:00:00.000Z"
+    },
+    {
+      "date": "2025 JUN",
+      "value": "26.5",
+      "label": "2025 JUN",
+      "year": "2025",
+      "month": "June",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-02-20T00:00:00.000Z"
+    },
+    {
+      "date": "2025 JUL",
+      "value": "26.7",
+      "label": "2025 JUL",
+      "year": "2025",
+      "month": "July",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-03-27T00:00:00.000Z"
+    },
+    {
+      "date": "2025 AUG",
+      "value": "26.1",
+      "label": "2025 AUG",
+      "year": "2025",
+      "month": "August",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-03-27T00:00:00.000Z"
+    },
+    {
+      "date": "2025 SEP",
+      "value": "27.3",
+      "label": "2025 SEP",
+      "year": "2025",
+      "month": "September",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-09-17T23:00:00.000Z"
+    },
+    {
+      "date": "2025 OCT",
+      "value": "28.0",
+      "label": "2025 OCT",
+      "year": "2025",
+      "month": "October",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-09-17T23:00:00.000Z"
+    },
+    {
+      "date": "2025 NOV",
+      "value": "32.4",
+      "label": "2025 NOV",
+      "year": "2025",
+      "month": "November",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-12-18T00:00:00.000Z"
+    },
+    {
+      "date": "2025 DEC",
+      "value": "29.6",
+      "label": "2025 DEC",
+      "year": "2025",
+      "month": "December",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-10-22T23:00:00.000Z"
+    },
+    {
+      "date": "2026 JAN",
+      "value": "28.7",
+      "label": "2026 JAN",
+      "year": "2026",
+      "month": "January",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-12-18T00:00:00.000Z"
+    },
+    {
+      "date": "2026 FEB",
+      "value": "27.5",
+      "label": "2026 FEB",
+      "year": "2026",
+      "month": "February",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-12-18T00:00:00.000Z"
+    },
+    {
+      "date": "2026 MAR",
+      "value": "28.3",
+      "label": "2026 MAR",
+      "year": "2026",
+      "month": "March",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-12-18T00:00:00.000Z"
+    },
+    {
+      "date": "2026 APR",
+      "value": "27.6",
+      "label": "2026 APR",
+      "year": "2026",
+      "month": "April",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-10-22T23:00:00.000Z"
+    },
+    {
+      "date": "2026 MAY",
+      "value": "27.8",
+      "label": "2026 MAY",
+      "year": "2026",
+      "month": "May",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-12-18T00:00:00.000Z"
+    },
+    {
+      "date": "2026 JUN",
+      "value": "28.5",
+      "label": "2026 JUN",
+      "year": "2026",
+      "month": "June",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-12-18T00:00:00.000Z"
+    },
+    {
+      "date": "2026 JUL",
+      "value": "27.5",
+      "label": "2026 JUL",
+      "year": "2026",
+      "month": "July",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-09-17T23:00:00.000Z"
+    },
+    {
+      "date": "2026 AUG",
+      "value": "27.5",
+      "label": "2026 AUG",
+      "year": "2026",
+      "month": "August",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-11-20T00:00:00.000Z"
+    },
+    {
+      "date": "2026 SEP",
+      "value": "28.6",
+      "label": "2026 SEP",
+      "year": "2026",
+      "month": "September",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-11-20T00:00:00.000Z"
+    },
+    {
+      "date": "2026 OCT",
+      "value": "29.2",
+      "label": "2026 OCT",
+      "year": "2026",
+      "month": "October",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-12-18T00:00:00.000Z"
+    },
+    {
+      "date": "2026 NOV",
+      "value": "34.1",
+      "label": "2026 NOV",
+      "year": "2026",
+      "month": "November",
+      "quarter": "",
+      "sourceDataset": "DRSI",
+      "updateDate": "2026-12-18T00:00:00.000Z"
+    }
+  ]
+}

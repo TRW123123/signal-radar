@@ -4054,5 +4054,38 @@
       "Saisonalität und Meldeverfahren",
       "Statistische Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.gb_online_retail_sales_share_ons",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Großbritannien: Online-Anteil am Einzelhandelsumsatz (Monat)",
+    "plain": "Monatlicher Anteil des Online-Umsatzes am gesamten Einzelhandelsumsatz in Großbritannien, nicht im gesamten Vereinigten Königreich. Umsatzanteil, keine Verkaufsmenge oder Transaktionszahl. ONS kann revidieren; Radar behält die Erstaufnahme.",
+    "collector": "ons-gb-internet-retail-share",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "ons",
+    "unit": "%",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 760,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Office for National Statistics · J4MC/DRSI",
+    "sourceUrl": "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/j4mc/drsi",
+    "license": "ONS Crown Copyright; Open Government Licence v3.0; ONS J4MC/DRSI.",
+    "banalCauses": [
+      "Saisonbereinigung",
+      "Datenrevisionen und Änderungen der Indexreferenz"
+    ]
   }
 ]

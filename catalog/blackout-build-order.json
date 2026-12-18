@@ -730,5 +730,25 @@
     "live": false,
     "why": "Arktisweites ungewertetes Tagesaggregat der Meereisausdehnung.",
     "uncertainty": "Version 4, nur aggregierte Datentage mit Missing=0; keine Navigation, keine Prognose."
+  },
+  {
+    "rank": 32,
+    "collector": "noaa-gml-global-methane",
+    "domain": "weather",
+    "domains": [
+      "weather"
+    ],
+    "signals": [
+      "blackout.weather.global_monthly_methane_noaa"
+    ],
+    "endpoints": [
+      "https://gml.noaa.gov/webdata/ccgg/trends/ch4/ch4_mm_gl.csv"
+    ],
+    "format": "csv",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Globale Methan-Hintergrundkonzentration, nicht Emissionsmenge oder Krisensignal.",
+    "uncertainty": "90 Tage Mindestabstand, NOAA kann revidieren; fehlende Unsicherheit bleibt null."
   }
 ]

@@ -413,7 +413,7 @@ function fmtNum(v) {
 }
 
 function fmtSignalValue(sig) {
-  if (sig.id === 'finance.real_economy.eu27_house_price_index' && Number.isFinite(sig.value)) {
+  if ((sig.id === 'finance.real_economy.eu27_house_price_index' || sig.id === 'blackout.weather.global_monthly_methane_noaa') && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   if ((sig.id === 'blackout.prices.us_retail_regular_gasoline' || sig.id === 'blackout.weather.arctic_daily_ice_extent_nsidc') && Number.isFinite(sig.value)) {
@@ -1349,7 +1349,7 @@ function renderReadingTime() {
     return;
   }
   const mtaDay = ['finance.real_economy.mta_bus_ridership', 'finance.real_economy.mta_subway_ridership'].includes(sig.id);
-  const gistemp = ['blackout.weather.global_temperature_gistemp_v4', 'blackout.weather.conus_monthly_precip_noaa', 'blackout.weather.de_monthly_temperature_dwd'].includes(sig.id);
+  const gistemp = ['blackout.weather.global_monthly_methane_noaa', 'blackout.weather.global_temperature_gistemp_v4', 'blackout.weather.conus_monthly_precip_noaa', 'blackout.weather.de_monthly_temperature_dwd'].includes(sig.id);
   if (gistemp) {
     const month = time ? `${en ? 'Historical observation month' : 'Historischer Bezugsmonat'}: ${time.slice(0, 7)}` : '';
     if (line.textContent !== month) line.textContent = month;

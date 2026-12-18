@@ -1313,6 +1313,11 @@ function renderReadingTime() {
     if (line.textContent !== day) line.textContent = day;
     return;
   }
+  if (sig.id === 'blackout.weather.england_wales_precipitation_hadewp') {
+    const day = time ? `${en ? 'Provisional reference day' : 'Vorläufiger Bezugstag'}: ${time.slice(0, 10)}` : '';
+    if (line.textContent !== day) line.textContent = day;
+    return;
+  }
   const mtaDay = ['finance.real_economy.mta_bus_ridership', 'finance.real_economy.mta_subway_ridership'].includes(sig.id);
   const gistemp = ['blackout.weather.global_temperature_gistemp_v4', 'blackout.weather.conus_monthly_precip_noaa', 'blackout.weather.de_monthly_temperature_dwd'].includes(sig.id);
   if (gistemp) {

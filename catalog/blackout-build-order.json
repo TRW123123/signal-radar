@@ -690,5 +690,25 @@
     "live": false,
     "why": "Gewichteter EU-27 Tankstellenpreis für Straßendiesel einschließlich Steuern.",
     "uncertainty": "Historischer Wochenreferenztag, keine Versorgungsaussage oder einzelne Tankstelle; Korrekturen möglich."
+  },
+  {
+    "rank": 30,
+    "collector": "met-office-hadewp",
+    "domain": "weather",
+    "domains": [
+      "weather"
+    ],
+    "signals": [
+      "blackout.weather.england_wales_precipitation_hadewp"
+    ],
+    "endpoints": [
+      "https://hadleyserver.metoffice.gov.uk/hadobs/hadukp/data/daily/HadEWP_daily_totals.txt"
+    ],
+    "format": "text",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Amtliches Flächenmittel des Tagesniederschlags England und Wales, ungewertet.",
+    "uncertainty": "Vorläufige Originalwerte in mm; keine lokalen Warnungen, Radar-Erstaufnahme."
   }
 ]

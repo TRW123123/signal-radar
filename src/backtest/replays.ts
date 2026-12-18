@@ -69,6 +69,13 @@ export function strictSvbReplayEvaluation(event: BacktestEvent, result: Backtest
     minDomains:MIN_DOMAINS, outcome:x.outcome, noMoneyMarket } as const;
 }
 
+export function strictMetaReplayEvaluation(event: BacktestEvent, result: BacktestResult) {
+  if (event.id !== 'facebook-bgp-2021-10' || event.kind !== 'event' || result.scenario !== 'cyber') return undefined;
+  const x = evaluateResults([{ file: event.id, result }], [event]).events[0];
+  return { schema:1 as const, steps:x.steps, medianDomains:x.domainsWithDataMedian,
+    minDomains:MIN_DOMAINS, outcome:x.outcome, expected:x.expectedDomains.length, fired:x.expectedHit.length } as const;
+}
+
 export interface ReplayIndexEntry {
   id: string;
   kind: 'event' | 'control' | 'recent';
@@ -80,7 +87,7 @@ export interface ReplayIndexEntry {
   summary_en: string;
   /** verdict; absent for kind "recent" (not an event, no judgement) */
   sawIt?: SawIt;
-  strictEvaluation?: ReturnType<typeof strictBlackoutReplayEvaluation> | ReturnType<typeof strictSvbReplayEvaluation>;
+  strictEvaluation?: ReturnType<typeof strictBlackoutReplayEvaluation> | ReturnType<typeof strictSvbReplayEvaluation> | ReturnType<typeof strictMetaReplayEvaluation>;
   /** only for kind "control": quiet = stayed calm (as it should), false-alarm = level rose to 1 or more without a known event */
   control?: 'quiet' | 'false-alarm';
   /** highest level from the event start to the end of the window (0..4) */

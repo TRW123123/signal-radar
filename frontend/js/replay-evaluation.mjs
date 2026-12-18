@@ -45,3 +45,16 @@ export function svbReplayAssessment(replay, lang) {
     (en ? ' No money-market observations in this archive.' : ' Keine Geldmarktdaten in diesem Archiv.') : '';
   return {...base, summary:base.summary + scope};
 }
+
+
+export function metaReplayAssessment(replay, lang) {
+  if (replay?.id !== 'facebook-bgp-2021-10' || replay.scenario !== 'cyber' || replay.kind !== 'event') return null;
+  const base = readStrictEvaluation(replay, lang);
+  const a = replay.strictEvaluation;
+  const support = a?.schema === 1 && Number.isSafeInteger(a.expected) && a.expected > 0 &&
+    Number.isSafeInteger(a.fired) && a.fired >= 0 && a.fired <= a.expected;
+  const scope = !support ? '' : lang === 'en'
+    ? ` Only ${a.fired} of ${a.expected} expected domains showed a deviation in that window. This does not establish an early warning.`
+    : ` Nur ${a.fired} von ${a.expected} erwarteten Bereichen zeigten im Prüffenster eine Abweichung. Das belegt keine Frühwarnung.`;
+  return {...base, summary:base.summary + scope};
+}

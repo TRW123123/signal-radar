@@ -59,6 +59,16 @@ export function strictBlackoutReplayEvaluation(event: BacktestEvent, result: Bac
     minDomains:MIN_DOMAINS, outcome:x.outcome };
 }
 
+export const SVB_REPLAY_ID = 'svb-bank-crisis-2023-03';
+export function strictSvbReplayEvaluation(event: BacktestEvent, result: BacktestResult) {
+  if (event.id !== SVB_REPLAY_ID || event.kind !== 'event' || event.scenario !== 'finance' || result.scenario !== 'finance') return undefined;
+  const x = evaluateResults([{ file: event.id, result }], [event]).events[0];
+  const noMoneyMarket = result.steps.length > 0 && result.steps.every(step =>
+    Array.isArray(step.dataDomains) && !step.dataDomains.includes('money_market'));
+  return { schema:1 as const, steps:x.steps, medianDomains:x.domainsWithDataMedian,
+    minDomains:MIN_DOMAINS, outcome:x.outcome, noMoneyMarket } as const;
+}
+
 export interface ReplayIndexEntry {
   id: string;
   kind: 'event' | 'control' | 'recent';
@@ -70,7 +80,7 @@ export interface ReplayIndexEntry {
   summary_en: string;
   /** verdict; absent for kind "recent" (not an event, no judgement) */
   sawIt?: SawIt;
-  strictEvaluation?: ReturnType<typeof strictBlackoutReplayEvaluation>;
+  strictEvaluation?: ReturnType<typeof strictBlackoutReplayEvaluation> | ReturnType<typeof strictSvbReplayEvaluation>;
   /** only for kind "control": quiet = stayed calm (as it should), false-alarm = level rose to 1 or more without a known event */
   control?: 'quiet' | 'false-alarm';
   /** highest level from the event start to the end of the window (0..4) */

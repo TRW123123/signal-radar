@@ -1005,7 +1005,8 @@ function renderDomainsAndSignals() {
   const scopeCount = sigs.length;
   if (state.sigFilter === 'anomalous') sigs = sigs.filter(isAnomalous);
   sigs.sort((a, b) => Math.abs(b.z || 0) - Math.abs(a.z || 0));
-  const shown = sigs.slice(0, 24);
+  // An explicit real-economy selection shows every active reading; all other grids stay bounded.
+  const shown = state.selectedScenario === 'finance' && state.selectedDomain === 'real_economy' && state.sigFilter === 'active' ? sigs : sigs.slice(0, 24);
 
   const grid = $('signal-grid');
   grid.innerHTML = shown.map((sig) => {

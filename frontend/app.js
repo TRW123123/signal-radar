@@ -7,7 +7,7 @@ import { ladeAtlas, erstelleGlobus } from './js/globus.js';
 import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
-import { scenarioAssessment, assessmentExplanation } from './js/scenario-assessment.mjs';
+import { scenarioAssessment, assessmentExplanation, nuclearScope } from './js/scenario-assessment.mjs?v=nuclear-direct-scope-v1';
 import { snapshotAvailability } from './js/snapshot-availability.js';
 import { createSnapshotRefresh } from './js/snapshot-refresh.js';
 import { readDashboardReserve, validDashboardUpdate } from './js/dashboard-refresh.mjs';
@@ -693,7 +693,10 @@ function renderVerdictAndTopAnoms() {
     title = `${scenTitle(s)}: ${assessmentUnavailable ? explanation.title : levelLabelFor(s)}`;
     const storedAlert = a.capturedLevel > 0 ? (en ? ` Level in the last snapshot: L${a.capturedLevel}.`
       : ` Stufe im letzten Datenstand: L${a.capturedLevel}.`) : '';
-    text = assessmentUnavailable ? explanation.text + storedAlert : (s.verdict || '');
+    const scope = nuclearScope(state.snapshot,s,a,state.lang);
+    if (scope?.title) title = `${scenTitle(s)}: ${scope.title}`;
+    text = assessmentUnavailable ? explanation.text + storedAlert : (scope?.title ? scope.text
+      : [s.verdict,scope?.text].filter(Boolean).join(' '));
   }
 
   $('stage-subtitle').textContent = state.selectedScenario === 'all'

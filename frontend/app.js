@@ -1316,7 +1316,7 @@ function renderReadingTime() {
     if (line.textContent !== day) line.textContent = day;
     return;
   }
-  if (sig.id === 'blackout.weather.england_wales_precipitation_hadewp') {
+  if (sig.id === 'blackout.weather.england_wales_precipitation_hadewp' || sig.id === 'blackout.weather.central_england_temperature_hadcet') {
     const day = time ? `${en ? 'Provisional reference day' : 'Vorläufiger Bezugstag'}: ${time.slice(0, 10)}` : '';
     if (line.textContent !== day) line.textContent = day;
     return;

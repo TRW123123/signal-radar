@@ -3367,5 +3367,38 @@
       "Saisonale Schwankungen der Hintergrundkonzentration",
       "Kalibrierung und Revisionen"
     ]
+  },
+  {
+    "id": "blackout.weather.central_england_temperature_hadcet",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "weather",
+    "name": "Mittelengland: Lufttemperatur (Tagesmittel)",
+    "plain": "Vorläufiges tägliches Flächenmittel der Lufttemperatur für Central England, nicht für das ganze Vereinigte Königreich. Keine lokale Beobachtung, Temperaturanomalie, Prognose oder Warnung. Met Office kann Werte revidieren; Radar behält die Erstaufnahme.",
+    "collector": "met-office-hadcet",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "met-office-hadewp",
+    "unit": "°C",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 120,
+      "minPoints": 30
+    },
+    "intervalMinutes": 1440,
+    "maxAgeHours": 168,
+    "status": "active",
+    "sourceName": "Met Office Hadley Centre · HadCET",
+    "sourceUrl": "https://www.metoffice.gov.uk/hadobs/hadcet/data/download.html",
+    "license": "Open Government Licence; Met Office Hadley Centre, Parker, Legg & Folland (1992), Int. J. Climatol. 12, 317–342.",
+    "banalCauses": [
+      "Saison und räumliche Mittelung",
+      "Nachträgliche Qualitätskontrolle"
+    ]
   }
 ]

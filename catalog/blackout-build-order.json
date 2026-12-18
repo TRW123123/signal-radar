@@ -750,5 +750,25 @@
     "live": false,
     "why": "Globale Methan-Hintergrundkonzentration, nicht Emissionsmenge oder Krisensignal.",
     "uncertainty": "90 Tage Mindestabstand, NOAA kann revidieren; fehlende Unsicherheit bleibt null."
+  },
+  {
+    "rank": 33,
+    "collector": "met-office-hadcet",
+    "domain": "weather",
+    "domains": [
+      "weather"
+    ],
+    "signals": [
+      "blackout.weather.central_england_temperature_hadcet"
+    ],
+    "endpoints": [
+      "https://www.metoffice.gov.uk/hadobs/hadcet/data/meantemp_daily_totals.txt"
+    ],
+    "format": "text",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Eigenständiges beobachtetes Temperatur-Tagesmittel für Central England, ungewertet.",
+    "uncertainty": "Vorläufig, keine UK-weite oder lokale Messung, keine Temperaturanomalie; Radar-Erstaufnahme."
   }
 ]

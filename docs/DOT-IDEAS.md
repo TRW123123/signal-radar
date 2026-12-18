@@ -42,4 +42,4 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-033 | bestaetigt (SR-V4-024) | Eurostat sts_copr_m Bauproduktion Deutschland/Frankreich, NACE F/SCA und eigenes Basisjahr 2021; keine EU-Aggregat- oder Mengenrangliste. Oktober 90,9 und 87,3. |
 
 | SR-I-034 | bestaetigt (SR-V4-025) | [Statistics Canada nationaler Verbraucherpreisindex, 18-10-0004-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401), Vektor 41690973, Monatsindex ohne Saisonbereinigung, Oktober/November 2026 170,4/169,3. Nicht mit Inflationsrate verwechseln; Lizenzhinweis, Quelle und Duplikate prüfen. |
-| SR-I-035 | in_arbeit | Kanada nationaler Warenhandel, amtliche drei Vektoren, BOP/SA in laufenden Mio. CAD. Keine Neuberechnung separat gerundeter Salden. |
+| SR-I-035 | bestaetigt (SR-V4-026) | Kanada nationaler Warenhandel, amtliche drei Vektoren, BOP/SA in laufenden Mio. CAD. Keine Neuberechnung separat gerundeter Salden. |

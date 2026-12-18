@@ -114,3 +114,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-018, abgeschlossen:** SOFR-Spanne aus volumengewichtetem 99. Perzentil minus Median korrekt eingeordnet; echte 7 Basispunkte, keine für sich belegte Frühwarnung. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-019, abgeschlossen:** Tatsächlich vorliegende Stromausfalldaten und bloße Internet-Erreichbarkeit werden unter Blackout getrennt. Unklare oder abgelaufene Reihen zählen nicht als direkte Evidenz. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-020, abgeschlossen:** Öffentliche Stablecoin-Karten zeigen bei übereinstimmender Quelle die jeweils letzte Vergleichsbeobachtung mit eigener Uhrzeit; aus derselben Quelle entsteht keine unabhängige Bestätigung. [Belege und Grenzen](DOT-LEDGER.md).

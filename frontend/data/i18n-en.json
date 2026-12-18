@@ -251,6 +251,7 @@
   }
  },
  "signals": {
+  "blackout.weather.central_england_temperature_hadcet": {"name": "Central England: Daily mean air temperature", "plain": "Provisional daily area mean for Central England only. Not a local reading, temperature anomaly, forecast or warning. The Met Office may revise its values; Radar retains first captures.", "unit": "°C"},
   "finance.credit.ea_house_purchase_loan_rate_ecb": {"name": "Euro area: Interest rate on new loans for house purchase", "plain": "Official monthly annualised rate (AAR/NDER) for new house-purchase loans to households and household-serving non-profits, all initial fixation periods. Changing euro-area composition. Not the policy rate, APRC including fees, property prices or an offer. Radar retains first captures.", "unit": "% p.a."},
   "blackout.weather.global_monthly_methane_noaa": {"name": "World: Atmospheric methane (historical monthly mean)", "plain": "Global NOAA monthly mean from marine background observations in dry air, at least 90 days old. Not the deseasonalized trend, emissions or a local measurement. NOAA may revise; Radar retains first captures.", "unit": "ppb"},
   "finance.real_economy.eu27_house_price_index": {"name": "EU-27: Residential house price index (quarterly, 2015=100)", "plain": "Index of actual purchases of new and existing homes, not asking prices, rents, euro amounts, a current valuation or lending advice. Radar retains first captures; Eurostat may revise.", "unit": "index points"},

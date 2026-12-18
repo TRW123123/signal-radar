@@ -413,7 +413,7 @@ function fmtNum(v) {
 }
 
 function fmtSignalValue(sig) {
-  if (sig.id === 'blackout.prices.us_retail_regular_gasoline' && Number.isFinite(sig.value)) {
+  if ((sig.id === 'blackout.prices.us_retail_regular_gasoline' || sig.id === 'blackout.weather.arctic_daily_ice_extent_nsidc') && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   }
   if (sig.id === 'blackout.prices.eu27_road_diesel' && Number.isFinite(sig.value)) {

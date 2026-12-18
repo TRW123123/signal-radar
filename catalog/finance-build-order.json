@@ -819,5 +819,25 @@
     "live": false,
     "why": "Kanada Warenhandel national: Importe, Exporte und amtlicher Saldo.",
     "uncertainty": "Nominalwerte, alle Länder, Zahlungsbilanzbasis, saisonbereinigt. Saldo aus eigener offizieller Reihe; Revisionen möglich."
+  },
+  {
+    "rank": 35,
+    "collector": "ons-uk-gva",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.uk_monthly_gva"
+    ],
+    "endpoints": [
+      "https://www.ons.gov.uk/economy/grossdomesticproductgdp/timeseries/ecy2/mgdp/data"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Britische reale Bruttowertschöpfung national als ungewerteter Realwirtschaftskontext.",
+    "uncertainty": "Kettenvolumen, saisonbereinigter Monatsindex; keine Wachstumsrate, Referenzbasis aus Serien-JSON nicht gesichert, Radar-Erstaufnahme."
   }
 ]

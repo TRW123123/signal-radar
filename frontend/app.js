@@ -1335,7 +1335,7 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
-  const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume', 'finance.real_economy.canada_rail_tonnes','finance.real_economy.canada_headline_cpi'].includes(sig.id) || sig.id.startsWith('finance.real_economy.canada_goods_trade_');
+  const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume', 'finance.real_economy.canada_rail_tonnes','finance.real_economy.canada_headline_cpi','finance.real_economy.uk_monthly_gva'].includes(sig.id) || sig.id.startsWith('finance.real_economy.canada_goods_trade_');
   if (reportMonth) {
     const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : '';
     if (line.textContent !== month) line.textContent = month;

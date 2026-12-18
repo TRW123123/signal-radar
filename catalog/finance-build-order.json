@@ -959,5 +959,27 @@
     "live": false,
     "why": "Eigenständiger breiter handelsgewichteter Yen-Monatsindex, ungewertet.",
     "uncertainty": "Nominal, 2020=100, kein bilateral handelbarer Kurs; Radar-Erstaufnahme."
+  },
+  {
+    "rank": 42,
+    "collector": "eurostat-milk-deliveries",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.milk_deliveries_de",
+      "finance.real_economy.milk_deliveries_fr",
+      "finance.real_economy.milk_deliveries_ie"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/apro_mk_colm?lang=en&freq=M&unit=THS_T&milkitem=PRD&dairyprod=D1110D&geo=DE&geo=FR&geo=IE&sinceTimePeriod=2025-01"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Amtliche nationale Molkereianlieferungen (DE, FR, IE), ungewertet.",
+    "uncertainty": "Keine EU-Summe, keine Preise oder Bewertung."
   }
 ]

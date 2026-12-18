@@ -3934,5 +3934,92 @@
       "Handelsgewichtung",
       "Nominale Wechselkurse und statistische Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.milk_deliveries_de",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kuhmilchlieferungen an Molkereien: Deutschland (Monat)",
+    "plain": "Nationale Rohmilchlieferungen an Molkereien, in Tausend Tonnen und nicht saisonbereinigt. Keine Preise, EU-Summe, Tiergesundheits- oder Sicherheitsbewertung. Eurostat kann revidieren; Radar behält die Erstaufnahme.",
+    "collector": "eurostat-milk-deliveries",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Tsd. t",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2160,
+    "status": "planned",
+    "sourceName": "Eurostat · apro_mk_colm",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/view/apro_mk_colm",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe"
+  },
+  {
+    "id": "finance.real_economy.milk_deliveries_fr",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kuhmilchlieferungen an Molkereien: Frankreich (Monat)",
+    "plain": "Nationale Rohmilchlieferungen an Molkereien, in Tausend Tonnen und nicht saisonbereinigt. Keine Preise, EU-Summe, Tiergesundheits- oder Sicherheitsbewertung. Eurostat kann revidieren; Radar behält die Erstaufnahme.",
+    "collector": "eurostat-milk-deliveries",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Tsd. t",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2160,
+    "status": "planned",
+    "sourceName": "Eurostat · apro_mk_colm",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/view/apro_mk_colm",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe"
+  },
+  {
+    "id": "finance.real_economy.milk_deliveries_ie",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kuhmilchlieferungen an Molkereien: Irland (Monat)",
+    "plain": "Nationale Rohmilchlieferungen an Molkereien, in Tausend Tonnen und nicht saisonbereinigt. Keine Preise, EU-Summe, Tiergesundheits- oder Sicherheitsbewertung. Eurostat kann revidieren; Radar behält die Erstaufnahme.",
+    "collector": "eurostat-milk-deliveries",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Tsd. t",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 730,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2160,
+    "status": "planned",
+    "sourceName": "Eurostat · apro_mk_colm",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/view/apro_mk_colm",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe"
   }
 ]

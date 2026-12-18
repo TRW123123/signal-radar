@@ -251,6 +251,7 @@
   }
  },
  "signals": {
+  "war.markets.food_prices": {"name": "World: FAO Food Price Index (monthly, 2014–2016=100)", "plain": "Nominal global prices of internationally traded food commodities. Not consumer prices, supply shortages or evidence of war causation; FAO may revise past values.", "unit": "index points"},
   "blackout.weather.arctic_daily_ice_extent_nsidc": {"name": "Arctic sea ice extent (daily)", "plain": "Arctic-wide NOAA/NSIDC sea ice extent aggregate, not actual ice area or volume. No regional forecast, navigation or hazard guidance.", "unit": "million km²"},
   "finance.money_market.au_cash_rate_target_rba": {"name": "Australia: RBA cash rate target", "plain": "Official RBA cash rate target, annual percent. The date is the table reference day, not the policy decision or effective day. Not the realised interbank rate, a yield or a crisis signal.", "unit": "% p.a."},
   "blackout.weather.england_wales_precipitation_hadewp": {"name": "England and Wales: area-average precipitation (daily)", "plain": "Provisional daily area-average precipitation, not a local reading, flood warning or forecast. The Met Office may revise its data; Radar retains its first capture.", "unit": "mm"},

@@ -419,7 +419,7 @@ function fmtSignalValue(sig) {
   if (sig.id === 'blackout.prices.eu27_road_diesel' && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
   }
-  if (sig.id.startsWith('finance.real_economy.canada_goods_trade_') && Number.isFinite(sig.value)) {
+  if ((sig.id.startsWith('finance.real_economy.canada_goods_trade_') || sig.id === 'war.markets.food_prices') && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   }
   return fmtNum(sig.value);
@@ -1327,6 +1327,14 @@ function renderReadingTime() {
     const day = time ? `${en ? 'Observation day' : 'Beobachtungstag'}: ${time.slice(0, 10)}` : '';
     const access = sig.dataAccessDate ? `${en ? 'Data accessed' : 'Datenabruf'}: ${sig.dataAccessDate} UTC` : '';
     const label = [day, access].filter(Boolean).join(' · ');
+    if (line.textContent !== label) line.textContent = label;
+    return;
+  }
+  if (sig.id === 'war.markets.food_prices') {
+    const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : '';
+    const year = sig.sourceUpdateYear ? `FAO (${sig.sourceUpdateYear}), CC BY 4.0` : '';
+    const access = sig.dataAccessDate ? `${en ? 'Data accessed' : 'Datenabruf'}: ${sig.dataAccessDate} UTC` : '';
+    const label = [month, year, access].filter(Boolean).join(' · ');
     if (line.textContent !== label) line.textContent = label;
     return;
   }

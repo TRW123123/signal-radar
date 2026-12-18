@@ -628,5 +628,25 @@
     "github": false,
     "uncertainty": "Endpunkt aus der Recherche, nicht geprüft (verified=false); Messfeld laut Recherche: Positionen im Finnischen Golf; Aggregate zählen",
     "why": "ohne Key, kostenlos; kleine JSON-Antwort; keine API-Historie, Baseline muss erst wachsen; max. Gewicht 0.45, 1 Signal(e)"
+  },
+  {
+    "rank": 31,
+    "collector": "fao-ffpi",
+    "domain": "markets",
+    "domains": [
+      "markets"
+    ],
+    "signals": [
+      "war.markets.food_prices"
+    ],
+    "endpoints": [
+      "https://www.fao.org/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?download=true"
+    ],
+    "format": "csv",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Offizieller ungewerteter nominaler globaler Rohstoffpreisindex der FAO im Monatsrhythmus.",
+    "uncertainty": "Keine Verbraucherpreise, Engpässe oder Kriegszuordnung. Nur Gesamtindex, Radar-Erstaufnahme."
   }
 ]

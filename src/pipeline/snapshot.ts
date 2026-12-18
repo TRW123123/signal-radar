@@ -65,8 +65,11 @@ export async function buildSnapshot(catalog: Catalog, store: Store, opts: Snapsh
   // Attach only controlled status for this specific unscored source, matched by observation key.
   const flaggedEurostat = new Set(['finance.real_economy.eu27_municipal_waste_generated','finance.real_economy.eu27_domestic_producer_prices','finance.real_economy.eu27_business_services_volume','finance.real_economy.eu27_accommodation_nights','finance.real_economy.construction_volume_de','finance.real_economy.construction_volume_fr']);
   for (const v of shown) {
-    if (v.id === 'blackout.weather.arctic_daily_ice_extent_nsidc' && v.ts) {
-      const d = series.get(v.id)?.findLast(o => o.ts === v.ts)?.meta?.dataAccessDate;
+    if ((v.id === 'blackout.weather.arctic_daily_ice_extent_nsidc' || v.id === 'war.markets.food_prices') && v.ts) {
+      const metadata = series.get(v.id)?.findLast(o => o.ts === v.ts)?.meta;
+      const d = metadata?.dataAccessDate;
+      const y = metadata?.sourceUpdateYear;
+      if (v.id === 'war.markets.food_prices' && typeof y === 'number' && Number.isInteger(y) && y >= 2000 && y <= opts.now.getUTCFullYear()) v.sourceUpdateYear = y;
       if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) v.dataAccessDate = d;
     }
     if (!flaggedEurostat.has(v.id) || v.ts === null) continue;

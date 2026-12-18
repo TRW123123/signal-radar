@@ -5183,38 +5183,41 @@
       "war"
     ],
     "domain": "markets",
-    "name": "FAO Food Price Index",
-    "plain": "Misst die weltweiten Lebensmittelpreise (FAO-Index).",
-    "evidenceClass": "B",
-    "direction": "up",
+    "name": "Welt: FAO-Nahrungsmittelpreisindex (Monat, 2014–2016=100)",
+    "plain": "Nominaler, globaler FAO-Monatsindex für international gehandelte Nahrungsmittelrohstoffe. Keine Verbraucherpreise, keine Engpassdiagnose und keine Aussage über Krieg oder dessen Ursachen. FAO kann revidieren; Radar behält die erste geeignete Aufnahme.",
+    "evidenceClass": "A",
+    "direction": "both",
     "kind": "gauge",
-    "weight": 0.2,
+    "weight": 0,
     "manipulability": "low",
     "independenceGroup": "fao-ffpi",
     "collector": "fao-ffpi",
     "unit": "Indexpunkte",
     "baseline": {
       "method": "rolling",
-      "windowDays": 1095,
-      "minPoints": 24
+      "windowDays": 760,
+      "minPoints": 12
     },
     "intervalMinutes": 43200,
-    "status": "planned",
-    "sourceName": "FAO Food Price Index",
-    "sourceUrl": "https://www.fao.org/worldfoodsituation/foodpricesindex/en/",
-    "license": "CC BY-NC-SA 3.0 IGO",
-    "rationale": "Verzögerte Wirkung.",
+    "status": "active",
+    "sourceName": "FAO · Food Price Index (nominal)",
+    "sourceUrl": "https://www.fao.org/worldfoodsituation/foodpricesindex",
+    "license": "CC BY 4.0 · FAO, only FAO-produced nominal headline index; FAO Corporate Statistical Databases terms, Annex 1.",
+    "rationale": "Ungewerteter globaler Rohstoffpreiskontext, keine Krisenzuordnung.",
     "banalCauses": [
-      "Wetter"
+      "Internationale Rohstoffpreise",
+      "Datenrevisionen"
     ],
-    "endpoint": "https://www.fao.org/worldfoodsituation/foodpricesindex/en/",
+    "endpoint": "https://www.fao.org/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?download=true",
     "auth": "none",
     "history": "seit 1990",
     "priority": 5,
-    "verified": false,
+    "verified": true,
     "leadTime": "lagging",
     "format": "csv",
-    "notes": "Messfeld laut Recherche: Index Getreide, Pflanzenöl"
+    "notes": "Nur nominaler FAO-Gesamtindex, keine Unterindizes.",
+    "observationOnly": true,
+    "maxAgeHours": 2600
   },
   {
     "id": "war.markets.hy_credit_spread",

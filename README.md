@@ -29,15 +29,12 @@ Eine Messung gilt als ungewöhnlich, wenn sie weiter von ihrem Normalwert entfer
 
 Zahlen aus [backtest/REPORT.md](backtest/REPORT.md) und `frontend/data/replays/index.json`.
 
-- **Elf historische Ereignisse wurden wiedergegeben.** Gesehen (Stufenanstieg durch abweichende Bereiche): 3 (Stromausfall Iberische Halbinsel 2025, Krieg Israel und Iran 2025, Rogers-Ausfall Kanada 2022). Teilweise: 2 (Facebook-Ausfall 2021, CrowdStrike 2024). Nicht gesehen: 6 (Change Healthcare, Colonial Pipeline, Dyn, Log4Shell, MOVEit, NotPetya).
-- **Verzögerung.** Das Radar bestätigt Ereignisse nach Stunden. Iberischer Stromausfall und Rogers: Stufe 1 beim ersten Rechenschritt nach Beginn, also nach ein bis zwei Stunden (gerechnet wird im Rücktest alle 3 Stunden). Israel und Iran: Stufe 1 nach 51 Stunden, Stufe 2 nach 135 Stunden. Facebook: Stufe 1 zum Beginn, aber nur durch eine einzige Messung, die auch vorher schon ausschlug, daher nur „teilweise“.
-- **In keinem Fall gab es eine Vorwarnung.** Ausschläge vor Beginn waren Rauschen oder nicht belegt (CrowdStrike: nur der VIX, ohne belegten Bezug zum Ausfall).
-- **Höchste Stufe war 2**, erreicht nur beim Krieg zwischen Israel und Iran. Die Stufen 3 und 4 sind in der Praxis noch nicht beobachtet.
-- **Firmen-Vorfälle sind mit offenen Daten nicht sichtbar.** Change Healthcare, Colonial Pipeline, Log4Shell und MOVEit zeigten in den verfügbaren Messungen nichts.
-- **Vier ruhige Vergleichszeiträume** (August 2019, August 2023, Spanien und Portugal, Nahost) blieben alle auf Stufe 0. Das ist eine kleine Stichprobe.
+- **Historische Wiedergabe und Erkennungsprüfung sind verschieden.** Eine gespeicherte Stufe zeigt, was das Archiv mit seinen Daten berechnet hat. Sie ist weder eine bestätigte Erkennung noch ein Beleg dafür, dass ein Ereignis übersehen wurde. Die ältere Wiedergabe-Heuristik (`sawIt`) bleibt als Archivmetadatum erhalten; ihre Häufigkeiten sind keine Trefferquote.
+- **Blackout-Beispiele.** Kuba, Chile und Iberien waren in der strengen Einzelprüfung nicht prüfbar: Im Median lag je Fall nur ein bzw. zwei der drei erforderlichen vergleichbaren Bereiche vor. Gespeichert sind unverändert L0, L1 und L1. Auch der iberische Vergleichszeitraum ist nicht prüfbar; L0 macht ihn nicht zum Beleg für eine korrekte Entwarnung. [Prüfung und Archivgrenzen](backtest/REPORT.md) · [Wiedergaben](https://site-signal-radar.safak-t.workers.dev/#replays).
+- **Kein Nachweis einer Vorwarnung.** Rückblicke mit unzureichender Abdeckung gehen weder als Treffer noch als Fehlschläge ein.
 - **Kurze Datenbasis.** Die Kalibrierung beruht auf 30 Tagen. Stufe 2 kam in dieser Zeit nie vor, die Stufen 2 bis 4 lassen sich damit nicht feiner abstimmen.
 - **Dünne Themen.** Im Live-Snapshot vom 24.11.2026 hatten Pandemie 23, KI-Vorfall 14 und Blackout 15 Messungen mit aktuellem Wert. Pandemie hat nur in 3 von 8 Bereichen Daten, KI in 4 von 6, Nuklear in 4 von 6, Krieg in 5 von 7. Dem Thema KI ist bisher erst 1 von 11 Messungen ein Ort zugeordnet.
-- **Takt.** Der Zeitplan alle 15 Minuten wurde von GitHub zuletzt nur alle 6 bis 12 Stunden ausgeführt (Ursache ungeprüft, siehe [PROGRESS.md](PROGRESS.md)).
+- **Takt.** GitHub ist auf zwei Starts pro Stunde eingestellt. Das garantiert weder den tatsächlichen Start noch eine neue Veröffentlichung; für die Datenfrische zählt der veröffentlichte Datenzeitpunkt im Dashboard.
 - Die Stufe ist keine Wahrscheinlichkeit und kein Beleg für Absicht oder Urheber. „Erhöht“ kann auch ein Ausfall oder eine Wartung der Quelle sein.
 
 ## Bestand
@@ -63,7 +60,7 @@ npm run snapshot                  # nur Snapshot aus gespeicherten Daten bauen
 python3 -I scripts/status_report.py   # docs/STATUS.md neu erzeugen
 ```
 
-Betrieb mit GitHub Actions: `.github/workflows/collect.yml` sammelt und bewertet nach Zeitplan alle 15 Minuten und legt die Daten als Commits ab, `deploy-cloudflare.yml` liefert `frontend/` aus, `backfill.yml` lädt historische Antworten für den Backtest. Einzelheiten in [docs/DEPLOY.md](docs/DEPLOY.md) (Teile davon beschreiben noch den früheren Netlify-Weg). Schlüssel sind optional: Collectors, die einen brauchen, werden ohne ihn übersprungen und nicht als Fehler gezählt. Liste und Bearbeitungsstand in [docs/KEYS-NEEDED.md](docs/KEYS-NEEDED.md).
+Betrieb mit GitHub Actions: `.github/workflows/collect.yml` ist für :13 und :43 UTC pro Stunde geplant und legt neue Daten als Commits ab, `deploy-cloudflare.yml` liefert `frontend/` aus, `backfill.yml` lädt historische Antworten für den Backtest. Einzelheiten in [docs/DEPLOY.md](docs/DEPLOY.md) (Teile davon beschreiben noch den früheren Netlify-Weg). Schlüssel sind optional: Collectors, die einen brauchen, werden ohne ihn übersprungen und nicht als Fehler gezählt. Liste und Bearbeitungsstand in [docs/KEYS-NEEDED.md](docs/KEYS-NEEDED.md).
 
 ## Mitmachen, Lizenz, Quellen
 
@@ -79,6 +76,6 @@ Signal Radar is an open anomaly radar. It reads public, passive measurement data
 
 Principles: only public passive data, no people, and distrust in both directions (official statements are context, never evidence; the radar's own patterns must pass comparison with their own history, harmless explanations and several independent areas). Measured over 30 days of live data, a single series with enough history was unusual 1.8 % of the time, an area 0.2 % of the time, and no topic reached level 2 or higher.
 
-Honest limits: of 11 replayed historical events, 3 were seen, 2 partly, 6 not. Detection came hours after the start (1 h for the Iberian blackout and Rogers, 51 h for level 1 and 135 h for level 2 in the Israel and Iran war), never before. Company incidents (Change Healthcare, Colonial Pipeline, Log4Shell, MOVEit) are not visible in open data. Some topics are still thin.
+Honest limits: historical playback levels are not validated detections. In the strict single-case blackout tests, Cuba, Chile and Iberia were not testable: the median number of comparable domains was 1, 1 and 2, respectively, below the required 3. Their archived levels (L0, L1, L1) are unchanged; they establish neither a detection nor a miss. The Iberian control window is also not testable. The old replay heuristic (`sawIt`) is retained as archival metadata, not a hit rate. See the [backtest report](backtest/REPORT.md) and [public replays](https://site-signal-radar.safak-t.workers.dev/#replays).
 
 Counts (24 Nov 2026): 7 topics, 91 collectors, 877 catalog signals (298 with a collector), 237 measurements with a current value. Requirements: Node.js 22.18 or newer, no dependencies (`npm test`, `npm run serve`, `npm run run`). Keys are optional. There is no LICENSE file yet, so no usage rights are granted. See docs/DATA-TERMS.md for source attribution and CONTRIBUTING.md to contribute.

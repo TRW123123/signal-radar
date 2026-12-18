@@ -3,7 +3,7 @@
 
 import type { BacktestEvent, BacktestResult } from './lib.ts';
 import { DAY } from './lib.ts';
-import { buildReplay, judgeSawIt, LEVEL_DE, NOTABLE_ANOMALY, priorNoiseCounts } from './replays.ts';
+import { buildReplay, judgeSawIt, LEVEL_DE, NOTABLE_ANOMALY, priorNoiseCounts, strictBlackoutReplayEvaluation } from './replays.ts';
 
 const LABEL = LEVEL_DE;
 const num = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
@@ -15,19 +15,7 @@ const HISTORY_SOURCES = 'NY Fed (SOFR), Yahoo (VIX, Cyber-ETFs CIBR/HACK/BUG), R
 
 /** hand-written reading of the current history runs (kept next to the table; update when the runs change) */
 const HISTORY_NOTES: string[] = [
-  'Einordnung (Stand 24.11.2026): Mit den gezielten Messungen sieht das Radar die Ereignisse, deren Folgen physisch messbar sind. '
-    + '**Iberischer Stromausfall:** IODA-Ping Spanien und Portugal (z 14 bis 16) ab dem ersten Zeitschritt nach Beginn (+1 h), Stufe 1; '
-    + 'die Netzlast Portugals wich nur schwach ab (z 4,7, Bereich Netz nicht über der Schwelle), die Netzlast Spaniens fehlt in den Ausfallstunden '
-    + '(keine vollständigen Stunden), Wikipedia-Aufrufe sprangen erst mit dem Tageswert (+14 h). Kein Vorlauf. '
-    + '**Israel–Iran:** Luftalarme Israel ab dem Tageswert des 13.06. (+27 h), Stufe 1 nach gut 2 Tagen (+51 h, 15.06. 3 Uhr UTC), Stufe 2 nach knapp 6 Tagen (+135 h, 18.06. 15 Uhr UTC) durch den '
-    + 'Einbruch der anpingbaren Netze im Iran (z 19); Ölpreis-Volatilität (OVX) auffällig, aber nicht ausschlaggebend. Kein Vorlauf. '
-    + 'Die Wiedergabe reicht deshalb bis 1 Tag nach Stufe 2 (19.06., 35 Bilder im 6-Stunden-Schritt; die übrigen Ereignisse 3 Stunden, 2 Tage davor bis 3 Tage danach). '
-    + '**Rogers:** IODA AS812 (Routing und Ping) ab +1 h; die BGP-Meldungen (RIPEstat, Anzahl Announcements) schlugen schon 23 h vorher aus, '
-    + 'aber auch 18 Tage vorher mehrfach (18 Zeitschritte Stufe 1 vor Beginn): Rauschen, kein Vorlauf. '
-    + '**Facebook:** Stufe 1 zum Beginn (Zeitschritt 15:00 UTC) durch die BGP-Meldungen für AS32934, die einzige auffällige Messung im betroffenen Bereich; dieselbe Reihe schlug auch am 26./27.09. ohne Ereignis aus (5 Zeitschritte). '
-    + 'Sichtbare Präfixe gibt RIPEstat nur in 8-Stunden-Schritten (Rückgang 391 auf 369 ab 16 Uhr UTC, nach Verschiebung um ein Intervall gegen Vorausschau), '
-    + 'unter der Schwelle. IODA hat für AS32934 im Jahr 2021 keine Daten (leere Antwort). '
-    + '**Kontrollen:** Spanien/Portugal vier Wochen vorher und Nahost vier Wochen vorher blieben mit denselben Messungen auf Stufe 0 („ruhig geblieben“). Facebook zählt wegen der einzigen, auch vorher auffälligen Messung nur als „teilweise“ (schwach).',
+  'Historische Beobachtung (kein Erkennungsnachweis): In der iberischen Wiedergabe erreichte das Radar Stufe 1; Netz-Erreichbarkeit und Stromlast sind verschiedene Indikatoren. Fehlende spanische Stromlast in Teilen des Ereignisfensters wird nicht ergänzt. Maßgeblich für die Prüfbarkeit ist je Blackout der in der Tabelle ausgewiesene strenge Einzeltest.',
   '',
   'Nicht prüfbar bzw. nicht gesehen: CrowdStrike, Change Healthcare, Log4Shell, MOVEit, Colonial, Dyn, NotPetya sind Firmen- oder Software-Vorfälle; '
     + 'für sie gibt es keine offene Messung mit Historie, die das Ereignis physisch zeigt (FAA-Flugausfälle nur live). Sie bleiben mit „nein“ bzw. '
@@ -54,13 +42,15 @@ export function historySection(results: { file: string; result: BacktestResult }
     + 'Wikipedia. Kontroll-Zeiträume nutzen dieselben Messungen (Feld `probesFrom`), eingelesen zu ihrem eigenen, früheren Zeitpunkt.');
   L.push('');
   L.push(`„Auffällig“ heißt hier: Anomalie der Engine ≥ ${num(NOTABLE_ANOMALY, 2)} (z deutlich über der Schwelle). Zeiten relativ zum Ereignisbeginn, `
-    + 'gesucht von 3 Tagen davor bis 1 Tag nach dem Ende. „Gesehen?“ ist dieselbe Regel wie in den Wiedergaben (`src/backtest/replays.ts`): '
+    + 'gesucht von 3 Tagen davor bis 1 Tag nach dem Ende. „Archiv-Heuristik“ bezeichnet das frühere `sawIt` in den Wiedergabedaten, nicht die Erkennungsprüfung: '
     + '„ja“ nur bei Stufenanstieg ab Ereignisbeginn durch abweichende Bereiche (nicht, wenn nur eine einzige Messung anschlug, die auch in den 4 Wochen davor ausschlug: dann „teilweise“), '
     + '„teilweise“ bei einzelnen auffälligen Messungen in einem erwarteten Bereich, sonst „nein“. Ausschläge vor Beginn zählen nur, wenn dieselbe Messung in den 4 Wochen davor ruhig war; sonst sind sie als Rauschen markiert. '
     + 'Kontroll-Zeiträume sind immer „nein“; Spalte „Kontrolle“ zeigt „ruhig geblieben“ oder „Fehlalarm“ (Stufe ≥ 1).');
   L.push('');
-  L.push('| Zeitraum | Art | Signale mit Daten | Bereiche mit Daten | erwartete Bereiche ohne Daten | höchste Stufe (Wert) | auffällige Messungen (Beginn, max. z) | Gesehen? |');
-  L.push('|---|---|---:|---|---|---|---|---|');
+  L.push('Strenge Blackout-Einzelprüfung: vollständige Originaldatei je Fall statt gekürzter Wiedergabe oder gemischter Dateikohorten. Ein Prüffenster braucht im Median mindestens drei vergleichbare Bereiche; „nicht prüfbar“ zählt nicht als Treffer oder Fehlschlag.');
+  L.push('');
+  L.push('| Zeitraum | Art | Signale mit Daten | Bereiche mit Daten | erwartete Bereiche ohne Daten | höchste Stufe (Wert) | auffällige Messungen (Beginn, max. z) | Archiv-Heuristik (kein Erkennungsnachweis) | strenge Blackout-Einzelprüfung |');
+  L.push('|---|---|---:|---|---|---|---|---|---|');
   const details: string[] = [];
   const tally: Record<string, string[]> = { ja: [], teilweise: [], nein: [] };
   const ctl: string[] = [];
@@ -68,6 +58,8 @@ export function historySection(results: { file: string; result: BacktestResult }
     const id = result.source.slice('history:'.length).split(' ')[0];
     const ev = events.find((e) => e.id === id);
     if (!ev) continue;
+    const strict = strictBlackoutReplayEvaluation(ev,result);
+    const strictText = strict ? `**${strict.outcome}** · ${strict.steps} Intervalle · Median ${num(strict.medianDomains)} / ${strict.minDomains} erforderlich` : '–';
     const start = Date.parse(ev.start);
     const end = Date.parse(ev.end);
     const from = start - 3 * DAY;
@@ -96,7 +88,7 @@ export function historySection(results: { file: string; result: BacktestResult }
     }
     if (ev.kind === 'event' && tally[saw]) tally[saw].push(id);
     if (ev.kind === 'control') ctl.push(`${id}: höchste Stufe ${maxLevel}${ctlState === 'false-alarm' ? ' (Fehlalarm)' : ' (ruhig geblieben)'}`);
-    L.push(`| ${ev.title} (\`${id}\`) | ${ev.kind === 'event' ? 'Ereignis' : 'Kontrolle'} | ${sigs.length} | ${dataDomains.join(', ') || '–'} | ${missing.join(', ') || (ev.kind === 'event' ? 'keine' : '–')} | ${maxLevel} ${LABEL[maxLevel]} (${num(maxScore, 3)}) | ${notableTxt} | **${saw}**${ev.kind === 'control' ? (ctlState === 'false-alarm' ? ' (Fehlalarm)' : ' (ruhig geblieben)') : weakName ? ` (schwach: nur \`${weakName}\`, schlug auch vorher aus)` : ''} |`);
+    L.push(`| ${ev.title} (\`${id}\`) | ${ev.kind === 'event' ? 'Ereignis' : 'Kontrolle'} | ${sigs.length} | ${dataDomains.join(', ') || '–'} | ${missing.join(', ') || (ev.kind === 'event' ? 'keine' : '–')} | ${maxLevel} ${LABEL[maxLevel]} (${num(maxScore, 3)}) | ${notableTxt} | **${saw}**${ev.kind === 'control' ? (ctlState === 'false-alarm' ? ' (Fehlalarm)' : ' (ruhig geblieben)') : weakName ? ` (schwach: nur \`${weakName}\`, schlug auch vorher aus)` : ''} | ${strictText} |`);
     details.push(`- \`${id}\`: ${sigs.map((s) => `\`${s.id.replace(/^[a-z]+\./, '')}\` (${s.evidenceClass})`).join(', ') || 'keine'}`);
   }
   L.push('');
@@ -106,9 +98,9 @@ export function historySection(results: { file: string; result: BacktestResult }
   L.push('');
   L.push('</details>');
   L.push('');
-  L.push(`**Kurz:** Von ${tally.ja.length + tally.teilweise.length + tally.nein.length} historischen Ereignissen hätte das Radar mit diesen Daten `
-    + `${tally.ja.length} gesehen (Stufenanstieg), ${tally.teilweise.length} nur über eine einzelne Messung angedeutet (${tally.teilweise.join(', ') || '–'}) `
-    + `und ${tally.nein.length} gar nicht gesehen. Kontroll-Zeiträume: ${ctl.join('; ') || '–'}.`);
+  L.push(`**Nur Archiv-Heuristik (keine Trefferquote):** Von ${tally.ja.length + tally.teilweise.length + tally.nein.length} historischen Ereignissen wurden `
+    + `${tally.ja.length} als „ja“ (Stufenanstieg), ${tally.teilweise.length} als „teilweise“ (${tally.teilweise.join(', ') || '–'}) `
+    + `und ${tally.nein.length} als „nein“ markiert. Historische Kontrollstufen, keine Bestätigung der Prüfbarkeit: ${ctl.join('; ') || '–'}.`);
   L.push('');
   L.push(...HISTORY_NOTES);
   L.push('');

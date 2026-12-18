@@ -61,3 +61,5 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-043 | bestaetigt (SR-V4-034) | Eurostat EU27-Quote offener Stellen jvs_q_r21, B–T, alle Größen, nicht saisonbereinigt. 1,9 % Q3 2026, 2,0 % Q2, kein Q4. [PR #76](https://github.com/TRW123123/signal-radar/pull/76), regulär gesammelt und öffentlich verifiziert. |
 
 | SR-I-044 | bestaetigt (SR-V4-035) | Eurostat EU27-Preisindex tatsächlicher Wohnimmobilienkäufe, prc_hpi_q Q/TOTAL/I15_Q: 168,56 in Q2 2026 und 166,51 in Q1; kein Q3 veröffentlicht. [PR #77](https://github.com/TRW123123/signal-radar/pull/77). Regulär gesammelt und öffentlich verifiziert. |
+
+| SR-I-045 | in_arbeit (SR-V4-036) | NOAA GML/INSTAAR: globales Monatsmittel atmosphärischen Methans, August 2026 1933,73 ppb, Juli 1930,19 ppb laut Originaldatei. Konzentration, keine Emissionsmenge, kein lokaler Messwert. [PR #78](https://github.com/TRW123123/signal-radar/pull/78), Produktions-Nachweis steht aus. |

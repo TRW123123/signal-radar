@@ -3868,5 +3868,38 @@
       "Zusammensetzung und Meldeverfahren",
       "Statistische Revisionen"
     ]
+  },
+  {
+    "id": "finance.credit.ea_house_purchase_loan_rate_ecb",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "credit",
+    "name": "Euroraum: Zins für neue Wohnimmobilienkredite",
+    "plain": "Amtlicher aggregierter Monatszins pro Jahr (AAR/NDER) für neue Kredite an private Haushalte und private Organisationen ohne Erwerbszweck zum Wohnimmobilienkauf, alle Zinsbindungen. Euroraum in wechselnder Zusammensetzung. Kein Leitzins, Gesamtkostenzins (APRC), Preis oder Kreditangebot; EZB kann revidieren, Radar behält die Erstaufnahme.",
+    "collector": "ecb-house-purchase-loan-rate",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "ecb-data",
+    "unit": "% p.a.",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Europäische Zentralbank · MIR",
+    "sourceUrl": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.U2.B.A2C.A.R.A.2250.EUR.N",
+    "license": "ESCB-Standardstatistiken mit Quellenangabe und Nutzungshinweisen (https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html).",
+    "banalCauses": [
+      "Kreditmix und Berichtsabgrenzung",
+      "Statistische Revisionen"
+    ]
   }
 ]

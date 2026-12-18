@@ -413,7 +413,7 @@ function fmtNum(v) {
 }
 
 function fmtSignalValue(sig) {
-  if ((sig.id === 'finance.real_economy.eu27_house_price_index' || sig.id === 'blackout.weather.global_monthly_methane_noaa') && Number.isFinite(sig.value)) {
+  if ((sig.id === 'finance.real_economy.eu27_house_price_index' || sig.id === 'blackout.weather.global_monthly_methane_noaa' || sig.id === 'finance.credit.ea_house_purchase_loan_rate_ecb') && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   if ((sig.id === 'blackout.prices.us_retail_regular_gasoline' || sig.id === 'blackout.weather.arctic_daily_ice_extent_nsidc') && Number.isFinite(sig.value)) {
@@ -1346,6 +1346,14 @@ function renderReadingTime() {
     const label = quarter >= 1 && quarter <= 4 ? `${en ? 'Reported quarter' : 'Berichtsquartal'}: ${time.slice(0,4)}-Q${quarter}` : '';
     const flag = typeof sig.observationFlag === 'string' && /^[a-z](?:\s*[a-z]){0,7}$/.test(sig.observationFlag) ? `${en ? 'Source flag' : 'Quellkennzeichen'}: ${sig.observationFlag}` : '';
     if (line.textContent !== [label,flag].filter(Boolean).join(' · ')) line.textContent = [label,flag].filter(Boolean).join(' · ');
+    return;
+  }
+  if (sig.id === 'finance.credit.ea_house_purchase_loan_rate_ecb') {
+    const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0,7)}` : '';
+    const status = sig.observationFlag === 'P' ? (en ? 'Provisional (ECB P)' : 'Vorläufig (EZB P)') :
+      sig.observationFlag === 'E' ? (en ? 'Estimated (ECB E)' : 'Geschätzt (EZB E)') : '';
+    const label = [month,status].filter(Boolean).join(' · ');
+    if (line.textContent !== label) line.textContent = label;
     return;
   }
   const mtaDay = ['finance.real_economy.mta_bus_ridership', 'finance.real_economy.mta_subway_ridership'].includes(sig.id);

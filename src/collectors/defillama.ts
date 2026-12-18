@@ -17,19 +17,29 @@ const SIGNAL = 'cyber.finance.stablecoin_peg_deviation';
 interface PriceResp { coins?: Record<string, { price?: unknown; timestamp?: unknown }> }
 interface ChartResp { coins?: Record<string, { prices?: { timestamp?: unknown; price?: unknown }[] }> }
 
-/** Current peg deviation in percent: the worst coin. Returns null when any coin is missing (incomplete data looks like calm). */
-export function parseCurrent(body: PriceResp, ids = COINS): { value: number; ts: number | null; worst: string } | null {
+/** Current worst deviation: require a real Unix-second timestamp for every input price. */
+export function parseCurrent(body: PriceResp, now: Date): { value: number; ts: number; worst: string } | null {
   const coins = expect(body.coins, 'coins');
-  let value = -1, worst = '', ts: number | null = null;
-  for (const id of ids) {
+  const end = now.getTime();
+  if (!Number.isFinite(end)) return null;
+  let value = -1, worst = '', ts = Infinity;
+  for (const id of COINS) {
     const p = num(coins[id]?.price);
-    if (p === null || p <= 0) return null;
+    const t = coins[id]?.timestamp;
+    if (p === null || p <= 0 || typeof t !== 'number' || !Number.isSafeInteger(t) || t <= 0 || t > end / 1000) return null;
     const dev = Math.abs(p - 1) * 100;
     if (dev > value) { value = dev; worst = id; }
-    const t = num(coins[id]?.timestamp);
-    if (t !== null && (ts === null || t < ts)) ts = t;
+    ts = Math.min(ts, t);
   }
   return { value: Math.round(value * 10000) / 10000, ts, worst };
+}
+
+/** The existing 15-minute grid uses the oldest actual price timestamp, never collection time. */
+export function currentPegObservation(signalId: string, body: PriceResp, now: Date): Observation | null {
+  const current = parseCurrent(body, now);
+  if (!current) return null;
+  const ts = Math.floor(current.ts / 900) * 900_000;
+  return obs(signalId, ts, current.value, { worst: current.worst });
 }
 
 /** Daily worst deviation (percent) per UTC day, only days where all coins have a price. */
@@ -76,13 +86,12 @@ const collector: Collector = {
     } catch (e) {
       ctx.log(`Peg-Historie übersprungen: ${(e as Error).message}`);
     }
-    const cur = parseCurrent(await ctx.http.json<PriceResp>(`https://coins.llama.fi/prices/current/${ids}`, { fixture: 'defillama/peg-current.json' }));
-    if (cur) {
-      const base = cur.ts !== null ? cur.ts * 1000 : ctx.now.getTime();
-      const ts = Math.floor(base / 900_000) * 900_000;
-      observations.push(obs(SIGNAL, ts, cur.value, { worst: cur.worst }));
+    const current = currentPegObservation(SIGNAL, await ctx.http.json<PriceResp>(`https://coins.llama.fi/prices/current/${ids}`, { fixture: 'defillama/peg-current.json' }), ctx.now);
+    if (current) {
+      observations.push(current);
+      ctx.log(`Peg aktuell: drei datierte Preise, Zeitraster ${current.ts}`);
     } else {
-      ctx.log('Peg: mindestens ein Coin ohne Preis, aktueller Wert ausgelassen');
+      ctx.log('Peg aktuell ausgelassen: Preis oder Zeitstempel im Dreierkorb ungültig');
     }
     return { observations };
   },

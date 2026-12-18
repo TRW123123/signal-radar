@@ -110,3 +110,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-017, vorläufig:** Stundenwert für Notmaßnahmen nur bei drei getrennt belegten Produktreihen und vier exakten UTC-Viertelstunden. Originale Nullwerte bleiben erhalten; Produktionsausführung noch zu belegen. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-017, abgeschlossen:** Im regulären Produktionslauf 24 belegte Viertelstunden in sechs Stunden; tatsächliche neue vollständige Nullwerte in 20:00 und 21:00 UTC im öffentlichen Datenstand. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-018, abgeschlossen:** SOFR-Spanne aus volumengewichtetem 99. Perzentil minus Median korrekt eingeordnet; echte 7 Basispunkte, keine für sich belegte Frühwarnung. [Belege und Grenzen](DOT-LEDGER.md).

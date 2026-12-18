@@ -14,12 +14,20 @@ const current = pack('2026-12-08T10:40Z');
 const m = (time: string) => pack(time).marker;
 const run = (time: string) => shouldMirror({...current,deployed:m(time),now}).eligible;
 
-test('mirror steps only forward by two hours or more', () => {
-  assert.equal(run('2026-12-08T08:39Z'),true);
-  assert.equal(run('2026-12-08T08:40Z'),true);
-  assert.equal(run('2026-12-08T08:41Z'),false);
+test('mirror steps only forward by one hour or more', () => {
+  assert.equal(run('2026-12-08T09:39Z'),true);
+  assert.equal(run('2026-12-08T09:40Z'),true);
+  assert.equal(run('2026-12-08T09:41Z'),false);
   assert.equal(run('2026-12-08T10:40Z'),false);
   assert.equal(run('2026-12-08T10:50Z'),false);
+});
+
+test('skip fresh current reserve, and reject candidates without 15 minutes of remaining usefulness', () => {
+  const reserve = m('2026-12-08T10:01Z');
+  assert.match(shouldMirror({...current,deployed:reserve,now}).reason,/noch innerhalb/);
+  const old = m('2026-12-08T08:00Z');
+  assert.equal(shouldMirror({...pack('2026-12-08T10:15:00.001Z'),deployed:old,now}).eligible,true);
+  assert.equal(shouldMirror({...pack('2026-12-08T10:15Z'),deployed:old,now}).eligible,false);
 });
 
 test('same snapshot/marker pair is required, not demos, stale data or guessed remote state', () => {

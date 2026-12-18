@@ -6,9 +6,9 @@ const origin = 'https://site-signal-radar.safak-t.workers.dev';
 const markerPath = '/data/snapshot-freshness.json';
 const snapshotPath = '/data/snapshot.json';
 const local = 'frontend';
-const HOUR = 60 * 60_000;
-const MIN_ADVANCE = 2 * HOUR;
-const MAX_AGE = 2.75 * HOUR; // Leave 15 minutes for deployment before the UI's three-hour expiry.
+import { SNAPSHOT_DELAY_MS } from '../frontend/js/snapshot-availability.js';
+const MIN_ADVANCE = SNAPSHOT_DELAY_MS; // At most 24 successful reserve refreshes per 24 observation hours.
+const MAX_AGE = SNAPSHOT_DELAY_MS - 15 * 60_000; // Leave at least 15 min for activation and useful display.
 const MAX_BYTES = 25 * 1024 * 1024;
 const READ_TIMEOUT = 12_000;
 const VERIFY_WINDOW = 150_000;
@@ -35,8 +35,10 @@ export function shouldMirror({ marker, bytes, deployed, now = Date.now() }) {
   const at = Date.parse(marker.generatedAt);
   const age = now - at;
   if (!Number.isFinite(age) || age < 0 || age >= MAX_AGE) return { eligible: false, reason: 'Snapshot liegt in der Zukunft oder ist zu alt' };
-  if (at - Date.parse(deployed.generatedAt) < MIN_ADVANCE) return { eligible: false, reason: 'Ersatzkopie weniger als zwei Stunden hinter dem neuen Stand' };
-  return { eligible: true, reason: 'Geprüfter neuer Stand, Ersatzkopie mindestens zwei Stunden älter' };
+  const reserveAt = Date.parse(deployed.generatedAt);
+  if (now - reserveAt < SNAPSHOT_DELAY_MS) return { eligible: false, reason: 'Ersatzkopie noch innerhalb der Bewertungsfrist' };
+  if (at - reserveAt < MIN_ADVANCE) return { eligible: false, reason: 'Ersatzkopie weniger als eine Stunde hinter dem neuen Stand' };
+  return { eligible: true, reason: 'Ersatzkopie nicht mehr aktuell; neuer geprüfter Stand mit Bewertungsreserve' };
 }
 
 async function get(path, cap, timeout = READ_TIMEOUT) {

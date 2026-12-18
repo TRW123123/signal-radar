@@ -5,9 +5,9 @@
 // Gezeigt werden nur Messwerte mit Alltagstext aus data/tv-texte.json. Daten: derselbe Snapshot wie die Hauptseite,
 // alle 5 Minuten neu geladen. Parameter: ?s=<nummer> hält eine Szene fest (zum Prüfen), ?tempo=<faktor> beschleunigt.
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
-import { decodeTvSnapshot, selectTvRevision } from './js/tv-revision.mjs?v=tv-equal-time-2215';
+import { decodeTvSnapshot, selectTvRevision } from './js/tv-revision.mjs?v=tv-assessment-v1';
 import { ladeAtlas, erstelleGlobus } from './js/globus.js';
-import { TV_ORDER as ORDER, snapshotState, topicState, worldState } from './js/tv-lage.mjs';
+import { TV_ORDER as ORDER, snapshotState, topicState, worldState } from './js/tv-lage.mjs?v=tv-assessment-v1';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 const NEU_LADEN_MS = 5 * 60_000;
@@ -43,6 +43,7 @@ let globe = null;
 let runde = 0;
 let lastFreshness = null;
 let nextExpiry = Infinity;
+let nextAssessmentChange = Infinity;
 let sceneTimer;
 
 // ---------- Bühne auf das Fenster skalieren, Uhr ----------
@@ -59,7 +60,7 @@ function uhr() {
   const d = new Date();
   $('tv-time').textContent = d.toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin' });
   $('tv-date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
-  if (snap && (lastFreshness !== snapshotState(snap) || d.getTime() > nextExpiry)) {
+  if (snap && (lastFreshness !== snapshotState(snap) || d.getTime() > nextExpiry || d.getTime() >= nextAssessmentChange)) {
     kopf();
     laufschrift();
     szenen[i]?.zeigen();
@@ -108,7 +109,8 @@ function anreichern(g, t, scenId) {
   const f = t.faktor ?? 1;
   const now = Date.now();
   const reading = readingTimeState(g, now);
-  const recent = reading.status === 'within-window';
+  const historical = snapshotState(snap, now) !== 'fresh';
+  const recent = !historical && reading.status === 'within-window';
   if (recent) nextExpiry = Math.min(nextExpiry, g.freshUntilMs);
   const zA = Math.abs(g.z ?? 0);
   const hatVergleich = g.z != null && g.baseline?.center != null;
@@ -126,7 +128,7 @@ function anreichern(g, t, scenId) {
   return {
     ...g, scenarioId: scenId, text: t, ampel, stufe,
     anzeige: fmt(g.value), einheit: t.einheit || g.unit || '',
-    normal, recent, statusText: recent ? { rot: 'Stark auffällig', gelb: 'Auffällig', gruen: 'Normal', grau: 'Vergleich im Aufbau' }[ampel] : ({expired: 'Früherer Wert', unknown: 'Aktualität unbekannt', unverified: 'Datenzeit ungeprüft'}[reading.status]),
+    normal, recent, statusText: recent ? { rot: 'Stark auffällig', gelb: 'Auffällig', gruen: 'Normal', grau: 'Vergleich im Aufbau' }[ampel] : historical ? 'Früherer Wert' : ({expired: 'Früherer Wert', unknown: 'Aktualität unbekannt', unverified: 'Datenzeit ungeprüft'}[reading.status]),
   };
 }
 
@@ -137,7 +139,7 @@ function zahl(v, dezimal) {
   return v.toLocaleString('de-DE', { minimumFractionDigits: dezimal != null ? d : 0, maximumFractionDigits: d });
 }
 
-const themaLage = (s) => topicState(s, snapshotState(snap));
+const themaLage = (s) => topicState(snap, s);
 const antwort = () => worldState(snap, themaTitel);
 
 function beben24h() {
@@ -203,7 +205,7 @@ function szeneWelt() {
     const mess = m ? `${esc(m.text.titel)}: <b>${esc(m.anzeige)}</b> ${esc(m.einheit)}` : '';
     return `<div class="karte welt-karte ${l.klasse}"><div><div class="k-titel"><span class="c-${esc(s.id)}">●</span> ${esc(themaTitel(s))}</div><div class="k-lage ${l.klasse}">${l.text}</div></div><div class="k-mess">${mess}</div></div>`;
   });
-  karten.push(`<div class="karte welt-karte gruen"><div><div class="k-titel">Gemessen</div><div class="k-lage">${szenarien().reduce((n, s) => n + (s.coverage?.fresh || 0), 0)} Messwerte</div></div><div class="k-mess">im letzten Datenstand</div></div>`);
+  karten.push(`<div class="karte welt-karte ${a.freshness === 'fresh' ? 'gruen' : 'grau'}"><div><div class="k-titel">Gemessen</div><div class="k-lage">${szenarien().reduce((n, s) => n + (s.coverage?.fresh || 0), 0)} Messwerte</div></div><div class="k-mess">im letzten Datenstand</div></div>`);
   neu($('tv-board'), `
     <div class="b-head"><div><div class="kicker">Öffentliche Messdaten</div><div class="b-title">Was fällt auf? <span class="big-answer ${a.klasse}">${esc(a.kurz)}</span></div><div class="b-frage">${esc(a.satz)} Das Radar vergleicht Messwerte mit ihrer Vergangenheit. Es sagt keine Krisen voraus.</div></div></div>
     <div class="b-grid n4">${karten.join('')}</div>`, 'rein-karte');
@@ -220,7 +222,7 @@ function szeneGlobus() {
     <div class="kicker">Messorte · weltweit</div>
     <div class="p-title">Alle Messorte auf einen Blick</div>
     <div class="big-answer ${a.klasse}">${esc(a.kurz)} ${esc(a.satz)}</div>
-    <div class="p-satz">${auff.length ? `Im Datenstand auffällig: ${auff.slice(0, 4).map((m) => esc(m.text.titel)).join(', ')}.` : 'Keine auffällige Reihe mit aktuell gültigem Messwert in dieser Ansicht.'}</div>
+    <div class="p-satz">${auff.length ? `Im Datenstand auffällig: ${auff.slice(0, 4).map((m) => esc(m.text.titel)).join(', ')}.` : a.freshness !== 'fresh' ? 'Keine aktuelle Bewertung der Messorte.' : 'Keine auffällige Reihe mit aktuell gültigem Messwert in dieser Ansicht.'}</div>
     <div class="p-meta">Jeder Punkt ist ein Messwert. Blau heißt normal, gelb auffällig, rot stark auffällig, grau ohne aktuelle Einstufung.</div>`);
   $('tv-place').innerHTML = '<b>Weltweit</b> · alle Messorte';
   globe.setze({ punkte: allePunkte() });
@@ -318,6 +320,7 @@ function baueRunde() {
 function kopf() {
   const a = antwort();
   lastFreshness = a.freshness;
+  nextAssessmentChange = a.nextChangeAt;
   $('tv-answer').innerHTML = `<b class="${a.klasse}">${esc(a.kurz)}</b> · ${esc(a.satz)}`;
   $('tv-live').textContent = a.freshness === 'fresh' ? 'MESSDATEN' : 'LETZTER STAND';
   $('tv-live').classList.toggle('tv-stale', a.freshness !== 'fresh');

@@ -899,5 +899,25 @@
     "live": false,
     "why": "EU27-Stellenquote als eigenständiger ungewerteter Arbeitsnachfragekontext.",
     "uncertainty": "NSA, B–T, offene plus besetzte Stellen im Nenner, Radar-Erstaufnahme."
+  },
+  {
+    "rank": 39,
+    "collector": "eurostat-house-price-index-eu",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.eu27_house_price_index"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hpi_q?lang=en&freq=Q&purchase=TOTAL&unit=I15_Q&geo=EU27_2020&sinceTimePeriod=2024-Q1"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Tatsächliche Wohnimmobilien-Kaufpreise als ungewerteter EU27-Wohnungsmarktkontext.",
+    "uncertainty": "2015=100, keine Angebotspreise oder Miete, Radar-Erstaufnahme."
   }
 ]

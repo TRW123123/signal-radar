@@ -251,6 +251,7 @@
   }
  },
  "signals": {
+  "finance.real_economy.eu27_house_price_index": {"name": "EU-27: Residential house price index (quarterly, 2015=100)", "plain": "Index of actual purchases of new and existing homes, not asking prices, rents, euro amounts, a current valuation or lending advice. Radar retains first captures; Eurostat may revise.", "unit": "index points"},
   "finance.real_economy.eu27_job_vacancy_rate": {"name": "EU-27: Job vacancy rate (quarterly)", "plain": "Share of vacant posts among vacant and occupied posts in the covered EU-27 B–T aggregate, all establishment sizes. Not seasonally adjusted or an unemployment rate. Radar retains first captures.", "unit": "%"},
   "war.markets.food_prices": {"name": "World: FAO Food Price Index (monthly, 2014–2016=100)", "plain": "Nominal global prices of internationally traded food commodities. Not consumer prices, supply shortages or evidence of war causation; FAO may revise past values.", "unit": "index points"},
   "blackout.weather.arctic_daily_ice_extent_nsidc": {"name": "Arctic sea ice extent (daily)", "plain": "Arctic-wide NOAA/NSIDC sea ice extent aggregate, not actual ice area or volume. No regional forecast, navigation or hazard guidance.", "unit": "million km²"},

@@ -710,5 +710,25 @@
     "live": false,
     "why": "Amtliches Flächenmittel des Tagesniederschlags England und Wales, ungewertet.",
     "uncertainty": "Vorläufige Originalwerte in mm; keine lokalen Warnungen, Radar-Erstaufnahme."
+  },
+  {
+    "rank": 31,
+    "collector": "nsidc-arctic-extent",
+    "domain": "weather",
+    "domains": [
+      "weather"
+    ],
+    "signals": [
+      "blackout.weather.arctic_daily_ice_extent_nsidc"
+    ],
+    "endpoints": [
+      "https://noaadata.apps.nsidc.org/NOAA/G02135/north/daily/data/N_seaice_extent_daily_v4.0.csv"
+    ],
+    "format": "csv",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Arktisweites ungewertetes Tagesaggregat der Meereisausdehnung.",
+    "uncertainty": "Version 4, nur aggregierte Datentage mit Missing=0; keine Navigation, keine Prognose."
   }
 ]

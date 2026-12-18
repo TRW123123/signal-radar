@@ -1323,6 +1323,13 @@ function renderReadingTime() {
     if (line.textContent !== day) line.textContent = day;
     return;
   }
+  if (sig.id === 'blackout.weather.arctic_daily_ice_extent_nsidc') {
+    const day = time ? `${en ? 'Observation day' : 'Beobachtungstag'}: ${time.slice(0, 10)}` : '';
+    const access = sig.dataAccessDate ? `${en ? 'Data accessed' : 'Datenabruf'}: ${sig.dataAccessDate} UTC` : '';
+    const label = [day, access].filter(Boolean).join(' · ');
+    if (line.textContent !== label) line.textContent = label;
+    return;
+  }
   const mtaDay = ['finance.real_economy.mta_bus_ridership', 'finance.real_economy.mta_subway_ridership'].includes(sig.id);
   const gistemp = ['blackout.weather.global_temperature_gistemp_v4', 'blackout.weather.conus_monthly_precip_noaa', 'blackout.weather.de_monthly_temperature_dwd'].includes(sig.id);
   if (gistemp) {

@@ -1341,7 +1341,7 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
-  if (sig.id === 'finance.real_economy.eu27_job_vacancy_rate' || sig.id === 'finance.real_economy.eu27_house_price_index') {
+  if (sig.id === 'finance.real_economy.eu27_bankruptcy_declarations' || sig.id === 'finance.real_economy.eu27_job_vacancy_rate' || sig.id === 'finance.real_economy.eu27_house_price_index') {
     const quarter = time ? Math.ceil(Number(time.slice(5,7))/3) : NaN;
     const label = quarter >= 1 && quarter <= 4 ? `${en ? 'Reported quarter' : 'Berichtsquartal'}: ${time.slice(0,4)}-Q${quarter}` : '';
     const flag = typeof sig.observationFlag === 'string' && /^[a-z](?:\s*[a-z]){0,7}$/.test(sig.observationFlag) ? `${en ? 'Source flag' : 'Quellkennzeichen'}: ${sig.observationFlag}` : '';

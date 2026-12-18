@@ -981,5 +981,25 @@
     "live": false,
     "why": "Amtliche nationale Molkereianlieferungen (DE, FR, IE), ungewertet.",
     "uncertainty": "Keine EU-Summe, keine Preise oder Bewertung."
+  },
+  {
+    "rank": 43,
+    "collector": "eurostat-bankruptcy-declarations-eu",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.eu27_bankruptcy_declarations"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_rb_q?lang=en&freq=Q&geo=EU27_2020&unit=I21&indic_bt=BKRT&nace_r2=B-S_X_O_S94&s_adj=SCA&sinceTimePeriod=2024-Q1"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "EU27-Index der formellen Insolvenzerklärungen als ungewerteter Kontext.",
+    "uncertainty": "SCA, Referenz 2021, ausgeschlossene Zweige, keine Schließungen oder Fallzahl."
   }
 ]

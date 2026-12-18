@@ -107,7 +107,7 @@ const collector: Collector = {
     {
       ...common, id: SIG_ABOVE, kind: 'count' as const, name: 'Messstellen deutlich über dem natürlichen Bereich (Stichprobe)', weight: 0.9, unit: 'Stationen (von 15)',
       thresholds: { z0: 3, z1: 6, absFloor: 1 },
-      plain: 'Zahl der ausgewerteten Messstellen in einer deutschen Stichprobe mit mehr als 0,3 Mikrosievert pro Stunde. Keine Aussage für ganz Deutschland.',
+      plain: 'Wie viele von 15 festen deutschen Strahlungsmessstellen gerade mehr als 0,3 Mikrosievert pro Stunde messen; normal ist keine.',
       banalCauses: ['Sondendefekt oder Wartung', 'Medizinische Strahlenquellen in der Nähe', 'Radon-Spitzen bei Inversionswetter'],
     },
   ],

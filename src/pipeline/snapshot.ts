@@ -66,6 +66,7 @@ export async function buildSnapshot(catalog: Catalog, store: Store, opts: Snapsh
   // Attach only controlled status for this specific unscored source, matched by observation key.
   const flaggedEurostat = new Set(["finance.real_economy.milk_deliveries_de", "finance.real_economy.milk_deliveries_fr", "finance.real_economy.milk_deliveries_ie"].concat(['finance.real_economy.eu27_house_price_index','finance.real_economy.eu27_job_vacancy_rate','finance.real_economy.ea21_household_gross_saving_rate','finance.real_economy.eu27_bankruptcy_declarations','finance.real_economy.eu27_municipal_waste_generated','finance.real_economy.eu27_domestic_producer_prices','finance.real_economy.eu27_business_services_volume','finance.real_economy.eu27_accommodation_nights','finance.real_economy.construction_volume_de','finance.real_economy.construction_volume_fr']));
   for (const v of shown) {
+    if (v.id === 'nuclear.radiation.bfs_stations_above_normal') v.unit = 'Stationen';
     if (v.ts && v.value !== null && (v.id === 'nuclear.radiation.bfs_median_dose_rate' || v.id === 'nuclear.radiation.bfs_stations_above_normal')) {
       const o = series.get(v.id)?.findLast(o => o.ts === v.ts);
       const n = o?.meta?.stations;

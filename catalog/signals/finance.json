@@ -3901,5 +3901,38 @@
       "Kreditmix und Berichtsabgrenzung",
       "Statistische Revisionen"
     ]
+  },
+  {
+    "id": "finance.markets.jp_neer_bis",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "markets",
+    "name": "Japan: Nominaler effektiver Wechselkurs (2020=100)",
+    "plain": "Breiter, handelsgewichteter nominaler Monatsindex des Yen gegenüber einem Korb von 64 Volkswirtschaften (2020=100). Kein USD/JPY-Kurs, realer Index oder Anlagehinweis. Radar speichert die Erstaufnahme; die BIS kann revidieren.",
+    "collector": "bis-japan-neer",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "bis",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "BIS · Effective exchange rates",
+    "sourceUrl": "https://data.bis.org/topics/EER/BIS%2CWS_EER%2C1.0/M.N.B.JP",
+    "license": "BIS attribution, no endorsement and no extra data charge: https://data.bis.org/help/legal",
+    "banalCauses": [
+      "Handelsgewichtung",
+      "Nominale Wechselkurse und statistische Revisionen"
+    ]
   }
 ]

@@ -511,6 +511,7 @@ function startUtcClock() {
     renderSnapshotFreshness();
     if (state.snapshot && now.getTime() >= Math.min(state.nextCoverageChange, state.nextAssessmentChange)) {
       renderVerdictAndTopAnoms();
+      updateSection02Assessments();
       renderGlobeData();
     }
     if ($('signal-modal')?.open) renderReadingTime();
@@ -962,6 +963,47 @@ function buildSparklineSvg(sig) {
   `;
 }
 
+// The lower summary describes the same assessment as the headline. Repaint in
+// place at expiry so a person navigating its buttons doesn't lose focus.
+function updateSection02Assessments() {
+  const box = $('domain-bars');
+  const scens = state.snapshot?.scenarios || [];
+  const en = state.lang === 'en';
+  const now = Date.now();
+  const assessed = new Map(scens.map(s => [s.id, scenarioAssessment(state.snapshot,s,now)]));
+  const historical = a => a?.state === 'not-current';
+  const unavailable = a => historical(a)
+    ? (en ? 'NO CURRENT ASSESSMENT' : 'KEINE AKTUELLE BEWERTUNG')
+    : (en ? 'INSUFFICIENT EVIDENCE' : 'KEINE BELASTBARE AUSSAGE');
+  for (const card of box.querySelectorAll('[data-jump-scen]')) {
+    const a = assessed.get(card.dataset.jumpScen);
+    const current = a?.state === 'assessed';
+    const level = a?.capturedLevel;
+    card.classList.toggle('is-active', current && level > 0);
+    card.querySelector('.dom-progress').style.display = current ? '' : 'none';
+    card.querySelector('.dom-tag').textContent = current ? `L${level}`
+      : level > 0 ? `${unavailable(a)} · ${en ? 'LAST' : 'STAND'}: L${level}` : unavailable(a);
+    const {rows, flags} = card.dataset;
+    card.querySelector('.dom-meta').textContent = current
+      ? (en ? `${rows} series in snapshot · ${flags} flagged` : `${rows} Reihen im Datenstand · ${flags} auffällig`)
+      : (en ? `${rows} stored series · ${flags} flagged in snapshot` : `${rows} gespeicherte Reihen · ${flags} auffällig im Datenstand`);
+  }
+  for (const card of box.querySelectorAll('[data-dom]')) {
+    const a = assessed.get(state.selectedScenario);
+    const current = a?.state === 'assessed';
+    const present = Number(card.dataset.rows) > 0;
+    const raised = card.dataset.raised === 'true';
+    card.classList.toggle('is-active', current && present && raised);
+    const bar = card.querySelector('.dom-progress');
+    if (bar) bar.style.display = current ? '' : 'none';
+    card.querySelector('.dom-tag').textContent = !present
+      ? (en ? 'NO READINGS' : 'KEINE WERTE')
+      : !current ? unavailable(a) + (raised ? (en ? ' · DEVIATION IN SNAPSHOT' : ' · ABWEICHUNG IM DATENSTAND') : '')
+      : raised ? (en ? 'DEVIATION IN SNAPSHOT' : 'ABWEICHUNG IM DATENSTAND')
+      : (en ? 'NO ELEVATED LEVEL IN SNAPSHOT' : 'KEINE ERHÖHTE STUFE IM DATENSTAND');
+  }
+}
+
 function renderDomainsAndSignals() {
   if (!state.snapshot) return;
   const scens = state.snapshot.scenarios || [];
@@ -981,14 +1023,11 @@ function renderDomainsAndSignals() {
       const pct = Math.min(100, Math.round((d.unrest || d.score || 0) * 100));
       const sel = state.selectedDomain === d.id;
       const en = state.lang === 'en';
-      const label = !activeCount ? (en ? 'NO READINGS' : 'KEINE WERTE')
-        : d.active ? (en ? 'DEVIATION IN SNAPSHOT' : 'ABWEICHUNG IM DATENSTAND')
-          : (en ? 'NO ELEVATED LEVEL IN SNAPSHOT' : 'KEINE ERHÖHTE STUFE IM DATENSTAND');
       return `
-        <button type="button" class="dom-card ${activeCount > 0 && d.active ? 'is-active' : ''} ${sel ? 'is-selected' : ''}" data-dom="${esc(d.id)}">
+        <button type="button" class="dom-card ${sel ? 'is-selected' : ''}" data-dom="${esc(d.id)}" data-rows="${activeCount}" data-raised="${Boolean(d.active)}">
           <div class="dom-top">
             <span class="dom-name">${esc(d.title)}</span>
-            <span class="dom-tag">${label}</span>
+            <span class="dom-tag"></span>
           </div>
           ${activeCount ? `<progress class="dom-progress" max="100" value="${pct}"></progress>` : ''}
           <div class="dom-meta">${en ? `${activeCount} series in the snapshot` : `${activeCount} Reihen im Datenstand`}</div>
@@ -1008,13 +1047,13 @@ function renderDomainsAndSignals() {
       const anomCount = act.filter(isAnomalous).length;
       const pct = Math.min(100, Math.round((s.score || 0) * 100));
       return `
-        <button type="button" class="dom-card ${s.level > 0 ? 'is-active' : ''}" data-jump-scen="${esc(s.id)}">
+        <button type="button" class="dom-card" data-jump-scen="${esc(s.id)}" data-rows="${act.length}" data-flags="${anomCount}">
           <div class="dom-top">
             <span class="dom-name">${esc(scenTitle(s))}</span>
-            <span class="dom-tag">L${s.level || 0}</span>
+            <span class="dom-tag"></span>
           </div>
           <progress class="dom-progress" max="100" value="${Math.max(4, pct)}"></progress>
-          <div class="dom-meta">${act.length} aktiv · ${anomCount} auffällig</div>
+          <div class="dom-meta"></div>
         </button>
       `;
     }).join('');
@@ -1022,6 +1061,8 @@ function renderDomainsAndSignals() {
       btn.addEventListener('click', () => selectScenario(btn.dataset.jumpScen));
     });
   }
+
+  updateSection02Assessments();
 
   // Signal Cards
   let sigs = allActiveSignals(state.selectedScenario);

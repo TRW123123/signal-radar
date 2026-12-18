@@ -4596,8 +4596,8 @@
       "cyber"
     ],
     "domain": "finance",
-    "name": "SOFR: Spreizung P99 minus Median, Volumen",
-    "plain": "Repo-Markt-Stress in den USA.",
+    "name": "SOFR: Spreizung 99. Perzentil minus Median",
+    "plain": "Differenz zwischen volumengewichtetem 99. Perzentil und Median der Zinssätze für Übernacht-Repos mit US-Staatsanleihen als Sicherheit. Kein Durchschnitt und kein Höchstzins; für sich genommen keine Frühwarnung.",
     "evidenceClass": "A",
     "direction": "up",
     "kind": "gauge",

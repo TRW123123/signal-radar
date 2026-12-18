@@ -60,8 +60,8 @@ const collector: Collector = {
   intervalMinutes: 720,
   signals: [
     {
-      ...common, id: 'cyber.finance.sofr_tail', name: 'SOFR: Spreizung 99. Perzentil minus Median',
-      plain: 'Wie viel teurer sich die teuersten US-Repo-Geschäfte gegenüber dem Normalfall verzinsen; wächst bei Geldknappheit.',
+      ...common, id: 'cyber.finance.sofr_tail', name: "SOFR: Spreizung 99. Perzentil minus Median",
+      plain: "Differenz zwischen volumengewichtetem 99. Perzentil und Median der Zinssätze für Übernacht-Repos mit US-Staatsanleihen als Sicherheit. Kein Durchschnitt und kein Höchstzins; für sich genommen keine Frühwarnung.",
       direction: 'up', kind: 'gauge', unit: 'Basispunkte', weight: 0.55,
       baseline: { method: 'rolling', windowDays: 60, minPoints: 20 }, thresholds: { absFloor: 1 },
     },

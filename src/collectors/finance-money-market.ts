@@ -54,8 +54,8 @@ const collector: Collector = {
   intervalMinutes: 720,
   signals: [
     {
-      ...nyfed, id: ID.sofrTail, name: 'SOFR: Streuung nach oben', direction: 'up', weight: 0.85, unit: 'Basispunkte',
-      plain: 'Wie weit die teuersten Tagesgeld-Abschlüsse in den USA vom Durchschnitt abweichen; Stress zeigt sich zuerst am Rand.',
+      ...nyfed, id: ID.sofrTail, name: "SOFR: Spreizung 99. Perzentil minus Median", direction: 'up', weight: 0.85, unit: 'Basispunkte',
+      plain: "Differenz zwischen volumengewichtetem 99. Perzentil und Median der Zinssätze für Übernacht-Repos mit US-Staatsanleihen als Sicherheit. Kein Durchschnitt und kein Höchstzins; für sich genommen keine Frühwarnung.",
       baseline: { method: 'rolling', windowDays: 90, minPoints: 30 }, thresholds: { absFloor: 1 },
       banalCauses: ['Monatsende/Quartalsende', 'Steuertermine', 'Treasury-Auktionen und -Abwicklung'],
     },

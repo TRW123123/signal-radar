@@ -248,8 +248,8 @@
       "finance"
     ],
     "domain": "money_market",
-    "name": "SOFR: Streuung nach oben",
-    "plain": "Wie weit die teuersten Tagesgeld-Abschlüsse in den USA vom Durchschnitt abweichen; Stress zeigt sich zuerst am Rand.",
+    "name": "SOFR: Spreizung 99. Perzentil minus Median",
+    "plain": "Differenz zwischen volumengewichtetem 99. Perzentil und Median der Zinssätze für Übernacht-Repos mit US-Staatsanleihen als Sicherheit. Kein Durchschnitt und kein Höchstzins; für sich genommen keine Frühwarnung.",
     "evidenceClass": "A",
     "direction": "up",
     "kind": "gauge",
@@ -281,7 +281,7 @@
     "verified": false,
     "leadTime": "days",
     "format": "json",
-    "notes": "Bereits angebunden als cyber.finance.sofr_tail; für finance wiederverwenden. Messfeld laut Recherche: percentilePercent99, percentilePercent50, volumeInBillions",
+    "notes": "New York Fed: percentPercentile99 minus percentRate (volumengewichteter Median). Dieselbe Messmethode wie cyber.finance.sofr_tail.",
     "extends": "nyfed-markets"
   },
   {

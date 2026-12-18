@@ -658,6 +658,26 @@
     "uncertainty": "2021=100, ohne Kfz- und Motorradhandel; Kennzeichen in Rohdaten, Revisionen nach Radar-Erstaufnahme nicht übernommen."
   },
   {
+    "rank": 34,
+    "collector": "eurostat-business-services-volume-eu",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.eu27_business_services_volume"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_sepr_m?lang=en&freq=M&indic_bt=PRD&nace_r2=H-N_X_K&s_adj=SCA&unit=I21&geo=EU27_2020&sinceTimePeriod=2024-01"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Amtlicher Monatsindex der gewerblichen Dienstleistungsproduktion der EU-27, ungewerteter Realwirtschaftskontext.",
+    "uncertainty": "Saison- und kalenderbereinigt, 2021=100; ohne Handel, Finanz- und Versicherungsdienstleistungen. Flaggen bleiben erhalten; Radar-Erstaufnahme, nicht endgültiger Stand."
+  },
+  {
     "rank": 27,
     "collector": "eurostat-road-freight-eu",
     "domain": "real_economy",

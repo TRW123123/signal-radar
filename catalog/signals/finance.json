@@ -3340,6 +3340,39 @@
     ]
   },
   {
+    "id": "finance.real_economy.eu27_business_services_volume",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Dienstleistungsproduktion (Monat, 2021=100)",
+    "plain": "Produktionsvolumen der gewerblichen Dienstleistungen der EU-27 ohne Handel, Finanz- und Versicherungsdienstleistungen (NACE H–N ohne K). Saison- und kalenderbereinigt, 2021=100; keine Preise oder Umsatzeuros. Eurostat kann revidieren; Radar behält die erste Aufnahme, ein fehlendes Quellkennzeichen beweist keinen Endstand.",
+    "collector": "eurostat-business-services-volume-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Eurostat · sts_sepr_m",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/sts_sepr_m/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Saison- und Kalenderbereinigung",
+      "Statistische Schätzungen und Revisionen"
+    ]
+  },
+  {
     "id": "finance.real_economy.eu27_road_freight_tkm",
     "scenarios": [
       "finance"

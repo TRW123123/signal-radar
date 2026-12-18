@@ -1,6 +1,6 @@
 # Status
 
-Automatisch erzeugt von `scripts/status_report.py` am 2026-12-18 00:16 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
+Automatisch erzeugt von `scripts/status_report.py` am 2026-12-18 00:54 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
 
 Quellen der Zahlen: `catalog/scenarios.json`, `catalog/signals/*.json`, die geladenen Collectors (`src/collectors/*.ts`) und deren Kopfkommentar (`VERIFIED:`). Aufgezeichnete echte Antworten unter `fixtures/` stammen vom 2026-11-17T00:16:13Z.
 
@@ -14,11 +14,11 @@ Signale eines Szenarios = Katalog-Einträge plus Signale, die ein Collector zus�
 | `war` | Kriegseskalation | 7 | 178 | 64 | 114 | 30 |
 | `blackout` | Blackout und Energiekrise | 7 | 101 | 46 | 55 | 3 |
 | `ai` | KI-Vorfall | 6 | 77 | 19 | 58 | 16 |
-| `finance` | Finanzkrise und Bankenstress | 7 | 97 | 50 | 47 | 6 |
+| `finance` | Finanzkrise und Bankenstress | 7 | 98 | 51 | 47 | 6 |
 | `nuclear` | Nuklearer Zwischenfall | 6 | 79 | 28 | 51 | 10 |
 | `bio` | Pandemie und Ausbrüche | 8 | 85 | 25 | 60 | 11 |
 
-Summe (je Signal einmal): **923 Signale**, davon **351 mit Collector**, 572 nur katalogisiert. Davon stehen 811 in den Katalog-Dateien und 112 nur im Collector.
+Summe (je Signal einmal): **924 Signale**, davon **352 mit Collector**, 572 nur katalogisiert. Davon stehen 812 in den Katalog-Dateien und 112 nur im Collector.
 
 ## Signale je Szenario und Bereich
 
@@ -88,7 +88,7 @@ Summe (je Signal einmal): **923 Signale**, davon **351 mit Collector**, 572 nur 
 | `banks` | Banken | 1 | 15 | 5 | 0 |
 | `volatility` | Schwankungen | 0.8 | 5 | 2 | 0 |
 | `crypto` | Krypto | 0.5 | 6 | 1 | 0 |
-| `real_economy` | Realwirtschaft | 0.6 | 29 | 23 | 0 |
+| `real_economy` | Realwirtschaft | 0.6 | 30 | 24 | 0 |
 | `markets` | Märkte | 0.5 | 7 | 3 | 0 |
 | `attention` | (kein Szenario-Bereich: Aufmerksamkeit oder Kontext, nie gewertet) | – | 6 | 0 | 6 |
 | `context` | (kein Szenario-Bereich: Aufmerksamkeit oder Kontext, nie gewertet) | – | 1 | 0 | 0 |
@@ -160,6 +160,7 @@ Summe (je Signal einmal): **923 Signale**, davon **351 mit Collector**, 572 nur 
 | `elexon-indo` | ja | (Original-BMRS-Antworten für 46, 50 und laufenden Tag; Produktion separat). | nein | 1 | 30 | ja |
 | `energy-charts-cbet` | ja | (11.12.2026 live gegen api.energy-charts.info/cbet?country=de geprüft) | nein | 1 | 60 | ja |
 | `energy-charts` | fehlt | kein VERIFIED-Vermerk im Kopfkommentar | nein | 3 | 60 | ja |
+| `eurostat-business-services-volume-eu` | ja | (official 17.12.2026 original and JSON-stat replay). | nein | 1 | 1440 | ja |
 | `eurostat-construction-volume` | ja | (Original-API-Antwort 18.12.2026; Replay und Parser-Test. Öffentliche Pipeline separat nachweisen.) | nein | 2 | 1440 | ja |
 | `eurostat-gas-consumption-de` | ja | (Original-API-Fixur vom 17.12.2026, Replay lokal geprüft; Produktivlauf separat). | nein | 1 | 1440 | ja |
 | `eurostat-industrial-production` | ja | (Original-API-Antwort 17.12.2026; Replay und Parser-Test. Öffentliche Pipeline separat nachweisen.) | nein | 4 | 1440 | ja |
@@ -250,13 +251,13 @@ Summe (je Signal einmal): **923 Signale**, davon **351 mit Collector**, 572 nur 
 ## Summen
 
 - Szenarien: 7 (cyber, war, blackout, ai, finance, nuclear, bio)
-- Signale gesamt: 923, davon mit Collector 351, nur katalogisiert 572
-- Collectors: 119, davon mit Pflicht-Key 24 (SR_ABUSECH_KEY, SR_AGSI_KEY, SR_AISSTREAM_KEY, SR_ALERTS_IN_UA_KEY, SR_ALSI_KEY, SR_CLOUDFLARE_KEY, SR_COINGECKO_KEY, SR_EIA_KEY, SR_FAA_NOTAM_PASS, SR_FAA_NOTAM_USER, SR_FINGRID_KEY, SR_FIRMS_KEY, SR_FRED_KEY, SR_GFW_KEY, SR_GITHUB_KEY, SR_METACULUS_KEY, SR_NETZTRANSPARENZ_CLIENT_ID, SR_NETZTRANSPARENZ_CLIENT_SECRET, SR_OTX_KEY, SR_REDDIT_PASS, SR_REDDIT_USER, SR_SAM_GOV_KEY, SR_SPACE_TRACK_PASS, SR_SPACE_TRACK_USER)
-- Von Collectors deklarierte Signale (Summe über Collectors): 351
+- Signale gesamt: 924, davon mit Collector 352, nur katalogisiert 572
+- Collectors: 120, davon mit Pflicht-Key 24 (SR_ABUSECH_KEY, SR_AGSI_KEY, SR_AISSTREAM_KEY, SR_ALERTS_IN_UA_KEY, SR_ALSI_KEY, SR_CLOUDFLARE_KEY, SR_COINGECKO_KEY, SR_EIA_KEY, SR_FAA_NOTAM_PASS, SR_FAA_NOTAM_USER, SR_FINGRID_KEY, SR_FIRMS_KEY, SR_FRED_KEY, SR_GFW_KEY, SR_GITHUB_KEY, SR_METACULUS_KEY, SR_NETZTRANSPARENZ_CLIENT_ID, SR_NETZTRANSPARENZ_CLIENT_SECRET, SR_OTX_KEY, SR_REDDIT_PASS, SR_REDDIT_USER, SR_SAM_GOV_KEY, SR_SPACE_TRACK_PASS, SR_SPACE_TRACK_USER)
+- Von Collectors deklarierte Signale (Summe über Collectors): 352
 
 | VERIFIED | Collectors | Signale dieser Collectors |
 |---|---:|---:|
-| ja | 100 | 300 |
+| ja | 101 | 301 |
 | teilweise | 4 | 16 |
 | nein | 10 | 20 |
 | fehlt | 5 | 15 |

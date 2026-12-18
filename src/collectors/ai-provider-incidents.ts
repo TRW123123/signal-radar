@@ -3,8 +3,8 @@
 // status.json beider Hosts ist seit 17.11.2026 als echte Antwort aufgezeichnet: fixtures/statuspage/status.{openai,anthropic}.com.json).
 // Doku: https://developer.statuspage.io/ (Abschnitt "Incidents"). Lizenz/Nutzung: je Anbieter unklar; zwei kleine Leseabfragen je Lauf.
 // Gemessen: Zahl der neu begonnenen Störungen (impact minor|major|critical, bzw. ohne impact-Feld) je vollem UTC-Tag, je Anbieter und
-// als Summe. incidents.json liefert höchstens die letzten 50 Störungen; ist die Liste voll, beginnt der gemeldete Zeitraum erst am Tag
-// nach dem ältesten Eintrag (davor wären Tage unvollständig). Gemeldet wird nur bei mindestens 7 vollen Tagen; die Summe nur, wenn beide
+// als Summe. OpenAI kann schon unter 50 Einträgen abgeschnitten sein: ohne gültigen Zeitraum
+// keine Tageszählung; Start erst nach dem ältesten belegten UTC-Tag. Bei Claude bleibt die bestehende 50-Einträge-Regel. Gemeldet wird nur bei mindestens 7 vollen Tagen; die Summe nur, wenn beide
 // Anbieter eine gültige Liste geliefert haben (ein fehlender Summand sähe wie ein Rückgang aus). So entsteht sofort eine Baseline.
 // Ort: beide Anbieter haben ihren Sitz in San Francisco (catalog/geo.json).
 // Harmlose Ursachen: Modellstarts mit Lastspitzen, Ausfälle der Cloud-Anbieter darunter, Wartung mit Fehlerbildern, sehr feine
@@ -32,19 +32,24 @@ export interface StartList { starts: number[]; full: boolean; oldest: number | n
 interface IncidentsResp { incidents?: { created_at?: string; started_at?: string; impact?: string | null }[] }
 
 /** incidents.json -> Beginn-Zeitpunkte. impact "none" (Hinweise ohne Auswirkung) zählt nicht; fehlendes impact zählt (incident.io). */
-export function parseStarts(body: IncidentsResp): StartList {
+export function parseStarts(body: IncidentsResp, openaiNow?: Date): StartList {
   const list = expect(body?.incidents, 'incidents');
   if (!Array.isArray(list)) throw new Error('unerwartete Antwort: incidents ist keine Liste');
+  if (openaiNow && (list.length === 0 || !Number.isFinite(openaiNow.getTime()))) throw new Error('OpenAI: kein belegter Zeitraum');
   const starts: number[] = [];
   let oldest: number | null = null;
   for (const i of list) {
-    const t = Date.parse(String(i?.started_at ?? i?.created_at ?? ''));
+    const raw = String(i?.started_at ?? i?.created_at ?? '');
+    const t = Date.parse(raw);
+    // Ein unbestimmter Zeitstempel könnte in jeden ausgewiesenen Tag fallen.
+    if (openaiNow && (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(raw)
+      || !Number.isFinite(t) || t > openaiNow.getTime())) throw new Error('OpenAI: ungültiger Zeitstempel im Archiv');
     if (!Number.isFinite(t)) continue;
     if (oldest === null || t < oldest) oldest = t;
     if (i.impact === 'none') continue;
     starts.push(t);
   }
-  return { starts, full: list.length >= INCIDENT_CAP, oldest };
+  return { starts, full: !!openaiNow || list.length >= INCIDENT_CAP, oldest };
 }
 
 /** Tageszählung über volle UTC-Tage bis gestern; null, wenn eine Liste fehlt oder weniger als MIN_DAYS Tage sicher abgedeckt sind. */
@@ -95,7 +100,7 @@ const collector: Collector = {
   async collect(ctx) {
     const lists = await Promise.all(PROVIDERS.map(async (p) => {
       try {
-        return parseStarts(await ctx.http.json<IncidentsResp>(incidentsUrl(p.host), { fixture: fixtureName(p.host) }));
+        return parseStarts(await ctx.http.json<IncidentsResp>(incidentsUrl(p.host), { fixture: fixtureName(p.host) }), p.key === 'openai' ? ctx.now : undefined);
       } catch (e) {
         ctx.log(`incidents.json ${p.host} nicht nutzbar: ${(e as Error).message}`);
         return null;
@@ -106,6 +111,7 @@ const collector: Collector = {
     PROVIDERS.forEach((p, i) => {
       const s = dailyCounts([lists[i]], ctx.now);
       if (!s) { ctx.log(`${p.name}: weniger als ${MIN_DAYS} volle Tage oder keine Liste, kein Wert`); return; }
+      if (p.key === 'openai') ctx.log(`OpenAI: ${s.length} belegte UTC-Tage, ${s[0].day} bis ${s.at(-1)!.day}; ältere Tage nicht ergänzt`);
       for (const d of s) observations.push(obs(p.signal, `${d.day}T00:00:00Z`, d.n));
     });
     const sum = dailyCounts(lists, ctx.now);

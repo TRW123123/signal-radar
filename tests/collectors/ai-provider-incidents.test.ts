@@ -40,8 +40,8 @@ test('Collector: je Anbieter und Summe; ein Ausfall meldet keine Summe', async (
   const http = { json: async (u: string) => { urls.push(u); return SAMPLE; }, text: async () => '' } as never;
   const r = await collector.collect({ now: NOW, http, key: () => undefined, log: () => {} });
   assert.deepEqual(urls.sort(), PROVIDERS.map((p) => incidentsUrl(p.host)).sort());
-  assert.equal(r.observations.filter((o) => o.signalId === SIG_SUM).length, MAX_DAYS);
-  for (const p of PROVIDERS) assert.equal(r.observations.filter((o) => o.signalId === p.signal).length, MAX_DAYS);
+  assert.equal(r.observations.filter((o) => o.signalId === SIG_SUM).length, 14);
+  for (const p of PROVIDERS) assert.equal(r.observations.filter((o) => o.signalId === p.signal).length, p.key === "openai" ? 14 : MAX_DAYS);
 
   const http2 = { json: async (u: string) => { if (u.includes('openai')) throw new Error('404'); return SAMPLE; }, text: async () => '' } as never;
   const r2 = await collector.collect({ now: NOW, http: http2, key: () => undefined, log: () => {} });
@@ -50,4 +50,33 @@ test('Collector: je Anbieter und Summe; ein Ausfall meldet keine Summe', async (
 
   const http3 = { json: async () => { throw new Error('down'); }, text: async () => '' } as never;
   await assert.rejects(collector.collect({ now: NOW, http: http3, key: () => undefined, log: () => {} }), /keine Statusseite/);
+});
+
+test('authentic truncated OpenAI window has neither manufactured November 25 zero nor partial oldest day', async () => {
+  const genuine = JSON.parse(readFileSync(new URL('../../fixtures/ai-provider-incidents/openai-dec18-coverage-projection.json', import.meta.url), 'utf8'));
+  const now = new Date('2026-12-18T17:45:00Z');
+  assert.equal(genuine.incidents.length, 25);
+  const old = dailyCounts([parseStarts(genuine)], now)!;
+  assert.equal(old.length, 45);
+  assert.equal(old.find((d) => d.day === '2026-11-25')?.n, 0);
+  const openai = dailyCounts([parseStarts(genuine, now)], now)!;
+  assert.equal(openai.length, 17);
+  assert.deepEqual(openai[0], { day: '2026-12-01', n: old.find((d) => d.day === '2026-12-01')!.n });
+  assert.deepEqual(openai.at(-1), { day: '2026-12-17', n: 1 });
+  assert.ok(openai.some(d => d.n === 0));
+  assert.deepEqual(old.slice(-17), openai);
+  const http = { json: async (url: string) => url.includes('openai') ? genuine : { incidents: [] } } as never;
+  const r = await collector.collect({ now, http, key: () => undefined, log: () => {} });
+  assert.equal(r.observations.filter(o => o.signalId === SIG_SUM).length, 17);
+  assert.equal(r.observations.filter(o => o.signalId === PROVIDERS[1].signal).length, 45);
+});
+
+test('OpenAI empty, malformed and future timestamps cannot manufacture zeros; Claude remains available', async () => {
+  for (const incidents of [[], [null], [{created_at:'garbage'}], [{created_at:'2026-11-27T00:00:00Z'}]]) {
+    const http = { json: async (url: string) => url.includes('openai') ? { incidents } : SAMPLE } as never;
+    const r = await collector.collect({ now: NOW, http, key: () => undefined, log: () => {} });
+    assert.equal(r.observations.filter(o => o.signalId === SIG_SUM || o.signalId === PROVIDERS[0].signal).length, 0);
+    assert.equal(r.observations.filter(o => o.signalId === PROVIDERS[1].signal).length, 45);
+  }
+  assert.equal(dailyCounts([parseStarts({ incidents: [{created_at:'2026-11-14T00:00:00Z'}] }, NOW)], NOW), null);
 });

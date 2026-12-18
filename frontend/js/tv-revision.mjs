@@ -1,4 +1,4 @@
-import { snapshotValid } from './tv-lage.mjs';
+import { snapshotValid } from './tv-lage.mjs?v=tv-assessment-v1';
 
 /** Identify exact published bytes without changing the observation clock. */
 export async function decodeTvSnapshot(bytes, marker = null) {

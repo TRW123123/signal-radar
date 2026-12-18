@@ -419,6 +419,9 @@ function fmtSignalValue(sig) {
   if (sig.id === 'blackout.prices.eu27_road_diesel' && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
   }
+  if (sig.id.startsWith('finance.real_economy.canada_goods_trade_') && Number.isFinite(sig.value)) {
+    return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
   return fmtNum(sig.value);
 }
 function fmtAge(iso) {
@@ -1332,7 +1335,7 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
-  const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume', 'finance.real_economy.canada_rail_tonnes','finance.real_economy.canada_headline_cpi'].includes(sig.id);
+  const reportMonth = ['finance.real_economy.bts_freight_tsi', 'finance.real_economy.eu27_retail_volume', 'finance.real_economy.canada_rail_tonnes','finance.real_economy.canada_headline_cpi'].includes(sig.id) || sig.id.startsWith('finance.real_economy.canada_goods_trade_');
   if (reportMonth) {
     const month = time ? `${en ? 'Reported month' : 'Berichtsmonat'}: ${time.slice(0, 7)}` : '';
     if (line.textContent !== month) line.textContent = month;

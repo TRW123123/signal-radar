@@ -2379,6 +2379,9 @@
    "plain": "Seasonally adjusted U.S. for-hire freight activity index (monthly average in 2000 = 100). Some inputs are estimates; Radar keeps the first eligible capture without later revisions. Not tonnage or a disruption indicator.",
    "unit": "index points"
   },
+  "finance.real_economy.canada_goods_trade_imports": {"name":"Canada: monthly merchandise trade imports","plain":"Canada, all countries, balance-of-payments basis, seasonally adjusted, in millions of current Canadian dollars. Goods only; official balance is separately rounded. Later revisions are possible.","unit":"million CAD"},
+  "finance.real_economy.canada_goods_trade_exports": {"name":"Canada: monthly merchandise trade exports","plain":"Canada, all countries, balance-of-payments basis, seasonally adjusted, in millions of current Canadian dollars. Goods only; official balance is separately rounded. Later revisions are possible.","unit":"million CAD"},
+  "finance.real_economy.canada_goods_trade_balance": {"name":"Canada: monthly merchandise trade balance","plain":"Canada, all countries, balance-of-payments basis, seasonally adjusted, in millions of current Canadian dollars. Goods only; official balance is separately rounded. Later revisions are possible.","unit":"million CAD"},
   "finance.real_economy.canada_headline_cpi": {"name":"Canada: all-items consumer price index (2002=100)","plain":"National monthly all-items CPI, not seasonally adjusted. Index points are not an inflation rate; a monthly difference is not a year-over-year comparison and may be seasonal. Radar keeps its first eligible capture; revisions are possible.","unit":"index points"},
   "finance.real_economy.canada_rail_tonnes": {
    "name": "Canada: railway freight tonnage (monthly)",

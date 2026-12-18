@@ -777,5 +777,27 @@
     "live": false,
     "why": "Kanada nationaler Verbraucherpreisindex aller Waren und Dienstleistungen.",
     "uncertainty": "Basis 2002, nicht saisonbereinigt; keine Inflationsrate oder Prognose."
+  },
+  {
+    "rank": 33,
+    "collector": "statcan-canada-goods-trade",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.canada_goods_trade_imports",
+      "finance.real_economy.canada_goods_trade_exports",
+      "finance.real_economy.canada_goods_trade_balance"
+    ],
+    "endpoints": [
+      "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorByReferencePeriodRange?vectorIds=87008839,87008955,87008984&startRefPeriod=2024-12-01&endReferencePeriod=2026-11-30"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Kanada Warenhandel national: Importe, Exporte und amtlicher Saldo.",
+    "uncertainty": "Nominalwerte, alle Länder, Zahlungsbilanzbasis, saisonbereinigt. Saldo aus eigener offizieller Reihe; Revisionen möglich."
   }
 ]

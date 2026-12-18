@@ -22,14 +22,21 @@
   "title_en": "Nationwide power blackout in Chile",
   "date": "2025-02-25T18:16:00Z",
   "scenario": "blackout",
-  "summary_de": "Das Radar stieg innerhalb der ersten 3 Stunden auf „Einzelne Auffälligkeit“, durch „IODA: anpingbare Netze in Chile“. Vor Beginn blieb das Radar auf „Ruhig“.",
-  "summary_en": "The radar rose within the first 3 hours to “Single anomaly”, through “IODA: anpingbare Netze in Chile”. Before the start the radar stayed “Calm”.",
+  "summary_de": "Zu wenige vergleichbare Bereiche im Prüffenster. Der gespeicherte Verlauf belegt keine Erkennung und kein Verpassen.",
+  "summary_en": "Too few comparable domains in the evaluation window. The archived replay establishes neither a detection nor a miss.",
   "sawIt": "ja",
   "maxLevel": 1,
   "firstSeenHours": 0,
   "peakAt": "2025-02-25T18:00:00.000Z",
   "stepHours": 3,
-  "steps": 40
+  "steps": 40,
+  "strictEvaluation": {
+   "schema": 1,
+   "steps": 36,
+   "medianDomains": 1,
+   "minDomains": 3,
+   "outcome": "nicht prüfbar"
+  }
  },
  {
   "id": "colonial-pipeline-2021-05",
@@ -122,15 +129,22 @@
   "title_en": "Control period Spain/Portugal, four weeks before the blackout",
   "date": "2025-03-31T00:00:00Z",
   "scenario": "blackout",
-  "summary_de": "Mit den 11 damals verfügbaren Messungen blieb das Radar auf „Ruhig“, wie es in einer ruhigen Zeit sein soll.",
-  "summary_en": "With the 11 measurements available back then, the radar stayed “Calm”, as it should in a quiet period.",
+  "summary_de": "Zu wenige vergleichbare Bereiche im Prüffenster. Der gespeicherte Verlauf belegt keine Erkennung und kein Verpassen.",
+  "summary_en": "Too few comparable domains in the evaluation window. The archived replay establishes neither a detection nor a miss.",
   "sawIt": "nein",
   "control": "quiet",
   "maxLevel": 0,
   "firstSeenHours": null,
   "peakAt": null,
   "stepHours": 3,
-  "steps": 41
+  "steps": 41,
+  "strictEvaluation": {
+   "schema": 1,
+   "steps": 16,
+   "medianDomains": 2,
+   "minDomains": 3,
+   "outcome": "nicht prüfbar"
+  }
  },
  {
   "id": "control-israel-iran-2025-05",
@@ -205,14 +219,21 @@
   "title_en": "Nationwide power blackout in Cuba",
   "date": "2024-10-18T15:00:00Z",
   "scenario": "blackout",
-  "summary_de": "Mit den 2 damals verfügbaren Messungen blieb das Radar auf „Ruhig“ und zeigte nichts Auffälliges: Das Ereignis war in diesen Daten nicht zu sehen.",
-  "summary_en": "With the 2 measurements available back then, the radar stayed “Calm” and showed nothing unusual: the event was not visible in this data.",
+  "summary_de": "Zu wenige vergleichbare Bereiche im Prüffenster. Der gespeicherte Verlauf belegt keine Erkennung und kein Verpassen.",
+  "summary_en": "Too few comparable domains in the evaluation window. The archived replay establishes neither a detection nor a miss.",
   "sawIt": "nein",
   "maxLevel": 0,
   "firstSeenHours": null,
   "peakAt": null,
   "stepHours": 3,
-  "steps": 41
+  "steps": 41,
+  "strictEvaluation": {
+   "schema": 1,
+   "steps": 59,
+   "medianDomains": 1,
+   "minDomains": 3,
+   "outcome": "nicht prüfbar"
+  }
  },
  {
   "id": "dyn-ddos-2016-10",
@@ -253,14 +274,21 @@
   "title_en": "Power blackout across the Iberian Peninsula (Spain and Portugal)",
   "date": "2025-04-28T10:33:00Z",
   "scenario": "blackout",
-  "summary_de": "Das Radar stieg innerhalb der ersten 3 Stunden auf „Einzelne Auffälligkeit“, durch „IODA: anpingbare Netze in Portugal“ und „IODA: anpingbare Netze in Spanien“. Vor Beginn blieb das Radar auf „Ruhig“. Die Netzlast Spaniens fehlt in den Ausfallstunden in den Daten (keine vollständigen Stunden) und zählte deshalb nicht.",
-  "summary_en": "The radar rose within the first 3 hours to “Single anomaly”, through “IODA: anpingbare Netze in Portugal” and “IODA: anpingbare Netze in Spanien”. Before the start the radar stayed “Calm”. Spain’s grid load is missing from the data for the outage hours (no complete hours) and therefore did not count.",
+  "summary_de": "Zu wenige vergleichbare Bereiche im Prüffenster. Der gespeicherte Verlauf belegt keine Erkennung und kein Verpassen.",
+  "summary_en": "Too few comparable domains in the evaluation window. The archived replay establishes neither a detection nor a miss.",
   "sawIt": "ja",
   "maxLevel": 1,
   "firstSeenHours": 1,
   "peakAt": "2025-04-28T12:00:00.000Z",
   "stepHours": 3,
-  "steps": 40
+  "steps": 40,
+  "strictEvaluation": {
+   "schema": 1,
+   "steps": 39,
+   "medianDomains": 2,
+   "minDomains": 3,
+   "outcome": "nicht prüfbar"
+  }
  },
  {
   "id": "israel-iran-2025-06",

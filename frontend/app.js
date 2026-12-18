@@ -1,3 +1,4 @@
+import { blackoutReplayAssessment } from './js/replay-evaluation.mjs?v=blackout-strict-replay-v1';
 // Asset revision: tv-age-mime1
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
 import { SNAPSHOT_STALE_MS } from './js/tv-lage.mjs';
@@ -1249,10 +1250,11 @@ function renderReplays() {
   grid.innerHTML = list.map((r) => {
     const maxL = r.peakLevel ?? r.maxLevel ?? 0;
     const outcome = r.outcome || (maxL >= 1 ? 'seen' : 'missed');
-    const badgeCls = outcome === 'seen' || outcome === 'detected' ? 'rep-seen' : outcome === 'partial' ? 'rep-part' : 'rep-miss';
-    const badgeTxt = outcome === 'seen' || outcome === 'detected' ? t('seen') : outcome === 'partial' ? t('part') : t('miss');
+    const strict = blackoutReplayAssessment(r, state.lang);
+    const badgeCls = strict?.css ?? (outcome === 'seen' || outcome === 'detected' ? 'rep-seen' : outcome === 'partial' ? 'rep-part' : 'rep-miss');
+    const badgeTxt = strict?.label ?? (outcome === 'seen' || outcome === 'detected' ? t('seen') : outcome === 'partial' ? t('part') : t('miss'));
     const title = state.lang === 'en' ? (r.title_en || r.title_de) : (r.title_de || r.title_en);
-    const sum = state.lang === 'en' ? (r.summary_en || r.summary_de) : (r.summary_de || r.summary_en);
+    const sum = strict?.summary ?? (state.lang === 'en' ? (r.summary_en || r.summary_de) : (r.summary_de || r.summary_en));
     const dateStr = (r.date || '').slice(0, 10);
     return `
       <button type="button" class="replay-card" data-replay-id="${esc(r.id)}">
@@ -1262,7 +1264,7 @@ function renderReplays() {
         </div>
         <div class="rep-title">${esc(title)}</div>
         <p class="rep-sum">${esc(sum || '')}</p>
-        <div class="rep-meta">${t('max_lvl')}: L${maxL} · ${t('click_replay')}</div>
+        <div class="rep-meta">${strict ? (state.lang === 'en' ? 'Highest archived level' : 'Höchste gespeicherte Stufe') : t('max_lvl')}: L${maxL} · ${t('click_replay')}</div>
       </button>
     `;
   }).join('');
@@ -1282,7 +1284,8 @@ async function loadReplayViewer(id) {
   viewer.hidden = false;
   $('replay-kicker').textContent = `REKONSTRUKTION // ${(meta.date || '').slice(0, 10)} · ${(meta.scenario || '').toUpperCase()}`;
   $('replay-viewer-title').textContent = state.lang === 'en' ? (meta.title_en || meta.title_de) : (meta.title_de || meta.title_en);
-  $('replay-viewer-summary').textContent = state.lang === 'en' ? (meta.summary_en || meta.summary_de) : (meta.summary_de || meta.summary_en);
+  $('replay-viewer-summary').textContent = blackoutReplayAssessment(meta, state.lang)?.summary ??
+    (state.lang === 'en' ? (meta.summary_en || meta.summary_de) : (meta.summary_de || meta.summary_en));
 
   const chart = $('replay-chart');
   chart.textContent = state.lang === 'en' ? 'Loading the selected case…' : 'Ausgewählter Fall wird geladen…';
@@ -1770,7 +1773,7 @@ async function init() {
     state.infra = x;
     if (state.snapshot) { renderFreshnessAndKpis(); renderGlobeData(); }
   });
-  void auxiliaryJson('data/replays/index.json').then((x) => {
+  void auxiliaryJson('data/replays/index.json?v=blackout-strict-replay-v1').then((x) => {
     if (!x) return;
     state.replays = Array.isArray(x) ? x : (x.events || []);
     if (state.snapshot) renderReplays();

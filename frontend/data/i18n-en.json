@@ -251,6 +251,10 @@
   }
  },
  "signals": {
+  "finance.real_economy.milk_deliveries_de": {"name": "Cow milk deliveries to dairies: Germany (monthly)", "plain": "National monthly deliveries of raw cow milk, not seasonally adjusted. No EU total, prices or animal health assessment. First capture.", "unit": "thousand t"},
+  "finance.real_economy.milk_deliveries_fr": {"name": "Cow milk deliveries to dairies: France (monthly)", "plain": "National monthly deliveries of raw cow milk, not seasonally adjusted. No EU total, prices or animal health assessment. First capture.", "unit": "thousand t"},
+  "finance.real_economy.milk_deliveries_ie": {"name": "Cow milk deliveries to dairies: Ireland (monthly)", "plain": "National monthly deliveries of raw cow milk, not seasonally adjusted. No EU total, prices or animal health assessment. First capture.", "unit": "thousand t"},
+
   "finance.markets.jp_neer_bis": {"name": "Japan: Nominal effective exchange rate (2020=100)", "plain": "Broad monthly trade-weighted yen index against 64 economies, not USD/JPY, a real exchange rate or investment advice. BIS may revise; Radar retains first captures.", "unit": "index points"},
   "blackout.weather.central_england_temperature_hadcet": {"name": "Central England: Daily mean air temperature", "plain": "Provisional daily area mean for Central England only. Not a local reading, temperature anomaly, forecast or warning. The Met Office may revise its values; Radar retains first captures.", "unit": "°C"},
   "finance.credit.ea_house_purchase_loan_rate_ecb": {"name": "Euro area: Interest rate on new loans for house purchase", "plain": "Official monthly annualised rate (AAR/NDER) for new house-purchase loans to households and household-serving non-profits, all initial fixation periods. Changing euro-area composition. Not the policy rate, APRC including fees, property prices or an offer. Radar retains first captures.", "unit": "% p.a."},

@@ -61,3 +61,5 @@
 {"t":"2026-12-17T20:00:00.000Z","v":5.168,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-17T21:00:00.000Z","v":3.543,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-17T23:00:00.000Z","v":0.132,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-18T00:00:00.000Z","v":-1.446,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-18T01:00:00.000Z","v":-3.592,"m":{"method":"published_sum","quarterHours":4}}

@@ -3334,5 +3334,38 @@
       "Saisonale Schwankung",
       "Produktrevisionen"
     ]
+  },
+  {
+    "id": "blackout.weather.global_monthly_methane_noaa",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "weather",
+    "name": "Welt: Atmosphärisches Methan (historisches Monatsmittel)",
+    "plain": "Globales NOAA-Monatsmittel aus marinen Hintergrundmessungen in trockener Luft; ausgewiesen mit mindestens 90 Tagen Abstand. Nicht der saisonbereinigte Trend, keine Emissionsmenge, kein lokaler Messwert. Die jüngsten NOAA-Werte sind vorläufig; Radar behält die Erstaufnahme.",
+    "collector": "noaa-gml-global-methane",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "noaa-cpc",
+    "unit": "ppb",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 3653,
+      "minPoints": 24
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 5200,
+    "status": "active",
+    "sourceName": "NOAA GML / INSTAAR · Lan, Thoning & Dlugokencky",
+    "sourceUrl": "https://gml.noaa.gov/ccgg/trends_ch4/",
+    "license": "Freely available under NOAA GML data-use notice; cite NOAA GML, INSTAAR and linked publication.",
+    "banalCauses": [
+      "Saisonale Schwankungen der Hintergrundkonzentration",
+      "Kalibrierung und Revisionen"
+    ]
   }
 ]

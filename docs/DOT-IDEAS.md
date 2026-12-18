@@ -93,3 +93,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-010, abgeschlossen:** Der [reguläre Produktionslauf](https://github.com/TRW123123/signal-radar/actions/runs/50353412133) hat 17 belegte OpenAI-Tage verarbeitet, keine früheren ergänzt und alle drei bestehenden Reihen unverändert gelassen. Unabhängige öffentliche Sichtprüfung belegt die beibehaltenen Werte. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-011, abgeschlossen:** Finanzkrisen-Rückschau zur Bankenkrise auffindbar gemacht. Der bestehende strenge Test belegt ein schwaches Signal und weist die Geldmarktlücke aus; unveränderte tatsächliche Wiedergabe. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-012, vorläufig:** Gemeinsame Zeitprüfung bei Stablecoin-Abweichung: Cyber regulär verarbeitet und öffentlich geschrieben; Finance wegen bestehendem Intervall noch nicht fällig. [Belege und Grenzen](DOT-LEDGER.md).

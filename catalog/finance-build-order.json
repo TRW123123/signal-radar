@@ -859,5 +859,25 @@
     "live": false,
     "why": "Offizielle Monatsanzahl der Übernachtungen in erfassten EU-27 Beherbergungsbetrieben, ungewerteter Realwirtschaftskontext.",
     "uncertainty": "Absolutzahl, nicht saisonbereinigt, keine Personenanzahl oder Vollerhebung. Revisionen möglich, Radar-Erstaufnahme."
+  },
+  {
+    "rank": 37,
+    "collector": "rba-cash-rate-target",
+    "domain": "money_market",
+    "domains": [
+      "money_market"
+    ],
+    "signals": [
+      "finance.money_market.au_cash_rate_target_rba"
+    ],
+    "endpoints": [
+      "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv"
+    ],
+    "format": "csv",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Australisches amtliches Leitzinsziel als ungewerteter Geldmarktkontext.",
+    "uncertainty": "Nur FIRMMCRTD: RBA-eigene Werte. Tabellentag ist nicht Wirksamkeitstag. Fehlende Werte bleiben fehlend."
   }
 ]

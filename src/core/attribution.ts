@@ -37,6 +37,7 @@ export const SOURCE_ATTRIBUTIONS: SourceAttribution[] = [
     license: 'CC BY 4.0', status: 'active-collector',
     footerNotices: ['Deutscher Wetterdienst (DWD) · Climate Data Center, CC BY 4.0. Deutschland-Spalte ausgewählt und für Signal Radar aufbereitet.'],
   },
+  { id: 'rba-cash-rate-target', name: 'Reserve Bank of Australia · F1 FIRMMCRTD', collectors: ['rba-cash-rate-target'], attribution: 'Reserve Bank of Australia · F1 FIRMMCRTD', attributionUrl: 'https://www.rba.gov.au/cash-rate-target-overview.html', license: 'CC BY 4.0 · RBA material only', status: 'active-collector', footerNotices: ['Reserve Bank of Australia, F1 FIRMMCRTD. CC BY 4.0. Other F1 columns are excluded.'] },
   { id: 'met-office-hadewp', name: 'Met Office Hadley Centre · HadEWP', collectors: ['met-office-hadewp'], attribution: 'Met Office Hadley Centre · HadEWP', attributionUrl: 'https://www.metoffice.gov.uk/hadobs/hadukp/index.html', license: 'Open Government Licence', status: 'active-collector', footerNotices: ['Met Office Hadley Centre, HadEWP. Contains public sector information licensed under the Open Government Licence. Alexander & Jones (2001), doi:10.1006/asle.2001.0025.'] },
   { id: 'noaa-conus-precipitation', name: 'NOAA NCEI · Climate at a Glance', collectors: ['noaa-conus-precipitation'],
     attribution: 'NOAA NCEI · Climate at a Glance', attributionUrl: 'https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/',

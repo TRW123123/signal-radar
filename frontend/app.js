@@ -1,3 +1,4 @@
+import { providerDayReading, STATUS_LINKS } from './js/ai-provider-day.mjs';
 import { pjmDemandReading } from './js/pjm-scope.mjs';
 import { blackoutReplayAssessment } from './js/replay-evaluation.mjs?v=blackout-strict-replay-v1';
 // Asset revision: tv-age-mime1
@@ -498,7 +499,7 @@ function allActiveSignals(scenarioId = 'all') {
     for (const d of (s.domains || [])) {
       for (const sig of (d.signals || [])) {
         if (sig.status === 'active' && sig.value != null) {
-          out.push({ ...pjmDemandReading(sig,state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: d.title, domainId: d.id });
+          out.push({ ...providerDayReading(pjmDemandReading(sig,state.lang),state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: d.title, domainId: d.id });
         }
       }
     }
@@ -705,6 +706,22 @@ function renderVerdictAndTopAnoms() {
   $('verdict-kicker').textContent = kicker;
   $('verdict-title').textContent = title;
   $('verdict-text').textContent = text;
+  const statusLinks = $('ai-status-links');
+  statusLinks.hidden = state.selectedScenario !== 'ai';
+  if (!statusLinks.hidden) {
+    statusLinks.replaceChildren(document.createTextNode(en
+      ? 'Radar counts completed UTC days; check current availability directly: '
+      : 'Das Radar zählt abgeschlossene UTC-Tage. Aktuelle Verfügbarkeit direkt prüfen: '));
+    for (const [i, source] of STATUS_LINKS.entries()) {
+      if (i) statusLinks.append(document.createTextNode(' · '));
+      const link = document.createElement('a');
+      link.href = source.href;
+      link.textContent = source.name + ' ↗';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      statusLinks.append(link);
+    }
+  }
   const chip = $('verdict-level-chip');
   chip.className = assessmentUnavailable || historicalAlertOnly ? 'level-chip' : `level-chip l${Math.min(4, maxLevel)}`;
   chip.textContent = historical || historicalAlertOnly ? (en ? 'LAST SNAPSHOT' : 'LETZTER STAND')
@@ -1512,7 +1529,7 @@ function renderReadingTime() {
 function openSignalModal(sigId) {
   const stored = state.signalMap.get(sigId);
   if (!stored) return;
-  const sig = pjmDemandReading(stored,state.lang);
+  const sig = providerDayReading(pjmDemandReading(stored,state.lang),state.lang);
   const dlg = $('signal-modal');
   dlg.dataset.sigId = sigId;
   const receipt = receiptContext(sig, state.snapshot);

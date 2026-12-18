@@ -88,6 +88,42 @@ export function quarters(text: string, columns: string[], abs = false): { start:
   return out;
 }
 
+/** Join the three independently named products; a duplicate can never stand in for another product. */
+export function emergencyQuarters(additional: string, support: string, loads: string): { start: number; value: number }[] {
+  const sources = [
+    { text: additional, columns: DE_POSNEG },
+    { text: support, columns: DE_POSNEG },
+    { text: loads, columns: ['Deutschland (Positiv)'] },
+  ].map(({text,columns}) => {
+    const {head,rows} = table(text);
+    const date=col(head,'Datum'), zone=col(head,'Zeitzone'), begin=col(head,'von'), end=col(head,'bis'), unit=col(head,'Einheit');
+    const indices=columns.map(c=>col(head,c));
+    const slots=new Map<number,number[]|null>();
+    for(const r of rows){
+      const d=(r[date]??'').trim(), t=(r[begin]??'').trim(), e=(r[end]??'').trim();
+      if((r[zone]??'').trim()!=='UTC'|| !/^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/.test(t)) continue;
+      const start=utcTime(d,t);
+      if(!Number.isFinite(start)) continue;
+      const iso=new Date(start).toISOString().slice(0,10).split('-').reverse().join('.');
+      if(iso!==d) continue;
+      const next = new Date(start+QUARTER).toISOString().slice(11,16);
+      const vals=indices.map(k=>deNum(r[k]));
+      const validEnd=e===next || (next==='00:00' && e==='24:00');
+      const known=slots.get(start);
+      if(!validEnd || (r[unit]??'').trim()!=='MW' || vals.some(v=>v===null) ||
+         (known!==undefined && (known===null || vals.some((v,k)=>v!==known[k])))) slots.set(start,null);
+      else if(known===undefined) slots.set(start,vals as number[]);
+    }
+    return slots;
+  });
+  const result:{start:number;value:number}[]=[];
+  for(const [start,a] of sources[0]){
+    const b=sources[1].get(start), c=sources[2].get(start);
+    if(a && b && c) result.push({start,value:[...a,...b,...c].reduce((sum,v)=>sum+Math.abs(v),0)});
+  }
+  return result;
+}
+
 /** Complete UTC hours (all four quarters) before the running hour, aggregated with `agg`. */
 export function hourly(signalId: string, series: { start: number; value: number }[], now: Date, agg: 'mean' | 'max', round = 1): Observation[] {
   const cur = floorHour(now).getTime();
@@ -220,17 +256,13 @@ const collector: Collector = {
     const parts: [string, () => Promise<Observation[]>][] = [
       ['NRV-Saldo', async () => hourly(SIG_NRV, quarters(await get('nrvsaldo/NRVSaldo/Betrieblich', 'nrvsaldo.csv'), ['Deutschland']), ctx.now, 'mean')],
       ['Notmaßnahmen', async () => {
-        const z = quarters(await get('nrvsaldo/Zusatzmassnahmen/Betrieblich', 'zusatzmassnahmen.csv'), DE_POSNEG, true);
-        const n = quarters(await get('nrvsaldo/Nothilfe/Betrieblich', 'nothilfe.csv'), DE_POSNEG, true);
-        const a = quarters(await get('nrvsaldo/AbschaltbareLasten/Betrieblich', 'abschaltbare-lasten.csv'), ['Deutschland (Positiv)'], true);
-        const sum = new Map<number, { v: number; k: number }>();
-        for (const q of [...z, ...n, ...a]) {
-          const e = sum.get(q.start) ?? { v: 0, k: 0 };
-          sum.set(q.start, { v: e.v + q.value, k: e.k + 1 });
-        }
-        // only quarters present in all three series count
-        const series = [...sum.entries()].filter(([, e]) => e.k === 3).map(([start, e]) => ({ start, value: e.v }));
-        return hourly(SIG_EXTRA, series, ctx.now, 'max');
+        const z = await get('nrvsaldo/Zusatzmassnahmen/Betrieblich', 'zusatzmassnahmen.csv');
+        const n = await get('nrvsaldo/Nothilfe/Betrieblich', 'nothilfe.csv');
+        const a = await get('nrvsaldo/AbschaltbareLasten/Betrieblich', 'abschaltbare-lasten.csv');
+        const series = emergencyQuarters(z,n,a);
+        const good = hourly(SIG_EXTRA, series, ctx.now, 'max');
+        if (ctx.http.mode !== 'replay') ctx.log(`Notmaßnahmen: ${series.length} gemeinsame gültige UTC-Viertelstunden, ${good.length} volle Stunden`);
+        return good;
       }],
       ['AEP-Schätzer', async () => hourly(SIG_AEP, quarters(await get('nrvsaldo/AepSchaetzer/Betrieblich', 'aep-schaetzer.csv'), ['AEP-Schätzer']), ctx.now, 'mean', 100)],
       ['Redispatch', async () => {

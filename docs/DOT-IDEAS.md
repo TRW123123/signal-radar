@@ -85,3 +85,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 ### Verifizierte Verfügbarkeit der Ersatzkopie
 
 - **SR-REL-006, abgeschlossen:** Die bisherige Zwei-Stunden-Regel hätte den tatsächlich veröffentlichten, 1:34:12.602 Stunden neueren Stand übersprungen. Der [reguläre Folge-Workflow](https://github.com/TRW123123/signal-radar/actions/runs/50331821429) hat nach beiden Prüfungen das exakte öffentliche Snapshot-Paar bestätigt. [Belege und Grenzen](DOT-LEDGER.md). Keine Änderung am Sammlungstakt, keine tatsächliche Primärstörung beobachtet.
+
+- **SR-REL-009, abgeschlossen:** Abgeschlossene Berichtstage der gemeldeten KI-Störungsbeginne von fortlaufender Verfügbarkeit getrennt; die KI-Ansicht verlinkt direkt auf beide offiziellen Statusseiten. [Belege und Grenzen](DOT-LEDGER.md). Keine neue Datenquelle oder laufende Verfügbarkeitsmessung.

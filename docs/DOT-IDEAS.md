@@ -95,3 +95,6 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-011, abgeschlossen:** Finanzkrisen-Rückschau zur Bankenkrise auffindbar gemacht. Der bestehende strenge Test belegt ein schwaches Signal und weist die Geldmarktlücke aus; unveränderte tatsächliche Wiedergabe. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-012, vorläufig:** Gemeinsame Zeitprüfung bei Stablecoin-Abweichung: Cyber regulär verarbeitet und öffentlich geschrieben; Finance wegen bestehendem Intervall noch nicht fällig. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-013, abgeschlossen:** Meta-Ausfall: öffentliches Archiv weist schwache Einzelevidenz und zwei frühere Ausschläge aus, bei unveränderter Wiedergabe. [Belege und Grenzen](DOT-LEDGER.md).
+- **Modellprüfung SOFR/SVB, +0:** Offline-Vergleich mit gleicher Engine, 264 Schritte im Ereignis- sowie 209 im Vergleichsarchiv. Historische Veröffentlichungsuhren 08:00 und 14:30 New York separat rekonstruiert, keine zusätzlichen Stufen oder Beiträge. Nur ein Kontrollfenster, keine echten Datenvintages; keine Live-Regel oder Rückfüllung.

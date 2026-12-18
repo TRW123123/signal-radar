@@ -250,6 +250,7 @@ export interface SignalView {
   /** Optional controlled observation flag for display only, never scored. */
   observationFlag?: string;
   dataAccessDate?: string;
+  sourceUpdateYear?: number;
   id: string;
   name: string;
   plain: string;

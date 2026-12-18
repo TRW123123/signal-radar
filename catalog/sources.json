@@ -6417,9 +6417,9 @@
  {
   "id": "fao-ffpi",
   "name": "FAO Food Price Index",
-  "docUrl": "https://www.fao.org/worldfoodsituation/foodpricesindex/en/",
+  "docUrl": "https://www.fao.org/worldfoodsituation/foodpricesindex",
   "endpoints": [
-   "https://www.fao.org/worldfoodsituation/foodpricesindex/en/"
+   "https://www.fao.org/media/docs/worldfoodsituationlibraries/wfs-library/food_price_indices_data.csv?download=true"
   ],
   "access": "download",
   "format": "csv",
@@ -6428,12 +6428,11 @@
   "updateLatency": "monatlich (erster Freitag)",
   "history": "seit 1990",
   "rateLimit": "",
-  "license": "CC BY-NC-SA 3.0 IGO",
-  "verified": false,
+  "license": "CC BY 4.0 · FAO, only FAO-produced nominal headline index; FAO Corporate Statistical Databases terms, Annex 1.",
+  "verified": true,
   "aliases": [],
   "collector": "fao-ffpi",
   "signals": [
-   "war.markets.wheat_prices",
    "war.markets.food_prices"
   ],
   "scenarios": [

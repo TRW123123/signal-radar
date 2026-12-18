@@ -68,4 +68,4 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 
 | SR-I-047 | bestaetigt (SR-V4-038) | Met Office HadCET tägliches Mittel der Lufttemperatur für Central England, 9,8 °C am 16.12.2026 vorläufig. Keine UK-weite Messung, Anomalie oder lokale Prognose. [PR #81](https://github.com/TRW123123/signal-radar/pull/81), Regulär veröffentlicht und öffentlich verifiziert. |
 
-| SR-I-048 | in_arbeit (SR-V4-039) | BIS Japan nominaler effektiver Wechselkurs, breiter gewichteter Korb, November 69,10 (2020=100); [PR #82](https://github.com/TRW123123/signal-radar/pull/82), noch ohne öffentlichen Nachweis. |
+| SR-I-048 | bestaetigt (SR-V4-039) | BIS Japan nominaler effektiver Wechselkurs, breiter gewichteter Korb, November 69,10 (2020=100); [PR #82](https://github.com/TRW123123/signal-radar/pull/82), Regulär veröffentlicht und öffentlich verifiziert. |

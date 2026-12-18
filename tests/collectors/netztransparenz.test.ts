@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import collector, {
-  dataUrl, deNum, hourly, parseRedispatch, parseToken, quarters, redispatchDaily, tokenRequest, utcTime,
+  dataUrl, deNum, emergencyQuarters, hourly, parseRedispatch, parseToken, quarters, redispatchDaily, tokenRequest, utcTime,
   SIG_AEP, SIG_EXTRA, SIG_NRV, SIG_REDISPATCH,
 } from '../../src/collectors/netztransparenz.ts';
 import type { CollectContext, HttpClient, HttpInit } from '../../src/core/types.ts';
@@ -113,9 +113,30 @@ test('collect: alle vier Signale aus den aufgezeichneten Antworten, Token nur im
   const { observations } = await collector.collect(ctx);
   const ids = new Set(observations.map((o) => o.signalId));
   for (const s of [SIG_NRV, SIG_EXTRA, SIG_AEP, SIG_REDISPATCH]) assert.ok(ids.has(s), s);
-  assert.deepEqual(logs, []);
+  assert.deepEqual(logs, ['Notmaßnahmen: 16 gemeinsame gültige UTC-Viertelstunden, 4 volle Stunden']);
   assert.ok(seen.every((s) => !s.url.includes('s3cr3t') && !s.url.includes('fixture-token')));
   assert.equal(seen[0].init?.secret, true);
   assert.equal(seen[1].init?.headers?.authorization, 'Bearer fixture-token');
   assert.deepEqual(collector.needsKey, ['SR_NETZTRANSPARENZ_CLIENT_ID', 'SR_NETZTRANSPARENZ_CLIENT_SECRET']);
+});
+
+test('three products and four exact quarters: duplicate rows cannot fake a complete hour',()=>{
+ const head='Datum;Zeitzone;von;bis;Einheit;Deutschland (Positiv);Deutschland (Negativ)\n';
+ const rows=[0,15,30,45].map((m,i)=>`12.12.2026;UTC;00:${String(m).padStart(2,'0')};${['00:15','00:30','00:45','01:00'][i]};MW;0;0`);
+ const csv=(rs:string[])=>head+rs.join('\n');
+ const hourlyNow=(a:string,b:string,c:string)=>hourly(SIG_EXTRA,emergencyQuarters(a,b,c),NOW,'max');
+ const zero=csv(rows), half=csv(rows.slice(0,3)), dup=csv([...rows,...rows]), positive=csv(rows.map((r,i)=>i===1?r.replace(/;0;0$/,';9;-2'):r));
+ // Old k===3 accepted every [one source twice + another once] quarter as complete.
+ const oldPool=[...quarters(dup,['Deutschland (Positiv)']),...quarters(zero,['Deutschland (Positiv)'])];
+ assert.ok(rows.every((_,i)=>oldPool.filter(q=>q.start===Date.parse('2026-12-12T00:00Z')+900000*i).length===3));
+ assert.deepEqual(hourlyNow(dup,zero,csv([])),[]);
+ assert.deepEqual(hourlyNow(dup,zero,zero).map(o=>o.value),[0]);
+ assert.deepEqual(hourlyNow(positive,zero,zero).map(o=>o.value),[11]);
+ assert.deepEqual(hourlyNow(csv([...rows,rows[0].replace(/;0;0$/,';1;0')]),zero,zero),[]);
+ assert.deepEqual(hourlyNow(half,zero,zero),[]);
+ assert.deepEqual(hourlyNow(csv(rows.map(r=>r.replace('00:15;00:30','00:16;00:30'))),zero,zero),[]);
+ assert.deepEqual(hourlyNow(csv(rows.map(r=>r.replace(';UTC;',';CET;'))),zero,zero),[]);
+ const raw = emergencyQuarters(fx('zusatzmassnahmen.csv'),fx('nothilfe.csv'),fx('abschaltbare-lasten.csv'));
+ assert.equal(raw.length,16);
+ assert.deepEqual(hourly(SIG_EXTRA,raw,NOW,'max').map(o=>o.value),[0,0,0,0]);
 });

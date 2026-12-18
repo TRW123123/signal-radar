@@ -44,7 +44,7 @@
 
     "finance.volatility.vix": { "titel": "Angstbarometer der Börse", "satz": "Der VIX misst, wie stark Anleger mit Kursstürzen in den nächsten 30 Tagen rechnen. Unter 20 ist ruhig, über 30 herrscht Angst.", "einheit": "Punkte", "dezimal": 1 },
     "finance.banks.fdic_failed_list": { "titel": "Pleite gegangene US-Banken", "satz": "So viele Banken hat die US-Einlagensicherung in den letzten 90 Tagen geschlossen.", "einheit": "Banken" },
-    "finance.money_market.fed_discount_window": { "titel": "Notkredite der US-Notenbank", "satz": "So viel Geld leihen sich Banken gerade direkt bei der US-Notenbank. Steigt der Wert stark, fehlt Banken Geld.", "einheit": "Mrd. $", "faktor": 0.001, "dezimal": 1 },
+    "finance.money_market.fed_discount_window": { "titel": "Fed Discount Window: Primärkredit", "satz": "Ausstehender Primärkredit am Mittwoch. Er ist im Gesamtbestand der Fed-Kredite enthalten und kein zusätzlicher Betrag.", "einheit": "Mrd. $", "faktor": 0.001, "dezimal": 1 },
     "finance.credit.hy_oas": { "titel": "Risikoaufschlag für wackelige Firmen", "satz": "So viel mehr Zinsen müssen Firmen mit schlechter Bonität zahlen als der US-Staat. Steigt er, fürchten Anleger Pleiten.", "einheit": "Prozentpunkte", "dezimal": 2 },
     "finance.money_market.us_tga_balance": { "titel": "Kontostand der US-Regierung", "satz": "So viel Geld hat die US-Regierung auf ihrem Konto bei der Notenbank. Sinkt es stark, wird das Geld für laufende Ausgaben knapp, etwa im Streit um die Schuldengrenze.", "einheit": "Mrd. $", "faktor": 0.001, "dezimal": 0 },
     "finance.markets.gold": { "titel": "Goldpreis", "satz": "Preis für eine Unze Gold. In Krisen flüchten Anleger ins Gold, dann steigt der Preis.", "einheit": "$ pro Unze", "dezimal": 0 },

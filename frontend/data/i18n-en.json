@@ -1155,14 +1155,14 @@
    "geoLabel": "Baltic Sea"
   },
   "finance.money_market.fed_discount_window": {
-   "name": "Fed discount window: loans",
-   "plain": "How much banks in distress borrow directly from the Fed (the US central bank).",
+   "name": "Fed discount window: primary credit",
+   "plain": "Primary credit outstanding as of Wednesday. Included in total Fed loans, not an additional amount.",
    "unit": "USD million",
    "geoLabel": "US money market, New York"
   },
   "finance.money_market.fed_btfp_other_credit": {
-   "name": "Fed: other credit to institutions",
-   "plain": "Shows special emergency programs and rescue loans from the Fed.",
+   "name": "Fed loans: total outstanding",
+   "plain": "Total Fed loans outstanding as of Wednesday. Includes primary credit; not the separate “Other credit extensions” line.",
    "unit": "USD million",
    "geoLabel": "US money market, New York"
   },

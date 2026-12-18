@@ -13,7 +13,7 @@ import { daysAgo, floorDay } from './_helpers.ts';
 import { obs } from './_helpers.ts';
 import { parseSofr } from './nyfed-markets.ts';
 import { collectEstr } from './ecb-data.ts';
-import { COINS, parseChart, parseCurrent } from './defillama.ts';
+import { COINS, parseChart, currentPegObservation } from './defillama.ts';
 
 const ID = {
   sofrTail: 'finance.money_market.sofr_tail',
@@ -111,10 +111,13 @@ const collector: Collector = {
       ctx.log(`Peg-Historie übersprungen: ${(e as Error).message}`);
     }
     try {
-      const cur = parseCurrent(await ctx.http.json<Parameters<typeof parseCurrent>[0]>(`https://coins.llama.fi/prices/current/${ids}`, { fixture: 'defillama/peg-current.json' }));
-      if (cur) {
-        const base = cur.ts !== null ? cur.ts * 1000 : ctx.now.getTime();
-        observations.push(obs(ID.depeg, Math.floor(base / 900_000) * 900_000, cur.value, { worst: cur.worst }));
+      const current = currentPegObservation(ID.depeg, await ctx.http.json<Parameters<typeof currentPegObservation>[1]>(
+        `https://coins.llama.fi/prices/current/${ids}`, { fixture: 'defillama/peg-current.json' }), ctx.now);
+      if (current) {
+        observations.push(current);
+        ctx.log(`Peg aktuell: drei datierte Preise, Zeitraster ${current.ts}`);
+      } else {
+        ctx.log('Peg aktuell ausgelassen: Preis oder Zeitstempel im Dreierkorb ungültig');
       }
     } catch (e) {
       ctx.log(`Peg aktuell übersprungen: ${(e as Error).message}`);

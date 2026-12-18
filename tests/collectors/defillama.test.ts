@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCurrent, parseChart } from '../../src/collectors/defillama.ts';
+import { parseCurrent, parseChart, currentPegObservation, COINS } from '../../src/collectors/defillama.ts';
 
 // nach Doku nachgebaut
+const NOW = new Date("2026-11-17T12:00:00Z");
 const CUR = { coins: {
   'coingecko:tether': { price: 0.9995, timestamp: 1763337600 },
   'coingecko:usd-coin': { price: 1.0002, timestamp: 1763337590 },
@@ -16,7 +17,7 @@ const CH = { coins: {
 } };
 
 test('aktuell: größte Abweichung', () => {
-  const r = parseCurrent(CUR)!;
+  const r = parseCurrent(CUR, NOW)!;
   assert.equal(r.value, 0.2);
   assert.equal(r.worst, 'coingecko:dai');
   assert.equal(r.ts, 1763337590);
@@ -27,8 +28,8 @@ test('Historie: nur vollständige Tage', () => {
   assert.equal([...m.values()][0], 0.3);
 });
 test('leer und fehlend', () => {
-  assert.equal(parseCurrent({ coins: {} }), null);
-  assert.throws(() => parseCurrent({}), /coins/);
+  assert.equal(parseCurrent({ coins: {} }, NOW), null);
+  assert.throws(() => parseCurrent({}, NOW), /coins/);
   assert.equal(parseChart({ coins: {} }).size, 0);
 });
 
@@ -39,7 +40,23 @@ const REAL_CUR = { coins: {
   'coingecko:dai': { price: 1.0000809584597612, symbol: 'DAI', timestamp: 1794875220, confidence: 0.99 },
 } };
 test('parseCurrent echte Antwort: schlechtester Coin ist USDT, 0,081 %', () => {
-  const c = parseCurrent(REAL_CUR)!;
+  const c = parseCurrent(REAL_CUR, NOW)!;
   assert.equal(c.worst, 'coingecko:tether');
   assert.equal(c.value, 0.081);
+});
+
+test('every timestamp must be positive integral Unix seconds, no future or manufactured clock', () => {
+  for (const bad of [undefined, null, false, '1794875220', -1, 0, 0.1, NaN, Infinity, +NOW, +NOW/1000+1]) {
+    const coins = structuredClone(REAL_CUR.coins);
+    const id = COINS.at(-1)! as keyof typeof coins;
+    coins[id] = {...coins[id], price:0.96, timestamp:bad as number};
+    assert.equal(parseCurrent({coins}, NOW), null);
+    assert.equal(currentPegObservation('finance.example', {coins}, NOW), null);
+  }
+  const coins = Object.fromEntries(Object.entries(REAL_CUR.coins).map(([id,c]) => [id, {price:c.price}]));
+  assert.equal(currentPegObservation('cyber.example',{coins},NOW),null);
+  const a = currentPegObservation('cyber.example',REAL_CUR,NOW)!;
+  const b = currentPegObservation('finance.example',REAL_CUR,NOW)!;
+  assert.equal(a.ts,new Date(Math.floor(1794875220/900)*900000).toISOString());
+  assert.deepEqual({...a, signalId:'finance.example'},b);
 });

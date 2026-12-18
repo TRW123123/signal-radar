@@ -91,3 +91,17 @@ test('complete source outage fails; partial observations persist and bounded rec
   assert.deepEqual(await store.getJson('partial-retry'), {});
   assert.deepEqual(await store.getJson('last-run'), { [ecb.id]: at(120).toISOString() });
 });
+
+test('both collectors omit only the un-timed current peg; actual daily history and other series stay intact', async () => {
+  const {default: cyber} = await import('../../src/collectors/defillama.ts');
+  const fixture = JSON.parse(readFileSync(new URL('../../fixtures/defillama/peg-current.json',import.meta.url), 'utf8'));
+  delete fixture.coins['coingecko:dai'].timestamp;
+  fixture.coins['coingecko:dai'].price = 0.96;
+  for (const collector of [cyber,finance]) {
+    const good = await collector.collect(source().ctx);
+    assert.equal(good.observations.filter(o => o.meta?.worst).length,1);
+    const bad = await collector.collect(source([], {'defillama/peg-current.json':JSON.stringify(fixture)}).ctx);
+    assert.deepEqual(bad.observations,good.observations.filter(o=>!o.meta?.worst));
+    assert.ok(bad.observations.length > 10);
+  }
+});

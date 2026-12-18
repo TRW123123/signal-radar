@@ -1,3 +1,4 @@
+import {stablecoinReading} from './js/stablecoin-scope.mjs';
 import { blackoutOutageScope, blackoutOutageTitle, blackoutInternetReading } from './js/blackout-outage-scope.mjs';
 import { sofrTailReading } from './js/sofr-scope.mjs';
 import { continentalFrequencyReading } from './js/continental-frequency.mjs';
@@ -504,7 +505,7 @@ function allActiveSignals(scenarioId = 'all') {
     for (const d of (s.domains || [])) {
       for (const sig of (d.signals || [])) {
         if (sig.status === 'active' && sig.value != null) {
-          out.push({ ...blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(sig,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: s.id === 'blackout' && d.id === 'outages' ? blackoutOutageTitle(state.lang) : d.title, domainId: d.id });
+          out.push({ ...stablecoinReading(blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(sig,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang),state.lang,state.snapshot), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: s.id === 'blackout' && d.id === 'outages' ? blackoutOutageTitle(state.lang) : d.title, domainId: d.id });
         }
       }
     }
@@ -1565,7 +1566,7 @@ function renderReadingTime() {
 function openSignalModal(sigId) {
   const stored = state.signalMap.get(sigId);
   if (!stored) return;
-  const sig = blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(stored,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang);
+  const sig = stablecoinReading(blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(stored,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang),state.lang,state.snapshot);
   const dlg = $('signal-modal');
   dlg.dataset.sigId = sigId;
   const receipt = receiptContext(sig, state.snapshot);

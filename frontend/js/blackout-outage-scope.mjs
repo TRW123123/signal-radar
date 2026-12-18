@@ -14,11 +14,13 @@ export function blackoutOutageTitle(lang) {
 export function blackoutOutageScope(scenarioId, domain, snapshotLive, now, lang) {
   if(scenarioId!=='blackout' || domain?.id!=='outages') return null;
   const en=lang==='en';
-  let directCount=0, internetCount=0;
+  let directCount=0, internetCount=0, nextExpiry=Infinity;
   if(snapshotLive) for(const row of domain.signals??[]){
     if(row.status!=='active' || !Number.isFinite(row.value) || readingTimeState(row,now).status!=='within-window')continue;
     if(direct.has(row.id))directCount++;
     else if(ioda(row.id)||otherInternet.has(row.id))internetCount++;
+    else continue;
+    nextExpiry=Math.min(nextExpiry,row.freshUntilMs+1);
   }
   const state=directCount ? (internetCount ? 'mixed' : 'direct') : (internetCount ? 'indirect' : 'missing');
   const tag=en ? {mixed:'DIRECT + INTERNET DATA',direct:'DIRECT POWER OUTAGE DATA',indirect:'INTERNET DATA ONLY',missing:'NO CURRENT OUTAGE EVIDENCE'}
@@ -26,7 +28,7 @@ export function blackoutOutageScope(scenarioId, domain, snapshotLive, now, lang)
   const detail=en
     ? `${directCount} current direct power outage series · ${internetCount} current internet reachability series. Internet reachability alone does not establish or rule out a power outage.`
     : `${directCount} aktuelle direkte Stromausfallreihen · ${internetCount} aktuelle Reihen zur Internet-Erreichbarkeit. Internet-Erreichbarkeit allein belegt oder widerlegt keinen Stromausfall.`;
-  return {state,tag:tag[state],detail,directCount,internetCount};
+  return {state,tag:tag[state],detail,directCount,internetCount,nextExpiry};
 }
 export function blackoutInternetReading(signal,lang) {
   if(!ioda(signal.id))return signal;

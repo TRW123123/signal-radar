@@ -11,6 +11,8 @@ test('direct, indirect, mixed and absent evidence do not turn internet coverage 
  assert.equal(calc([p,i]).state,'mixed');assert.equal(calc([]).state,'missing');
  assert.equal(calc([i,{...p, value:null}]).state,'indirect');
  assert.equal(calc([p,i],false).state,'missing');
+ assert.equal(calc([i,{...p,freshUntilMs:now}]).nextExpiry,now+1);
+ assert.equal(calc([p,i],false).nextExpiry,Infinity);
  assert.equal(calc([p,i],true,'de',now+60_001).state,'missing');
  assert.equal(calc([i,{...p, freshUntilMs:now-1}]).state,'indirect');
  assert.equal(calc([{...p,ts:null}]).state,'missing');

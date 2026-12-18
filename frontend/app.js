@@ -398,6 +398,7 @@ const state = {
   selectedRegion: 'global',
   nextCoverageChange: Infinity,
   nextAssessmentChange: Infinity,
+  nextOutageScopeChange: Infinity,
   selectedDomain: null,
   sigFilter: 'anomalous',
   layers: {
@@ -524,6 +525,8 @@ function startUtcClock() {
       renderVerdictAndTopAnoms();
       updateSection02Assessments();
       renderGlobeData();
+    } else if (state.snapshot && now.getTime() >= state.nextOutageScopeChange) {
+      updateSection02Assessments();
     }
     if (state.snapshot) for (const node of document.querySelectorAll('[data-bfs-sample]')) {
       const sig = state.signalMap.get(node.closest('[data-sig-id]')?.dataset.sigId || $('signal-modal').dataset.sigId);
@@ -1001,6 +1004,7 @@ function buildSparklineSvg(sig) {
 // place at expiry so a person navigating its buttons doesn't lose focus.
 function updateSection02Assessments() {
   const box = $('domain-bars');
+  state.nextOutageScopeChange=Infinity;
   const scens = state.snapshot?.scenarios || [];
   const en = state.lang === 'en';
   const now = Date.now();
@@ -1033,6 +1037,7 @@ function updateSection02Assessments() {
       ? scens.find(s=>s.id==='blackout')?.domains?.find(d=>d.id==='outages') : null;
     const scope = blackoutOutageScope(state.selectedScenario,outageDomain,snapshotAvailability(state.snapshot,now).live,now,state.lang);
     if (scope) {
+      state.nextOutageScopeChange=scope.nextExpiry;
       card.querySelector('.dom-name').textContent = blackoutOutageTitle(state.lang);
       card.querySelector('.dom-meta').textContent = scope.detail;
       card.querySelector('.dom-tag').textContent = scope.tag +

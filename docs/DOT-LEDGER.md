@@ -1,6 +1,6 @@
 # Dot-Ledger · Signal Radar v4
 
-Bestätigte v4-Punkte: **43 / 100**. Frühere v3-Arbeiten bleiben historisch.
+Historischer v4-Auslieferungsstand nach dem früheren Maßstab: **43 / 100**. „bestaetigt“ in dieser historischen Tabelle setzt einen Auslieferungsnachweis voraus, **nicht** nachgewiesene Frühwarnleistung. Seit der Zielkorrektur werden nur überprüfbare Verbesserungen an einem der sieben Szenarien gesondert unter `SR-REL` erfasst. Makrodaten und ungewerteter Kontext erhalten dort keinen Punkt. Frühere v3-Arbeiten bleiben historisch.
 
 | ID | Status | Umsetzung und Nachweis |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Runde 1: +0. Verfügbarkeits-Baseline dokumentiert; ohne verifizierte A/B-Vergle
 
 | SR-V4-044 | bestaetigt | EZB BSI: Geldmenge M3, Jahreswachstum; Oktober 2026 vorläufig 3,5624185376507134 %, kein November. Amtlicher Anzeigeumfang eine Nachkommastelle, Radar-Erstaufnahme und keine Krisenwertung. [PR #88](https://github.com/TRW123123/signal-radar/pull/88) `da303c84`, 813 Tests und 34/0 Original-Replay. [Collect 50280344962](https://github.com/TRW123123/signal-radar/actions/runs/50280344962) / [Worker 50280344987](https://github.com/TRW123123/signal-radar/actions/runs/50280344987) erfolgreich; [34 echte Monate](https://github.com/TRW123123/signal-radar/blob/f8c2e772393fbcdfaefc392a46b6dfbcf69e38ff/data/series/finance.money_market.ea_m3_annual_growth_ecb.jsonl), Snapshot 10:54:12.853 UTC SHA `cd85e59337255cf792e61c9eafd074a54faa157b33067ef0a64bbf6128759f70`. Öffentlicher Chrome 11:25 UTC mit aktualisiertem Snapshot 11:15 UTC; Finanz → Geldmarkt → Alle Aktiven, 3,6 %, Oktober 2026 vorläufig (EZB P), korrekte Erklärung des Jahreswachstums und EZB-Original. +1. Rollback Revert oder Worker `e68a91f5-c720-4a69-b735-61f6ae16fb24`. |
 
-| SR-V4-045 | in_arbeit | Statistics Canada LFS V2062815, saisonbereinigte Arbeitslosenquote, November 2026 6,4 %, Oktober 6,7 %. Historische Umfrageschätzung 15+, Nenner Erwerbspersonen, ungewertet. Regulärer Live-Nachweis ausstehend, +0. |
+| SR-V4-045 | kontext_nicht_gewertet | Statistics Canada LFS V2062815, saisonbereinigte Arbeitslosenquote, November 2026 6,4 %, Oktober 6,7 %. Historische Umfrageschätzung 15+, Nenner Erwerbspersonen. [PR #89](https://github.com/TRW123123/signal-radar/pull/89), [regulärer Push](https://github.com/TRW123123/signal-radar/actions/runs/50285747028) mit [24 tatsächlichen Monatswerten](https://github.com/TRW123123/signal-radar/blob/201ee0f126a976dd3a19242238817d43c1de274f/data/series/finance.real_economy.canada_unemployment_rate_statcan.jsonl). Kein nachgewiesener Szenarioeffekt; Browser-Promotion mit der Zielkorrektur beendet, +0. |
 
 ## Szenario-Verlässlichkeit nach der Zielkorrektur
 

@@ -3835,5 +3835,38 @@
       "Saisonalität und Meldeverfahren",
       "Statistische Revisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.eu27_house_price_index",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Wohnimmobilien-Kaufpreisindex (Quartal, 2015=100)",
+    "plain": "Preisindex für tatsächlich gekaufte neue und bestehende Wohnimmobilien in der EU-27 (2015=100). Keine Angebotspreise, Mieten, Euro-Beträge, Kreditempfehlung oder aktuelle Bewertung. Eurostat kann revidieren; Radar behält die Erstaufnahme.",
+    "collector": "eurostat-house-price-index-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Indexpunkte",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 129600,
+    "maxAgeHours": 4400,
+    "status": "active",
+    "sourceName": "Eurostat · prc_hpi_q",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/prc_hpi_q/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Zusammensetzung und Meldeverfahren",
+      "Statistische Revisionen"
+    ]
   }
 ]

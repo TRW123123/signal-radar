@@ -413,6 +413,9 @@ function fmtNum(v) {
 }
 
 function fmtSignalValue(sig) {
+  if (sig.id === 'finance.real_economy.eu27_house_price_index' && Number.isFinite(sig.value)) {
+    return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
   if ((sig.id === 'blackout.prices.us_retail_regular_gasoline' || sig.id === 'blackout.weather.arctic_daily_ice_extent_nsidc') && Number.isFinite(sig.value)) {
     return sig.value.toLocaleString(state.lang === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   }
@@ -1338,7 +1341,7 @@ function renderReadingTime() {
     if (line.textContent !== label) line.textContent = label;
     return;
   }
-  if (sig.id === 'finance.real_economy.eu27_job_vacancy_rate') {
+  if (sig.id === 'finance.real_economy.eu27_job_vacancy_rate' || sig.id === 'finance.real_economy.eu27_house_price_index') {
     const quarter = time ? Math.ceil(Number(time.slice(5,7))/3) : NaN;
     const label = quarter >= 1 && quarter <= 4 ? `${en ? 'Reported quarter' : 'Berichtsquartal'}: ${time.slice(0,4)}-Q${quarter}` : '';
     const flag = typeof sig.observationFlag === 'string' && /^[a-z](?:\s*[a-z]){0,7}$/.test(sig.observationFlag) ? `${en ? 'Source flag' : 'Quellkennzeichen'}: ${sig.observationFlag}` : '';

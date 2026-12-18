@@ -63,3 +63,5 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 | SR-I-044 | bestaetigt (SR-V4-035) | Eurostat EU27-Preisindex tatsächlicher Wohnimmobilienkäufe, prc_hpi_q Q/TOTAL/I15_Q: 168,56 in Q2 2026 und 166,51 in Q1; kein Q3 veröffentlicht. [PR #77](https://github.com/TRW123123/signal-radar/pull/77). Regulär gesammelt und öffentlich verifiziert. |
 
 | SR-I-045 | bestaetigt (SR-V4-036) | NOAA GML/INSTAAR: globales Monatsmittel atmosphärischen Methans, August 2026 1933,73 ppb, Juli 1930,19 ppb laut Originaldatei. Konzentration, keine Emissionsmenge, kein lokaler Messwert. [PR #78](https://github.com/TRW123123/signal-radar/pull/78), Regulär gesammelt und öffentlich verifiziert. |
+
+| SR-I-046 | in_arbeit (SR-V4-037) | EZB MIR Wohnimmobilienkauf-Kredite im Euroraum, tatsächliches Neugeschäft AAR/NDER, Oktober 2026 3,69 % p.a. vorläufig, September 3,62 %, kein November. [PR #79](https://github.com/TRW123123/signal-radar/pull/79), Produktions-Nachweis steht aus. |

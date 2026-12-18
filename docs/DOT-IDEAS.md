@@ -81,3 +81,7 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 | SR-I-053 | bestaetigt (SR-V4-044) | EZB BSI M3-Wachstum zum Vorjahr, wechselnder Euroraum, vorläufiger Oktober, kein Geldbestand. [PR #88](https://github.com/TRW123123/signal-radar/pull/88), regulär veröffentlicht und im öffentlichen Chrome mit 3,6 %, Okt 2026 / EZB P und Originalquelle verifiziert. |
 
 | SR-I-054 | kontext_nicht_gewertet (SR-V4-045) | Statistics Canada, nationale Arbeitslosenquote (LFS), 6,4 % November, kein Dezember. Normaler Push sammelte die Reihe; keine weitere Promotion, kein nachgewiesener Szenarioeffekt. |
+
+### Verifizierte Verfügbarkeit der Ersatzkopie
+
+- **SR-REL-006, abgeschlossen:** Die bisherige Zwei-Stunden-Regel hätte den tatsächlich veröffentlichten, 1:34:12.602 Stunden neueren Stand übersprungen. Der [reguläre Folge-Workflow](https://github.com/TRW123123/signal-radar/actions/runs/50331821429) hat nach beiden Prüfungen das exakte öffentliche Snapshot-Paar bestätigt. [Belege und Grenzen](DOT-LEDGER.md). Keine Änderung am Sammlungstakt, keine tatsächliche Primärstörung beobachtet.

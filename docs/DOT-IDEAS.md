@@ -74,4 +74,4 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 
 | SR-I-050 | bestaetigt (SR-V4-041) | Eurostat EU27 formelle Insolvenzerklärungen, SCA 2021=100; Q3 193,7, Q2 195,2, keine Schließungen oder Fallzahlen. [PR #84](https://github.com/TRW123123/signal-radar/pull/84), Regulär veröffentlicht und öffentlich verifiziert. |
 
-| SR-I-051 | in_arbeit (SR-V4-042) | ONS J4MC Online-Anteil am Einzelhandelsumsatz in Großbritannien, November 34,1 %, Vorjahresmonat 32,4 %, Oktober 29,2 %. [PR #85](https://github.com/TRW123123/signal-radar/pull/85), öffentlicher Nachweis ausstehend. |
+| SR-I-051 | bestaetigt (SR-V4-042) | ONS J4MC Online-Anteil am Einzelhandelsumsatz in Großbritannien, November 34,1 %, Vorjahresmonat 32,4 %, Oktober 29,2 %. [PR #85](https://github.com/TRW123123/signal-radar/pull/85), [Beschreibung korrigiert](https://github.com/TRW123123/signal-radar/pull/86) und regulär veröffentlicht; Karte und Detail im öffentlichen Chrome geprüft. |

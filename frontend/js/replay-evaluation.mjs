@@ -61,3 +61,17 @@ export function metaReplayAssessment(replay, lang) {
       : ` Dieselbe Messreihe hatte im archivierten Vergleichszeitraum bereits ${a.priorEpisodes} frühere Ausschläge.`) : '';
   return {...base, summary:base.summary + scope + prior};
 }
+
+// Levels are a neutral projection of the preserved civilian case, without event metadata.
+export const NUCLEAR_ARCHIVE = Object.freeze({
+  id:'nuclear-civil-archive', kind:'event', scenario:'nuclear', maxLevel:0,
+  title_de:'Historischer Prüf-Fall zur nuklearen Sicherheit',
+  title_en:'Historical nuclear safety test case',
+});
+export function nuclearArchiveAssessment(replay, lang) {
+  if (replay !== NUCLEAR_ARCHIVE) return null;
+  const en = lang === 'en';
+  return {label:en ? 'NOT TESTABLE' : 'NICHT PRÜFBAR', css:'rep-miss', summary: en
+    ? 'Only market data were comparable: 1 domain out of the 3 required, in both the case (40 test intervals) and the comparison (16). Archived level 0 does not establish a detection, a miss, or a radiation finding.'
+    : 'Nur Marktdaten waren vergleichbar: 1 von 3 erforderlichen Bereichen, sowohl im Fall (40 Prüfintervalle) als auch im Vergleich (16). Die gespeicherte Stufe 0 belegt weder eine Erkennung noch ein Verpassen und erlaubt keine Aussage zur Strahlung.'};
+}

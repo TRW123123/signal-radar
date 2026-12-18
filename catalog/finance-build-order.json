@@ -1021,5 +1021,25 @@
     "live": false,
     "why": "Online-Anteil des Einzelhandelsumsatzes in Großbritannien.",
     "uncertainty": "GB statt UK, Anteil nicht Volumen, saisonale Effekte und Revisionen; Radar-Erstaufnahme."
+  },
+  {
+    "rank": 45,
+    "collector": "eurostat-household-saving-rate-ea21",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.ea21_household_gross_saving_rate"
+    ],
+    "endpoints": [
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/teina500?lang=en&freq=Q&geo=EA21&sector=S14_S15&s_adj=SCA&na_item=SRG_S14_S15&unit=PC&sinceTimePeriod=2024-Q1"
+    ],
+    "format": "json-stat",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Amtliche Euroraum-Bruttosparquote, ungewerteter Quartalskontext.",
+    "uncertainty": "Fester EA21-Gebietsstand, S14 und S15, SCA, Revisionen möglich."
   }
 ]

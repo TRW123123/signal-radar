@@ -1001,5 +1001,25 @@
     "live": false,
     "why": "EU27-Index der formellen Insolvenzerklärungen als ungewerteter Kontext.",
     "uncertainty": "SCA, Referenz 2021, ausgeschlossene Zweige, keine Schließungen oder Fallzahl."
+  },
+  {
+    "rank": 44,
+    "collector": "ons-gb-internet-retail-share",
+    "domain": "real_economy",
+    "domains": [
+      "real_economy"
+    ],
+    "signals": [
+      "finance.real_economy.gb_online_retail_sales_share_ons"
+    ],
+    "endpoints": [
+      "https://www.ons.gov.uk/businessindustryandtrade/retailindustry/timeseries/j4mc/drsi/data"
+    ],
+    "format": "json",
+    "history": true,
+    "verified": true,
+    "live": false,
+    "why": "Online-Anteil des Einzelhandelsumsatzes in Großbritannien.",
+    "uncertainty": "GB statt UK, Anteil nicht Volumen, saisonale Effekte und Revisionen; Radar-Erstaufnahme."
   }
 ]

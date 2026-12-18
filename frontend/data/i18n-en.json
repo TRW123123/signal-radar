@@ -251,6 +251,7 @@
   }
  },
  "signals": {
+  "finance.real_economy.eu27_accommodation_nights": {"name": "EU-27: Nights spent at tourist accommodation (monthly)", "plain": "Nights spent at covered hotels, holiday and other short-stay accommodation, and campsites in the EU-27. Includes residents and non-residents; not unique guests or all private accommodation. Not seasonally adjusted; a month-to-month fall does not indicate disruption. Eurostat may revise its data; Radar keeps the first capture.", "unit": "nights"},
    "blackout.prices.eu27_road_diesel": {"name":"EU-27 weighted retail diesel (weekly)","plain":"European Commission weighted EU-27 retail road diesel price including taxes, converted from EUR per 1,000 litres to EUR per litre. Weekly reference date, not station-level prices, heating oil or a supply alert. Corrections are possible.","unit":"EUR/L"},
    "blackout.prices.us_retail_regular_gasoline": {"name":"U.S. regular retail gasoline (weekly)","plain":"National EIA survey estimate for regular gasoline, all formulations, including taxes, in USD per U.S. gallon. Weekly reference date; no individual stations, crude oil price or forecast. Radar keeps the first eligible capture; EIA may revise it.","unit":"USD/U.S. gal"},
    "blackout.weather.de_monthly_temperature_dwd": {"name":"Germany: monthly mean air temperature","plain":"Germany-wide area mean derived from DWD gridded observations. Historical, at least 30 days delayed; DWD may revise values. Not a local reading, temperature anomaly or weather alert.","unit":"°C"},

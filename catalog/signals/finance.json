@@ -3736,5 +3736,38 @@
       "Saisonbereinigung",
       "Datenrevisionen und Änderungen der Indexreferenz"
     ]
+  },
+  {
+    "id": "finance.real_economy.eu27_accommodation_nights",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "EU-27: Übernachtungen in Beherbergungsbetrieben (Monat)",
+    "plain": "Übernachtungen in erfassten Hotels, Ferien- und anderen Kurzzeitunterkünften sowie auf Campingplätzen der EU-27, In- und Auslandswohnsitz zusammen. Keine Personenanzahl und keine Vollerhebung kleiner oder privater Unterkünfte. Nicht saisonbereinigt; ein Rückgang gegenüber dem Vormonat ist kein Störungshinweis. Eurostat kann revidieren; Radar behält die erste Aufnahme.",
+    "collector": "eurostat-accommodation-nights-eu",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "eurostat",
+    "unit": "Übernachtungen",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Eurostat · tour_occ_nim",
+    "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nim/",
+    "license": "Eurostat-Wiederverwendung mit Quellenangabe (https://ec.europa.eu/eurostat/help/copyright-notice)",
+    "banalCauses": [
+      "Ferienkalender und starke Saisonalität",
+      "Statistische Schätzungen und Revisionen"
+    ]
   }
 ]

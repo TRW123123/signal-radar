@@ -3,7 +3,7 @@
 // z and anomaly are copied from the result, which the unchanged engine produced.
 
 import type { GeoRef, SignalDef } from '../core/types.ts';
-import { type BacktestResult, HOUR } from './lib.ts';
+import { type BacktestEvent, type BacktestResult, evaluateResults, HOUR, MIN_DOMAINS } from './lib.ts';
 
 export const MAX_SIGNALS_PER_FRAME = 40;
 /** every replay file must stay below this many bytes */
@@ -49,6 +49,16 @@ export interface Replay {
   frames: ReplayFrame[];
 }
 
+export function strictBlackoutReplayEvaluation(event: BacktestEvent, result: BacktestResult) {
+  if (event.scenario !== 'blackout' || result.scenario !== event.scenario) return undefined;
+  // The exact full-resolution case input; the display frames may be downsampled
+  // and lack coverage metadata. Never combine unrelated windows or case files.
+  const e = evaluateResults([{ file: event.id, result }], [event]);
+  const x = e.events[0] ?? e.controls[0];
+  return { schema:1 as const, steps:x.steps, medianDomains:x.domainsWithDataMedian,
+    minDomains:MIN_DOMAINS, outcome:x.outcome };
+}
+
 export interface ReplayIndexEntry {
   id: string;
   kind: 'event' | 'control' | 'recent';
@@ -60,6 +70,7 @@ export interface ReplayIndexEntry {
   summary_en: string;
   /** verdict; absent for kind "recent" (not an event, no judgement) */
   sawIt?: SawIt;
+  strictEvaluation?: ReturnType<typeof strictBlackoutReplayEvaluation>;
   /** only for kind "control": quiet = stayed calm (as it should), false-alarm = level rose to 1 or more without a known event */
   control?: 'quiet' | 'false-alarm';
   /** highest level from the event start to the end of the window (0..4) */

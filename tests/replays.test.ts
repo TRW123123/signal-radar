@@ -257,7 +257,7 @@ test('history adapters read old fixture names with the full window, only before 
 });
 
 test('exported index and replay files keep the contract (if present)', () => {
-  let index: { id: string; kind: string; sawIt?: string; steps: number; stepHours: number; control?: string; maxLevel: number; firstSeenHours: number | null; peakAt: string | null; summary_de: string; summary_en: string }[];
+  let index: { id: string; kind: string; sawIt?: string; strictEvaluation?: { outcome: string }; steps: number; stepHours: number; control?: string; maxLevel: number; firstSeenHours: number | null; peakAt: string | null; summary_de: string; summary_en: string }[];
   try {
     index = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'frontend', 'data', 'replays', 'index.json'), 'utf8'));
   } catch {
@@ -289,7 +289,9 @@ test('exported index and replay files keep the contract (if present)', () => {
       if (e.kind !== 'recent') assert.ok(Date.parse(r.end) >= Date.parse(e.peakAt!) + DAY - r.stepHours * H, `${e.id}: Ende mindestens 1 Tag nach dem Höhepunkt`);
     } else assert.equal(e.peakAt, null);
     // summary of a detected event: the times come from the computed data and fit firstSeenHours and peakAt
-    if (e.sawIt === 'ja' && e.firstSeenHours !== null) {
+    if (e.strictEvaluation?.outcome === 'nicht prüfbar') {
+      assert.match(e.summary_de, /keine Erkennung und kein Verpassen/);
+    } else if (e.sawIt === 'ja' && e.firstSeenHours !== null) {
       const times = e.summary_de.match(/innerhalb der ersten 3 Stunden|nach (gut |knapp )?\d+ (Stunden|Tagen)/g) ?? [];
       assert.equal(times[0], afterDe(e.firstSeenHours), `${e.id}: erste Stufe`);
       if (e.maxLevel > 1 && e.peakAt) assert.deepEqual(times, [afterDe(e.firstSeenHours), afterDe(Math.round((Date.parse(e.peakAt) - Date.parse(r.eventStart)) / H))], `${e.id}: zwei Zeitangaben`);

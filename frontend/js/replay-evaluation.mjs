@@ -1,0 +1,30 @@
+// Historic evaluation applies only where the matching strict cohort was exported.
+export function blackoutReplayAssessment(replay, lang) {
+  if (replay?.scenario !== 'blackout' || !['event','control'].includes(replay.kind)) return null;
+  const en = lang === 'en';
+  const a = replay.strictEvaluation;
+  const ready = a?.schema === 1 && Number.isSafeInteger(a.steps) && a.steps > 0 &&
+    Number.isFinite(a.medianDomains) && a.medianDomains >= 0 &&
+    Number.isSafeInteger(a.minDomains) && a.minDomains > 0;
+  let outcome = ready ? a.outcome : 'nicht prüfbar';
+  const permitted = replay.kind === 'event' ? ['erkannt','schwach','verpasst'] : ['ruhig','Fehlalarm'];
+  if (!ready || a.medianDomains < a.minDomains || !permitted.includes(outcome)) outcome = 'nicht prüfbar';
+  const words = {
+    'nicht prüfbar':['NICHT PRÜFBAR','NOT TESTABLE','rep-miss'],
+    'erkannt':['ERKANNT','DETECTED','rep-seen'],
+    'schwach':['SCHWACHES SIGNAL','WEAK SIGNAL','rep-part'],
+    'verpasst':['VERPASST','MISSED','rep-miss'],
+    'ruhig':['KEINE ERHÖHTE STUFE','NO ELEVATED LEVEL','rep-seen'],
+    'Fehlalarm':['FEHLALARM IM TEST','FALSE ALARM IN TEST','rep-part'],
+  };
+  const labels=words[outcome];
+  const lead = ready
+    ? (en ? `${a.steps} intervals in the evaluation window (not the playback); median ${a.medianDomains} comparable domains (minimum ${a.minDomains}).`
+      : `${a.steps} Intervalle im Prüffenster (nicht in der Wiedergabe); im Median ${a.medianDomains.toLocaleString('de-DE')} vergleichbare Bereiche (mindestens ${a.minDomains} erforderlich).`)
+    : (en ? 'Comparable coverage for this replay was not verified.' : 'Für diese Rekonstruktion ist keine vergleichbare Abdeckung belegt.');
+  const result = outcome === 'nicht prüfbar'
+    ? (en ? 'The recorded levels do not establish a detection or a miss.' : 'Die gespeicherten Stufen belegen weder eine Erkennung noch ein Verpassen.')
+    : outcome === 'schwach' ? (en ? 'The archived data show only a weak signal, not a confirmed detection.' : 'Die Archivdaten zeigen nur ein schwaches Signal, keine bestätigte Erkennung.')
+    : (en ? 'Result of this historical test only.' : 'Nur das Ergebnis dieses historischen Tests.');
+  return { label:labels[en ? 1 : 0], css:labels[2], summary:`${lead} ${result}` };
+}

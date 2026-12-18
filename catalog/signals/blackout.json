@@ -3268,5 +3268,38 @@
       "Saison und Steuern",
       "Schätzungen und Revisionen"
     ]
+  },
+  {
+    "id": "blackout.weather.england_wales_precipitation_hadewp",
+    "scenarios": [
+      "blackout"
+    ],
+    "domain": "weather",
+    "name": "England und Wales: Flächenmittel des Niederschlags (Tag)",
+    "plain": "Vorläufiges tägliches Niederschlags-Flächenmittel für England und Wales. Keine lokale Beobachtung, Hochwasserwarnung oder Prognose. Der Met Office kann Werte nachträglich prüfen und korrigieren; Radar behält die erste geeignete Aufnahme.",
+    "collector": "met-office-hadewp",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "met-office-hadewp",
+    "unit": "mm",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 120,
+      "minPoints": 30
+    },
+    "intervalMinutes": 1440,
+    "maxAgeHours": 168,
+    "status": "active",
+    "sourceName": "Met Office Hadley Centre · HadEWP",
+    "sourceUrl": "https://www.metoffice.gov.uk/hadobs/hadukp/index.html",
+    "license": "Open Government Licence; Met Office Hadley Centre, Alexander & Jones (2001), doi:10.1006/asle.2001.0025",
+    "banalCauses": [
+      "Saison und räumliche Mittelung",
+      "Nachträgliche Qualitätskontrolle"
+    ]
   }
 ]

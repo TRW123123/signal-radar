@@ -1,3 +1,4 @@
+import { pjmDemandReading } from './js/pjm-scope.mjs';
 import { blackoutReplayAssessment } from './js/replay-evaluation.mjs?v=blackout-strict-replay-v1';
 // Asset revision: tv-age-mime1
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
@@ -497,7 +498,7 @@ function allActiveSignals(scenarioId = 'all') {
     for (const d of (s.domains || [])) {
       for (const sig of (d.signals || [])) {
         if (sig.status === 'active' && sig.value != null) {
-          out.push({ ...sig, scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: d.title, domainId: d.id });
+          out.push({ ...pjmDemandReading(sig,state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: d.title, domainId: d.id });
         }
       }
     }

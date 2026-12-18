@@ -38,7 +38,7 @@
     "ai.platforms.ai_provider_incident_starts": { "titel": "Störungen bei ChatGPT und Claude heute", "satz": "So viele neue Störungen haben OpenAI und Anthropic heute auf ihren Statusseiten gemeldet.", "einheit": "Störungen" },
     "ai.agents.github_agent_pr_rate": { "titel": "Code von KI-Agenten heute", "satz": "So viele Änderungsvorschläge haben KI-Programmierhelfer heute auf GitHub eingereicht.", "einheit": "Vorschläge" },
     "ai.supply_chain.osv_malware_ai": { "titel": "Schadsoftware, getarnt als KI-Werkzeug", "satz": "So viele schädliche Software-Pakete mit KI-Bezug wurden heute entdeckt.", "einheit": "Pakete" },
-    "ai.compute.datacenter_load_pjm": { "titel": "Strombedarf im Rechenzentrums-Netz der USA", "satz": "Stromverbrauch im US-Netz PJM. Dazu gehört Virginia, einer der größten Rechenzentrums-Standorte der Welt.", "einheit": "Gigawatt", "faktor": 0.001, "dezimal": 1 },
+    "ai.compute.datacenter_load_pjm": { "titel": "PJM-Netz: gesamte Stromnachfrage", "satz": "Stündliche Gesamtstromnachfrage im gesamten PJM-Regelgebiet (EIA). Keine getrennte Messung für Virginia, Rechenzentren oder KI.", "einheit": "Gigawatt", "faktor": 0.001, "dezimal": 1 },
     "ai.markets.ai_stock_abs_return": { "titel": "Kurssprung der KI-Chipkonzerne", "satz": "Wie stark sich die Aktien von Nvidia, AMD und Broadcom heute bewegt haben. Große Sprünge zeigen Nervosität rund um KI.", "einheit": "%", "dezimal": 1 },
     "ai.platforms.hf_new_models_rate": { "titel": "Neue KI-Modelle pro Stunde", "satz": "So viele neue KI-Modelle werden gerade pro Stunde auf der Plattform Hugging Face hochgeladen.", "einheit": "Modelle", "dezimal": 0 },
 

@@ -1,3 +1,4 @@
+import { pjmDemandReading } from './js/pjm-scope.mjs';
 // Asset revision: tv-age-mime1
 // Signal Radar TV: Abspiel-Ansicht für einen Dauer-Livestream (YouTube über OBS oder Chrome + ffmpeg).
 // Alle 10 bis 12 Sekunden eine neue Szene, abwechselnd Globus und Tafel:
@@ -106,6 +107,8 @@ function messwerte(scenId) {
 }
 
 function anreichern(g, t, scenId) {
+  const scoped = pjmDemandReading(g);
+  if (scoped !== g) { g = scoped; t = {...t,titel:g.name,satz:g.plain}; }
   const f = t.faktor ?? 1;
   const now = Date.now();
   const reading = readingTimeState(g, now);
@@ -262,7 +265,7 @@ function szeneSpot(s, original) {
     <div class="p-meta">Verlauf der letzten Messungen${m.baseline?.center != null ? ', grünes Band = normaler Bereich' : ''} · ${esc(vor(m.ts))}</div>`);
   const mitOrt = m.geo && typeof m.geo.lat === 'number';
   const [lon, lat] = mitOrt ? [m.geo.lon, m.geo.lat] : BLICK[s.id];
-  $('tv-place').innerHTML = mitOrt ? `<b>${esc(m.geo.label)}</b>` : '<b>Weltweit gemessen</b>';
+  $('tv-place').innerHTML = mitOrt ? `<b>${esc(m.geo.label)}</b>` : m.id === 'ai.compute.datacenter_load_pjm' ? '<b>PJM-Regelgebiet</b> · kein Einzelstandort' : '<b>Weltweit gemessen</b>';
   globe.drehen(false);
   globe.setze({ punkte: punkte(messwerte(s.id)) });
   globe.waehle?.(m.id);

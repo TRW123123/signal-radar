@@ -1997,8 +1997,8 @@
       "ai"
     ],
     "domain": "compute",
-    "name": "Stromlast Virginia/PJM",
-    "plain": "Stündliche Last in der Region mit den meisten Rechenzentren.",
+    "name": "PJM-Netz: gesamte Stromnachfrage",
+    "plain": "Stündliche Gesamtstromnachfrage im gesamten PJM-Regelgebiet. Keine getrennte Messung für Virginia, Rechenzentren oder KI.",
     "evidenceClass": "A",
     "direction": "up",
     "kind": "gauge",

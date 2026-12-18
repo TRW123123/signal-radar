@@ -3571,5 +3571,104 @@
       "Saison und Feiertage",
       "Datenrevisionen"
     ]
+  },
+  {
+    "id": "finance.real_economy.canada_goods_trade_imports",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kanada: Warenhandel · Importe (Monat)",
+    "plain": "Kanadas Warenhandel mit allen Ländern, saisonbereinigt auf Zahlungsbilanzbasis, in Millionen laufender kanadischer Dollar. Keine Dienstleistungen oder Gütermengen. Radar behält die erste geeignete Aufnahme; Korrekturen sind möglich.",
+    "collector": "statcan-canada-goods-trade",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "statcan",
+    "unit": "Mio. CAD",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Statistics Canada · Canadian international merchandise trade (12-10-0011-01)",
+    "sourceUrl": "https://doi.org/10.25318/1210001101-eng",
+    "license": "Statistics Canada Open Licence. Adapted from Statistics Canada, Canadian international merchandise trade (12-10-0011-01), reference month as displayed. This does not constitute an endorsement by Statistics Canada of this product.",
+    "banalCauses": [
+      "Preise und Wechselkurse",
+      "Revisionen und Kalenderanpassung"
+    ]
+  },
+  {
+    "id": "finance.real_economy.canada_goods_trade_exports",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kanada: Warenhandel · Exporte (Monat)",
+    "plain": "Kanadas Warenhandel mit allen Ländern, saisonbereinigt auf Zahlungsbilanzbasis, in Millionen laufender kanadischer Dollar. Keine Dienstleistungen oder Gütermengen. Radar behält die erste geeignete Aufnahme; Korrekturen sind möglich.",
+    "collector": "statcan-canada-goods-trade",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "statcan",
+    "unit": "Mio. CAD",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Statistics Canada · Canadian international merchandise trade (12-10-0011-01)",
+    "sourceUrl": "https://doi.org/10.25318/1210001101-eng",
+    "license": "Statistics Canada Open Licence. Adapted from Statistics Canada, Canadian international merchandise trade (12-10-0011-01), reference month as displayed. This does not constitute an endorsement by Statistics Canada of this product.",
+    "banalCauses": [
+      "Preise und Wechselkurse",
+      "Revisionen und Kalenderanpassung"
+    ]
+  },
+  {
+    "id": "finance.real_economy.canada_goods_trade_balance",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "real_economy",
+    "name": "Kanada: Warenhandel · Saldo (Monat)",
+    "plain": "Kanadas Warenhandel mit allen Ländern, saisonbereinigt auf Zahlungsbilanzbasis, in Millionen laufender kanadischer Dollar. Keine Dienstleistungen oder Gütermengen. Der amtlich veröffentlichte Saldo kann wegen getrennter Rundung von der Differenz der angezeigten Importe und Exporte abweichen. Radar behält die erste geeignete Aufnahme; Korrekturen sind möglich.",
+    "collector": "statcan-canada-goods-trade",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "statcan",
+    "unit": "Mio. CAD",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Statistics Canada · Canadian international merchandise trade (12-10-0011-01)",
+    "sourceUrl": "https://doi.org/10.25318/1210001101-eng",
+    "license": "Statistics Canada Open Licence. Adapted from Statistics Canada, Canadian international merchandise trade (12-10-0011-01), reference month as displayed. This does not constitute an endorsement by Statistics Canada of this product.",
+    "banalCauses": [
+      "Preise und Wechselkurse",
+      "Revisionen und Kalenderanpassung"
+    ]
   }
 ]

@@ -1,6 +1,6 @@
 # Status
 
-Automatisch erzeugt von `scripts/status_report.py` am 2026-12-18 02:17 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
+Automatisch erzeugt von `scripts/status_report.py` am 2026-12-18 02:53 UTC. Nicht von Hand ändern; neu erzeugen mit `python3 -I scripts/status_report.py`.
 
 Quellen der Zahlen: `catalog/scenarios.json`, `catalog/signals/*.json`, die geladenen Collectors (`src/collectors/*.ts`) und deren Kopfkommentar (`VERIFIED:`). Aufgezeichnete echte Antworten unter `fixtures/` stammen vom 2026-11-17T00:16:13Z.
 
@@ -14,11 +14,11 @@ Signale eines Szenarios = Katalog-Einträge plus Signale, die ein Collector zus�
 | `war` | Kriegseskalation | 7 | 178 | 64 | 114 | 30 |
 | `blackout` | Blackout und Energiekrise | 7 | 102 | 47 | 55 | 3 |
 | `ai` | KI-Vorfall | 6 | 77 | 19 | 58 | 16 |
-| `finance` | Finanzkrise und Bankenstress | 7 | 100 | 53 | 47 | 6 |
+| `finance` | Finanzkrise und Bankenstress | 7 | 101 | 54 | 47 | 6 |
 | `nuclear` | Nuklearer Zwischenfall | 6 | 79 | 28 | 51 | 10 |
 | `bio` | Pandemie und Ausbrüche | 8 | 85 | 25 | 60 | 11 |
 
-Summe (je Signal einmal): **927 Signale**, davon **355 mit Collector**, 572 nur katalogisiert. Davon stehen 815 in den Katalog-Dateien und 112 nur im Collector.
+Summe (je Signal einmal): **928 Signale**, davon **356 mit Collector**, 572 nur katalogisiert. Davon stehen 816 in den Katalog-Dateien und 112 nur im Collector.
 
 ## Signale je Szenario und Bereich
 
@@ -83,7 +83,7 @@ Summe (je Signal einmal): **927 Signale**, davon **355 mit Collector**, 572 nur 
 
 | Bereich | Titel | Gewicht | Signale | mit Collector | Klasse D |
 |---|---|---:|---:|---:|---:|
-| `money_market` | Geldmarkt | 1 | 15 | 8 | 0 |
+| `money_market` | Geldmarkt | 1 | 16 | 9 | 0 |
 | `credit` | Kreditaufschläge | 1 | 13 | 8 | 0 |
 | `banks` | Banken | 1 | 15 | 5 | 0 |
 | `volatility` | Schwankungen | 0.8 | 5 | 2 | 0 |
@@ -223,6 +223,7 @@ Summe (je Signal einmal): **927 Signale**, davon **355 mit Collector**, 572 nur 
 | `polymarket-gamma` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 6 | 360 | ja |
 | `pypi` | ja | (17.11.2026, echte Antwort) | nein | 4 | 15 | nein |
 | `ransomware-live` | ja | (17.11.2026, echte Antwort) | nein | 2 | 360 | ja |
+| `rba-cash-rate-target` | ja | (official F1 RBA-owned FIRMMCRTD, projected original rows, 18.12.2026). | nein | 1 | 1440 | ja |
 | `reddit-json` | nein | (ungeprüft bis Key). Format aus der Reddit-API-Doku. | `SR_REDDIT_USER` + `SR_REDDIT_PASS` | 2 | 15 | ja |
 | `ripe-atlas` | ja | (17.11.2026, echte Antwort): DE 2 038, weltweit 15 522 verbundene Probes; Antwort ca. 1 500 Zeichen. | nein | 2 | 60 | ja |
 | `ripe-stat` | ja | (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel) | nein | 2 | 60 | ja |
@@ -254,13 +255,13 @@ Summe (je Signal einmal): **927 Signale**, davon **355 mit Collector**, 572 nur 
 ## Summen
 
 - Szenarien: 7 (cyber, war, blackout, ai, finance, nuclear, bio)
-- Signale gesamt: 927, davon mit Collector 355, nur katalogisiert 572
-- Collectors: 123, davon mit Pflicht-Key 24 (SR_ABUSECH_KEY, SR_AGSI_KEY, SR_AISSTREAM_KEY, SR_ALERTS_IN_UA_KEY, SR_ALSI_KEY, SR_CLOUDFLARE_KEY, SR_COINGECKO_KEY, SR_EIA_KEY, SR_FAA_NOTAM_PASS, SR_FAA_NOTAM_USER, SR_FINGRID_KEY, SR_FIRMS_KEY, SR_FRED_KEY, SR_GFW_KEY, SR_GITHUB_KEY, SR_METACULUS_KEY, SR_NETZTRANSPARENZ_CLIENT_ID, SR_NETZTRANSPARENZ_CLIENT_SECRET, SR_OTX_KEY, SR_REDDIT_PASS, SR_REDDIT_USER, SR_SAM_GOV_KEY, SR_SPACE_TRACK_PASS, SR_SPACE_TRACK_USER)
-- Von Collectors deklarierte Signale (Summe über Collectors): 355
+- Signale gesamt: 928, davon mit Collector 356, nur katalogisiert 572
+- Collectors: 124, davon mit Pflicht-Key 24 (SR_ABUSECH_KEY, SR_AGSI_KEY, SR_AISSTREAM_KEY, SR_ALERTS_IN_UA_KEY, SR_ALSI_KEY, SR_CLOUDFLARE_KEY, SR_COINGECKO_KEY, SR_EIA_KEY, SR_FAA_NOTAM_PASS, SR_FAA_NOTAM_USER, SR_FINGRID_KEY, SR_FIRMS_KEY, SR_FRED_KEY, SR_GFW_KEY, SR_GITHUB_KEY, SR_METACULUS_KEY, SR_NETZTRANSPARENZ_CLIENT_ID, SR_NETZTRANSPARENZ_CLIENT_SECRET, SR_OTX_KEY, SR_REDDIT_PASS, SR_REDDIT_USER, SR_SAM_GOV_KEY, SR_SPACE_TRACK_PASS, SR_SPACE_TRACK_USER)
+- Von Collectors deklarierte Signale (Summe über Collectors): 356
 
 | VERIFIED | Collectors | Signale dieser Collectors |
 |---|---:|---:|
-| ja | 104 | 304 |
+| ja | 105 | 305 |
 | teilweise | 4 | 16 |
 | nein | 10 | 20 |
 | fehlt | 5 | 15 |

@@ -3769,5 +3769,38 @@
       "Ferienkalender und starke Saisonalität",
       "Statistische Schätzungen und Revisionen"
     ]
+  },
+  {
+    "id": "finance.money_market.au_cash_rate_target_rba",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "money_market",
+    "name": "Australien: Leitzinsziel der RBA (Cash Rate Target)",
+    "plain": "Offizieller Zielzins der Reserve Bank of Australia in Prozent pro Jahr. Der Tabellentag zeigt den dort veröffentlichten Zielwert, nicht den Beschluss- oder Wirksamkeitstag einer Änderung. Kein realisierter Interbankzins, keine Rendite und keine Krisenwertung.",
+    "collector": "rba-cash-rate-target",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "rba",
+    "unit": "% p.a.",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 120,
+      "minPoints": 30
+    },
+    "intervalMinutes": 1440,
+    "maxAgeHours": 168,
+    "status": "active",
+    "sourceName": "Reserve Bank of Australia · F1 FIRMMCRTD",
+    "sourceUrl": "https://www.rba.gov.au/cash-rate-target-overview.html",
+    "license": "CC BY 4.0, ausschließlich RBA-eigene FIRMMCRTD-Daten.",
+    "banalCauses": [
+      "Zinsentscheidungen",
+      "Bankarbeitstage"
+    ]
   }
 ]

@@ -72,4 +72,4 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 
 | SR-I-049 | bestaetigt (SR-V4-040) | Eurostat nationale Rohmilchlieferungen an Molkereien DE, FR, IE, monatlich in Tausend Tonnen; keine EU-Summe. [PR #83](https://github.com/TRW123123/signal-radar/pull/83), Regulär veröffentlicht und öffentlich verifiziert. |
 
-| SR-I-050 | in_arbeit (SR-V4-041) | Eurostat EU27 formelle Insolvenzerklärungen, SCA 2021=100; Q3 193,7, Q2 195,2, keine Schließungen oder Fallzahlen. [PR #84](https://github.com/TRW123123/signal-radar/pull/84), Produktionsnachweis steht aus. |
+| SR-I-050 | bestaetigt (SR-V4-041) | Eurostat EU27 formelle Insolvenzerklärungen, SCA 2021=100; Q3 193,7, Q2 195,2, keine Schließungen oder Fallzahlen. [PR #84](https://github.com/TRW123123/signal-radar/pull/84), Regulär veröffentlicht und öffentlich verifiziert. |

@@ -4120,5 +4120,38 @@
       "Saisonalität und Meldeverfahren",
       "Statistische Revisionen"
     ]
+  },
+  {
+    "id": "finance.money_market.ea_m3_annual_growth_ecb",
+    "scenarios": [
+      "finance"
+    ],
+    "domain": "money_market",
+    "name": "Euroraum: Geldmenge M3 (Veränderung zum Vorjahr)",
+    "plain": "Amtliche monatliche Jahreswachstumsrate der breiten Geldmenge M3 im Euroraum in wechselnder Zusammensetzung, saison- und kalenderbereinigt. Die EZB berechnet sie anhand eines Index fiktiver Bestände, um statistische Brüche zu berücksichtigen. Kein Euro-Bestand, keine Inflationsrate, kein Leitzins und keine Prognose. Radar behält die Erstaufnahme; die EZB kann revidieren.",
+    "collector": "ecb-ea-m3-growth",
+    "evidenceClass": "A",
+    "direction": "both",
+    "kind": "gauge",
+    "weight": 0,
+    "observationOnly": true,
+    "manipulability": "low",
+    "independenceGroup": "ecb-data",
+    "unit": "%",
+    "baseline": {
+      "method": "rolling",
+      "windowDays": 1096,
+      "minPoints": 12
+    },
+    "intervalMinutes": 43200,
+    "maxAgeHours": 2600,
+    "status": "active",
+    "sourceName": "Europäische Zentralbank · BSI",
+    "sourceUrl": "https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.Y.V.M30.X.I.U2.2300.Z01.A",
+    "license": "ESCB-Standardstatistiken mit Quellenangabe und Nutzungshinweisen (https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html).",
+    "banalCauses": [
+      "Veränderungen im Geldmengenmix und statistische Bereinigungen",
+      "Statistische Revisionen"
+    ]
   }
 ]

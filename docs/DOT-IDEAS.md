@@ -78,4 +78,4 @@ Neue Ideen sind keine bestätigten Punkte. Kein neuer Proxy und keine neuen Einz
 
 | SR-I-052 | bestaetigt (SR-V4-043) | Eurostat EA21 Bruttosparquote teina500, feste 21 Länder, S14/S15, ohne Krisenwertung. Q2 14,20 %, Q1 14,43 %. [PR #87](https://github.com/TRW123123/signal-radar/pull/87), regulär veröffentlicht und im öffentlichen Chrome mit exaktem Quartal und Quelle verifiziert. |
 
-| SR-I-053 | in_arbeit (SR-V4-044) | EZB BSI M3-Wachstum zum Vorjahr, wechselnder Euroraum, vorläufiger Oktober, kein Geldbestand. Regulärer Live-Nachweis ausstehend. |
+| SR-I-053 | bestaetigt (SR-V4-044) | EZB BSI M3-Wachstum zum Vorjahr, wechselnder Euroraum, vorläufiger Oktober, kein Geldbestand. [PR #88](https://github.com/TRW123123/signal-radar/pull/88), regulär veröffentlicht und im öffentlichen Chrome mit 3,6 %, Okt 2026 / EZB P und Originalquelle verifiziert. |

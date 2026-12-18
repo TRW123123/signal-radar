@@ -112,3 +112,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-017, abgeschlossen:** Im regulären Produktionslauf 24 belegte Viertelstunden in sechs Stunden; tatsächliche neue vollständige Nullwerte in 20:00 und 21:00 UTC im öffentlichen Datenstand. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-018, abgeschlossen:** SOFR-Spanne aus volumengewichtetem 99. Perzentil minus Median korrekt eingeordnet; echte 7 Basispunkte, keine für sich belegte Frühwarnung. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-019, abgeschlossen:** Tatsächlich vorliegende Stromausfalldaten und bloße Internet-Erreichbarkeit werden unter Blackout getrennt. Unklare oder abgelaufene Reihen zählen nicht als direkte Evidenz. [Belege und Grenzen](DOT-LEDGER.md).

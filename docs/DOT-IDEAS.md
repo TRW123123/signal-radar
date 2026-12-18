@@ -106,3 +106,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-015, abgeschlossen:** Korrekte Fed-H.4.1-Begriffe und direkte Quellen für Gesamtbestand und enthaltenen Primärkredit; Daten, Reihen und Modell unverändert. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-016, abgeschlossen:** Kontinentaleuropäische Frequenz aus der deutschen Messreihe als Verbundmessung ohne Ortsmarke angezeigt; Vier-Minuten-Fenster und unveränderte Messwerte belegt. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-017, vorläufig:** Stundenwert für Notmaßnahmen nur bei drei getrennt belegten Produktreihen und vier exakten UTC-Viertelstunden. Originale Nullwerte bleiben erhalten; Produktionsausführung noch zu belegen. [Belege und Grenzen](DOT-LEDGER.md).

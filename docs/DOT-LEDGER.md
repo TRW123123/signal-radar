@@ -1,4 +1,4 @@
-# Dot-Ledger · Signal Radar v4
+# Dot-Ledger · Signal Radar v4\n| SR-V4-027 | in_arbeit | [PR #69](https://github.com/TRW123123/signal-radar/pull/69) `5480a26`: echte ungewertete Eurostat-EU27-Dienstleistungsproduktion für H–N ohne K, ohne Handel und Finanz-/Versicherungsdienste, SCA/I21. Vorher kein Radar-Messwert in Finanzkrise → Realwirtschaft → Alle aktiven; vorhandene statische Presseübersicht bleibt unverändert. 773 Tests, 33 echte Monatswerte im Originalreplay, September 119,9 `i`; Oktober ohne Wert. [Normaler Push-Collect 50196779602](https://github.com/TRW123123/signal-radar/actions/runs/50196779602) und tatsächliche Sichtbarkeit noch zu belegen; +0. Rollback per Revert oder bisheriger Worker `7a2289b4-c0b6-4bb5-a4d6-c7e309492f89`. |
 
 Bestätigte v4-Punkte: **25 / 100**. Frühere v3-Arbeiten bleiben historisch.
 

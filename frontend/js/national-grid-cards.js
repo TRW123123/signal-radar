@@ -11,9 +11,9 @@ export function nationalGridCard(signal, lang) {
     case FREQUENCY:
       if (signal.unit !== 'mHz') return null;
       return {
-        label: en ? 'Grid frequency (Germany)' : 'Netzfrequenz Deutschland',
+        label: en ? 'Continental European grid frequency' : 'Netzfrequenz Kontinentaleuropa',
         list: en ? 'Frequency deviation' : 'Frequenzabweichung',
-        dimension: en ? 'Largest deviation from 50 Hz' : 'Größte Abweichung von 50 Hz',
+        dimension: en ? 'Largest deviation from 50 Hz in the final 4 minutes' : 'Größte Abweichung von 50 Hz in den letzten 4 Minuten',
         source: signal.sourceUrl === ENERGY_CHARTS && /Fraunhofer ISE/i.test(signal.sourceName ?? '') ?
           {label:'Fraunhofer ISE · Energy-Charts', href:ENERGY_CHARTS} : null,
       };

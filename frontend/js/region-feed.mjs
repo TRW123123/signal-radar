@@ -1,3 +1,4 @@
+import { isContinentalFrequency } from './continental-frequency.mjs';
 // Exclude unlocated series from regional feeds. Point coordinates alone do not
 // prove which geography a measurement describes.
 const EU = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' '));
@@ -20,6 +21,7 @@ const MAX_SNAPSHOT_AGE = 3 * 60 * 60 * 1000;
 
 export function belongsToRegion(signal, region) {
   if (region === 'global') return true;
+  if (isContinentalFrequency(signal.id)) return region === 'europe';
   const country = signal.geo?.cc || VERIFIED_COUNTRY_SCOPE.get(signal.id);
   if (region === 'europe') return EU.has(country) || (!country && VERIFIED_EU_AGGREGATES.has(signal.id));
   if (region === 'us') return country === 'US';

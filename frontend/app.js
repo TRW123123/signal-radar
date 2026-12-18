@@ -1510,8 +1510,9 @@ function renderReadingTime() {
 }
 
 function openSignalModal(sigId) {
-  const sig = state.signalMap.get(sigId);
-  if (!sig) return;
+  const stored = state.signalMap.get(sigId);
+  if (!stored) return;
+  const sig = pjmDemandReading(stored,state.lang);
   const dlg = $('signal-modal');
   dlg.dataset.sigId = sigId;
   const receipt = receiptContext(sig, state.snapshot);

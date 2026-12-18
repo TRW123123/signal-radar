@@ -79,3 +79,6 @@
 {"t":"2026-12-18T15:00:00.000Z","v":3.818,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-18T16:00:00.000Z","v":3.718,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-18T17:00:00.000Z","v":2.448,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-18T18:00:00.000Z","v":1.197,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-18T19:00:00.000Z","v":-0.468,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-18T20:00:00.000Z","v":-1.79,"m":{"method":"published_sum","quarterHours":4}}

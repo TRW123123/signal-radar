@@ -746,3 +746,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .kpi-lbl { font-size: 8.5px; word-break: break-word; }
   .modal-kv { grid-template-columns: 1fr; }
 }
+
+/* Explicit override: .pill-mini uses display:inline-flex even with hidden. */
+#snapshot-update[hidden], #snapshot-apply[hidden] { display: none; }
+#snapshot-update { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+#snapshot-update-status { color: var(--text-2); font-size: .75rem; }

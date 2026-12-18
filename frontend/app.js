@@ -8,6 +8,8 @@ import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
 import { scenarioAssessment, assessmentExplanation } from './js/scenario-assessment.mjs';
 import { snapshotAvailability } from './js/snapshot-availability.js';
+import { createSnapshotRefresh } from './js/snapshot-refresh.js';
+import { readDashboardReserve, validDashboardUpdate } from './js/dashboard-refresh.mjs';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
 
@@ -373,6 +375,10 @@ const SCENARIO_EN = {
   nuclear: 'Nuclear Incident',
   bio: 'Pandemic & Outbreaks',
 };
+
+let dashboardRefresh;
+let beforeUpdateFocus;
+let updateApplied = '';
 
 const state = {
   lang: 'de',
@@ -1555,9 +1561,71 @@ function renderCopernicusPilot() {
     </details>`;
 }
 
+function renderSnapshotOffer() {
+  const button = $('snapshot-apply');
+  const status = $('snapshot-update-status');
+  const pending = dashboardRefresh?.hasPending() === true;
+  const en = state.lang === 'en';
+  button.hidden = !pending;
+  const name = en ? 'New data available · Apply' : 'Neuer Datenstand verfügbar · Übernehmen';
+  if (button.textContent !== name) button.textContent = name;
+  const message = pending
+    ? (dashboardRefresh.pendingFallback()
+      ? (en ? 'Newer reserve snapshot available.' : 'Neuere Ersatzkopie verfügbar.')
+      : (en ? 'New snapshot ready; current selection is unchanged.' : 'Neuer Datenstand bereit; die Auswahl bleibt unverändert.'))
+    : updateApplied ? (en ? 'New snapshot applied.' : 'Neuer Datenstand übernommen.') : '';
+  if (status.textContent !== message) status.textContent = message;
+  $('snapshot-update').hidden = !pending && !updateApplied;
+}
+
+function applyDashboardUpdate() {
+  const offer = dashboardRefresh?.take();
+  if (!offer || !validDashboardUpdate(offer.snap) || Date.parse(offer.snap.generatedAt) <= Date.parse(state.snapshot.generatedAt)) {
+    renderSnapshotOffer();
+    return;
+  }
+  const old = beforeUpdateFocus;
+  const key = old && ['data-scen','data-dom','data-sig-id'].find(k => old.hasAttribute(k));
+  const value = key && old.getAttribute(key);
+  state.snapshot = offer.snap;
+  state.snapshotSource = offer.fallback;
+  updateApplied = offer.snap.generatedAt;
+  state.signalMap.clear();
+  for (const s of allActiveSignals('all')) state.signalMap.set(s.id, s);
+  renderAll();
+  const rebuilt = key && [...document.querySelectorAll(`[${key}]`)].find(el =>
+    el.getAttribute(key) === value && el.tagName === old.tagName && el.classList.contains(old.classList[0]));
+  const fallbackFocus = state.selectedScenario === 'all' ? $('btn-all-scenarios')
+    : [...$('scenario-list').querySelectorAll('[data-scen]')].find(el => el.dataset.scen === state.selectedScenario);
+  const target = old && old.isConnected && old !== document.body ? old : rebuilt || fallbackFocus;
+  target?.focus({ preventScroll:true });
+}
+
+function startDashboardRefresh() {
+  dashboardRefresh = createSnapshotRefresh({
+    read: async () => {
+      const snap = await readSnapshots({ sources:[{ url:RAW_SNAPSHOT, deadline:6500 }], display(){} });
+      return validDashboardUpdate(snap) ? snap : null;
+    },
+    readBundle: minimum => readDashboardReserve({minimum}),
+    maxAgeMs: SNAPSHOT_STALE_MS,
+    displayed: () => ({ snap:state.snapshot, fallback:state.snapshotSource }),
+    visible: () => document.visibilityState === 'visible',
+    onChange: event => {
+      if (event === 'recovered') state.snapshotSource = '';
+      renderSnapshotOffer();
+    },
+  });
+  const check = () => { void dashboardRefresh.check(); };
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('online', check);
+  setInterval(check, 60_000);
+}
+
 function renderAll() {
   renderCopernicusPilot();
   renderStaticI18n();
+  renderSnapshotOffer();
   if (!state.snapshot) return;
   renderFreshnessAndKpis();
   renderScenarioMatrix();
@@ -1582,6 +1650,8 @@ async function init() {
   // Wire controls
   $('btn-all-scenarios').addEventListener('click', () => selectScenario('all'));
   $('btn-export-csv').addEventListener('click', exportLiveCsv);
+  document.addEventListener('focusin', e => { if (e.target !== $('snapshot-apply')) beforeUpdateFocus = e.target; });
+  $('snapshot-apply').addEventListener('click', applyDashboardUpdate);
   $('replay-close').addEventListener('click', () => { replayRequest++; $('replay-viewer').hidden = true; });
   $('modal-close').addEventListener('click', () => $('signal-modal').close());
   $('signal-modal').addEventListener('click', (e) => { if (e.target === $('signal-modal')) $('signal-modal').close(); });
@@ -1690,8 +1760,9 @@ async function init() {
       { url: 'data/snapshot.json', deadline: 4200 },
       { url: RAW_SNAPSHOT, deadline: 6500 },
     ],
-    display(snap) {
+    display(snap, source) {
       state.snapshot = snap;
+      state.snapshotSource = source === RAW_SNAPSHOT ? '' : 'bundle';
       state.signalMap.clear();
       for (const s of allActiveSignals('all')) state.signalMap.set(s.id, s);
       renderAll();
@@ -1701,6 +1772,8 @@ async function init() {
     $('verdict-title').textContent = state.lang === 'en'
       ? 'Measurements could not be loaded' : 'Messdaten konnten nicht geladen werden';
     $('globe-loading').hidden = true;
+  } else {
+    startDashboardRefresh();
   }
 }
 

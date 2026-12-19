@@ -22,7 +22,7 @@ import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
 import { scenarioAssessment, assessmentExplanation, nuclearScope } from './js/scenario-assessment.mjs?v=nuclear-direct-scope-v2';
 import { snapshotAvailability } from './js/snapshot-availability.js';
-import { createSnapshotRefresh } from './js/snapshot-refresh.js';
+import { createSnapshotRefresh, canApplySnapshotOffer } from './js/snapshot-refresh.js?v=same-time-reserve-revision-v1';
 import { readDashboardReserve, validDashboardUpdate } from './js/dashboard-refresh.mjs';
 
 const RAW_SNAPSHOT = 'https://raw.githubusercontent.com/TRW123123/signal-radar/master/frontend/data/snapshot.json';
@@ -1696,10 +1696,15 @@ function renderSnapshotOffer() {
   const pending = dashboardRefresh?.hasPending() === true;
   const en = state.lang === 'en';
   button.hidden = !pending;
-  const name = en ? 'New data available · Apply' : 'Neuer Datenstand verfügbar · Übernehmen';
+  const revision = dashboardRefresh?.pendingSameTimestamp() === true;
+  const name = revision
+    ? (en ? 'Original copy differs · Apply' : 'Originalkopie weicht ab · Übernehmen')
+    : (en ? 'New data available · Apply' : 'Neuer Datenstand verfügbar · Übernehmen');
   if (button.textContent !== name) button.textContent = name;
   const message = pending
-    ? (dashboardRefresh.pendingFallback()
+    ? (revision
+      ? (en ? 'Different original copy for the same collection time.' : 'Andere Originalkopie für denselben Erfassungszeitpunkt.')
+      : dashboardRefresh.pendingFallback()
       ? (en ? 'Newer reserve snapshot available.' : 'Neuere Ersatzkopie verfügbar.')
       : (en ? 'New snapshot ready; current selection is unchanged.' : 'Neuer Datenstand bereit; die Auswahl bleibt unverändert.'))
     : updateApplied ? (en ? 'New snapshot applied.' : 'Neuer Datenstand übernommen.') : '';
@@ -1709,7 +1714,8 @@ function renderSnapshotOffer() {
 
 function applyDashboardUpdate() {
   const offer = dashboardRefresh?.take();
-  if (!offer || !validDashboardUpdate(offer.snap) || Date.parse(offer.snap.generatedAt) <= Date.parse(state.snapshot.generatedAt)) {
+  if (!offer || !validDashboardUpdate(offer.snap) ||
+      !canApplySnapshotOffer(offer, state.snapshot, state.snapshotSource)) {
     renderSnapshotOffer();
     return;
   }

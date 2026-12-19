@@ -120,3 +120,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-021, abgeschlossen:** Ausschlag allein bei NVD-Veröffentlichungen wird im KI-Lagebild auf seine tatsächlich gemessene Quelle begrenzt; alte Stufen bleiben ausdrücklich historisch. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-012, abgeschlossen:** In derselben regulären geplanten Erhebung für beide öffentlichen Stablecoin-Reihen drei datierte Preise belegt; beide 0,091 % um 00:15 UTC. [Belege und Grenzen](DOT-LEDGER.md). Unabhängig von der reinen Anzeige aus SR-REL-020.
+
+- **SR-REL-022, vorläufig:** Archivierte regionale Liste nicht mit „aktuell“ beschriften; echte gepaarte Daten und Ablauf geprüft, öffentliche Ablaufbeobachtung noch offen. [Belege und Grenzen](DOT-LEDGER.md).

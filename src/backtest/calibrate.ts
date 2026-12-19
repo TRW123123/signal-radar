@@ -2,7 +2,7 @@
 // Calibration: measures how often the current thresholds call something "unusual" on the real stored data, so that
 // every threshold can be justified with a measured number (docs/CALIBRATION.md, docs/SCORING.md).
 //
-//   node src/backtest/calibrate.ts [--data data] [--days 30] [--step-hours 1] [--out backtest/results/calibration.json]
+//   node src/backtest/calibrate.ts [--data data] [--days 30] [--step-hours 1] [--out backtest/results/calibration-v2.json]
 //                                  [--availability as-stamped|end-of-day]   (default as-stamped, like the dashboard)
 //                                  [--before <calibration.json>] [--dry] [--z0 2.5] [--override '{"<signal>":{...}}']
 //
@@ -14,9 +14,9 @@
 //             unchanged). Share of time a domain with data was at or above the "unusual" threshold.
 //   scenario  share of time at level >= 1, 2, 3, overall and outside of known event windows (backtest/events.json),
 //             plus the highest level reached with date and the signals that carried it.
-// --before: an earlier calibration.json; its numbers appear as "vorher" in the report.
+// --before: an earlier calibration/2 report with the same coverage rule; incompatible inputs are disclosed, not compared.
 // --dry:    print the summary only and write no report (with --out: only the JSON), for trying --z0 / --override variants.
-// Writes backtest/results/calibration.json, docs/CALIBRATION.md and frontend/data/explain.json.
+// Writes backtest/results/calibration-v2.json, docs/CALIBRATION-v2.md and frontend/data/explain-v2.json. Existing v1 artifacts are not replaced.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -28,7 +28,9 @@ import type { Observation, SignalDef } from '../core/types.ts';
 import { BASELINE_RULES, baselineAt, directionalZ, SENSITIVITY } from '../engine/anomaly.ts';
 import { CONVERGENCE_GATE, DOMAIN_ACTIVE, LEVEL_LABELS, LEVEL_THRESHOLDS } from '../engine/score.ts';
 import { applyTransform } from '../pipeline/snapshot.ts';
+import { calibrationLevelEvidence, calibrationLevelVerdict, summarizeCalibrationLevel } from './calibration-coverage.ts';
 import { LEVEL_DE, LEVEL_EN } from './replays.ts';
+import { CALIBRATION_SCHEMA, EXPLANATION_SCHEMA, LEVEL_COVERAGE_RULE, canWriteCalibrationV2, previousCalibrationCompatibility } from './calibration-report-contract.ts';
 import { type BacktestEvent, type BacktestResult, computeTimeline, DAY, DEFAULT_EVAL, HOUR, shiftToAvailability } from './lib.ts';
 
 // ---------------------------------------------------------------- target (the one place where it is set)
@@ -52,6 +54,14 @@ const opt = (name: string): string | undefined => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const dry = args.includes('--dry');
+const out = resolve(opt('out') ?? join(root, 'backtest', 'results', 'calibration-v2.json'));
+const explainFile = join(root, 'frontend', 'data', 'explain-v2.json');
+const reportFile = join(root, 'docs', 'CALIBRATION-v2.md');
+const destinations = dry ? (args.includes('--out') ? [out] : []) : [out, explainFile, reportFile];
+if (destinations.some(path => !canWriteCalibrationV2(path, root))) {
+  console.error('Kalibrierung V2: Geschützter Ausgabepfad. Wähle eine separate V2-Datei.');
+  process.exit(2);
+}
 const days = Number(opt('days') ?? 30);
 const stepHours = Number(opt('step-hours') ?? 1);
 const dataDir = resolve(opt('data') ?? join(root, 'data'));
@@ -272,12 +282,14 @@ interface ScenarioRow {
   id: string;
   title: string;
   steps: number;
-  stepsQuiet: number;
+  rawQuietSteps: number;
+  stepsQuietCovered: number;
   stepsMinDomains: number;
-  shareL1: number; shareL2: number; shareL3: number;
+  shareL1: number | null; shareL2: number | null; shareL3: number | null;
   quietL1: number | null; quietL2: number | null; quietL3: number | null;
-  covL1: number | null; covL2: number | null;
-  levelCounts: number[];
+  rawTraceRates: (number | null)[];
+  rawQuietTraceRates: (number | null)[];
+  rawTraceLevelCounts: number[];
   episodesL1: number;
   episodesL2: number;
   maxLevel: number;
@@ -292,6 +304,7 @@ const nameOf = new Map(catalog.signals.map((s) => [s.id, s.name]));
 const domainOf = new Map(catalog.signals.map((s) => [s.id, s.domain]));
 const scenarios: ScenarioRow[] = [];
 const timelines: BacktestResult[] = [];
+const levelEvidence: ReturnType<typeof calibrationLevelEvidence>[] = [];
 for (const scenario of catalog.scenarios) {
   const step = stepHours * HOUR;
   const alignedFrom = to - Math.floor((to - from) / step) * step;
@@ -300,9 +313,8 @@ for (const scenario of catalog.scenarios) {
   });
   timelines.push(res);
   const st = res.steps;
-  const quiet = st.filter((s) => !inEvent(Date.parse(s.t)));
-  const cov = st.filter((s) => s.dataDomains.length >= 3);
-  const sh = (xs: typeof st, l: number) => (xs.length ? r4(xs.filter((s) => s.level >= l).length / xs.length) : null);
+  const evidence = calibrationLevelEvidence(st, (frame) => !inEvent(Date.parse(frame.t)));
+  levelEvidence.push(evidence);
   const episodes = (l: number) => st.reduce((n, s, i) => n + (s.level >= l && !(i > 0 && st[i - 1].level >= l) ? 1 : 0), 0);
   let best = st[0];
   for (const s of st) if (s.level > best.level || (s.level === best.level && s.score > best.score)) best = s;
@@ -327,11 +339,12 @@ for (const scenario of catalog.scenarios) {
     };
   });
   scenarios.push({
-    id: scenario.id, title: scenario.title, steps: st.length, stepsQuiet: quiet.length, stepsMinDomains: cov.length,
-    shareL1: sh(st, 1)!, shareL2: sh(st, 2)!, shareL3: sh(st, 3)!,
-    quietL1: sh(quiet, 1), quietL2: sh(quiet, 2), quietL3: sh(quiet, 3),
-    covL1: sh(cov, 1), covL2: sh(cov, 2),
-    levelCounts: res.summary.levelCounts, episodesL1: episodes(1), episodesL2: episodes(2),
+    id: scenario.id, title: scenario.title, steps: st.length,
+    rawQuietSteps: evidence.rawQuietSteps, stepsQuietCovered: evidence.quietCoveredSteps, stepsMinDomains: evidence.coveredSteps,
+    shareL1: evidence.coveredRates[0], shareL2: evidence.coveredRates[1], shareL3: evidence.coveredRates[2],
+    quietL1: evidence.quietCoveredRates[0], quietL2: evidence.quietCoveredRates[1], quietL3: evidence.quietCoveredRates[2],
+    rawTraceRates: evidence.rawTraceRates, rawQuietTraceRates: evidence.rawQuietTraceRates,
+    rawTraceLevelCounts: res.summary.levelCounts, episodesL1: episodes(1), episodesL2: episodes(2),
     maxLevel: best?.level ?? 0, maxAt: best && best.level > 0 ? best.t : null, maxScore: best?.score ?? 0,
     maxDomains: best?.activeDomains ?? [],
     maxTriggers: (best?.triggers ?? []).slice(0, 5).map((x) => ({ id: x.id, name: nameOf.get(x.id) ?? x.id, domain: x.domain, c: x.c, z: x.z })),
@@ -351,7 +364,6 @@ for (let i = 0; i < scenarios.length; i++) {
 }
 const domainByThreshold = Object.fromEntries(DOMAIN_CANDIDATES.map((x) => [String(x), r4(domainSteps.filter((v) => v >= x).length / Math.max(1, domainSteps.length))]));
 const domainShares = scenarios.flatMap((s) => s.domains.filter((d) => d.stepsWithData >= 24 && d.share !== null).map((d) => ({ scenario: s.id, ...d })));
-const scen = scenarios.filter((s) => s.stepsMinDomains > 0);
 const summary = {
   signal: signalSummary,
   domain: {
@@ -362,26 +374,41 @@ const summary = {
     byThreshold: domainByThreshold,
     overTarget: domainShares.filter((d) => d.share! > TARGET.domainShare).map((d) => `${d.scenario}.${d.id}`),
   },
-  levels: [1, 2, 3].map((l) => ({
-    level: l,
-    meanShare: r4(mean(scen.map((s) => (l === 1 ? s.shareL1 : l === 2 ? s.shareL2 : s.shareL3))) ?? 0),
-    meanShareQuiet: r4(mean(scen.map((s) => (l === 1 ? s.quietL1 : l === 2 ? s.quietL2 : s.quietL3) ?? 0)) ?? 0),
-    maxShareQuiet: r4(Math.max(0, ...scen.map((s) => (l === 1 ? s.quietL1 : l === 2 ? s.quietL2 : s.quietL3) ?? 0))),
-  })),
+  levels: [1, 2, 3, 4].map((level) => summarizeCalibrationLevel(levelEvidence, level)),
   /** highest scenario value reached outside of event windows, per scenario */
-  maxQuietScore: Object.fromEntries(timelines.map((res) => [res.scenario, Math.max(0, ...res.steps.filter((s) => !inEvent(Date.parse(s.t))).map((s) => s.score))])),
+  rawMaxOutsideKnownEventsScore: Object.fromEntries(timelines.map((res) => [res.scenario, Math.max(0, ...res.steps.filter((s) => !inEvent(Date.parse(s.t))).map((s) => s.score))])),
 };
 const verdict = {
   signal: summary.signal.settledMeanShare <= TARGET.signalShare * 1.25,
   domain: summary.domain.overTarget.length === 0,
-  level2: summary.levels[1].maxShareQuiet <= TARGET.level2Share,
-  level1: summary.levels[0].maxShareQuiet <= TARGET.level1Share,
+  level2: calibrationLevelVerdict(summary.levels[1].maxShareQuiet, TARGET.level2Share),
+  level1: calibrationLevelVerdict(summary.levels[0].maxShareQuiet, TARGET.level1Share),
 };
 
-const out = resolve(opt('out') ?? join(root, 'backtest', 'results', 'calibration.json'));
-const before = opt('before') && existsSync(resolve(opt('before')!)) ? JSON.parse(readFileSync(resolve(opt('before')!), 'utf8')) : null;
+const beforePath = opt('before');
+let beforeCandidate = null;
+let beforeReadError: 'missing_before_file' | 'invalid_before_json' | null = null;
+if (args.includes('--before')) {
+  if (!beforePath || !existsSync(resolve(beforePath))) beforeReadError = 'missing_before_file';
+  else {
+    try { beforeCandidate = JSON.parse(readFileSync(resolve(beforePath), 'utf8')); }
+    catch { beforeReadError = 'invalid_before_json'; }
+  }
+}
+const beforeStatus = args.includes('--before')
+  ? beforeReadError ?? previousCalibrationCompatibility(beforeCandidate)
+  : 'not_requested';
+const before = beforeStatus === 'compatible' ? beforeCandidate : null;
+const beforeNote = beforeStatus === 'incompatible_schema' ? 'Kein Vorher-Vergleich: Schemaversion inkompatibel.'
+  : beforeStatus === 'incompatible_coverage_rule' ? 'Kein Vorher-Vergleich: Abdeckungsregel inkompatibel.'
+  : beforeStatus === 'invalid_before_shape' ? 'Kein Vorher-Vergleich: Bericht unvollständig.'
+  : beforeStatus === 'missing_before_file' ? 'Kein Vorher-Vergleich: Datei fehlt.'
+  : beforeStatus === 'invalid_before_json' ? 'Kein Vorher-Vergleich: Datei ist kein lesbares JSON.'
+  : '';
 const result = {
-  schema: 'calibration/1',
+  schema: CALIBRATION_SCHEMA,
+  levelCoverageRule: LEVEL_COVERAGE_RULE,
+  beforeComparison: { status: beforeStatus },
   generatedAt: new Date().toISOString(),
   data: relative(root, dataDir) || dataDir,
   sensitivity: sensName,
@@ -397,22 +424,23 @@ const result = {
 };
 
 // ---------------------------------------------------------------- console
+if (beforeNote) console.log(beforeNote);
 console.log(`Daten ${result.data}, ${days} Tage bis ${result.window.to}, z0 ${sens.z0}${Object.keys(overrides).length ? `, ${Object.keys(overrides).length} Overrides` : ''}`);
 console.log(`Signale: ${signalSummary.signalsMeasured} gemessen (${signalSummary.points} Vergleichspunkte), Median-Anteil ≥ Schwelle ${pct(signalSummary.medianShare)}, Mittel ${pct(signalSummary.meanShare)}, letzte ${days} T Mittel ${pct(signalSummary.meanShare30)}, gepoolt ${pct(signalSummary.pooledShare)}, z98 gepoolt ${signalSummary.pooledZ98}`);
 console.log(`  eingeschwungen (≥ ${SETTLED_POINTS} Punkte, ${settled.length} Signale): Mittel ${pct(signalSummary.settledMeanShare)}; je z: ${CANDIDATE_Z.map((z) => `${z}: ${pct(signalSummary.settledByZ[String(z)])}`).join(', ')}`);
-console.log(`  Bereichswert-Kandidaten: ${DOMAIN_CANDIDATES.map((x) => `${x}: ${pct(domainByThreshold[String(x)])}`).join(', ')}; max ruhig ${JSON.stringify(summary.maxQuietScore)}`);
+console.log(`  Bereichswert-Kandidaten: ${DOMAIN_CANDIDATES.map((x) => `${x}: ${pct(domainByThreshold[String(x)])}`).join(', ')}; Rohmaximum außerhalb bekannter Ereignisse ${JSON.stringify(summary.rawMaxOutsideKnownEventsScore)}`);
 console.log(`  nach Baseline-Größe: ${signalSummary.byBaselineSize.map((b) => `${b.from}-${b.to ?? '∞'}: ${pct(b.share)} (${b.points})`).join(', ')}`);
 console.log(`  Median-Anteil je Kandidat-z: ${CANDIDATE_Z.map((z) => `${z}: ${pct(signalSummary.medianShareByZ[String(z)])}`).join(', ')}`);
 console.log(`Bereiche: ${summary.domain.domainsMeasured} gemessen, Mittel ${pct(summary.domain.meanShare)}, Median ${pct(summary.domain.medianShare)}, über Ziel: ${summary.domain.overTarget.join(', ') || 'keiner'}`);
-for (const s of scenarios) console.log(`  ${s.id.padEnd(9)} ≥1 ${pct(s.shareL1).padStart(7)} ≥2 ${pct(s.shareL2).padStart(7)} ≥3 ${pct(s.shareL3).padStart(7)} | ruhig ≥1 ${pct(s.quietL1).padStart(7)} ≥2 ${pct(s.quietL2).padStart(7)} | max ${s.maxLevel} ${s.maxAt ?? ''} | Bereiche ${s.domains.filter((d) => d.share !== null).map((d) => `${d.id} ${pct(d.share, 0)}`).join(', ')}`);
-console.log(`Ziel erfüllt: ${JSON.stringify(verdict)}`);
+for (const s of scenarios) console.log(`  ${s.id.padEnd(9)} ≥1 ${pct(s.shareL1).padStart(7)} ≥2 ${pct(s.shareL2).padStart(7)} ≥3 ${pct(s.shareL3).padStart(7)} | ruhige Schritte mit Abdeckung: ${s.stepsQuietCovered} | ruhig ≥1 ${pct(s.quietL1).padStart(7)} ≥2 ${pct(s.quietL2).padStart(7)} | max ${s.maxLevel} ${s.maxAt ?? ''} | Bereiche ${s.domains.filter((d) => d.share !== null).map((d) => `${d.id} ${pct(d.share, 0)}`).join(', ')}`);
+console.log(`Kalibrierungsziele: ${Object.entries(verdict).map(([k, v]) => `${k}: ${v === null ? 'Nicht prüfbar' : v ? 'erfüllt' : 'nicht erfüllt'}`).join(', ')}`);
 console.log('Lauteste Signale:', signals.filter((s) => s.points >= MIN_POINTS).slice(0, 12).map((s) => `${s.id} ${pct(s.share)} (n ${s.points}, z0 ${s.z0}, ${s.cause})`).join('\n  '));
 mkdirSync(dirname(out), { recursive: true });
 if (dry && opt('out')) writeFileSync(out, JSON.stringify(result, null, 1));
 if (dry) process.exit(0);
 writeFileSync(out, JSON.stringify(result, null, 1));
 
-// ---------------------------------------------------------------- explain.json (plain language, numbers from the measurement)
+// ---------------------------------------------------------------- explain-v2.json (plain language, numbers from the measurement)
 
 const fmt = (x: number, d = 1) => (x * 100).toFixed(d).replace('.', ',');
 const fmtEn = (x: number, d = 1) => (x * 100).toFixed(d);
@@ -442,9 +470,9 @@ const explainLevels = [
     text_en: `${LEVEL_EN[4]}: four or more independent areas deviate very strongly at the same time.`,
   },
 ].map((x) => {
-  const m = x.level <= 3 ? lvl[x.level - 1].meanShare : r4(mean(scen.map((s) => s.levelCounts[4] / Math.max(1, s.steps))) ?? 0);
-  const seen = m > 0 ? `In den letzten ${days} Tagen war ein Thema im Mittel ${fmt(m)} % der Zeit auf dieser Stufe${x.level < 4 ? ' oder höher' : ''}.` : `In den letzten ${days} Tagen kam diese Stufe bei keinem Thema vor.`;
-  const seenEn = m > 0 ? `Over the last ${days} days a topic was at this level${x.level < 4 ? ' or higher' : ''} ${fmtEn(m)} % of the time on average.` : `Over the last ${days} days no topic reached this level.`;
+  const m = lvl[x.level - 1].meanShare;
+  const seen = m === null ? 'Nicht prüfbar: keine Zeitschritte mit mindestens drei abgedeckten Bereichen.' : m > 0 ? `Im Mittel lag ${fmt(m)} % der ausreichend abgedeckten Zeit auf dieser Stufe${x.level < 4 ? ' oder höher' : ''}.` : 'In den ausreichend abgedeckten Zeitschritten wurde diese Stufe nicht erreicht.';
+  const seenEn = m === null ? 'Not evaluable: no time steps with at least three covered domains.' : m > 0 ? `On average, ${fmtEn(m)} % of adequately covered time was at this level${x.level < 4 ? ' or higher' : ''}.` : 'This level was not reached during adequately covered time steps.';
   return { level: x.level, label_de: LEVEL_LABELS[x.level], text_de: `${x.text_de} ${seen}`, text_en: `${x.text_en} ${seenEn}`, measuredShareOfTime: m };
 });
 const plainDomain = (scenarioId: string, d: string) => catalog.scenarios.find((s) => s.id === scenarioId)?.domains[d]?.title ?? d;
@@ -461,8 +489,10 @@ const examples = scenarios.filter((s) => s.maxLevel >= 1 && s.maxAt).sort((a, b)
 });
 const dShare = summary.domain.meanShare;
 const explain = {
+  schema: EXPLANATION_SCHEMA,
+  levelCoverageRule: LEVEL_COVERAGE_RULE,
   generatedAt: result.generatedAt,
-  source: 'src/backtest/calibrate.ts, Details in docs/CALIBRATION.md',
+  source: 'src/backtest/calibrate.ts, Details in docs/CALIBRATION-v2.md',
   basis: { days, signals: signalSummary.signalsMeasured30, points: signalSummary.points30, from: result.window.from, to: result.window.to },
   signalRule: {
     text_de: `Eine Messung gilt als ungewöhnlich, wenn sie weiter von ihrem Normalwert entfernt ist, als diese Messreihe es sonst fast immer tut. Der Normalwert kommt nur aus der eigenen Vergangenheit der Messung. Bei Messreihen mit genug Vergangenheit war das im Mittel ${fmt(sShare)} % der Zeit der Fall, also etwa an 1 von ${oneIn(sShare) ?? '–'} Zeitpunkten. Neue Messreihen mit kurzer Vergangenheit schlagen öfter aus (${fmt(youngShare)} %); sie zählen deshalb erst, wenn es mindestens sieben frühere Werte zum Vergleich gibt, und danach zunächst nur halb.`,
@@ -484,14 +514,14 @@ const explain = {
   levelRules: explainLevels,
   examples,
 };
-const explainFile = join(root, 'frontend', 'data', 'explain.json');
 writeFileSync(explainFile, JSON.stringify(explain, null, 1));
 
 // ---------------------------------------------------------------- report
 
 const L: string[] = [];
 const scenTitle = (id: string) => catalog.scenarios.find((s) => s.id === id)?.title ?? id;
-L.push('# Kalibrierung der Schwellen', '');
+L.push('# Kalibrierung der Schwellen (V2)', '');
+if (beforeNote) L.push(beforeNote, '');
 L.push(`Erzeugt ${result.generatedAt.slice(0, 16).replace('T', ' ')} UTC mit \`node src/backtest/calibrate.ts${before ? ` --before ${relative(root, resolve(opt('before')!))}` : ''}\`. Diese Datei wird bei jedem Lauf überschrieben; der begründende Text steht in \`docs/SCORING.md\`.`, '');
 L.push(`Daten: \`${result.data}/series\`, ${signalSummary.signals} Signale mit Collector und gespeicherten Werten, davon ${signalSummary.signalsMeasured} mit mindestens ${MIN_POINTS} Vergleichspunkten (${signalSummary.points} Vergleichspunkte über die ganze Historie, ${signalSummary.points30} in den letzten ${days} Tagen). Bereiche und Stufen: jedes Szenario alle ${stepHours} h von ${result.window.from.slice(0, 16).replace('T', ' ')} bis ${result.window.to.slice(0, 16).replace('T', ' ')} UTC neu berechnet. Profil \`${sensName}\`, z-Schwelle ${num(sens.z0)}, Zeitstempel ${availability === 'as-stamped' ? 'wie gespeichert (wie der Verlauf im Dashboard)' : 'Tageswerte erst ab Tagesende'}. ${keyed.length} Signale brauchen im Live-Betrieb einen Schlüssel; ihre gespeicherten Werte sind mitgemessen.`, '');
 L.push('Regeln: Jeder Wert wird mit einer Baseline verglichen, die nur aus Werten **vor** ihm gebildet wird (Engine-Funktion `baselineAt`, dieselbe Umrechnung wie Dashboard und Backtest). Bereiche und Stufen kommen aus `computeTimeline` (Engine unverändert). „Ruhige Zeit" = außerhalb der Ereignisfenster aus `backtest/events.json` (72 h vorher bis 24 h nachher).', '');
@@ -504,7 +534,7 @@ L.push('Begründung: Ein Radar ist nur so viel wert wie sein Ruhezustand. Prüft
 
 L.push('## Ergebnis', '');
 const bs = before?.summary;
-const row = (label: string, now: string, prev: string | null, target: string, ok: boolean | null) => `| ${label} | ${prev ?? '–'} | ${now} | ${target} | ${ok === null ? '–' : ok ? 'ja' : 'nein'} |`;
+const row = (label: string, now: string, prev: string | null, target: string, ok: boolean | null) => `| ${label} | ${prev ?? '–'} | ${now} | ${target} | ${ok === null ? (target === '–' ? '–' : 'Nicht prüfbar') : ok ? 'ja' : 'nein'} |`;
 L.push('| Größe | vorher | jetzt | Ziel | erfüllt |', '|---|---:|---:|---:|---|');
 L.push(row(`Einzelmessung über Schwelle (Mittel der eingeschwungenen Signale)`, pct(signalSummary.settledMeanShare), bs ? pct(bs.signal.settledMeanShare) : null, `≤ ${pct(TARGET.signalShare, 0)}`, verdict.signal));
 L.push(row('Einzelmessung über Schwelle (Mittel aller Signale, auch junge)', pct(signalSummary.meanShare), bs ? pct(bs.signal.meanShare) : null, '–', null));
@@ -515,9 +545,9 @@ const maxDom = domainShares.reduce((m, d) => (d.share! > (m?.share ?? -1) ? d : 
 const bMax = before?.scenarios?.flatMap((x: ScenarioRow) => (x.domains ?? []).filter((d) => d.stepsWithData >= 24).map((d) => d.share ?? 0)) as number[] | undefined;
 L.push(row(`Bereich ungewöhnlich, lautester Bereich (jetzt \`${maxDom ? `${maxDom.scenario}.${maxDom.id}` : '–'}\`)`, pct(maxDom?.share ?? null), bMax?.length ? pct(Math.max(...bMax)) : null, `≤ ${pct(TARGET.domainShare, 0)}`, verdict.domain));
 for (const l of summary.levels) {
-  const p = bs?.levels?.find((x: { level: number }) => x.level === l.level);
-  L.push(row(`Stufe ≥ ${l.level}, ruhige Zeit, Mittel der Szenarien`, pct(l.meanShareQuiet), p ? pct(p.meanShareQuiet) : null, '–', true));
-  L.push(row(`Stufe ≥ ${l.level}, ruhige Zeit, schlechtestes Szenario`, pct(l.maxShareQuiet), p ? pct(p.maxShareQuiet) : null, l.level === 1 ? `≤ ${pct(TARGET.level1Share, 0)}` : l.level === 2 ? `≤ ${pct(TARGET.level2Share, 0)}` : '–', l.level === 1 ? verdict.level1 : l.level === 2 ? verdict.level2 : true));
+  const p = before?.levelCoverageRule === result.levelCoverageRule ? bs?.levels?.find((x: { level: number }) => x.level === l.level) : null;
+  L.push(row(`Stufe ≥ ${l.level}, abgedeckte Ruhezeit, Mittel der Szenarien`, pct(l.meanShareQuiet), p ? pct(p.meanShareQuiet) : null, '–', null));
+  L.push(row(`Stufe ≥ ${l.level}, abgedeckte Ruhezeit, schlechtestes Szenario`, pct(l.maxShareQuiet), p ? pct(p.maxShareQuiet) : null, l.level === 1 ? `≤ ${pct(TARGET.level1Share, 0)}` : l.level === 2 ? `≤ ${pct(TARGET.level2Share, 0)}` : '–', l.level === 1 ? verdict.level1 : l.level === 2 ? verdict.level2 : null));
 }
 L.push('');
 
@@ -554,24 +584,24 @@ L.push(`**Bereich ab ${num(DOMAIN_ACTIVE, 2)}.** Anteil aller Zeitschritte mit D
 L.push(`| Grenze | ${DOMAIN_CANDIDATES.map((x) => num(x, 2)).join(' | ')} |`, `|---|${DOMAIN_CANDIDATES.map(() => '---:').join('|')}|`);
 L.push(`| Anteil der Zeit ungewöhnlich | ${DOMAIN_CANDIDATES.map((x) => pct(db[String(x)])).join(' | ')} |`);
 L.push('');
-L.push(`**Stufen ${LEVEL_THRESHOLDS.map((x) => num(x, 2)).join(' / ')} und Konvergenz-Schranke ${CONVERGENCE_GATE.map((x) => num(x, 2)).join(' / ')}.** Diese Grenzen sind aus der Konstruktion abgeleitet, nicht aus der Häufigkeit: Die Schranke für n abweichende Bereiche liegt jeweils knapp unter der Grenze der Stufe n + 1, sodass n Bereiche höchstens Stufe n erreichen. Die Messung prüft nur, ob das im Ruhezustand hält. Höchster Szenario-Wert außerhalb von Ereignissen: ${Object.entries(summary.maxQuietScore).map(([k, v]) => `${k} ${num(v as number, 3)}`).join(', ')}. Stufe 2 kam in ${days} Tagen ${summary.levels[1].meanShare > 0 ? `${pct(summary.levels[1].meanShare)} der Zeit` : 'nie'} vor; die Stufen 2 bis 4 lassen sich mit diesen Daten deshalb nicht feiner kalibrieren.`, '');
+L.push(`**Stufen ${LEVEL_THRESHOLDS.map((x) => num(x, 2)).join(' / ')} und Konvergenz-Schranke ${CONVERGENCE_GATE.map((x) => num(x, 2)).join(' / ')}.** Diese Grenzen sind aus der Konstruktion abgeleitet, nicht aus der Häufigkeit: Die Schranke für n abweichende Bereiche liegt jeweils knapp unter der Grenze der Stufe n + 1, sodass n Bereiche höchstens Stufe n erreichen. Die Raten prüfen das nur in Zeitschritten mit mindestens drei abgedeckten Bereichen. Ruhezeit bezeichnet Zeitschritte außerhalb hinterlegter Ereignisfenster, keinen unabhängig bestätigten störungsfreien Zeitraum. Höchster Rohwert außerhalb hinterlegter Ereignisfenster: ${Object.entries(summary.rawMaxOutsideKnownEventsScore).map(([k, v]) => `${k} ${num(v as number, 3)}`).join(', ')}. Stufe 2 in ausreichend abgedeckten Zeitschritten: ${summary.levels[1].meanShare === null ? 'Nicht prüfbar' : pct(summary.levels[1].meanShare)}.`, '');
 const own = signals.filter((x) => x.ownZ0 && x.points >= MIN_POINTS).sort((a, b) => (b.share ?? 0) - (a.share ?? 0)).slice(0, 15);
 L.push(`Signale mit eigener Schwelle (${signals.filter((x) => x.ownZ0).length} insgesamt, hier die 15 lautesten mit mindestens ${MIN_POINTS} Vergleichspunkten):`, '');
 L.push('| Signal | eigene Schwelle | über Schwelle | über 2,5 | Vergleichspunkte |', '|---|---:|---:|---:|---:|');
 for (const x of own) L.push(`| \`${x.id}\` | ${num(x.z0)} | ${pct(x.share)} | ${pct(x.byZ['2.5'])} | ${x.points} |`);
 L.push('');
 
-L.push('## Szenarien', '');
-L.push(`| Szenario | Schritte | davon ≥ 3 Bereiche mit Daten | Stufe ≥ 1 | ≥ 2 | ≥ 3 | ruhig ≥ 1 | ruhig ≥ 2 | Episoden ≥ 1 | höchste Stufe | wann | Bereiche |`, '|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|');
+L.push('## Szenarien', '', 'Stufenraten verwenden nur Zeitschritte mit mindestens drei abgedeckten Bereichen. Die Rohspur beschreibt alle Rechenschritte, keine bestätigte Ruhelage.', '');
+L.push('| Szenario | Schritte | davon ≥ 3 Bereiche mit Daten | ruhige Schritte mit Abdeckung | Stufe ≥ 1 | ≥ 2 | ≥ 3 | ruhig ≥ 1 | ruhig ≥ 2 | Episoden ≥ 1 (Rohspur) | höchste Stufe (Rohspur) | wann | Bereiche |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|');
 for (const s of scenarios) {
-  const p = before?.scenarios?.find((x: { id: string }) => x.id === s.id);
+  const p = before?.levelCoverageRule === result.levelCoverageRule ? before?.scenarios?.find((x: { id: string }) => x.id === s.id) : null;
   const v = (now: number | null, prev: number | null | undefined) => (p ? `${pct(now)} (vorher ${pct(prev ?? null)})` : pct(now));
-  L.push(`| ${s.title} (\`${s.id}\`) | ${s.steps} | ${s.stepsMinDomains} | ${v(s.shareL1, p?.shareL1)} | ${v(s.shareL2, p?.shareL2)} | ${pct(s.shareL3)} | ${pct(s.quietL1)} | ${pct(s.quietL2)} | ${s.episodesL1} | ${s.maxLevel} ${LEVEL_LABELS[s.maxLevel]} | ${s.maxAt ? s.maxAt.slice(0, 16).replace('T', ' ') : '–'} | ${s.maxDomains.join(', ') || '–'} |`);
+  L.push(`| ${s.title} (\`${s.id}\`) | ${s.steps} | ${s.stepsMinDomains} | ${s.stepsQuietCovered} | ${v(s.shareL1, p?.shareL1)} | ${v(s.shareL2, p?.shareL2)} | ${pct(s.shareL3)} | ${pct(s.quietL1)} | ${pct(s.quietL2)} | ${s.episodesL1} | ${s.maxLevel} ${LEVEL_LABELS[s.maxLevel]} | ${s.maxAt ? s.maxAt.slice(0, 16).replace('T', ' ') : '–'} | ${s.maxDomains.join(', ') || '–'} |`);
 }
 L.push('');
-L.push('Höchste erreichte Stufe und auslösende Signale:', '');
+L.push('Höchste berechnete Stufe der Rohspur und auslösende Signale:', '');
 for (const s of scenarios) {
-  if (!s.maxAt) { L.push(`- **${s.title}:** nie über „Ruhig".`); continue; }
+  if (!s.maxAt) { L.push(`- **${s.title}:** keine erhöhte Rechenstufe in der Rohspur; keine Aussage über eine bestätigte Ruhelage.`); continue; }
   L.push(`- **${s.title}:** Stufe ${s.maxLevel} am ${s.maxAt.slice(0, 16).replace('T', ' ')} UTC (Wert ${num(s.maxScore, 3)}), Bereiche ${s.maxDomains.map((d) => `\`${d}\``).join(', ')}; ${s.maxTriggers.map((t) => `\`${t.id}\` (z ${num(t.z, 1)})`).join(', ')}`);
 }
 L.push('');
@@ -599,8 +629,8 @@ L.push(`- **Kurze Basis.** Der 15-Minuten-Betrieb läuft seit dem 17.11.2026. Di
 L.push(`- **Wenige unabhängige Episoden.** Die Stufen-Anteile beruhen auf ${days} Tagen mit ${stepHours}-h-Schritten; aufeinanderfolgende Schritte sind nicht unabhängig. Stufe 1 trat über alle Szenarien in ${scenarios.reduce((a, x) => a + x.episodesL1, 0)} getrennten Episoden auf, Stufe 2 in ${scenarios.reduce((a, x) => a + x.episodesL2, 0)}. Bei so wenigen Episoden ist ein gemessener Anteil von 1 % nicht von 0,3 % oder 3 % zu unterscheiden; dass Stufe 2 nie vorkam, belegt nur, dass das Ziel nicht grob verfehlt wird.`);
 L.push('- **Frühe Zeitschritte sind dünn.** Am Anfang des Fensters hatten viele Signale noch keine Daten; dort ist „Ruhig" auch eine Folge fehlender Messungen. Die Spalte „≥ 3 Bereiche mit Daten" zeigt, wie viel der Zeit überhaupt prüfbar war.');
 L.push('- **Ereignisse im Fenster.** Drei Ereignisse aus `backtest/events.json` fallen in den Zeitraum (12. bis 16.11.). Die „ruhige Zeit" schließt ihre Fenster aus; ob das Radar sie erkennt, ist Aufgabe des Backtests, nicht dieser Kalibrierung.');
-L.push('- **Was sich mit mehr Daten ändern kann:** Mit wachsender Historie werden die Baselines reif, die Streuungs-Untergrenzen greifen seltener und Wochenrhythmen werden über die saisonale Baseline erfasst. Das senkt den Anteil eher. Signale, die heute nur wegen kurzer Historie laut sind, sollten in vier Wochen erneut gemessen werden, bevor ihre Schwelle dauerhaft angehoben wird. Die Kalibrierung ist deshalb monatlich neu zu fahren (`node src/backtest/calibrate.ts --before backtest/results/calibration.json`).');
+L.push('- **Was sich mit mehr Daten ändern kann:** Mit wachsender Historie werden die Baselines reif, die Streuungs-Untergrenzen greifen seltener und Wochenrhythmen werden über die saisonale Baseline erfasst. Das senkt den Anteil eher. Signale, die heute nur wegen kurzer Historie laut sind, sollten in vier Wochen erneut gemessen werden, bevor ihre Schwelle dauerhaft angehoben wird. Die Kalibrierung ist deshalb monatlich neu zu fahren (`node src/backtest/calibrate.ts --before backtest/results/calibration-v2.json`).');
 L.push('');
 L.push(`Maschinenlesbar: \`${relative(root, out)}\`, Alltagssprache fürs Frontend: \`frontend/data/explain.json\`.`, '');
-writeFileSync(join(root, 'docs', 'CALIBRATION.md'), L.join('\n'));
+writeFileSync(reportFile, L.join('\n'));
 console.log(`geschrieben: ${relative(root, out)}, docs/CALIBRATION.md, frontend/data/explain.json`);

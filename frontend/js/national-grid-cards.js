@@ -21,8 +21,9 @@ export function nationalGridCard(signal, lang) {
     case FRENCH_DEMAND: {
       if (signal.unit !== 'MW') return null;
       const de = signal.id === GERMAN_DEMAND;
+      const smard = de && signal.sourceUrl === SMARD && /SMARD.*Bundesnetzagentur/i.test(signal.sourceName ?? '');
       let source = null;
-      if (de && signal.sourceUrl === SMARD && /SMARD.*Bundesnetzagentur/i.test(signal.sourceName ?? '')) {
+      if (smard) {
         source = {label:'Bundesnetzagentur | SMARD.de', href:SMARD};
       } else if (signal.sourceUrl === ENERGY_CHARTS && /Fraunhofer ISE/i.test(signal.sourceName ?? '')) {
         source = {label:'Fraunhofer ISE · Energy-Charts', href:ENERGY_CHARTS};
@@ -30,8 +31,8 @@ export function nationalGridCard(signal, lang) {
         source = {label:'RTE éCO₂mix', href:RTE};
       }
       return {
-        label: en ? `Electricity demand (${de ? 'Germany' : 'France'})` : `Stromverbrauch ${de ? 'Deutschland' : 'Frankreich'}`,
-        list: en ? 'Electricity demand' : 'Stromverbrauch',
+        label: smard ? (en ? 'Hourly grid load (Germany)' : 'Stündliche Netzlast Deutschland') : en ? `Electricity demand (${de ? 'Germany' : 'France'})` : `Stromverbrauch ${de ? 'Deutschland' : 'Frankreich'}`,
+        list: smard ? (en ? 'Grid load' : 'Netzlast') : en ? 'Electricity demand' : 'Stromverbrauch',
         dimension: '',
         source,
       };

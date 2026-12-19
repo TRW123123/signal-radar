@@ -133,3 +133,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-024, abgeschlossen:** Im öffentlichen TV-Spot bleibt der gemessene frühere Wert bei 0 MW. Er gilt nur für die drei gemeldeten Reihen in dieser Stunde und schließt weder einen Netznotfall noch einen Stromausfall aus. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-025, abgeschlossen:** Die SMARD-Stundenlast ist als Belastung des öffentlichen deutschen Stromnetzes erläutert, nicht als Echtzeit- oder Gesamtverbrauch und nicht als alleiniger Nachweis für Stromausfälle. Daten und Score bleiben unverändert. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-026, abgeschlossen:** Der Wetterwert im Blackout-Bereich zeigt die modellierten Temperatur-Tagesminima dreier Städte im Mittel für einen abgeschlossenen UTC-Tag, keine Stationsmessung, kein Deutschlandmittel und keine Messung der Stromversorgung. [Belege und Grenzen](DOT-LEDGER.md).

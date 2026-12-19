@@ -1,3 +1,4 @@
+import { rteNuclearReading } from './js/rte-nuclear-scope.mjs';
 import { coldDailyReading } from './js/cold-daily-scope.mjs';
 import { smardLoadReading } from './js/smard-load-scope.mjs';
 import { redispatchReading } from './js/redispatch-scope.mjs';
@@ -510,7 +511,7 @@ function allActiveSignals(scenarioId = 'all') {
     for (const d of (s.domains || [])) {
       for (const sig of (d.signals || [])) {
         if (sig.status === 'active' && sig.value != null) {
-          out.push({ ...coldDailyReading(smardLoadReading(redispatchReading(stablecoinReading(blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(sig,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang),state.lang,state.snapshot),state.lang),state.lang),state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: s.id === 'blackout' && d.id === 'outages' ? blackoutOutageTitle(state.lang) : d.title, domainId: d.id });
+          out.push({ ...rteNuclearReading(coldDailyReading(smardLoadReading(redispatchReading(stablecoinReading(blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(sig,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang),state.lang,state.snapshot),state.lang),state.lang),state.lang),state.lang), scenarioId: s.id, scenarioTitle: scenTitle(s), domainTitle: s.id === 'blackout' && d.id === 'outages' ? blackoutOutageTitle(state.lang) : d.title, domainId: d.id });
         }
       }
     }
@@ -1561,7 +1562,7 @@ function renderReadingTime() {
 function openSignalModal(sigId) {
   const stored = state.signalMap.get(sigId);
   if (!stored) return;
-  const sig = coldDailyReading(smardLoadReading(redispatchReading(stablecoinReading(blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(stored,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang),state.lang,state.snapshot),state.lang),state.lang),state.lang);
+  const sig = rteNuclearReading(coldDailyReading(smardLoadReading(redispatchReading(stablecoinReading(blackoutInternetReading(sofrTailReading(continentalFrequencyReading(fedLoanReading(providerDayReading(pjmDemandReading(stored,state.lang),state.lang),state.lang),state.lang),state.lang),state.lang),state.lang,state.snapshot),state.lang),state.lang),state.lang),state.lang);
   const dlg = $('signal-modal');
   dlg.dataset.sigId = sigId;
   const receipt = receiptContext(sig, state.snapshot);

@@ -131,3 +131,5 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 - **SR-REL-023, abgeschlossen:** Blackout und TV zeigen Redispatch-Arbeit nach UTC-Beginn der Maßnahme, nicht saldierte Tagesarbeit, momentane Leistung oder Stromausfälle. Wert und Score unverändert. [Belege und Grenzen](DOT-LEDGER.md).
 
 - **SR-REL-024, abgeschlossen:** Im öffentlichen TV-Spot bleibt der gemessene frühere Wert bei 0 MW. Er gilt nur für die drei gemeldeten Reihen in dieser Stunde und schließt weder einen Netznotfall noch einen Stromausfall aus. [Belege und Grenzen](DOT-LEDGER.md).
+
+- **SR-REL-025, abgeschlossen:** Die SMARD-Stundenlast ist als Belastung des öffentlichen deutschen Stromnetzes erläutert, nicht als Echtzeit- oder Gesamtverbrauch und nicht als alleiniger Nachweis für Stromausfälle. Daten und Score bleiben unverändert. [Belege und Grenzen](DOT-LEDGER.md).

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSnapshotRefresh } from '../../frontend/js/snapshot-refresh.js';
+import { createSnapshotRefresh, canApplySnapshotOffer } from '../../frontend/js/snapshot-refresh.js';
 
 const NOW = Date.parse('2026-12-09T12:00:00Z');
 const snap = (value: number, when = NOW, mode = 'live') => ({
@@ -56,4 +56,16 @@ test('an original revision never displaces a newer offer or upgrades a historica
   await old.poll(snap(100));
   assert.deepEqual(old.events,[]);
   assert.equal(old.fallback(),'bundle');
+});
+
+test('app may accept the non-identical primary only over a same-time live reserve and an explicit offer',()=>{
+  const existing=snap(100), changed=snap(110);
+  assert.equal(canApplySnapshotOffer({snap:changed,fallback:'',sameTimestamp:true},existing,'bundle'),true);
+  assert.equal(canApplySnapshotOffer({snap:changed,fallback:'',sameTimestamp:true},existing,''),false);
+  assert.equal(canApplySnapshotOffer({snap:changed,fallback:'bundle',sameTimestamp:true},existing,'bundle'),false);
+  assert.equal(canApplySnapshotOffer({snap:changed,fallback:''},existing,'bundle'),false);
+  assert.equal(canApplySnapshotOffer({snap:structuredClone(existing),fallback:'',sameTimestamp:true},existing,'bundle'),false);
+  assert.equal(canApplySnapshotOffer({snap:snap(110,NOW-1000),fallback:'',sameTimestamp:true},existing,'bundle'),false);
+  assert.equal(canApplySnapshotOffer({snap:snap(110,NOW+1000),fallback:''},existing,''),true);
+  assert.equal(canApplySnapshotOffer({snap:changed,fallback:'',sameTimestamp:true},snap(100,NOW,'snapshot'),'bundle'),false);
 });

@@ -95,3 +95,14 @@ export function createSnapshotRefresh({ read, readBundle, displayed, visible, on
     },
   };
 }
+
+// Never use a same-timestamp offer to downgrade to a reserve or replace a
+// primary already displayed. Only the polling path can offer its revision.
+export function canApplySnapshotOffer(offer, shown, shownFallback) {
+  const incoming = Date.parse(offer?.snap?.generatedAt);
+  const current = Date.parse(shown?.generatedAt);
+  if (!Number.isFinite(incoming) || !Number.isFinite(current)) return false;
+  return incoming > current || (incoming === current && offer.sameTimestamp === true &&
+    !!shownFallback && !offer.fallback && offer.snap.mode === 'live' && shown.mode === 'live' &&
+    !samePayload(offer.snap, shown));
+}

@@ -1,3 +1,4 @@
+import { hourlySparklineSegments } from './js/hourly-sparkline.mjs';
 import { blackoutMapEvidence } from './js/blackout-map-evidence.mjs';
 import { collectorReceiptView } from './js/collector-receipt.mjs';
 import { rteNuclearReading } from './js/rte-nuclear-scope.mjs';
@@ -989,15 +990,15 @@ function buildSparklineSvg(sig) {
   const vals = (sig.spark || []).filter((v) => typeof v === 'number' && Number.isFinite(v));
   if (vals.length < 2) return '';
   const W = 260, H = 42, pad = 4;
+  const timed = hourlySparklineSegments(sig);
+  const runs = timed?.runs ?? [vals.map((_,i) => i)];
   const base = sig.baseline?.center;
   const all = base != null ? [...vals, base] : vals;
   let min = Math.min(...all), max = Math.max(...all);
   if (max === min) { min -= 1; max += 1; }
-  const xOf = (i) => pad + (i / (vals.length - 1)) * (W - pad * 2);
+  const xOf = (i) => pad + (timed?.positions[i] ?? i / (vals.length - 1)) * (W - pad * 2);
   const yOf = (v) => H - pad - ((v - min) / (max - min)) * (H - pad * 2);
 
-  const pts = vals.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
-  const area = `${xOf(0).toFixed(1)},${H - pad} ${pts} ${xOf(vals.length - 1).toFixed(1)},${H - pad}`;
   const anom = isAnomalous(sig);
   const stroke = Math.abs(sig.z || 0) >= 4 ? '#ff4f64' : anom ? '#ffb547' : '#4fe3ff';
   const fill = Math.abs(sig.z || 0) >= 4 ? 'rgba(255,79,100,0.14)' : anom ? 'rgba(255,181,71,0.14)' : 'rgba(79,227,255,0.10)';
@@ -1007,13 +1008,25 @@ function buildSparklineSvg(sig) {
   const lx = xOf(vals.length - 1).toFixed(1);
   const ly = yOf(vals[vals.length - 1]).toFixed(1);
 
+  const segments = runs.map(run => {
+    const first = run[0], last = run.at(-1);
+    if (run.length === 1) return first === vals.length - 1 ? '' :
+      `<circle cx="${xOf(first).toFixed(1)}" cy="${yOf(vals[first]).toFixed(1)}" r="2" fill="${stroke}"/>`;
+    const points = run.map(i => `${xOf(i).toFixed(1)},${yOf(vals[i]).toFixed(1)}`).join(' ');
+    const area = `${xOf(first).toFixed(1)},${H - pad} ${points} ${xOf(last).toFixed(1)},${H - pad}`;
+    return `<polygon points="${area}" fill="${fill}"/><polyline points="${points}" fill="none" stroke="${stroke}" stroke-width="1.6"/>`;
+  }).join('');
+  const gaps = timed?.missingHours > 0 ? (state.lang === 'en'
+    ? `UTC history: ${timed.missingHours} missing hours, shown as gaps.`
+    : `UTC-Verlauf: ${timed.missingHours} fehlende Stunden bleiben frei.`) : '';
+
   return `
     <svg class="spark-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       ${baseLine}
-      <polygon points="${area}" fill="${fill}"/>
-      <polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.6"/>
+      ${segments}
       <circle cx="${lx}" cy="${ly}" r="3" fill="${stroke}"/>
     </svg>
+    ${gaps ? `<small class="spark-gap-note">${gaps}</small>` : ''}
   `;
 }
 

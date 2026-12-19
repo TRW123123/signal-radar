@@ -14,7 +14,7 @@ import { loadCatalog } from './core/catalog.ts';
 import { createHttp } from './core/http.ts';
 import { activate, discoverCollectors } from './core/registry.ts';
 import { fileStore, pruneAll } from './core/store.ts';
-import { runCollectors } from './pipeline/collect.ts';
+import { runCollectors, summarizeCollectorRun } from './pipeline/collect.ts';
 import { buildSnapshot } from './pipeline/snapshot.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,6 +56,7 @@ if (existsSync(seedDir) && cmd !== 'snapshot') {
 }
 
 let skipLivePublish = false;
+let collectorReceipt: ReturnType<typeof summarizeCollectorRun>;
 if (cmd === 'run' || cmd === 'collect') {
   const http = createHttp({ fixturesDir, mode, minHostIntervalMs: mode === 'replay' ? 0 : 1000 });
   const reports = await runCollectors(collectors, store, {
@@ -69,6 +70,7 @@ if (cmd === 'run' || cmd === 'collect') {
   console.log(`\n${reports.length} Collectors, ${failed} Fehler`);
   if (cmd === 'run' && mode === 'network') {
     const attempted = reports.filter((r) => !r.skipped);
+    if (!opt('only')) collectorReceipt = summarizeCollectorRun(reports, now.toISOString());
     if (attempted.length === 0) {
       console.log('Keine Quelle abgefragt; Live-Snapshot unverändert.');
       skipLivePublish = true;
@@ -97,6 +99,7 @@ if (!skipLivePublish && (cmd === 'run' || cmd === 'snapshot')) {
     note: mode === 'replay' ? 'Momentaufnahme aus aufgezeichneten echten Antworten der Quellen. Kein Live-Betrieb.' : undefined,
     historyDays: Number(opt('history-days') ?? 14),
   });
+  if (collectorReceipt) snap.collectorReceipt = collectorReceipt;
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(snap));
   for (const s of snap.scenarios) {

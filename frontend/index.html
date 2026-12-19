@@ -30,7 +30,7 @@
 <link rel="modulepreload" href="js/globus.js">
 <link rel="modulepreload" href="assets/vendor/d3-geo.min.js">
 <link rel="stylesheet" href="app.css?v=held-tab-refresh-v1">
-<script type="module" src="app.js?v=same-time-reserve-revision-v1"></script>
+<script type="module" src="app.js?v=collector-receipt-v1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
@@ -188,6 +188,7 @@
             <button type="button" class="pill-mini" id="snapshot-apply" hidden></button>
             <span id="snapshot-update-status" role="status"></span>
           </div>
+          <details id="collector-receipt" hidden><summary id="collector-receipt-title"></summary><p id="collector-receipt-text"></p></details>
           <div class="kpi-mini-row" id="kpi-mini-row">
             <div class="kpi-mini"><span class="kpi-val" id="kpi-active">--</span><span class="kpi-lbl" data-i18n="kpi_active">AKTIVE MESSREIHEN</span></div>
             <div class="kpi-mini"><span class="kpi-val" id="kpi-geo">--</span><span class="kpi-lbl" data-i18n="kpi_geo">GEO-PUNKTE</span></div>

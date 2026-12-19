@@ -88,26 +88,34 @@ interface PriceResp { unix_seconds?: unknown; price?: unknown }
 export function parseDayAheadDaily(body: PriceResp, before: number): { day: string; eurMwh: number }[] {
   const unix = expect(Array.isArray(body.unix_seconds) ? body.unix_seconds : null, 'unix_seconds');
   const price = expect(Array.isArray(body.price) ? body.price : null, 'price');
-  const n = Math.min(unix.length, price.length);
-  const ts: number[] = [];
-  const groups = new Map<number, (number | null)[]>();
-  for (let i = 0; i < n; i++) {
+  if (unix.length !== price.length) return [];
+  const quarter = 900_000;
+  // Day-ahead switched at the start of the 1 October 2025 local delivery day.
+  // Skip the UTC day containing that switch, rather than assuming uniform spacing.
+  const transitionDay = Date.UTC(2025, 8, 30);
+  const groups = new Map<number, Map<number, number | null>>();
+  for (let i = 0; i < unix.length; i++) {
     const t = num(unix[i]);
-    if (t === null) continue;
-    ts.push(t * 1000);
-    const day = Math.floor((t * 1000) / DAY_MS) * DAY_MS;
-    if (day + DAY_MS > before) continue;
-    (groups.get(day) ?? groups.set(day, []).get(day)!).push(num(price[i]));
+    if (t === null || !Number.isSafeInteger(t) || Math.abs(t) > 8640000000000) return [];
+    const ms = t * 1000;
+    const day = Math.floor(ms / DAY_MS) * DAY_MS;
+    if (day === transitionDay || day + DAY_MS > before) continue;
+    const rows = groups.get(day) ?? groups.set(day, new Map()).get(day)!;
+    rows.set(ms, rows.has(ms) ? null : num(price[i]));
   }
-  const gaps = ts.slice(1).map((t, i) => t - ts[i]).sort((a, b) => a - b);
-  const step = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0;
-  if (!(step > 0)) return [];
-  const expected = Math.round(DAY_MS / step);
   const out: { day: string; eurMwh: number }[] = [];
   for (const [day, vals] of [...groups].sort((a, b) => a[0] - b[0])) {
-    const ok = vals.filter((v): v is number => v !== null);
-    if (ok.length !== vals.length || ok.length < expected * 0.95) continue;
-    const mean = ok.reduce((a, b) => a + b, 0) / ok.length;
+    const step = day < transitionDay ? HOUR : quarter;
+    if (vals.size !== DAY_MS / step) continue;
+    let sum = 0;
+    let complete = true;
+    for (let at = day; at < day + DAY_MS; at += step) {
+      const value = vals.get(at);
+      if (value == null) { complete = false; break; }
+      sum += value;
+    }
+    if (!complete) continue;
+    const mean = sum / vals.size;
     if (mean < -600 || mean > 4000) continue; // Plausibilität: andere Einheit
     out.push({ day: new Date(day).toISOString().slice(0, 10), eurMwh: mean });
   }

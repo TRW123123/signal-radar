@@ -1,3 +1,4 @@
+import { blackoutMapEvidence } from './js/blackout-map-evidence.mjs';
 import { collectorReceiptView } from './js/collector-receipt.mjs';
 import { rteNuclearReading } from './js/rte-nuclear-scope.mjs';
 import { coldDailyReading } from './js/cold-daily-scope.mjs';
@@ -17,7 +18,7 @@ import { blackoutReplayAssessment, svbReplayAssessment, metaReplayAssessment, nu
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
 import { SNAPSHOT_STALE_MS } from './js/tv-lage.mjs';
 import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
-import { ladeAtlas, erstelleGlobus } from './js/globus.js';
+import { ladeAtlas, erstelleGlobus } from './js/globus.js?v=blackout-map-age-v1';
 import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
@@ -407,6 +408,7 @@ const state = {
   nextCoverageChange: Infinity,
   nextAssessmentChange: Infinity,
   nextOutageScopeChange: Infinity,
+  nextMapSignalChange: Infinity,
   selectedDomain: null,
   sigFilter: 'anomalous',
   layers: {
@@ -536,6 +538,7 @@ function startUtcClock() {
     } else if (state.snapshot && now.getTime() >= state.nextOutageScopeChange) {
       updateSection02Assessments();
     }
+    if (state.snapshot && now.getTime() >= state.nextMapSignalChange) renderGlobeData();
     if (state.snapshot) for (const node of document.querySelectorAll('[data-bfs-sample]')) {
       const sig = state.signalMap.get(node.closest('[data-sig-id]')?.dataset.sigId || $('signal-modal').dataset.sigId);
       if (sig) { const txt = bfsSampleText(sig,now.getTime()); if (node.textContent !== txt) node.textContent = txt; }
@@ -862,22 +865,28 @@ function renderGlobeData() {
   if (!state.globe || !state.snapshot) return;
   const sigs = allActiveSignals(state.selectedScenario);
   const punkte = [];
+  const now = Date.now();
+  const live = snapshotAvailability(state.snapshot,now).live;
+  state.nextMapSignalChange = Infinity;
 
   if (state.layers.signals) {
     for (const sig of sigs) {
       if (!sig.geo || typeof sig.geo.lat !== 'number' || typeof sig.geo.lon !== 'number') continue;
       const anom = isAnomalous(sig);
       const zAbs = Math.abs(sig.z || 0);
+      const evidence = blackoutMapEvidence(sig,live,now,state.lang);
+      if (evidence) state.nextMapSignalChange = Math.min(state.nextMapSignalChange,evidence.nextChange);
       punkte.push({
         id: sig.id,
         lat: sig.geo.lat,
         lon: sig.geo.lon,
         marke: sig.geo.label || sig.name,
         titel: sig.name,
-        info: `${fmtSignalValue(sig)} ${displaySignalUnit(sig)}${Number.isFinite(sig.currentZ) ? ` · ${deviationText(sig)}` : ''}${heldText(sig) ? ` · ${heldText(sig)}` : ''}`,
-        zustand: zAbs >= 3 ? 'auf' : anom ? 'erhoeht' : 'ruhig',
-        staerke: Math.min(1, zAbs / 6),
-        farbe: zAbs >= 3 ? '#ff4f64' : anom ? '#ffb547' : (SCENARIO_COLORS[sig.scenarioId] || '#4fe3ff'),
+        info: `${evidence?.archived ? evidence.prefix : ''}${fmtSignalValue(sig)} ${displaySignalUnit(sig)}${Number.isFinite(sig.currentZ) ? ` · ${deviationText(sig)}` : ''}${!evidence?.archived && heldText(sig) ? ` · ${heldText(sig)}` : ''}`,
+        zustand: evidence?.archived ? 'leer' : zAbs >= 3 ? 'auf' : anom ? 'erhoeht' : 'ruhig',
+        staerke: evidence?.archived ? 0 : Math.min(1, zAbs / 6),
+        farbe: evidence?.archived ? '#8a94a8' : zAbs >= 3 ? '#ff4f64' : anom ? '#ffb547' : (SCENARIO_COLORS[sig.scenarioId] || '#4fe3ff'),
+        ...(evidence?.archived ? {archived:true} : {}),
       });
     }
   }

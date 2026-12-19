@@ -1707,7 +1707,8 @@ function renderSnapshotOffer() {
       : dashboardRefresh.pendingFallback()
       ? (en ? 'Newer reserve snapshot available.' : 'Neuere Ersatzkopie verfügbar.')
       : (en ? 'New snapshot ready; current selection is unchanged.' : 'Neuer Datenstand bereit; die Auswahl bleibt unverändert.'))
-    : updateApplied ? (en ? 'New snapshot applied.' : 'Neuer Datenstand übernommen.') : '';
+    : updateApplied === 'revision' ? (en ? 'Original copy applied; collection time unchanged.' : 'Originalkopie übernommen; Erfassungszeitpunkt unverändert.')
+      : updateApplied ? (en ? 'New snapshot applied.' : 'Neuer Datenstand übernommen.') : '';
   if (status.textContent !== message) status.textContent = message;
   $('snapshot-update').hidden = !pending && !updateApplied;
 }
@@ -1724,7 +1725,7 @@ function applyDashboardUpdate() {
   const value = key && old.getAttribute(key);
   state.snapshot = offer.snap;
   state.snapshotSource = offer.fallback;
-  updateApplied = offer.snap.generatedAt;
+  updateApplied = offer.sameTimestamp === true ? 'revision' : 'newer';
   state.signalMap.clear();
   for (const s of allActiveSignals('all')) state.signalMap.set(s.id, s);
   renderAll();

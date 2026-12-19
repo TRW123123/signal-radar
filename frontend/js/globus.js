@@ -323,7 +323,7 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
       const k = g.n > 1 ? 1 + 0.12 * Math.min(5, g.n - 1) : 1;
       if (p.zustand === 'auf') leuchtpunkt(x, y, pr * k, p.farbe || farben.auf, t, p.ph, true);
       else if (p.zustand === 'erhoeht') leuchtpunkt(x, y, pr * 0.85 * k, p.farbe || farben.etwas, t, p.ph, false);
-      else if (p.zustand === 'leer') { ctx.strokeStyle = farben.ruhig; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6 + 0.25 * welle(p.ph); kreis(x, y, pr * 1.1 * k); ctx.stroke(); }
+      else if (p.zustand === 'leer') { ctx.strokeStyle = p.archived ? p.farbe : farben.ruhig; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6 + 0.25 * welle(p.ph); kreis(x, y, pr * 1.1 * k); ctx.stroke(); }
       else {
         const a = welle(p.ph, 1400);
         const dotCol = p.farbe || farben.ruhig;

@@ -278,3 +278,41 @@ test('RTE: national measurements advance both French series, preserve zero, and 
   const invalid = valid.map((x, i)=>i===1 ? {...x,nature:'Prévision'} : x);
   assert.equal(parseRteNational({results:invalid}, before).length, 2);
 });
+
+test('Price completeness rejects absent, duplicate, off-grid and hourly-decimated contemporary quarters', () => {
+  const end = Date.UTC(2026, 10, 16);
+  const missing = sample(1);
+  missing.unix_seconds.splice(11, 4); missing.price.splice(11, 4);
+  assert.deepEqual(parseDayAheadDaily(missing,end), []);
+  const duplicate = sample(1); duplicate.unix_seconds[4] = duplicate.unix_seconds[3];
+  assert.deepEqual(parseDayAheadDaily(duplicate,end), []);
+  const offGrid = sample(1); offGrid.unix_seconds[4] += 60;
+  assert.deepEqual(parseDayAheadDaily(offGrid,end), []);
+  assert.deepEqual(parseDayAheadDaily(sample(1,3600),end), []);
+  const reversed = sample(1); reversed.unix_seconds.reverse(); reversed.price.reverse();
+  assert.deepEqual(parseDayAheadDaily(reversed,end), [{day:'2026-11-15',eurMwh:100}]);
+});
+
+test('Actual provider transition preserves complete hourly, mixed and quarter-hour UTC grids', () => {
+  const actual = JSON.parse(readFileSync(join(FIX,'energy-charts','price-de-lu-2025-09-transition-witness.json'),'utf8'));
+  const r = parseDayAheadDaily(actual,Date.UTC(2025,9,2));
+  assert.deepEqual(r.map(x=>x.day),['2025-09-29','2025-09-30','2025-10-01']);
+  const day = Date.UTC(2025,8,30)/1000;
+  const prices = new Map<number, number>(actual.unix_seconds.map((t:number,i:number)=>[t,actual.price[i]]));
+  const expanded=Array.from({length:96},(_,i)=>prices.get(day+(i<88?Math.floor(i/4)*3600:i*900))!);
+  assert.ok(expanded.every(Number.isFinite));
+  assert.ok(Math.abs(r[1].eurMwh-expanded.reduce((x,y)=>x+y,0)/96)<1e-10);
+  const missed = structuredClone(actual);
+  const at = missed.unix_seconds.indexOf(day+22*3600+900);
+  missed.unix_seconds.splice(at,1); missed.price.splice(at,1);
+  assert.deepEqual(parseDayAheadDaily(missed,Date.UTC(2025,9,2)).map(x=>x.day),['2025-09-29','2025-10-01']);
+});
+
+test('Price completeness preserves actual licensed 18 Dec 2026 quote and ignores inclusive next-day endpoint', () => {
+  const actual = JSON.parse(readFileSync(join(FIX,'energy-charts','price-de-lu-2026-12-18-witness.json'),'utf8'));
+  const r = parseDayAheadDaily(actual,Date.UTC(2026,11,19));
+  assert.equal(r.length,1);
+  assert.equal(r[0].day,'2026-12-18');
+  assert.equal(actual.price.length,97);
+  assert.ok(Math.abs(r[0].eurMwh - 159.7003) < 0.00006);
+});

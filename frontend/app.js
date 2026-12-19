@@ -1,3 +1,4 @@
+import { regionFeedCopy } from './js/region-feed-copy.mjs';
 import { aiPublicationEvidence } from './js/ai-publication-evidence.mjs';
 import {stablecoinReading} from './js/stablecoin-scope.mjs';
 import { blackoutOutageScope, blackoutOutageTitle, blackoutInternetReading } from './js/blackout-outage-scope.mjs';
@@ -759,27 +760,14 @@ function renderRegionFeed() {
   const { rows: sigs, count, priorCount, status, nextChangeAt } = regionFeed(
     allActiveSignals(state.selectedScenario), region, state.snapshot.generatedAt);
   state.nextCoverageChange = nextChangeAt;
-  const title = status === 'stale'
-    ? (english ? 'Last available readings' : 'Abweichungen im letzten Stand')
-    : (english ? 'Notable readings' : 'Auffällige Messwerte');
-  $('top-anoms-title').textContent = names[region] + ' · ' + title;
-  const stamp = fmtAge(state.snapshot.generatedAt).text;
-  $('top-anoms-scope').textContent = status === 'unavailable'
-    ? (english ? 'No data with a valid timestamp.' : 'Keine Daten mit gültigem Zeitstempel.')
-    : status === 'stale'
-      ? (english ? `${priorCount} series in the last snapshot · ${stamp}` : `${priorCount} Messreihen im letzten Datenstand · ${stamp}`)
-      : (english ? `${count} current · ${priorCount} in the last snapshot · ${stamp}`
-        : `${count} aktuell · ${priorCount} im letzten Datenstand · ${stamp}`);
+  const copy = regionFeedCopy(status, snapshotAvailability(state.snapshot).live,
+    count, priorCount, fmtAge(state.snapshot.generatedAt).text, state.lang);
+  $('top-anoms-title').textContent = names[region] + ' · ' + copy.title;
+  $('top-anoms-scope').textContent = copy.scope;
   const box = $('top-anoms');
   const heldFocus = box.contains(document.activeElement) ? document.activeElement?.dataset.sigId : null;
   if (!sigs.length) {
-    const empty = status === 'stale'
-      ? (english ? 'No notable change in the last snapshot. Not a current assessment.'
-        : 'Keine auffällige Änderung im letzten Datenstand. Keine aktuelle Bewertung.')
-      : count > 0
-        ? (english ? 'No notable change in the current readings. Not an all-clear.'
-          : 'Keine auffällige Änderung in den aktuellen Messreihen. Keine Entwarnung.')
-        : (english ? 'No eligible readings for this selection.' : 'Keine verwertbaren Messwerte für diese Auswahl.');
+    const empty = copy.empty;
     box.innerHTML = `<div class="anom-empty">${esc(empty)}</div>`;
     return;
   }

@@ -130,4 +130,4 @@ Neue Ideen sind keine bestätigten Punkte. Historische `bestaetigt`-Einträge be
 
 - **SR-REL-023, abgeschlossen:** Blackout und TV zeigen Redispatch-Arbeit nach UTC-Beginn der Maßnahme, nicht saldierte Tagesarbeit, momentane Leistung oder Stromausfälle. Wert und Score unverändert. [Belege und Grenzen](DOT-LEDGER.md).
 
-- **TV-Notmaßnahmen, vorläufig (+0):** [PR #120](https://github.com/TRW123123/signal-radar/pull/120) begrenzt 0 MW im TV auf die drei gemeldeten Reihen, nicht auf allgemeine Netznotfälle oder Stromausfälle. Echtes 00:24-Snapshot-Paar im TV-Karussell und [reguläres Deployment](https://github.com/TRW123123/signal-radar/actions/runs/50433717647) bestätigt; öffentliche Spotlight-Sichtprobe noch offen. Rücknahme: Revert #120 oder Worker `5fe52ba4-ff70-4f48-81b8-95109930af2e`.
+- **SR-REL-024, abgeschlossen:** Im öffentlichen TV-Spot bleibt der gemessene frühere Wert bei 0 MW. Er gilt nur für die drei gemeldeten Reihen in dieser Stunde und schließt weder einen Netznotfall noch einen Stromausfall aus. [Belege und Grenzen](DOT-LEDGER.md).

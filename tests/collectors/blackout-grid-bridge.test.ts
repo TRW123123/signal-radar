@@ -293,12 +293,19 @@ test('Price completeness rejects absent, duplicate, off-grid and hourly-decimate
   assert.deepEqual(parseDayAheadDaily(reversed,end), [{day:'2026-11-15',eurMwh:100}]);
 });
 
-test('Price completeness supports legacy hourly UTC days and skips ambiguous cadence-transition UTC day', () => {
-  for (const [month, day, retained] of [[8,29,true],[8,30,false]]) {
-    const t0 = Date.UTC(2025,month,day);
-    const response = {unix_seconds:Array.from({length:24},(_,i)=>t0/1000+3600*i),price:Array(24).fill(25)};
-    assert.equal(parseDayAheadDaily(response,t0+86400000).length,Number(retained));
-  }
+test('Actual provider transition preserves complete hourly, mixed and quarter-hour UTC grids', () => {
+  const actual = JSON.parse(readFileSync(join(FIX,'energy-charts','price-de-lu-2025-09-transition-witness.json'),'utf8'));
+  const r = parseDayAheadDaily(actual,Date.UTC(2025,9,2));
+  assert.deepEqual(r.map(x=>x.day),['2025-09-29','2025-09-30','2025-10-01']);
+  const day = Date.UTC(2025,8,30)/1000;
+  const prices = new Map<number, number>(actual.unix_seconds.map((t:number,i:number)=>[t,actual.price[i]]));
+  const expanded=Array.from({length:96},(_,i)=>prices.get(day+(i<88?Math.floor(i/4)*3600:i*900))!);
+  assert.ok(expanded.every(Number.isFinite));
+  assert.ok(Math.abs(r[1].eurMwh-expanded.reduce((x,y)=>x+y,0)/96)<1e-10);
+  const missed = structuredClone(actual);
+  const at = missed.unix_seconds.indexOf(day+22*3600+900);
+  missed.unix_seconds.splice(at,1); missed.price.splice(at,1);
+  assert.deepEqual(parseDayAheadDaily(missed,Date.UTC(2025,9,2)).map(x=>x.day),['2025-09-29','2025-10-01']);
 });
 
 test('Price completeness preserves actual licensed 18 Dec 2026 quote and ignores inclusive next-day endpoint', () => {

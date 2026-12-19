@@ -90,32 +90,35 @@ export function parseDayAheadDaily(body: PriceResp, before: number): { day: stri
   const price = expect(Array.isArray(body.price) ? body.price : null, 'price');
   if (unix.length !== price.length) return [];
   const quarter = 900_000;
-  // Day-ahead switched at the start of the 1 October 2025 local delivery day.
-  // Skip the UTC day containing that switch, rather than assuming uniform spacing.
-  const transitionDay = Date.UTC(2025, 8, 30);
+  // The actual DE–LU feed switched grids at 22:00 UTC on 30 September 2025
+  // (start of the 1 October local delivery day). See the dated licensed fixture.
+  const transition = Date.UTC(2025, 8, 30, 22);
+  const stepAt = (at: number) => at < transition ? HOUR : quarter;
   const groups = new Map<number, Map<number, number | null>>();
   for (let i = 0; i < unix.length; i++) {
     const t = num(unix[i]);
     if (t === null || !Number.isSafeInteger(t) || Math.abs(t) > 8640000000000) return [];
     const ms = t * 1000;
     const day = Math.floor(ms / DAY_MS) * DAY_MS;
-    if (day === transitionDay || day + DAY_MS > before) continue;
+    if (day + DAY_MS > before) continue;
     const rows = groups.get(day) ?? groups.set(day, new Map()).get(day)!;
     rows.set(ms, rows.has(ms) ? null : num(price[i]));
   }
   const out: { day: string; eurMwh: number }[] = [];
   for (const [day, vals] of [...groups].sort((a, b) => a[0] - b[0])) {
-    const step = day < transitionDay ? HOUR : quarter;
-    if (vals.size !== DAY_MS / step) continue;
-    let sum = 0;
+    let weighted = 0;
+    let count = 0;
     let complete = true;
-    for (let at = day; at < day + DAY_MS; at += step) {
+    for (let at = day; at < day + DAY_MS;) {
       const value = vals.get(at);
       if (value == null) { complete = false; break; }
-      sum += value;
+      const step = stepAt(at);
+      weighted += value * (step / quarter);
+      count++;
+      at += step;
     }
-    if (!complete) continue;
-    const mean = sum / vals.size;
+    if (!complete || vals.size !== count) continue;
+    const mean = weighted / (DAY_MS / quarter);
     if (mean < -600 || mean > 4000) continue; // Plausibilität: andere Einheit
     out.push({ day: new Date(day).toISOString().slice(0, 10), eurMwh: mean });
   }
@@ -320,13 +323,22 @@ const collector: Collector = {
       for (const p of parseKp(body)) observations.push(obs(S_KP, p.ts, p.kp));
     });
     await tryPart('Strompreis', async () => {
+      const accepted = new Map<string, number>();
+      const publish = () => {
+        for (const [day, value] of accepted) observations.push(obs(S_PRICE, `${day}T00:00:00Z`, value));
+        if (ctx.http.mode !== 'replay') {
+          const latest = [...accepted.keys()].sort().at(-1);
+          ctx.log(`DE-LU Day-Ahead: ${accepted.size} vollständige UTC-Tage${latest ? `, letzter ${latest} (${accepted.get(latest)!.toFixed(4)} EUR/MWh)` : ''}`);
+        }
+      };
       const days = PRICE_CHUNKS * 2;
       const fixture = `energy-charts/price-de-lu-${days}d.json`;
       if (useEnergyChartsWindow(ctx.http, fixture)) {
         const end = floorDay(ctx.now).getTime();
         const url = `${BASE}/price?bzn=DE-LU&start=${enc(new Date(end - days * DAY_MS))}&end=${enc(new Date(end))}`;
         const body = await ctx.http.json<PriceResp>(url, { fixture });
-        for (const r of parseDayAheadDaily(body, end)) observations.push(obs(S_PRICE, `${r.day}T00:00:00Z`, r.eurMwh));
+        for (const r of parseDayAheadDaily(body, end)) accepted.set(r.day, r.eurMwh);
+        publish();
         return;
       }
       let ok = 0;
@@ -335,11 +347,12 @@ const collector: Collector = {
         const url = `${BASE}/price?bzn=DE-LU&start=${enc(new Date(end - 2 * DAY_MS))}&end=${enc(new Date(end))}`;
         try {
           const body = await ctx.http.json<PriceResp>(url, { fixture: chunkFixture('energy-charts/price-de-lu-2d', 'json', i) });
-          for (const r of parseDayAheadDaily(body, end)) observations.push(obs(S_PRICE, `${r.day}T00:00:00Z`, r.eurMwh));
+          for (const r of parseDayAheadDaily(body, end)) accepted.set(r.day, r.eurMwh);
           ok++;
         } catch (e) { ctx.log(`Strompreis Abschnitt ${i} übersprungen: ${(e as Error).message}`); }
       }
       if (!ok) throw new Error('kein Abschnitt lesbar');
+      publish();
     });
     if (failures === attempts) throw new Error('Blackout-Brücke: alle Abfragen fehlgeschlagen');
     if (!observations.length) throw new Error('Blackout-Brücke: keine auswertbaren Messwerte');

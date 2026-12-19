@@ -1,3 +1,4 @@
+import { collectorReceiptView } from './js/collector-receipt.mjs';
 import { rteNuclearReading } from './js/rte-nuclear-scope.mjs';
 import { coldDailyReading } from './js/cold-daily-scope.mjs';
 import { smardLoadReading } from './js/smard-load-scope.mjs';
@@ -590,6 +591,16 @@ function renderSnapshotFreshness() {
 function renderFreshnessAndKpis() {
   const snap = state.snapshot;
   renderSnapshotFreshness();
+  const receipt = collectorReceiptView(snap,state.lang);
+  const el = $('collector-receipt');
+  el.hidden = !receipt;
+  if (receipt) {
+    $('collector-receipt-title').textContent = receipt.title;
+    $('collector-receipt-text').textContent = receipt.text;
+  } else {
+    $('collector-receipt-title').textContent = '';
+    $('collector-receipt-text').textContent = '';
+  }
   const sigs = allActiveSignals(state.selectedScenario);
   const geoSigs = sigs.filter((x) => x.geo && typeof x.geo.lat === 'number');
   const anoms = sigs.filter(isAnomalous);

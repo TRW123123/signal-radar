@@ -354,6 +354,16 @@ export interface HistoryPoint {
   u: Record<string, number>;
 }
 
+export interface CollectorReceipt {
+  at: string;
+  total: number;
+  completed: number;
+  partial: number;
+  failed: number;
+  notDue: number;
+  otherSkipped: number;
+}
+
 export interface Snapshot {
   schema: 1;
   generatedAt: string;
@@ -361,6 +371,8 @@ export interface Snapshot {
   sensitivity: 'normal' | 'high';
   note?: string;
   scenarios: ScenarioView[];
+  /** Count-only results from the same unfiltered network run; not a data-freshness claim. */
+  collectorReceipt?: CollectorReceipt;
   /**
    * Required credits and notices of the sources whose data appears in this snapshot (src/core/attribution.ts).
    * Optional: older snapshots and the demo files do not have it; the frontend falls back to a static line.

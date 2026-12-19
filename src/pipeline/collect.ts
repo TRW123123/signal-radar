@@ -1,3 +1,4 @@
+import type { CollectorReceipt } from '../core/types.ts';
 // Runs collectors with bounded concurrency. One failing source never stops the others.
 
 import type { CollectContext, Collector, ContextItem, HttpClient, MapLayer } from '../core/types.ts';
@@ -117,4 +118,17 @@ export async function runCollectors(collectors: Collector[], store: Store, opts:
   }
   await store.setJson('last-report', { at: opts.now.toISOString(), reports });
   return reports.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export function summarizeCollectorRun(reports: readonly CollectReport[], at: string): CollectorReceipt | undefined {
+  if (!Number.isFinite(Date.parse(at)) || !reports.length || reports.length > 10_000) return undefined;
+  const out: CollectorReceipt = {at,total:reports.length,completed:0,partial:0,failed:0,notDue:0,otherSkipped:0};
+  for (const r of reports) {
+    if (r.skipped === 'noch nicht fällig') out.notDue++;
+    else if (r.skipped) out.otherSkipped++;
+    else if (!r.ok) out.failed++;
+    else if (r.partial !== undefined) out.partial++;
+    else out.completed++;
+  }
+  return out;
 }

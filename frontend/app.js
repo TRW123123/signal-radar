@@ -1,3 +1,4 @@
+import { aiPublicationEvidence } from './js/ai-publication-evidence.mjs';
 import {stablecoinReading} from './js/stablecoin-scope.mjs';
 import { blackoutOutageScope, blackoutOutageTitle, blackoutInternetReading } from './js/blackout-outage-scope.mjs';
 import { sofrTailReading } from './js/sofr-scope.mjs';
@@ -707,6 +708,9 @@ function renderVerdictAndTopAnoms() {
     if (scope?.title) title = `${scenTitle(s)}: ${scope.title}`;
     text = assessmentUnavailable ? explanation.text + storedAlert : (scope?.title ? scope.text
       : [s.verdict,scope?.text].filter(Boolean).join(' '));
+    const publication = aiPublicationEvidence(s,a,state.lang);
+    if(publication?.title) { title=publication.title; text=publication.text; }
+    else if(publication) text += ' '+publication.text;
   }
 
   $('stage-subtitle').textContent = state.selectedScenario === 'all'

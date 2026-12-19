@@ -14,6 +14,12 @@ export function previousCalibrationCompatibility(input: unknown): 'compatible' |
   const s = input.summary;
   if (!object(input.settings) || !object(s) || !object(s.signal) || !object(s.domain) ||
       !Array.isArray(s.levels) || !Array.isArray(input.scenarios) || !Array.isArray(input.signals) ||
+      !Array.isArray(s.signal.byBaselineSize) ||
+      !s.signal.byBaselineSize.every(row => object(row) &&
+          typeof row.from === 'number' && Number.isFinite(row.from) &&
+          (row.to === null || typeof row.to === 'number' && Number.isFinite(row.to)) &&
+          typeof row.points === 'number' && Number.isSafeInteger(row.points) && row.points >= 0 &&
+          (row.share === null || typeof row.share === 'number' && Number.isFinite(row.share) && row.share >= 0 && row.share <= 1)) ||
       !s.levels.every(object) || !input.scenarios.every(object) || !input.signals.every(object) ||
       !input.scenarios.every(row => Array.isArray(row.domains) && row.domains.every(object))) {
     return 'invalid_before_shape';

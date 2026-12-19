@@ -1,41 +1,49 @@
 // FDIC BankFind: gescheiterte US-Banken (Klasse B: amtliche Schließungen durch die Einlagensicherung).
 // Quelle: https://banks.data.fdic.gov/api/failures (Doku: https://banks.data.fdic.gov/docs/), kein Key.
 // Lizenz: gemeinfrei (US-Regierung), Quellenangabe FDIC.
-// Anfrage: Schließungen der letzten 150 Tage, neueste zuerst, höchstens 50 Zeilen, nur die Felder NAME, FAILDATE, QBFASSET (kleine Antwort, ca. 3 kB).
+// Anfrage: Schließungen der letzten 150 Tage, neueste zuerst, höchstens 50 Zeilen, nur Datum und Auflösungsart (ID aus der API) (kleine Antwort, ca. 3 kB).
 // Gemessen: je Tag die Zahl der Schließungen in den 90 Tagen bis einschließlich dieses Tages (60 Tage Historie). Einzelne Schließungen
 //   kleiner Banken sind normal (wenige pro Jahr); eine Häufung zeigt Stress im Bankensystem.
 // Harmlose Ursachen: einzelne Kleinstbanken (Betrug, Kapitalmangel), Freitags-Schließungen, die bereits lange absehbar waren.
-// Annahmen laut Doku, nicht gegen eine echte Antwort geprüft: Antwort { meta, data: [{ data: { NAME, FAILDATE, QBFASSET }, score }] }; FAILDATE als
-//   „M/D/YYYY“ oder ISO-Datum (beides wird gelesen). Ist `data` leer, gilt das als 0 Schließungen.
+// Nur RESTYPE FAILURE zählt, ASSISTANCE nicht. Unvollständige oder gesättigte Antwort wird nicht als Nullreihe publiziert.
 // VERIFIED: ja (17.11.2026, echte Antwort live abgerufen; Parser läuft, Werte plausibel)
 
 import type { Collector, Observation } from '../core/types.ts';
-import { DAY_MS, daysAgo, expect, isoDay, num, obs } from './_helpers.ts';
+import { DAY_MS, daysAgo, expect, isoDay, obs } from './_helpers.ts';
 
 const SIG = 'finance.banks.fdic_failed_list';
 const LOOKBACK_DAYS = 150;
 const COUNT_DAYS = 90;
 const HIST_DAYS = 60;
 
-export interface Failure { day: string; name: string; assets: number | null }
+const LIMIT = 50;
+export interface Failure { day: string }
 
-/** Wandelt „3/10/2023“ oder „2023-03-10“ in YYYY-MM-DD; sonst null. */
 export function toIsoDay(s: unknown): string | null {
-  const t = String(s ?? '').trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
+  const t = typeof s === 'string' ? s.trim() : '';
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
-  return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : null;
+  const day = m ? `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}` : t;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const ms=Date.parse(day+'T00:00:00Z');
+  return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===day ? day : null;
 }
 
-export function parseFailures(body: unknown): Failure[] {
-  const root = expect(body && typeof body === 'object' ? (body as { data?: unknown }) : null, 'Antwortobjekt');
+export function parseFailures(body: unknown, from?: string, through?: string): Failure[] {
+  const root = expect(body && typeof body === 'object' ? (body as { data?: unknown; meta?:{total?:unknown} }) : null, 'Antwortobjekt');
   const rows = expect(Array.isArray(root.data) ? (root.data as { data?: Record<string, unknown> }[]) : null, 'data');
-  const out: Failure[] = [];
-  for (const r of rows) {
-    const d = r?.data ?? (r as Record<string, unknown>);
-    const day = toIsoDay((d as Record<string, unknown>)?.FAILDATE);
-    if (!day) continue;
-    out.push({ day, name: String((d as Record<string, unknown>).NAME ?? ''), assets: num((d as Record<string, unknown>).QBFASSET) });
+  const total=root.meta?.total;
+  if(typeof total!=='number'||!Number.isSafeInteger(total)||total!==rows.length||total>=LIMIT)
+    throw new Error('FDIC: Trefferfenster nicht vollständig oder an der Seitengrenze');
+  const out:Failure[]=[];
+  const seen=new Set<string>();
+  for(const row of rows){
+    const d=row?.data;
+    const id=d?.ID, type=d?.RESTYPE, day=toIsoDay(d?.FAILDATE);
+    if(typeof id!=='string'||!/^\d+$/.test(id)||seen.has(id)||!day||
+       (from && day<from)||(through && day>through)||(type!=='FAILURE'&&type!=='ASSISTANCE'))
+      throw new Error('FDIC: ungeklärter Datensatz; keine vollständige Zeitreihe ableitbar');
+    seen.add(id);
+    if(type==='FAILURE')out.push({day});
   }
   return out;
 }
@@ -69,9 +77,9 @@ const collector: Collector = {
   }],
   async collect(ctx) {
     const from = isoDay(daysAgo(ctx.now, LOOKBACK_DAYS));
-    const url = `https://banks.data.fdic.gov/api/failures?filters=FAILDATE%3A%5B${from}%20TO%20*%5D&fields=NAME%2CFAILDATE%2CQBFASSET&sort_by=FAILDATE&sort_order=DESC&limit=50`;
-    const body = await ctx.http.json<unknown>(url, { fixture: 'fdic/failures-recent.json' });
-    return { observations: rollingCounts(parseFailures(body), ctx.now) };
+    const url = `https://banks.data.fdic.gov/api/failures?filters=FAILDATE%3A%5B${from}%20TO%20*%5D&fields=FAILDATE%2CRESTYPE&sort_by=FAILDATE&sort_order=DESC&limit=${LIMIT}`;
+    const body = await ctx.http.json<unknown>(url, { fixture: 'fdic/failures-recent-typed.json' });
+    return { observations: rollingCounts(parseFailures(body,ctx.http.mode === 'replay' ? undefined : from,ctx.http.mode === 'replay' ? undefined : isoDay(ctx.now)), ctx.now) };
   },
 };
 

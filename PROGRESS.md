@@ -3,6 +3,12 @@
 Fortschrittsprotokoll für nahtloses Weiterarbeiten. Neuester Stand oben. Ein neuer Lauf liest diese Datei,
 `docs/OPEN-QUESTIONS.md` und `git log` und macht beim ersten offenen Punkt weiter.
 
+## Stand 20.12.2026: Open-Source-Release v1.0.0 & Custom Domain
+
+- **Kanonische Domain:** Live unter `https://radar.st-automatisierung.de/` (Cloudflare Custom Domain auf Worker `site-signal-radar`, Footer-Link auf `https://st-automatisierung.de/`, alter Worker `signal-radar.safak-t.workers.dev` leitet per 301 dorthin weiter).
+- **Open-Source-Grundlagen:** MIT-Lizenz (`LICENSE`), `SECURITY.md`, `CODE_OF_CONDUCT.md`, GitHub Issue Templates (`.github/ISSUE_TEMPLATE/`), englische Haupt-`README.md` + `README.de.md` mit aktuellem Bestand (138 Collectors, 943 Signale, 372 mit Collector).
+- **Tests:** Windows-Pfad-Fehler in `tests/geo.test.ts`, `tests/collectors/destatis-sterbefaelle.test.ts` und `scripts/build_rumor_pages.ts` behoben; `npm test` komplett grün (839 pass, 0 fail).
+
 ## Nachtrag 13.12.2026: Netztransparenz angeschlossen
 
 Neuer Collector `netztransparenz` (OAuth-Client der Übertragungsnetzbetreiber, Secrets `SR_NETZTRANSPARENZ_CLIENT_ID`/`_SECRET` gesetzt). Vier Blackout-Messungen: Regelenergie-Saldo DE, Sondermaßnahmen (Zusatzmaßnahmen + Nothilfe + abschaltbare Lasten), Ausgleichsenergiepreis-Schätzer, Redispatch-Menge je Tag. Live gegen die echte API geprüft (13.12.). Nicht gebaut: reBAP (wochenlang verzögert), Intraday-Index. ENTSO-E: API-Zugang per Mail beantragt, Antwort offen (`docs/KEYS-NEEDED.md`).

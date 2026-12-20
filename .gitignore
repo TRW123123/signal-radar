@@ -18,3 +18,5 @@ cloudflare/wrangler.jsonc
 frontend/_headers
 frontend/_redirects
 fixtures/rki-are/ARE-Konsultationsinzidenz-tail.tsv
+
+.wrangler/

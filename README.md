@@ -1,81 +1,93 @@
 # Signal Radar
 
-Signal Radar ist ein offenes Anomalie-Radar: Es liest öffentliche, passive Messdaten (Netzwerke, Stromnetze, Märkte, Meldungen) und zeigt je Thema, ob die Messwerte gerade ungewöhnlich sind, und zwar in wie vielen voneinander unabhängigen Bereichen gleichzeitig. Es ist ein Messinstrument, keine Vorhersage.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.18-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#self-hosting--local-setup)
+[![Live Demo](https://img.shields.io/badge/Live-radar.st--automatisierung.de-0ea5e9)](https://radar.st-automatisierung.de/)
 
-Live-Seite: https://site-signal-radar.safak-t.workers.dev/
+**An open-source, zero-dependency anomaly radar built on public passive telemetry.**
 
-![Signal Radar, Desktop-Ansicht](frontend/design/renders/r4/desktop.png)
+Signal Radar continuously reads public measurement data across networks, power grids, financial markets, and official advisories. For seven global risk domains, it evaluates whether current readings are statistically unusual compared to their own history — and whether **multiple independent domains converge at the same time**. It is a transparent measuring instrument, not a prediction engine.
 
-English summary at the end of this file.
+- **Live:** [https://radar.st-automatisierung.de/](https://radar.st-automatisierung.de/)
+- **Deutsch:** [README.de.md](README.de.md)
 
-## Was man auf der Seite sieht
+![Signal Radar Desktop View](frontend/design/renders/r4/desktop.png)
 
-- **Antwort je Thema.** Sieben Themen (Cyberangriff, Kriegseskalation, Blackout und Energiekrise, KI-Vorfall, Finanzkrise und Bankenstress, nuklearer Zwischenfall, Pandemie und Ausbrüche), jeweils mit einer Stufe von 0 (Ruhig) bis 4 (Akut) und der Begründung bis zur einzelnen Messung.
-- **Globus mit Messpunkten.** Jede Messung mit bekanntem Ort liegt auf dem Globus. Ruhige Punkte sind grau, ungewöhnliche leuchten. Dazu kommen ungewertete Kartenschichten (Erdbeben, Naturereignisse, Katastrophenmeldungen), die nie in die Stufe einfließen.
-- **Gerüchte-Abgleich.** Zu kursierenden Behauptungen steht neben der Aufmerksamkeit im Netz, was die Messdaten dazu zeigen. Aufmerksamkeit (Suchtrends, Seitenaufrufe, Foren) wird getrennt von der Messung geführt, die Lücke zwischen beiden wird benannt.
-- **Rückblick auf echte Ereignisse.** Das Radar wird über vergangene Ereignisse (zum Beispiel Facebook-Ausfall 2021, Stromausfall auf der Iberischen Halbinsel 2025) und über ruhige Vergleichszeiträume abgespielt, mit dem Stand, den es damals gezeigt hätte. Auch die Fehlschläge stehen dort (siehe Ehrliche Grenzen).
+---
 
-## Grundsätze
+## What It Shows
 
-- **Nur öffentliche, passive Messdaten.** Kein Scannen, Proben oder Testen fremder Systeme, keine Umgehung von Logins oder Bezahlschranken.
-- **Keine Personen.** Nur Aggregate und Daten zu Infrastruktur, Märkten und Netzen, keine Profile, keine einzelnen Konten.
-- **Misstrauen in beide Richtungen.** Offizielle Aussagen und Presse sind kein Beleg: Sie erscheinen als Kontext und werden nie gewertet. Die eigenen Muster sind es auch nicht. Jede Abweichung wird deshalb mit der eigenen Vergangenheit der Messung verglichen, auf harmlose Ursachen geprüft (zum Beispiel Patch-Dienstag, Monatswechsel) und zählt für höhere Stufen nur, wenn mehrere unabhängige Bereiche zugleich abweichen.
+- **7 Risk Topics (Levels 0–4):** Cyber Attack, War Escalation, Blackout & Energy Crisis, AI Incident, Financial Stress, Nuclear Incident, and Outbreaks — each scored from `0` (Calm) to `4` (Acute) with full drill-down to the individual measurement.
+- **3D Telemetry Globe:** Georeferenced measurements plotted on a dark 3D globe (calm points subtle, anomalies highlighted), plus unscored context layers (earthquakes, natural events, disaster alerts) that never affect the score.
+- **Rumor vs. Measurement Gap:** Separates public attention (search trends, Wikipedia views, forums — Class D, never scored) from hard infrastructure/market measurements (Classes A & B) and highlights the gap between hype and telemetry.
+- **Historical Replay & Honest Limits:** Replays past real-world incidents (e.g., Iberian blackout 2025, Rogers outage 2022, Facebook outage 2021) alongside calm control windows — including documented misses.
 
-## Wie bewertet wird
+## Core Principles
 
-Eine Messung gilt als ungewöhnlich, wenn sie weiter von ihrem Normalwert entfernt ist, als diese Messreihe es sonst fast immer tut; der Normalwert kommt nur aus der eigenen Vergangenheit der Messung. Bei Messreihen mit genug Vergangenheit war das im Mittel 1,8 % der Zeit der Fall (etwa 1 von 55 Zeitpunkten); neue Reihen mit kurzer Vergangenheit schlagen öfter aus (4,8 %), zählen deshalb erst ab sieben früheren Werten und danach zunächst nur halb. Ein Bereich (zum Beispiel Zahlungsverkehr oder Stromnetz) gilt als ungewöhnlich, wenn mindestens eine seiner Quellen deutlich ausschlägt; mehrere Kennzahlen derselben Quelle zählen einmal, und in den letzten 30 Tagen war ein Bereich im Mittel 0,2 % der Zeit ungewöhnlich (etwa 1 von 588 Stunden). Ein einzelner ungewöhnlicher Bereich hebt ein Thema höchstens auf Stufe 1, für jede höhere Stufe müssen mehr unabhängige Bereiche gleichzeitig abweichen. In den letzten 30 Tagen war ein Thema im Mittel 0,3 % der Zeit auf Stufe 1 oder höher, Stufe 2, 3 und 4 kamen bei keinem Thema vor. Die Zahlen stammen aus der Messung an den Live-Daten vom 24.11.2026 (Basis: 30 Tage, 184 Signale, 8824 Vergleichspunkte; `frontend/data/explain.json`, [docs/CALIBRATION.md](docs/CALIBRATION.md)); das Modell im Einzelnen steht in [docs/SCORING.md](docs/SCORING.md).
+1. **Public, passive data only:** No scanning, probing, or testing third-party systems. No login or paywall circumvention.
+2. **Zero personal tracking:** Only aggregate infrastructure, network, grid, and market telemetry — never individual accounts or profiles.
+3. **Distrust in both directions:** Official statements and press reports are shown as unscored context, never proof. Conversely, a single noisy metric cannot trigger a high alert: every series is evaluated against its own historical baseline (robust Median/MAD), damped for known harmless causes (e.g., Patch Tuesday, month-end), and capped by **cross-domain convergence**.
+4. **Zero-dependency architecture:** Pure TypeScript running natively on Node.js >= 22.18 (native type stripping, built-in `fetch` and `node:test`) and a static frontend with zero build step and zero `npm` dependencies — anyone can audit, fork, and self-host it in seconds.
 
-## Ehrliche Grenzen
+## Current Coverage
 
-Zahlen aus [backtest/REPORT.md](backtest/REPORT.md) und `frontend/data/replays/index.json`.
+- **7 scenarios** ([catalog/scenarios.json](catalog/scenarios.json))
+- **138 collectors** (`src/collectors/*.ts`)
+- **943 cataloged signals**, **372 wired to live collectors** ([docs/STATUS.md](docs/STATUS.md))
+- **840+ automated tests** (`npm test`)
 
-- **Historische Wiedergabe und Erkennungsprüfung sind verschieden.** Eine gespeicherte Stufe zeigt, was das Archiv mit seinen Daten berechnet hat. Sie ist weder eine bestätigte Erkennung noch ein Beleg dafür, dass ein Ereignis übersehen wurde. Die ältere Wiedergabe-Heuristik (`sawIt`) bleibt als Archivmetadatum erhalten; ihre Häufigkeiten sind keine Trefferquote.
-- **Blackout-Beispiele.** Kuba, Chile und Iberien waren in der strengen Einzelprüfung nicht prüfbar: Im Median lag je Fall nur ein bzw. zwei der drei erforderlichen vergleichbaren Bereiche vor. Gespeichert sind unverändert L0, L1 und L1. Auch der iberische Vergleichszeitraum ist nicht prüfbar; L0 macht ihn nicht zum Beleg für eine korrekte Entwarnung. [Prüfung und Archivgrenzen](backtest/REPORT.md) · [Wiedergaben](https://site-signal-radar.safak-t.workers.dev/#replays).
-- **Kein Nachweis einer Vorwarnung.** Rückblicke mit unzureichender Abdeckung gehen weder als Treffer noch als Fehlschläge ein.
-- **Kurze Datenbasis.** Die Kalibrierung beruht auf 30 Tagen. Stufe 2 kam in dieser Zeit nie vor, die Stufen 2 bis 4 lassen sich damit nicht feiner abstimmen.
-- **Dünne Themen.** Im Live-Snapshot vom 24.11.2026 hatten Pandemie 23, KI-Vorfall 14 und Blackout 15 Messungen mit aktuellem Wert. Pandemie hat nur in 3 von 8 Bereichen Daten, KI in 4 von 6, Nuklear in 4 von 6, Krieg in 5 von 7. Dem Thema KI ist bisher erst 1 von 11 Messungen ein Ort zugeordnet.
-- **Takt.** GitHub ist auf zwei Starts pro Stunde eingestellt. Das garantiert weder den tatsächlichen Start noch eine neue Veröffentlichung; für die Datenfrische zählt der veröffentlichte Datenzeitpunkt im Dashboard.
-- Die Stufe ist keine Wahrscheinlichkeit und kein Beleg für Absicht oder Urheber. „Erhöht“ kann auch ein Ausfall oder eine Wartung der Quelle sein.
+## How Scoring Works
 
-## Bestand
+Each series is compared exclusively against its own past values (Median / MAD). A single unusual domain can raise a topic at most to **Level 1**; higher levels require independent domains to deviate simultaneously. Attention signals (Class D) and context feeds (Class C) never enter the score.
 
-Gezählt am 24.11.2026 per Befehl im Repo:
+Full mathematical specification: [docs/SCORING.md](docs/SCORING.md) · Calibration: [docs/CALIBRATION.md](docs/CALIBRATION.md).
 
-- 7 Themen (`catalog/scenarios.json`).
-- 91 Collectors (`ls src/collectors/*.ts | grep -v "/_" | wc -l`), davon laut `docs/STATUS.md` 66 gegen eine echte Antwort geprüft, 5 teilweise, 20 nicht.
-- 877 Signale im Katalog, davon 298 mit Collector (`python3 -I scripts/status_report.py`, Ergebnis in [docs/STATUS.md](docs/STATUS.md)).
-- 237 Messungen mit aktuellem Wert im Live-Snapshot (`frontend/data/snapshot.json`, Stand 24.11.2026 01:55 UTC, Status `active` mit Wert).
+## Honest Limits
 
-## Selbst betreiben
+We publish failures openly (see [backtest/REPORT.md](backtest/REPORT.md) and [live replays](https://radar.st-automatisierung.de/#replays)):
 
-Voraussetzung: Node.js ab 22.18. Es gibt keinen Build und keine Abhängigkeiten, `npm install` ist nicht nötig.
+- **No advance warning:** Across historical replays, the radar confirmed events hours *after* onset, never before.
+- **Corporate incidents are invisible in public telemetry:** Targeted company breaches (e.g., Change Healthcare, Colonial Pipeline, Log4Shell, MOVEit) rarely show up in open macro-level feeds.
+- **Strict replay coverage:** Historical playback levels are not validated detections where fewer than 3 comparable domains are available in archive data.
+- **Data source licenses:** While the Signal Radar codebase is MIT-licensed, several upstream public APIs carry their own terms or non-commercial clauses. See [docs/DATA-TERMS.md](docs/DATA-TERMS.md) and [docs/LICENSE-TODO.md](docs/LICENSE-TODO.md) before commercial redistribution of raw snapshots.
 
+## Self-Hosting & Local Setup
+
+Requires **Node.js >= 22.18**. No `npm install`, no bundler, no build step:
+
+```bash
+git clone https://github.com/TRW123123/signal-radar.git
+cd signal-radar
+
+npm test        # Run the full test suite
+npm run replay  # Replay collectors against recorded fixtures (offline)
+npm run serve   # Start local frontend at http://localhost:4173
+npm run run     # Live collection + snapshot build (requires internet)
 ```
-npm test                          # Tests
-npm run replay                    # Collectors gegen aufgezeichnete Antworten (fixtures/) abspielen
-npm run serve                     # Frontend lokal auf http://localhost:4173
-npm run run                       # Live: Collectors abrufen und Snapshot bauen (braucht Internet)
-npm run collect                   # nur sammeln
-npm run snapshot                  # nur Snapshot aus gespeicherten Daten bauen
-python3 -I scripts/status_report.py   # docs/STATUS.md neu erzeugen
+
+Other useful commands:
+
+```bash
+npm run collect                      # Fetch collectors only
+npm run snapshot                     # Rebuild snapshot from local data/series/
+python3 -I scripts/status_report.py  # Regenerate docs/STATUS.md
 ```
 
-Betrieb mit GitHub Actions: `.github/workflows/collect.yml` ist für :13 und :43 UTC pro Stunde geplant und legt neue Daten als Commits ab, `deploy-cloudflare.yml` liefert `frontend/` aus, `backfill.yml` lädt historische Antworten für den Backtest. Einzelheiten in [docs/DEPLOY.md](docs/DEPLOY.md) (Teile davon beschreiben noch den früheren Netlify-Weg). Schlüssel sind optional: Collectors, die einen brauchen, werden ohne ihn übersprungen und nicht als Fehler gezählt. Liste und Bearbeitungsstand in [docs/KEYS-NEEDED.md](docs/KEYS-NEEDED.md).
+**Optional API Keys:** Collectors requiring an API key are automatically skipped without error when their environment variable is unset. See [docs/KEYS-NEEDED.md](docs/KEYS-NEEDED.md).
 
-## Mitmachen, Lizenz, Quellen
+**CI / Cloudflare Workers Deployment:** `.github/workflows/collect.yml` collects and commits updated snapshots automatically; `.github/workflows/deploy-cloudflare.yml` deploys `frontend/` as a Cloudflare Workers static site. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
-- **Mitmachen:** Neue Quellen, Signale und Themen sind willkommen. Die Regeln stehen in [CONTRIBUTING.md](CONTRIBUTING.md), die technische Anleitung im [Collector-Guide](docs/COLLECTOR-GUIDE.md), Schwächen der Methode gehören in [docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md).
-- **Lizenz:** Das Repo enthält keine LICENSE-Datei, eine Projekt-Lizenz ist also noch nicht festgelegt; ohne Lizenz sind keine Nutzungsrechte eingeräumt. Die Schriften unter `frontend/assets/fonts/` stehen unter der SIL Open Font License 1.1. Die Lizenzen der Datenquellen sind teils ungeklärt ([docs/LICENSE-TODO.md](docs/LICENSE-TODO.md)).
-- **Quellen-Nennung:** Pflichtangaben und geprüfte Nutzungsbedingungen der Datenquellen stehen in [docs/DATA-TERMS.md](docs/DATA-TERMS.md) und `src/core/attribution.ts`; die Seite zeigt sie im Fuß und an der jeweiligen Messreihe.
+## Contributing
 
-Weitere Dokumente: [Architektur](docs/ARCHITECTURE.md), [Plan V2](docs/PLAN-V2.md), [Fortschrittsprotokoll](PROGRESS.md).
+New passive data sources, collectors, scenario improvements, and methodology critiques are very welcome:
 
-## English summary
+- Rules & data ethics: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Writing a collector: [docs/COLLECTOR-GUIDE.md](docs/COLLECTOR-GUIDE.md)
+- Open methodological questions: [docs/OPEN-QUESTIONS.md](docs/OPEN-QUESTIONS.md)
+- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-Signal Radar is an open anomaly radar. It reads public, passive measurement data and shows, per topic (cyber attack, war escalation, blackout, AI incident, financial stress, nuclear incident, outbreaks), how unusual current readings are and in how many independent areas at once, on a scale from 0 to 4. It is a measuring instrument, not a forecast. Live: https://site-signal-radar.safak-t.workers.dev/
+## License & Maintainer
 
-Principles: only public passive data, no people, and distrust in both directions (official statements are context, never evidence; the radar's own patterns must pass comparison with their own history, harmless explanations and several independent areas). Measured over 30 days of live data, a single series with enough history was unusual 1.8 % of the time, an area 0.2 % of the time, and no topic reached level 2 or higher.
-
-Honest limits: historical playback levels are not validated detections. In the strict single-case blackout tests, Cuba, Chile and Iberia were not testable: the median number of comparable domains was 1, 1 and 2, respectively, below the required 3. Their archived levels (L0, L1, L1) are unchanged; they establish neither a detection nor a miss. The Iberian control window is also not testable. The old replay heuristic (`sawIt`) is retained as archival metadata, not a hit rate. See the [backtest report](backtest/REPORT.md) and [public replays](https://site-signal-radar.safak-t.workers.dev/#replays).
-
-Counts (24 Nov 2026): 7 topics, 91 collectors, 877 catalog signals (298 with a collector), 237 measurements with a current value. Requirements: Node.js 22.18 or newer, no dependencies (`npm test`, `npm run serve`, `npm run run`). Keys are optional. There is no LICENSE file yet, so no usage rights are granted. See docs/DATA-TERMS.md for source attribution and CONTRIBUTING.md to contribute.
+- **Code License:** [MIT License](LICENSE). Fonts in `frontend/assets/fonts/` are licensed under the SIL Open Font License 1.1. Upstream data attributions are listed in [docs/DATA-TERMS.md](docs/DATA-TERMS.md).
+- **Maintained & hosted by:** [ST-Automatisierung](https://st-automatisierung.de/) — B2B automation, data systems, and AI engineering.

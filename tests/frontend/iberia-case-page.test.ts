@@ -11,7 +11,7 @@ test('Fallstudie verlinkt den richtigen Rückblick und amtlichen Originalbericht
   for (const [lang, part] of [['de', ''], ['en', 'en/']]) {
     const html = read(caseRoot + part + 'index.html');
     assert.match(html, new RegExp('<html lang="' + lang + '">'));
-    assert.ok(html.includes('https://site-signal-radar.safak-t.workers.dev/' + caseRoot + part + '"'));
+    assert.ok(html.includes('https://radar.st-automatisierung.de/' + caseRoot + part + '"'));
     assert.ok(html.includes('href="/?lang=' + lang + '&amp;fall=iberia-blackout-2025-04#blackout"'));
     assert.ok(html.includes('https://www.entsoe.eu/publications/blackout/28-april-2025-iberian-blackout/'));
     assert.ok(html.includes('href="/data/replays/iberia-blackout-2025-04.json"'));

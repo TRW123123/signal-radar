@@ -1,5 +1,5 @@
 // 301-Weiterleitung vom alten Worker signal-radar.safak-t.workers.dev auf die kanonische Live-Seite.
-const TARGET_ORIGIN = 'https://site-signal-radar.safak-t.workers.dev';
+const TARGET_ORIGIN = 'https://radar.st-automatisierung.de';
 
 export default {
   fetch(request) {

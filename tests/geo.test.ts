@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { loadCatalog } from '../src/core/catalog.ts';
 import { activate, discoverCollectors } from '../src/core/registry.ts';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const catalog = loadCatalog(root);
 const signals = activate(catalog, await discoverCollectors(root), process.env).signals;
 const active = signals.filter((s) => s.collector && s.status !== 'planned' && s.status !== 'license-unclear');

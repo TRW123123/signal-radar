@@ -132,9 +132,10 @@ const wrangler = {
   preview_urls: false,
   assets: { directory: `../${cfg.dist}`, html_handling: 'auto-trailing-slash', not_found_handling: 'none' },
   observability: { enabled: true },
+  ...(cfg.routes ? { routes: cfg.routes } : {}),
 };
 fs.writeFileSync(path.join(HIER, 'wrangler.jsonc'), JSON.stringify(wrangler, null, 2));
-console.log(`Modus: nur ${cfg.vorschau} (keine Routen)`);
+console.log(`Modus: ${cfg.vorschau}${cfg.routes ? ` (${cfg.routes.length} Route(n))` : ' (keine Routen)'}`);
 
 if (process.argv.includes('--nur-bauen')) { console.log('vorbereitet, nicht deployt'); process.exit(0); }
 if (!process.env.CLOUDFLARE_API_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID) {

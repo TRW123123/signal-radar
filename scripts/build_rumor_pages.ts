@@ -3,12 +3,12 @@
 // Ausgabe: frontend/g/<id>/index.html, frontend/g/<id>/en/index.html, frontend/g/index.html, frontend/sitemap.xml
 // Die Seiten enthalten kein Urteil über die aktuelle Lage: der Live-Satz wird im Browser von frontend/g/g.js gefüllt.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FE = join(ROOT, 'frontend');
-const BASE = 'https://site-signal-radar.safak-t.workers.dev';
+const BASE = 'https://radar.st-automatisierung.de';
 
 type Quelle = { title: string; url: string };
 type Rumor = {
@@ -212,7 +212,7 @@ export function baue(): { seiten: string[] } {
   return { seiten: urls };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1].replace(/^(?!\/)/, process.cwd() + '/')) {
+if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const { seiten } = baue();
   console.log(`${seiten.length} Adressen geschrieben`);
 }

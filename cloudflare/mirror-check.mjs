@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { appendFile, readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-const origin = 'https://site-signal-radar.safak-t.workers.dev';
+const origin = 'https://radar.st-automatisierung.de';
 const markerPath = '/data/snapshot-freshness.json';
 const snapshotPath = '/data/snapshot.json';
 const local = 'frontend';

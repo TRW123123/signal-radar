@@ -1,5 +1,11 @@
 {
   "worker": "site-signal-radar",
   "dist": "frontend",
-  "vorschau": "https://site-signal-radar.safak-t.workers.dev"
+  "vorschau": "https://radar.st-automatisierung.de",
+  "routes": [
+    {
+      "pattern": "radar.st-automatisierung.de",
+      "custom_domain": true
+    }
+  ]
 }

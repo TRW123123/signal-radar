@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 const root=new URL('../../frontend/',import.meta.url);
 const stem='faelle/stromausfaelle-vergleich/';
-const site='https://site-signal-radar.safak-t.workers.dev/';
+const site='https://radar.st-automatisierung.de/';
 const read=(path:string)=>readFileSync(new URL(path,root),'utf8');
 
 test('civil outage comparison keeps sources, measures and limits separate in both locales',()=>{

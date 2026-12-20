@@ -37,13 +37,13 @@ test('Maskierung: Sonderzeichen in Daten werden maskiert', () => {
 
 test('Sitemap listet Startseite und alle Gerüchte-Seiten, robots verweist darauf', () => {
   const sm = readFileSync('frontend/sitemap.xml', 'utf8');
-  assert.ok(sm.includes('<loc>https://site-signal-radar.safak-t.workers.dev/</loc>'));
+  assert.ok(sm.includes('<loc>https://radar.st-automatisierung.de/</loc>'));
   for (const r of rumors) assert.ok(sm.includes(`/g/${r.id}/</loc>`), r.id);
-  assert.match(readFileSync('frontend/robots.txt', 'utf8'), /^Sitemap: https:\/\/site-signal-radar\.safak-t\.workers\.dev\/sitemap\.xml$/m);
+  assert.match(readFileSync('frontend/robots.txt', 'utf8'), /^Sitemap: https:\/\/radar\.st-automatisierung\.de\/sitemap\.xml$/m);
 });
 
 test('Öffentliche Vorschauen und Canonicals verwenden den ausgelieferten Cloudflare-Host', () => {
-  const host = 'https://site-signal-radar.safak-t.workers.dev';
+  const host = 'https://radar.st-automatisierung.de';
   const sitemap = readFileSync('frontend/sitemap.xml', 'utf8');
   const pages = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (m) => new URL(m[1]));
   assert.ok(pages.length > 4);

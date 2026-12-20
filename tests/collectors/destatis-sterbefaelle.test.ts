@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import collector, { csvLink, nationalWeeks, LANDING, PAGE_FIXTURE, CSV_FIXTURE } from '../../src/collectors/destatis-sterbefaelle.ts';
 import type { CollectContext, ScenarioView } from '../../src/core/types.ts';
 
@@ -85,7 +85,7 @@ globalThis.fetch = async (input, init) => {
   assert.equal(input,${JSON.stringify(csvLink(html,now).url)});
   return new Response(${JSON.stringify(body)});
 };`);
-  const next = run('new.json','--import',preload,cli,'run','--only','destatis-sterbefaelle');
+  const next = run('new.json','--import',pathToFileURL(preload).href,cli,'run','--only','destatis-sterbefaelle');
   const bio = next.scenarios.find((s: ScenarioView)=>s.id==='bio');
   assert.equal(bio.context.length,1);
   assert.match(bio.context[0].title,/19\.584/);

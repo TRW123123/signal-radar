@@ -1,8 +1,6 @@
-// Globus: d3-geo (orthografisch) auf Canvas. Ruhige Bühne mit Leben: alle Messorte pulsieren leise,
-// ungewöhnliche leuchten mit Ring, Messungen ohne Ort sitzen als Punktring um die Kugel, Tag/Nacht nach Uhrzeit.
-// Farben kommen aus CSS-Variablen am Canvas (--g-*), damit helle und dunkle Fassung gleichwertig bleiben.
-// Leistung: höchstens ~1500 Punkte, gezeichnet mit höchstens 30 Bildern pro Sekunde, Pause außerhalb des Sichtbereichs.
-import { geoOrthographic, geoPath, geoGraticule10, geoDistance, geoInterpolate, geoCircle } from '../assets/vendor/d3-geo.min.js';
+// Karte & Globus: Dual-Engine (2D Mercator im Google-Maps-Stil + 3D Orthografisch) auf Canvas.
+// Farben kommen aus CSS-Variablen am Canvas (--g-*), keine externen Requests (100% CSP-konform).
+import { geoOrthographic, geoMercator, geoPath, geoGraticule10, geoDistance, geoInterpolate, geoCircle } from '../assets/vendor/d3-geo.min.js';
 import feature from '../assets/vendor/topojson-client/feature.js';
 import mesh from '../assets/vendor/topojson-client/mesh.js';
 
@@ -21,12 +19,32 @@ export async function ladeAtlas({ signal } = {}) {
   return atlas;
 }
 
-const GRAD_S = 3; // Eigendrehung in Grad pro Sekunde
-const RUHE_MS = 5000; // nach Benutzung so lange keine Eigendrehung
-const BILD_MS = 33; // ~30 Bilder pro Sekunde genügen
+const HUBS = [
+  { name: 'Frankfurt', lon: 8.68, lat: 50.11, minZ: 1.0 },
+  { name: 'London', lon: -0.12, lat: 51.51, minZ: 1.3 },
+  { name: 'New York', lon: -74.01, lat: 40.71, minZ: 1.0 },
+  { name: 'Washington', lon: -77.04, lat: 38.91, minZ: 1.8 },
+  { name: 'San Francisco', lon: -122.42, lat: 37.77, minZ: 1.4 },
+  { name: 'Tokyo', lon: 139.69, lat: 35.69, minZ: 1.0 },
+  { name: 'Singapore', lon: 103.82, lat: 1.35, minZ: 1.0 },
+  { name: 'Dubai', lon: 55.27, lat: 25.20, minZ: 1.1 },
+  { name: 'Kyiv', lon: 30.52, lat: 50.45, minZ: 1.4 },
+  { name: 'Tel Aviv', lon: 34.78, lat: 32.09, minZ: 1.5 },
+  { name: 'Taipei', lon: 121.56, lat: 25.03, minZ: 1.4 },
+  { name: 'Mumbai', lon: 72.88, lat: 19.08, minZ: 1.3 },
+  { name: 'São Paulo', lon: -46.63, lat: -23.55, minZ: 1.1 },
+  { name: 'Sydney', lon: 151.21, lat: -33.87, minZ: 1.1 },
+  { name: 'Cairo', lon: 31.24, lat: 30.04, minZ: 1.6 },
+  { name: 'Paris', lon: 2.35, lat: 48.86, minZ: 2.0 },
+  { name: 'Madrid', lon: -3.70, lat: 40.42, minZ: 2.0 },
+  { name: 'Johannesburg', lon: 28.05, lat: -26.20, minZ: 1.2 },
+];
+
+const GRAD_S = 2.6;
+const RUHE_MS = 5000;
+const BILD_MS = 33;
 const MAX_PUNKTE = 1500;
 
-/** Unter-Sonnen-Punkt [lon, lat] für ein Datum (Näherung, genügt für den Schatten) */
 function sonne(d) {
   const jahr = Date.UTC(d.getUTCFullYear(), 0, 0);
   const tag = (d.getTime() - jahr) / 864e5;
@@ -35,25 +53,32 @@ function sonne(d) {
   return [-15 * (std - 12), dekl];
 }
 
-const phase = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return ((h >>> 0) % 1000) / 1000 * Math.PI * 2; };
+const phase = (s) => {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return ((h >>> 0) % 1000) / 1000 * Math.PI * 2;
+};
 
-export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], beschriften = 3 } = {}) {
+export function erstelleGlobus(canvas, { onPick, onZoom, onMode, start = [12, 24], beschriften = 3, modus: initModus = 'map' } = {}) {
   const ctx = canvas.getContext('2d');
-  const proj = geoOrthographic().clipAngle(90).precision(0.6);
-  const path = geoPath(proj, ctx);
+  const ortho = geoOrthographic().clipAngle(90).precision(0.6);
+  const merc = geoMercator().precision(0.5);
+  let modus = initModus === 'globe' ? 'globe' : 'map';
   const ruhigBewegung = matchMedia('(prefers-reduced-motion: reduce)');
   let rot = [-start[0], -start[1], 0];
+  let center = [start[0], start[1]];
   let zoom = 1;
   const MIN_ZOOM = 1;
-  const MAX_ZOOM = 4;
+  const MAX_ZOOM = 8;
   let punkte = [];
   let ring = [];
   let schicht = [];
   let kabel = [];
   let laender = new Map();
   let auswahl = null;
-  let zeiger = null; // Punkt unter Maus oder zuletzt angetippter Orientierungspunkt
-  let groesse = 0;
+  let zeiger = null;
+  let breite = 0;
+  let hoehe = 0;
   let dpr = 1;
   let farben = {};
   let sichtbar = true;
@@ -64,7 +89,7 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
   let tBild = 0;
   let zug = null;
   let aus = false;
-  let eigen = true; // Eigendrehung erlaubt (aus im Rückblick)
+  let eigen = true;
   let tippZiel = null;
   let zeit = new Date();
   let nacht = null;
@@ -81,236 +106,399 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
     const cs = getComputedStyle(canvas);
     const v = (n) => cs.getPropertyValue(n).trim();
     farben = {
-      meer: v('--g-meer'), meerHell: v('--g-meer-hell'), land: v('--g-land'), grenze: v('--g-grenze'), netz: v('--g-netz'),
-      ruhig: v('--g-ruhig'), etwas: v('--g-etwas'), hof: v('--g-hof'), rand: v('--g-rand'), kern: v('--g-kern'),
-      nacht: v('--g-nacht'), schicht: v('--g-schicht'), schicht2: v('--g-schicht2') || v('--g-schicht'), auf: v('--g-auf'), zahl: v('--g-zahl') || '#05080f', tinte: v('--tinte'), grund: v('--grund'), schrift: cs.fontFamily,
+      meer: v('--g-meer') || '#050b14',
+      meerHell: v('--g-meer-hell') || '#0a1628',
+      land: v('--g-land') || '#111c2e',
+      grenze: v('--g-grenze') || 'rgba(130, 178, 232, 0.24)',
+      netz: v('--g-netz') || 'rgba(130, 178, 232, 0.06)',
+      ruhig: v('--g-ruhig') || '#4fe3ff',
+      etwas: v('--g-etwas') || '#ffb547',
+      hof: v('--g-hof') || 'rgba(79, 227, 255, 0.16)',
+      rand: v('--g-rand') || 'rgba(79, 227, 255, 0.35)',
+      kern: v('--g-kern') || '#ffffff',
+      nacht: v('--g-nacht') || 'rgba(2, 6, 14, 0.34)',
+      schicht: v('--g-schicht') || '#ffb547',
+      schicht2: v('--g-schicht2') || '#ff8c42',
+      auf: v('--g-auf') || '#ff4f64',
+      zahl: v('--g-zahl') || '#060c16',
+      tinte: v('--tinte') || '#e6eefb',
+      grund: v('--grund') || 'rgba(8, 14, 24, 0.94)',
+      schrift: cs.fontFamily || 'system-ui, sans-serif',
     };
   }
 
   function messen() {
-    const w = Math.round(canvas.parentElement.getBoundingClientRect().width);
-    if (!w || w === groesse) return false;
-    groesse = w;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height || rect.width);
+    if (!w || !h || (w === breite && h === hoehe)) return false;
+    breite = w;
+    hoehe = h;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(w * dpr);
-    proj.translate([w / 2, w / 2]).scale((w / 2) * 0.8 * zoom);
+    canvas.height = Math.round(h * dpr);
     return true;
   }
 
-  const mitte = () => [-rot[0], -rot[1]];
-  const istVorne = (p) => geoDistance([p.lon, p.lat], mitte()) < Math.PI / 2 - 0.14;
+  const aktiveProj = () => (modus === 'map' ? merc : ortho);
+  const mitte = () => (modus === 'map' ? [center[0], center[1]] : [-rot[0], -rot[1]]);
+  const istVorne = (p) => (modus === 'map' ? (p.lat > -80 && p.lat < 83) : geoDistance([p.lon, p.lat], [-rot[0], -rot[1]]) < Math.PI / 2 - 0.14);
   const bewegt = () => !ruhigBewegung.matches;
+
+  function aktualisiereProjektion() {
+    if (modus === 'map') {
+      const baseScale = Math.max(breite / (2 * Math.PI), hoehe / (Math.PI * 1.38));
+      merc
+        .scale(baseScale * zoom)
+        .center([center[0], Math.max(-68, Math.min(72, center[1]))])
+        .translate([breite / 2, hoehe / 2]);
+    } else {
+      const dim = Math.min(breite, hoehe);
+      ortho
+        .rotate(rot)
+        .translate([breite / 2, hoehe / 2])
+        .scale((dim / 2) * 0.86 * zoom);
+    }
+  }
 
   function kreis(x, y, r) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, 2 * Math.PI); }
 
   function leuchtpunkt(x, y, pr, farbe, t, ph, gross) {
-    // ausgehender Ring (Puls) + Hof + Kern
     if (gross && bewegt()) {
       const k = ((t / 2200 + ph / (2 * Math.PI)) % 1);
-      ctx.strokeStyle = farbe; ctx.globalAlpha = 0.7 * (1 - k); ctx.lineWidth = 1.5;
-      kreis(x, y, pr * (1.6 + k * (gross ? 6 : 4))); ctx.stroke();
+      ctx.strokeStyle = farbe; ctx.globalAlpha = 0.72 * (1 - k); ctx.lineWidth = 1.6;
+      kreis(x, y, pr * (1.5 + k * 5.2)); ctx.stroke();
     }
-    const hof = ctx.createRadialGradient(x, y, 0, x, y, pr * (gross ? 6 : 4));
+    const hof = ctx.createRadialGradient(x, y, 0, x, y, pr * (gross ? 5.2 : 3.6));
     hof.addColorStop(0, farbe); hof.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.5; ctx.fillStyle = hof; kreis(x, y, pr * (gross ? 6 : 4)); ctx.fill();
-    ctx.globalAlpha = 1; ctx.fillStyle = farbe; kreis(x, y, pr * (gross ? 1.6 : 1.25)); ctx.fill();
-    ctx.strokeStyle = farbe; ctx.lineWidth = 1.4; kreis(x, y, pr * (gross ? 2.4 : 2)); ctx.stroke();
-    if (gross) { ctx.globalAlpha = 0.6; ctx.lineWidth = 1; kreis(x, y, pr * 3.3); ctx.stroke(); ctx.globalAlpha = 1; }
-    ctx.fillStyle = farben.kern; kreis(x, y, pr * 0.55); ctx.fill();
+    ctx.globalAlpha = 0.48; ctx.fillStyle = hof; kreis(x, y, pr * (gross ? 5.2 : 3.6)); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = farbe; kreis(x, y, pr * (gross ? 1.45 : 1.15)); ctx.fill();
+    ctx.strokeStyle = farbe; ctx.lineWidth = 1.3; kreis(x, y, pr * (gross ? 2.15 : 1.75)); ctx.stroke();
+    ctx.fillStyle = farben.kern; kreis(x, y, pr * 0.45); ctx.fill();
   }
 
-  function etikett(x, y, cx, cy, p, w, belegt, immer) {
+  function zeichneSchichtSymbol(p, x, y, pr, t) {
+    const s = pr * (0.95 + (p.staerke ?? 0.35) * 0.8);
+    const col = p.farbe || p.historyColor || (p.form === 'dreieck' ? farben.schicht2 : farben.schicht);
+    ctx.save();
+    if (p.form === 'quake') {
+      // Konzentrische seismische Wellen statt solidem Alarm-Kreis
+      const mag = Number(p.mag || 0);
+      const pulsiert = mag >= 5.5 && bewegt();
+      const k = pulsiert ? ((t / 2400 + p.ph / (2 * Math.PI)) % 1) : 0;
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = mag >= 5.5 ? 0.92 : 0.72;
+      ctx.lineWidth = mag >= 5.5 ? 1.6 : 1.2;
+      kreis(x, y, s * 1.15); ctx.stroke();
+      ctx.globalAlpha = mag >= 5.5 ? 0.55 : 0.35;
+      ctx.lineWidth = 1;
+      kreis(x, y, s * (1.85 + k * 2.2)); ctx.stroke();
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = col;
+      kreis(x, y, Math.max(2, s * 0.48)); ctx.fill();
+    } else if (p.form === 'ioda') {
+      // Gestrichelter Netz-Ring
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 2]);
+      ctx.globalAlpha = 0.9;
+      kreis(x, y, s * 1.35); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col;
+      kreis(x, y, s * 0.5); ctx.fill();
+    } else if (p.form === 'dreieck') {
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = farben.zahl;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x, y - s * 1.15);
+      ctx.lineTo(x + s * 1.05, y + s * 0.8);
+      ctx.lineTo(x - s * 1.05, y + s * 0.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (p.form === 'ring') {
+      // Maritimer Chokepoint (Fadenkreuz-Raute)
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.92;
+      kreis(x, y, s * 1.15); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - s * 1.55, y); ctx.lineTo(x + s * 1.55, y);
+      ctx.moveTo(x, y - s * 1.55); ctx.lineTo(x, y + s * 1.55);
+      ctx.stroke();
+      if (modus === 'map' && zoom >= 1.7 && p.marke) {
+        ctx.font = `600 9.5px ${farben.schrift}`;
+        ctx.fillStyle = 'rgba(255, 200, 110, 0.85)';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.marke, x + s * 1.85, y);
+      }
+    } else if (p.form === 'hex') {
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = farben.zahl;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 6;
+        const px = x + Math.cos(a) * s * 0.98;
+        const py = y + Math.sin(a) * s * 0.98;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.globalAlpha = 0.82;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = farben.zahl;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    if (zeiger === p) {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = farben.kern;
+      ctx.lineWidth = 1.6;
+      kreis(x, y, s * 1.9); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function etikett(x, y, cx, cy, p, w, h, belegt, immer) {
     const name = p.marke || p.titel || '';
-    // Zählt Messungen am selben Ort, nicht alle auffälligen Messungen: so sagen, damit es nicht der Überschrift widerspricht
     const amOrt = /^en/i.test(document.documentElement.lang || '') ? 'at this place' : 'am selben Ort';
     const kopf = p.anzahl > 1 ? `${name} (+${p.anzahl - 1} ${amOrt})` : name;
-    const maxB = Math.max(120, w * 0.56) - 14;
-    // Überschrift auf höchstens zwei Zeilen umbrechen statt abschneiden
-    ctx.font = `700 12px ${farben.schrift}`;
-    const oben = [];
-    let rest = kopf.split(/\s+/).filter(Boolean);
-    while (rest.length && oben.length < 2) {
-      let n = rest.length;
-      while (n > 1 && ctx.measureText(rest.slice(0, n).join(' ')).width > maxB) n--;
-      oben.push(rest.slice(0, n).join(' '));
-      rest = rest.slice(n);
-    }
-    if (rest.length && oben.length) oben[oben.length - 1] += ' ' + rest.join(' ');
-    // Infozeile ebenfalls umbrechen (höchstens zwei Zeilen), damit nichts abgeschnitten wird
-    ctx.font = `400 11px ${farben.schrift}`;
-    const unten = [];
-    let wr = String(p.info ?? '').split(/\s+/).filter(Boolean);
-    while (wr.length && unten.length < 2) {
-      let n = wr.length;
-      while (n > 1 && ctx.measureText(wr.slice(0, n).join(' ')).width > maxB) n--;
-      unten.push(wr.slice(0, n).join(' '));
-      wr = wr.slice(n);
-    }
-    if (wr.length && unten.length) unten[unten.length - 1] += ' ' + wr.join(' ');
-    const zeilen = [...oben, ...unten].filter(Boolean);
+    const kat = p.kategorie ? String(p.kategorie).toUpperCase() : '';
+    const maxB = Math.max(150, Math.min(270, w * 0.42)) - 16;
+
+    const wrapText = (str, font, maxLines) => {
+      ctx.font = font;
+      const out = [];
+      let rest = String(str ?? '').split(/\s+/).filter(Boolean);
+      while (rest.length && out.length < maxLines) {
+        let n = rest.length;
+        while (n > 1 && ctx.measureText(rest.slice(0, n).join(' ')).width > maxB) n--;
+        out.push(rest.slice(0, n).join(' '));
+        rest = rest.slice(n);
+      }
+      if (rest.length && out.length) out[out.length - 1] += ' ' + rest.join(' ');
+      return out;
+    };
+
+    const fKat = `700 9.5px ${farben.schrift}`;
+    const fOben = `700 12px ${farben.schrift}`;
+    const fUnten = `400 11px ${farben.schrift}`;
+
+    const zeilen = [];
+    if (kat) zeilen.push({ txt: kat, font: fKat, color: p.farbe || farben.ruhig, h: 13 });
+    for (const z of wrapText(kopf, fOben, 2)) zeilen.push({ txt: z, font: fOben, color: farben.tinte, h: 15 });
+    for (const z of wrapText(p.info, fUnten, 2)) zeilen.push({ txt: z, font: fUnten, color: 'rgba(205, 220, 240, 0.85)', h: 14 });
     if (!zeilen.length) return;
-    const nOben = oben.length;
-    const breiten = zeilen.map((z, i) => { ctx.font = i < nOben ? `700 12px ${farben.schrift}` : `400 11px ${farben.schrift}`; return ctx.measureText(z).width; });
-    const bw = Math.min(Math.max(...breiten) + 14, maxB + 14);
-    const bh = zeilen.length * 15 + 8;
-    const rechts = x >= cx;
-    let lx = rechts ? x + 14 : x - 14 - bw;
-    let ly = y + (y < cy ? -bh - 6 : 6);
-    lx = Math.max(2, Math.min(w - bw - 2, lx));
-    ly = Math.max(2, Math.min(w - bh - 2, ly));
+
+    const breiten = zeilen.map((z) => { ctx.font = z.font; return ctx.measureText(z.txt).width; });
+    const bw = Math.min(Math.max(...breiten) + 18, maxB + 18);
+    const bh = zeilen.reduce((sum, z) => sum + z.h, 0) + 12;
+    const rechts = x < w - bw - 26;
+    let lx = rechts ? x + 16 : x - 16 - bw;
+    let ly = y + (y > h - bh - 26 ? -bh - 8 : 8);
+    lx = Math.max(8, Math.min(w - bw - 8, lx));
+    ly = Math.max(64, Math.min(h - bh - 12, ly));
+
     const stoesst = (yy) => belegt.some((b) => lx < b[0] + b[2] + 4 && lx + bw + 4 > b[0] && yy < b[1] + b[3] + 4 && yy + bh + 4 > b[1]);
     if (stoesst(ly)) {
-      const alt = [ly + bh + 8, ly - bh - 8, ly + 2 * (bh + 8), ly - 2 * (bh + 8)].map((v) => Math.max(2, Math.min(w - bh - 2, v))).find((v) => !stoesst(v));
+      const alt = [ly + bh + 8, ly - bh - 8, ly + 2 * (bh + 8), ly - 2 * (bh + 8)].map((v) => Math.max(64, Math.min(h - bh - 12, v))).find((v) => !stoesst(v));
       if (alt == null && !immer) return;
       if (alt != null) ly = alt;
     }
     belegt.push([lx, ly, bw, bh]);
-    ctx.globalAlpha = 0.85; ctx.strokeStyle = farben.tinte; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(rechts ? lx : lx + bw, ly + bh / 2); ctx.stroke();
-    ctx.globalAlpha = 0.92; ctx.fillStyle = farben.grund;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, bw, bh, 6) : ctx.rect(lx, ly, bw, bh); ctx.fill();
-    ctx.globalAlpha = 1; ctx.strokeStyle = p.farbe || farben.rand; ctx.stroke();
-    ctx.fillStyle = farben.tinte; ctx.textBaseline = 'top';
+
+    ctx.save();
+    ctx.globalAlpha = 0.78;
+    ctx.strokeStyle = p.farbe || farben.rand;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(rechts ? lx : lx + bw, ly + bh / 2);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = farben.grund;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(lx, ly, bw, bh, 8) : ctx.rect(lx, ly, bw, bh);
+    ctx.fill();
+    ctx.strokeStyle = p.farbe || farben.rand;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.textBaseline = 'top';
     const kuerze = (s, max) => { if (ctx.measureText(s).width <= max) return s; while (s.length > 3 && ctx.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; };
-    zeilen.forEach((z, i) => { ctx.font = i < nOben ? `700 12px ${farben.schrift}` : `400 11px ${farben.schrift}`; ctx.fillText(kuerze(z, bw - 14), lx + 7, ly + 5 + i * 15); });
+    let cyTxt = ly + 6;
+    for (const z of zeilen) {
+      ctx.font = z.font;
+      ctx.fillStyle = z.color;
+      ctx.fillText(kuerze(z.txt, bw - 16), lx + 9, cyTxt);
+      cyTxt += z.h;
+    }
+    ctx.restore();
   }
 
   function zeichnen(t = performance.now()) {
-    if (!atlas || !groesse) return;
-    proj.rotate(rot);
-    proj.scale((groesse / 2) * 0.8 * zoom);
-    const w = groesse;
-    const r = proj.scale();
-    const [cx, cy] = proj.translate();
+    if (!atlas || !breite || !hoehe) return;
+    aktualisiereProjektion();
+    const proj = aktiveProj();
+    const path = geoPath(proj, ctx);
+    const w = breite;
+    const h = hoehe;
+    const cx = w / 2;
+    const cy = h / 2;
     const welle = (ph, sp = 1800) => (bewegt() ? Math.sin(t / sp + ph) : 0);
+
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, w);
+    ctx.clearRect(0, 0, w, h);
     ctx.globalAlpha = 1;
 
-    // Lufthülle + taktisches Orbital-Reticle (blendet beim Reinzoomen weich aus)
-    const saum = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.18);
-    saum.addColorStop(0, farben.hof); saum.addColorStop(0.25, farben.hof); saum.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.85; ctx.fillStyle = saum; kreis(cx, cy, r * 1.18); ctx.fill(); ctx.globalAlpha = 1;
+    let maxR = Infinity;
 
-    if (zoom < 1.2) {
-      const reticleAlpha = Math.max(0, 1 - (zoom - 1) / 0.2);
+    if (modus === 'map') {
+      // Dunkler Google-Maps / Ops-Ozean
+      const bg = ctx.createRadialGradient(cx, cy * 0.85, 60, cx, cy, Math.max(w, h) * 0.78);
+      bg.addColorStop(0, farben.meerHell);
+      bg.addColorStop(1, farben.meer);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.beginPath(); path(atlas.netz); ctx.strokeStyle = farben.netz; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.beginPath(); path(atlas.land); ctx.fillStyle = farben.land; ctx.fill();
+
+      for (const f of atlas.laender) {
+        const z = laender.get(f.id);
+        if (!z) continue;
+        ctx.beginPath(); path(f);
+        ctx.globalAlpha = z.historyFill ? 0.75 : z.auf ? 0.34 : 0.14;
+        ctx.fillStyle = z.historyFill || (z.auf ? farben.auf || z.farbe : farben.ruhig);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.beginPath(); path(atlas.grenzen); ctx.strokeStyle = farben.grenze; ctx.lineWidth = 0.65; ctx.stroke();
+
+      // Sanfter Tag/Nacht-Schleier
+      if (nacht) {
+        ctx.fillStyle = farben.nacht;
+        ctx.beginPath(); path(nacht[1]); ctx.fill();
+      }
+
+      // Globale Orientierungs-Hubs (Städte-Labels im Google-Maps-Stil)
       ctx.save();
-      ctx.globalAlpha = reticleAlpha;
-      ctx.strokeStyle = 'rgba(79, 227, 255, 0.16)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 6]);
-      kreis(cx, cy, r * 1.08);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = 'rgba(79, 227, 255, 0.34)';
-      for (let deg = 0; deg < 360; deg += 15) {
-        const a = (deg * Math.PI) / 180;
-        const major = deg % 90 === 0;
-        const r1 = r * (major ? 1.04 : 1.065);
-        const r2 = r * (major ? 1.13 : 1.095);
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-        ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-        ctx.stroke();
+      ctx.font = `500 10px ${farben.schrift}`;
+      ctx.textBaseline = 'middle';
+      for (const hub of HUBS) {
+        if (zoom < hub.minZ) continue;
+        const pt = proj([hub.lon, hub.lat]);
+        if (!pt || pt[0] < 10 || pt[0] > w - 10 || pt[1] < 10 || pt[1] > h - 10) continue;
+        ctx.fillStyle = 'rgba(180, 206, 238, 0.36)';
+        kreis(pt[0], pt[1], 1.7); ctx.fill();
+        ctx.fillStyle = 'rgba(180, 206, 238, 0.46)';
+        ctx.fillText(hub.name, pt[0] + 5, pt[1]);
       }
       ctx.restore();
+    } else {
+      // 3D-Globus-Modus
+      const r = proj.scale();
+      maxR = r - Math.max(3, Math.min(w, h) / 140) * 2.4;
+
+      const saum = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.18);
+      saum.addColorStop(0, farben.hof); saum.addColorStop(0.25, farben.hof); saum.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.85; ctx.fillStyle = saum; kreis(cx, cy, r * 1.18); ctx.fill(); ctx.globalAlpha = 1;
+
+      const meer = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+      meer.addColorStop(0, farben.meerHell || farben.meer); meer.addColorStop(1, farben.meer);
+      ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = meer; ctx.fill();
+      ctx.beginPath(); path(atlas.netz); ctx.strokeStyle = farben.netz; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.beginPath(); path(atlas.land); ctx.fillStyle = farben.land; ctx.fill();
+      for (const f of atlas.laender) {
+        const z = laender.get(f.id);
+        if (!z) continue;
+        ctx.beginPath(); path(f);
+        ctx.globalAlpha = z.historyFill ? 0.83 : z.auf ? 0.38 : 0.16;
+        ctx.fillStyle = z.historyFill || (z.auf ? farben.auf || z.farbe : farben.ruhig);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.beginPath(); path(atlas.grenzen); ctx.strokeStyle = farben.grenze; ctx.lineWidth = 0.5; ctx.stroke();
+      if (nacht) {
+        ctx.fillStyle = farben.nacht;
+        for (const n of nacht) { ctx.beginPath(); path(n); ctx.fill(); }
+      }
+      ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = farben.rand; ctx.lineWidth = 1.6; ctx.stroke();
     }
 
-    // Meer mit leichter Wölbung
-    const meer = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
-    meer.addColorStop(0, farben.meerHell || farben.meer); meer.addColorStop(1, farben.meer);
-    ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = meer; ctx.fill();
-    ctx.beginPath(); path(atlas.netz); ctx.strokeStyle = farben.netz; ctx.lineWidth = 0.6; ctx.stroke();
-    ctx.beginPath(); path(atlas.land); ctx.fillStyle = farben.land; ctx.fill();
-    for (const f of atlas.laender) {
-      const z = laender.get(f.id);
-      if (!z) continue;
-      ctx.beginPath(); path(f);
-      ctx.globalAlpha = z.historyFill ? 0.83 : z.auf ? 0.38 : 0.16;
-      ctx.fillStyle = z.historyFill || (z.auf ? farben.auf || z.farbe : farben.ruhig);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    ctx.beginPath(); path(atlas.grenzen); ctx.strokeStyle = farben.grenze; ctx.lineWidth = 0.5; ctx.stroke();
-    // Strategische Unterseekabel (geodätische Linien auf der Kugeloberfläche)
+    // Strategische Unterseekabel (im 2D- & 3D-Modus mit feinem Glasfaser-Glow)
     if (kabel.length) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(79, 227, 255, 0.42)';
-      ctx.lineWidth = 1.25;
-      ctx.setLineDash([4, 3]);
+      if (modus === 'globe') {
+        ctx.beginPath(); ctx.arc(cx, cy, proj.scale() - 1, 0, Math.PI * 2); ctx.clip();
+      }
+      ctx.strokeStyle = 'rgba(56, 217, 255, 0.16)';
+      ctx.lineWidth = 3.2;
       for (const c of kabel) {
-        ctx.beginPath();
-        path({ type: 'LineString', coordinates: c.coords });
-        ctx.stroke();
+        ctx.beginPath(); path({ type: 'LineString', coordinates: c.coords }); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(79, 227, 255, 0.58)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 3]);
+      for (const c of kabel) {
+        ctx.beginPath(); path({ type: 'LineString', coordinates: c.coords }); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // Landepunkte der Seekabel
+      ctx.fillStyle = 'rgba(79, 227, 255, 0.72)';
+      for (const c of kabel) {
+        for (const endPt of [c.coords[0], c.coords[c.coords.length - 1]]) {
+          if (!endPt) continue;
+          if (modus === 'globe' && geoDistance(endPt, [-rot[0], -rot[1]]) >= Math.PI / 2 - 0.14) continue;
+          const xy = proj(endPt);
+          if (xy) { kreis(xy[0], xy[1], 2.1); ctx.fill(); }
+        }
       }
       ctx.restore();
     }
-    // Nachtseite: zwei Stufen für einen weichen Übergang
-    if (nacht) {
-      ctx.fillStyle = farben.nacht;
-      for (const n of nacht) { ctx.beginPath(); path(n); ctx.fill(); }
-    }
-    // Lichtkante der Atmosphäre
-    ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = farben.rand; ctx.lineWidth = 1.6; ctx.stroke();
-    const glanz = ctx.createRadialGradient(cx - r * 0.45, cy - r * 0.5, 0, cx - r * 0.45, cy - r * 0.5, r * 1.1);
-    glanz.addColorStop(0, 'rgba(160,210,255,0.10)'); glanz.addColorStop(1, 'rgba(160,210,255,0)');
-    ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = glanz; ctx.fill();
 
-    const pr = Math.max(3.0, w / 130);
+    const pr = Math.max(3.2, Math.min(4.8, Math.min(w, h) / 145));
 
-    // Striktes Clipping auf die Kugeloberfläche mit sicherem Randabstand
-    const maxR = r - pr * 2.4;
+    // Striktes Clipping (Kugeloberfläche im 3D-Modus, Viewport im 2D-Modus)
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+    if (modus === 'globe') ctx.arc(cx, cy, proj.scale() - 2, 0, Math.PI * 2);
+    else ctx.rect(0, 0, w, h);
     ctx.clip();
 
-    // Orientierungs-Schichten (zählen nicht zur Bewertung): farbcodierte Rauten/Dreiecke
+    // Orientierungs-Schichten (eindeutige Symbole je Typ)
     for (const p of schicht) {
       if (!istVorne(p)) { p.xy = null; continue; }
-      const [x, y] = proj([p.lon, p.lat]);
-      if ((x - cx) ** 2 + (y - cy) ** 2 > maxR * maxR) { p.xy = null; continue; }
+      const pt = proj([p.lon, p.lat]);
+      if (!pt) { p.xy = null; continue; }
+      const [x, y] = pt;
+      if (modus === 'globe' && (x - cx) ** 2 + (y - cy) ** 2 > maxR * maxR) { p.xy = null; continue; }
+      if (modus === 'map' && (x < -12 || x > w + 12 || y < -12 || y > h + 12)) { p.xy = null; continue; }
       p.xy = [x, y];
-      const s = pr * (0.95 + (p.staerke ?? 0.3) * 0.85);
-      ctx.globalAlpha = 0.72 + 0.25 * (p.staerke ?? 0.3);
-      ctx.fillStyle = p.farbe || p.historyColor || (p.form === 'dreieck' ? farben.schicht2 : farben.schicht);
-      ctx.strokeStyle = farben.zahl; ctx.lineWidth = 1;
-      ctx.beginPath();
-      if (p.form === 'dreieck') { ctx.moveTo(x, y - s * 1.1); ctx.lineTo(x + s, y + s * 0.75); ctx.lineTo(x - s, y + s * 0.75); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      else if (p.form === 'ring') {
-        ctx.strokeStyle = p.farbe || farben.etwas;
-        ctx.lineWidth = 1.6;
-        kreis(x, y, s * 1.15); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(x - s * 1.5, y); ctx.lineTo(x + s * 1.5, y);
-        ctx.moveTo(x, y - s * 1.5); ctx.lineTo(x, y + s * 1.5);
-        ctx.stroke();
-      }
-      else if (p.form === 'hex') {
-        for (let i = 0; i < 6; i++) {
-          const a = (i * Math.PI) / 3 - Math.PI / 6;
-          const px = x + Math.cos(a) * s * 0.95;
-          const py = y + Math.sin(a) * s * 0.95;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-      else { ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      if (zeiger === p) { ctx.globalAlpha = 1; ctx.strokeStyle = farben.kern; ctx.lineWidth = 1.5; kreis(x, y, s * 1.8); ctx.stroke(); }
+      zeichneSchichtSymbol(p, x, y, pr, t);
     }
     ctx.globalAlpha = 1;
 
-    // Messorte, nahe Punkte zu einem Punkt mit Zahl gebündelt (wichtigster Zustand zeigt sich)
+    // Live-Messorte (geclustert bei Nähe)
     const rang = { leer: 0, ruhig: 1, erhoeht: 2, auf: 3 };
     const sortiert = [...punkte].sort((a, b) => rang[b.zustand] - rang[a.zustand] || (b.staerke ?? 0) - (a.staerke ?? 0));
     const gruppen = [];
-    const nah = (pr * 3.2) ** 2;
+    const nah = (pr * (modus === 'map' ? 3.8 : 3.2)) ** 2;
     for (const p of sortiert) {
       p.anzahl = 0;
       if (!istVorne(p)) { p.xy = null; continue; }
-      const [x, y] = proj([p.lon, p.lat]);
-      if ((x - cx) ** 2 + (y - cy) ** 2 > maxR * maxR) { p.xy = null; continue; }
+      const pt = proj([p.lon, p.lat]);
+      if (!pt) { p.xy = null; continue; }
+      const [x, y] = pt;
+      if (modus === 'globe' && (x - cx) ** 2 + (y - cy) ** 2 > maxR * maxR) { p.xy = null; continue; }
+      if (modus === 'map' && (x < -16 || x > w + 16 || y < -16 || y > h + 16)) { p.xy = null; continue; }
       const g = gruppen.find((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < nah);
       if (g) { g.n++; g.ids.push(p.id); p.xy = null; if (auswahl === p.id) g.wahl = true; continue; }
       p.xy = [x, y];
@@ -320,43 +508,50 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
       const { p, x, y } = g;
       p.anzahl = g.n;
       p.gruppe = g.ids;
-      const k = g.n > 1 ? 1 + 0.12 * Math.min(5, g.n - 1) : 1;
+      const k = g.n > 1 ? 1 + 0.11 * Math.min(5, g.n - 1) : 1;
       if (p.zustand === 'auf') leuchtpunkt(x, y, pr * k, p.farbe || farben.auf, t, p.ph, true);
       else if (p.zustand === 'erhoeht') leuchtpunkt(x, y, pr * 0.85 * k, p.farbe || farben.etwas, t, p.ph, false);
-      else if (p.zustand === 'leer') { ctx.strokeStyle = p.archived ? p.farbe : farben.ruhig; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6 + 0.25 * welle(p.ph); kreis(x, y, pr * 1.1 * k); ctx.stroke(); }
-      else {
-        const a = welle(p.ph, 1400);
+      else if (p.zustand === 'leer') {
+        ctx.strokeStyle = p.archived ? p.farbe : farben.ruhig; ctx.lineWidth = 1.4;
+        ctx.globalAlpha = 0.55 + 0.2 * welle(p.ph); kreis(x, y, pr * 1.05 * k); ctx.stroke();
+      } else {
+        const a = welle(p.ph, 1600);
         const dotCol = p.farbe || farben.ruhig;
-        const hof = ctx.createRadialGradient(x, y, 0, x, y, pr * (3.0 + 0.7 * a) * k);
+        const hof = ctx.createRadialGradient(x, y, 0, x, y, pr * (2.6 + 0.5 * a) * k);
         hof.addColorStop(0, dotCol); hof.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = 0.35 + 0.18 * a; ctx.fillStyle = hof; kreis(x, y, pr * (3.0 + 0.7 * a) * k); ctx.fill();
-        ctx.globalAlpha = 1; ctx.fillStyle = dotCol; kreis(x, y, pr * (0.9 + 0.12 * a) * k); ctx.fill();
-        ctx.fillStyle = farben.kern; ctx.globalAlpha = 0.85; kreis(x, y, pr * 0.32 * k); ctx.fill();
+        ctx.globalAlpha = 0.30 + 0.14 * a; ctx.fillStyle = hof; kreis(x, y, pr * (2.6 + 0.5 * a) * k); ctx.fill();
+        ctx.globalAlpha = 0.95; ctx.fillStyle = dotCol; kreis(x, y, pr * (0.85 + 0.08 * a) * k); ctx.fill();
+        ctx.fillStyle = farben.kern; ctx.globalAlpha = 0.82; kreis(x, y, pr * 0.30 * k); ctx.fill();
       }
       ctx.globalAlpha = 1;
       if (g.n > 1) {
-        const bx = x + pr * 1.7 * k, by = y - pr * 1.7 * k;
+        const bx = x + pr * 1.65 * k, by = y - pr * 1.65 * k;
         const txt = String(g.n);
         ctx.font = `700 10px ${farben.schrift}`;
         const bw = Math.max(15, ctx.measureText(txt).width + 8);
-        ctx.fillStyle = farben.zahl; ctx.strokeStyle = p.zustand === 'auf' ? (p.farbe || farben.auf) : p.zustand === 'erhoeht' ? farben.etwas : (p.farbe || farben.ruhig); ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx - bw / 2, by - 7.5, bw, 15, 7.5) : ctx.rect(bx - bw / 2, by - 7.5, bw, 15); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = farben.kern; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx, by + 0.5); ctx.textAlign = 'start';
+        ctx.fillStyle = farben.zahl;
+        ctx.strokeStyle = p.zustand === 'auf' ? (p.farbe || farben.auf) : p.zustand === 'erhoeht' ? farben.etwas : (p.farbe || farben.ruhig);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx - bw / 2, by - 7.5, bw, 15, 7.5) : ctx.rect(bx - bw / 2, by - 7.5, bw, 15);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = farben.kern; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, bx, by + 0.5); ctx.textAlign = 'start';
       }
-      if (g.wahl) { ctx.strokeStyle = farben.kern; ctx.lineWidth = 2; kreis(x, y, pr * 3.4 * k); ctx.stroke(); }
+      if (g.wahl) { ctx.strokeStyle = farben.kern; ctx.lineWidth = 2; kreis(x, y, pr * 3.2 * k); ctx.stroke(); }
     }
 
     ctx.restore();
 
-    // Beschriftung (über dem Clip): die stärksten ungewöhnlichen Punkte + Punkt unter dem Zeiger
+    // Beschriftung (über dem Clip): nur der Punkt unter dem Zeiger + max. 2 echte Anomalien
     const marken = [...punkte].filter((p) => p.xy && p.zustand === 'auf').sort((a, b) => (b.staerke ?? 0) - (a.staerke ?? 0)).slice(0, beschriften);
     if (zeiger?.xy && !marken.includes(zeiger)) marken.push(zeiger);
     const belegt = [];
-    for (const p of marken) etikett(p.xy[0], p.xy[1], cx, cy, p, w, belegt, p === zeiger);
+    for (const p of marken) etikett(p.xy[0], p.xy[1], cx, cy, p, w, h, belegt, p === zeiger);
   }
 
   // ---------- Bewegung ----------
-  const darfDrehen = () => eigen && bewegt() && performance.now() - letzteBenutzung > RUHE_MS;
+  const darfDrehen = () => modus === 'globe' && eigen && bewegt() && performance.now() - letzteBenutzung > RUHE_MS;
   const laeuft = () => bewegt() && sichtbar && !document.hidden;
 
   function schleife(t) {
@@ -370,6 +565,7 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
       if (anim.interp) {
         const p = anim.interp(e);
         rot = [-p[0], -p[1], 0];
+        center = [p[0], p[1]];
       }
       if (anim.z0 != null && anim.z1 != null) {
         zoom = anim.z0 + (anim.z1 - anim.z0) * e;
@@ -378,8 +574,9 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
       if (k >= 1) anim = null;
     } else if (darfDrehen() && zoom <= 1.05 && sichtbar && !document.hidden) {
       rot[0] += (GRAD_S * dt) / 1000;
+      center[0] = -rot[0];
     }
-    const takt = (anim || zug || zoom <= 1.05) ? BILD_MS : 180;
+    const takt = (anim || zug || (modus === 'globe' && zoom <= 1.05)) ? BILD_MS : 160;
     if (anim || t - tBild >= takt) { tBild = t; zeichnen(t); }
     if (anim || laeuft()) anfordern();
     else tLetzt = 0;
@@ -397,27 +594,39 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
       zeichnen();
       return;
     }
-    anim = { interp: null, z0: zoom, z1: zielZ, t0: performance.now(), dauer: 360 };
+    anim = { interp: null, z0: zoom, z1: zielZ, t0: performance.now(), dauer: 300 };
+    anfordern();
+  }
+
+  function setzeModus(m) {
+    const neu = m === 'globe' ? 'globe' : 'map';
+    if (neu === modus) return;
+    if (neu === 'globe') rot = [-center[0], -Math.max(-55, Math.min(55, center[1])), 0];
+    else center = [-rot[0], Math.max(-65, Math.min(68, -rot[1]))];
+    modus = neu;
+    anim = null;
+    if (onMode) onMode(modus);
+    zeichnen();
     anfordern();
   }
 
   function zuOrt(lon, lat, zielZoom = null) {
-    const ziel = [lon, Math.max(-50, Math.min(50, lat))];
+    const ziel = [lon, Math.max(-60, Math.min(65, lat))];
     const z1 = zielZoom != null ? clampZoom(zielZoom) : zoom;
     letzteBenutzung = performance.now();
     if (!bewegt()) {
       rot = [-ziel[0], -ziel[1], 0];
+      center = [ziel[0], ziel[1]];
       zoom = z1;
       if (onZoom) onZoom(zoom);
       zeichnen();
       return;
     }
-    anim = { interp: geoInterpolate(mitte(), ziel), z0: zoom, z1, t0: performance.now(), dauer: 700 };
+    anim = { interp: geoInterpolate(mitte(), ziel), z0: zoom, z1, t0: performance.now(), dauer: 620 };
     anfordern();
   }
 
   // ---------- Zeiger ----------
-  // Messpunkte haben Vorrang: Orientierungspunkte nur, wenn kein Messpunkt in Reichweite liegt
   function naechster(x, y, max) {
     const suche = (liste) => {
       let best = null;
@@ -441,32 +650,44 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
   canvas.addEventListener('pointermove', (e) => {
     if (!zug || e.pointerId !== zug.id) {
       if (e.pointerType === 'mouse') {
-        const p = naechster(...lokal(e), 14);
+        const p = naechster(...lokal(e), 15);
         canvas.style.cursor = p ? 'pointer' : 'grab';
         if (p !== zeiger) { zeiger = p; letzteBenutzung = p ? performance.now() + 60_000 : performance.now() - RUHE_MS + 1500; zeichnen(); anfordern(); }
       }
       return;
     }
-    const k = 180 / (Math.PI * proj.scale());
     if (Math.abs(e.clientX - zug.x0) + Math.abs(e.clientY - zug.y0) > 4 && !zug.gefangen) {
       zug.gefangen = true;
+      canvas.style.cursor = 'grabbing';
       try { canvas.setPointerCapture(e.pointerId); } catch { /* ignorieren */ }
     }
-    rot[0] += (e.clientX - zug.x) * k;
-    if (e.pointerType === 'mouse') rot[1] = Math.max(-60, Math.min(60, rot[1] - (e.clientY - zug.y) * k));
+    const dx = e.clientX - zug.x;
+    const dy = e.clientY - zug.y;
+    const k = 180 / (Math.PI * aktiveProj().scale());
+    if (modus === 'map') {
+      center[0] = ((center[0] - dx * k + 540) % 360) - 180;
+      center[1] = Math.max(-68, Math.min(72, center[1] + dy * k * Math.cos((center[1] * Math.PI) / 180)));
+      rot = [-center[0], -center[1], 0];
+    } else {
+      rot[0] += dx * k;
+      rot[1] = Math.max(-60, Math.min(60, rot[1] - dy * k));
+      center = [-rot[0], -rot[1]];
+    }
     zug.x = e.clientX; zug.y = e.clientY;
     letzteBenutzung = performance.now();
     zeichnen();
   });
-  canvas.addEventListener('pointerleave', () => { if (zeiger && !zug) { zeiger = null; letzteBenutzung = performance.now() - RUHE_MS + 1500; zeichnen(); anfordern(); } });
+  canvas.addEventListener('pointerleave', () => {
+    if (zeiger && !zug) { zeiger = null; letzteBenutzung = performance.now() - RUHE_MS + 1500; zeichnen(); anfordern(); }
+  });
   const ende = (e) => {
     if (!zug || e.pointerId !== zug.id) return;
     const weg = Math.abs(e.clientX - zug.x0) + Math.abs(e.clientY - zug.y0);
     if (e.type === 'pointerup' && weg < 8 && performance.now() - zug.t < 600) {
-      // Öffnen erst beim folgenden click: sonst träfe der nachgereichte Klick einer Berührung schon die geöffnete Karte
-      tippZiel = naechster(...lokal(e), e.pointerType === 'mouse' ? 14 : 22) ?? null;
+      tippZiel = naechster(...lokal(e), e.pointerType === 'mouse' ? 15 : 24) ?? null;
     }
     zug = null;
+    canvas.style.cursor = 'grab';
     letzteBenutzung = performance.now();
     anfordern();
   };
@@ -478,15 +699,39 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
     else { zeiger = p; letzteBenutzung = performance.now(); zeichnen(); }
   });
   canvas.addEventListener('pointercancel', ende);
-  // Strg + Mausrad zoomt den Globus ohne normales Seiten-Scrollen zu blockieren
+
+  // Direktes Mausrad-Zoomen wie bei Google Maps (im Vollbild-Dashboard)
   canvas.addEventListener('wheel', (e) => {
-    if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
-    const faktor = e.deltaY < 0 ? 1.25 : 0.8;
-    setzeZoom(zoom * faktor, false);
+    const faktor = e.deltaY < 0 ? 1.22 : 0.82;
+    const neuZ = clampZoom(zoom * faktor);
+    if (modus === 'map' && neuZ !== zoom) {
+      aktualisiereProjektion();
+      const [mx, my] = lokal(e);
+      const vor = merc.invert([mx, my]);
+      zoom = neuZ;
+      aktualisiereProjektion();
+      const nach = merc.invert([mx, my]);
+      if (vor && nach) {
+        center[0] = ((center[0] + (vor[0] - nach[0]) + 540) % 360) - 180;
+        center[1] = Math.max(-68, Math.min(72, center[1] + (vor[1] - nach[1])));
+      }
+      if (onZoom) onZoom(zoom);
+      letzteBenutzung = performance.now();
+      zeichnen();
+    } else {
+      setzeZoom(neuZ, false);
+    }
   }, { passive: false });
-  canvas.addEventListener('dblclick', () => {
-    setzeZoom(zoom >= 3.2 ? 1 : zoom * 1.6, true);
+
+  canvas.addEventListener('dblclick', (e) => {
+    if (modus === 'map') {
+      aktualisiereProjektion();
+      const ziel = merc.invert(lokal(e));
+      if (ziel) zuOrt(ziel[0], ziel[1], zoom >= 5 ? 1 : zoom * 1.8);
+    } else {
+      setzeZoom(zoom >= 3.2 ? 1 : zoom * 1.6, true);
+    }
   });
 
   // ---------- Sichtbarkeit, Größe, Farbschema ----------
@@ -507,7 +752,6 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
   messen();
 
   return {
-    /** punkte: Messorte, ring: Messungen ohne Ort, schicht: Orientierungspunkte, kabel: Unterseekabel, laender: Map ISO-Nummer → Zustand */
     setze({ punkte: p = [], ring: r = [], schicht: s = [], kabel: k = [], laender: l = new Map() }) {
       const mitPhase = (x) => ({ ...x, xy: null, ph: phase(String(x.id ?? `${x.lon},${x.lat}`)) });
       punkte = p.map(mitPhase);
@@ -521,6 +765,8 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
       anfordern();
     },
     setzeZeit(d) { setzeZeit(d); zeichnen(); },
+    setzeModus,
+    getModus: () => modus,
     zuOrt,
     setzeZoom,
     getZoom: () => zoom,
@@ -529,7 +775,6 @@ export function erstelleGlobus(canvas, { onPick, onZoom, start = [10, 25], besch
       const p = punkte.find((x) => x.id === id);
       if (p) zuOrt(p.lon, p.lat); else zeichnen();
     },
-    /** Eigendrehung an/aus (im Rückblick aus) */
     drehen(an) { eigen = !!an; if (an) anfordern(); },
     pause() { letzteBenutzung = performance.now() + 60_000; },
     weiter() { letzteBenutzung = performance.now() - RUHE_MS + 1500; anfordern(); },

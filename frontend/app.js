@@ -19,7 +19,7 @@ import { blackoutReplayAssessment, svbReplayAssessment, metaReplayAssessment, nu
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
 import { SNAPSHOT_STALE_MS } from './js/tv-lage.mjs';
 import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
-import { ladeAtlas, erstelleGlobus } from './js/globus.js?v=blackout-map-age-v1';
+import { ladeAtlas, erstelleGlobus } from './js/globus.js?v=ops-map-v1';
 import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
@@ -883,6 +883,7 @@ function renderGlobeData() {
         lon: sig.geo.lon,
         marke: sig.geo.label || sig.name,
         titel: sig.name,
+        kategorie: (sig.scenarioId || 'TELEMETRY').toUpperCase(),
         info: `${evidence?.archived ? evidence.prefix : ''}${fmtSignalValue(sig)} ${displaySignalUnit(sig)}${Number.isFinite(sig.currentZ) ? ` · ${deviationText(sig)}` : ''}${!evidence?.archived && heldText(sig) ? ` · ${heldText(sig)}` : ''}`,
         zustand: evidence?.archived ? 'leer' : zAbs >= 3 ? 'auf' : anom ? 'erhoeht' : 'ruhig',
         staerke: evidence?.archived ? 0 : Math.min(1, zAbs / 6),
@@ -894,13 +895,23 @@ function renderGlobeData() {
 
   const schicht = [];
   const layers = state.snapshot.layers || [];
+  const enLbl = state.lang === 'en';
 
   if (state.layers.quakes) {
-    for (const pt of quakesInSnapshotWindow(layers, state.snapshot.generatedAt) || []) {
+    const quakesAll = quakesInSnapshotWindow(layers, state.snapshot.generatedAt) || [];
+    const quakesSig = quakesAll.filter((pt) => pt.value == null || Number(pt.value) >= 4.5);
+    $('cnt-quakes').textContent = String(quakesSig.length);
+    for (const pt of quakesSig) {
+      const mag = Number(pt.value || 0);
+      const qCol = mag >= 6.0 ? '#ff4f64' : mag >= 5.0 ? '#f59e0b' : '#94a3b8';
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
-        info: pt.value != null ? `M ${pt.value}` : '',
-        staerke: pt.strength ?? 0.5, form: 'raute', farbe: '#ff4f64',
+        kategorie: enLbl ? `EARTHQUAKE · M ${pt.value ?? '?'}` : `ERDBEBEN · M ${pt.value ?? '?'}`,
+        info: enLbl ? 'Seismic reading (USGS, M ≥ 4.5)' : 'Seismische Messung (USGS, ab M 4,5)',
+        staerke: Math.min(1, Math.max(0.25, (mag - 4) / 3.5)),
+        mag,
+        form: 'quake',
+        farbe: qCol,
       });
     }
   }
@@ -908,7 +919,8 @@ function renderGlobeData() {
     for (const pt of snapshotLayer(layers, 'natural') || []) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
-        info: state.lang === 'en' ? 'Natural event (NASA EONET)' : 'Naturereignis (NASA EONET)',
+        kategorie: enLbl ? 'NATURAL EVENT' : 'NATUREREIGNIS',
+        info: enLbl ? 'Satellite / agency feed (NASA EONET)' : 'Satelliten- & Behördenfeed (NASA EONET)',
         staerke: pt.strength ?? 0.7, form: 'dreieck', farbe: '#ffb547',
       });
     }
@@ -917,8 +929,9 @@ function renderGlobeData() {
     for (const pt of snapshotLayer(layers, 'internet-outages') || []) {
       schicht.push({
         lat: pt.lat, lon: pt.lon, marke: pt.label,
-        info: state.lang === 'en' ? 'Internet outage (IODA 24h)' : 'Internet-Störung (IODA 24h)',
-        staerke: pt.strength ?? 0.5, form: 'raute', farbe: '#5b8cff',
+        kategorie: enLbl ? 'INTERNET OUTAGE' : 'INTERNET-STÖRUNG',
+        info: enLbl ? 'Measured connectivity drop (IODA 24h)' : 'Gemessener Netzausfall (IODA 24h)',
+        staerke: pt.strength ?? 0.5, form: 'ioda', farbe: '#60a5fa',
       });
     }
   }
@@ -928,9 +941,10 @@ function renderGlobeData() {
     for (const cp of state.infra.chokepoints) {
       schicht.push({
         lat: cp.lat, lon: cp.lon,
-        marke: state.lang === 'en' ? cp.name_en : cp.name,
-        info: state.lang === 'en' ? cp.info_en : cp.info_de,
-        staerke: 0.55, form: 'ring', farbe: '#ffb547',
+        marke: enLbl ? cp.name_en : cp.name,
+        kategorie: 'CHOKEPOINT',
+        info: enLbl ? cp.info_en : cp.info_de,
+        staerke: 0.55, form: 'ring', farbe: '#f5b841',
       });
     }
   }
@@ -938,7 +952,8 @@ function renderGlobeData() {
     for (const n of state.infra.nuclear) {
       schicht.push({
         lat: n.lat, lon: n.lon, marke: n.name,
-        info: state.lang === 'en' ? 'Nuclear facility' : 'Kernkraftwerk / Nuklearanlage',
+        kategorie: enLbl ? 'NUCLEAR FACILITY' : 'KERNKRAFTWERK',
+        info: enLbl ? 'Tracked nuclear power site' : 'Überwachter Kraftwerksstandort',
         staerke: 0.45, form: 'hex', farbe: '#3ddc84',
       });
     }
@@ -1855,9 +1870,87 @@ async function init() {
     if (state.globe) state.globe.zuOrt(REGIONS.global.coords[0], REGIONS.global.coords[1], 1.0);
   });
 
-  document.querySelectorAll('.layer-sidebar input[data-layer]').forEach((cb) => {
+  // 2D Map / 3D Globe Toggle
+  const syncModeBtns = (m) => {
+    document.querySelectorAll('[data-map-mode]').forEach((b) => {
+      const on = b.dataset.mapMode === m;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  };
+  document.querySelectorAll('[data-map-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.mapMode;
+      if (state.globe) state.globe.setzeModus(m);
+      syncModeBtns(m);
+    });
+  });
+
+  // Floating HUD Panel Collapse/Expand
+  const hudToggle = $('hud-toggle');
+  const hudDock = $('hud-dock');
+  if (hudToggle && hudDock) {
+    hudToggle.addEventListener('click', () => {
+      const collapsed = hudDock.classList.toggle('is-collapsed');
+      hudToggle.setAttribute('aria-expanded', String(!collapsed));
+    });
+  }
+
+  // Slide-over Analysis Drawer (02 Messbereiche, 03 Verlauf, 04 Rekonstruktionen, 05 Gerüchte)
+  const drawer = $('analysis-drawer');
+  const drawerBackdrop = $('drawer-backdrop');
+  const openDrawer = (sectionId) => {
+    if (!drawer) return;
+    drawer.hidden = false;
+    if (drawerBackdrop) drawerBackdrop.hidden = false;
+    drawer.classList.add('is-open');
+    document.querySelectorAll('.drawer-tab').forEach((tab) => {
+      const on = tab.dataset.drawerTarget === sectionId;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('.drawer-pane').forEach((pane) => {
+      pane.hidden = pane.id !== sectionId;
+    });
+    document.querySelectorAll('.topnav a[data-drawer-link]').forEach((a) => {
+      a.classList.toggle('is-active', a.dataset.drawerLink === sectionId);
+    });
+    if (sectionId === 'timeline' && state.snapshot) renderTimeline();
+  };
+  const closeDrawer = () => {
+    if (!drawer) return;
+    drawer.classList.remove('is-open');
+    drawer.hidden = true;
+    if (drawerBackdrop) drawerBackdrop.hidden = true;
+    document.querySelectorAll('.topnav a[data-drawer-link]').forEach((a) => {
+      a.classList.toggle('is-active', a.dataset.drawerLink === 'radar');
+    });
+  };
+  $('drawer-close')?.addEventListener('click', closeDrawer);
+  drawerBackdrop?.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer && !drawer.hidden) closeDrawer(); });
+  document.querySelectorAll('.topnav a[data-drawer-link]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = a.dataset.drawerLink;
+      if (!target) return;
+      e.preventDefault();
+      if (target === 'radar') closeDrawer();
+      else openDrawer(target);
+    });
+  });
+  document.querySelectorAll('.drawer-tab').forEach((tab) => {
+    tab.addEventListener('click', () => openDrawer(tab.dataset.drawerTarget));
+  });
+  $('btn-open-details')?.addEventListener('click', () => openDrawer('domains'));
+  $('btn-open-sources')?.addEventListener('click', () => openDrawer('sources-pane'));
+  if (location.hash && ['#domains', '#timeline', '#replays', '#rumors'].includes(location.hash)) {
+    openDrawer(location.hash.slice(1));
+  }
+
+  document.querySelectorAll('.layer-bar input[data-layer], .layer-sidebar input[data-layer]').forEach((cb) => {
     cb.addEventListener('change', () => {
       state.layers[cb.dataset.layer] = cb.checked;
+      cb.closest('.layer-check')?.classList.toggle('is-on', cb.checked);
       if (cb.dataset.layer === 'meteoalarm') renderMeteoRecords();
       renderGlobeData();
     });
@@ -1914,8 +2007,10 @@ async function init() {
     state.globe = erstelleGlobus($('globe-canvas'), {
       start: region.coords,
       beschriften: 2,
+      modus: 'map',
       onPick: (id) => openSignalModal(id),
       onZoom: updateZoomLabel,
+      onMode: syncModeBtns,
     });
     if (state.selectedRegion !== 'global') state.globe.zuOrt(region.coords[0], region.coords[1], region.zoom);
     renderGlobeData();

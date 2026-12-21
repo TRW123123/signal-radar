@@ -8,11 +8,11 @@
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#020306">
+<meta name="theme-color" content="#050b14">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Signal Radar">
 <meta property="og:title" content="Signal Radar — Offene Sicherheits- &amp; Anomalie-Telemetrie">
-<meta property="og:description" content="Öffentliche Rohdaten auf einem 3D-Globus: Cyber, Krieg, Blackout, KI, Finanzen, Nuklear, Pandemie. Konvergenz statt Einzelsignal.">
+<meta property="og:description" content="Öffentliche Rohdaten auf einer Live-Weltkarte: Cyber, Krieg, Blackout, KI, Finanzen, Nuklear, Pandemie. Konvergenz statt Einzelsignal.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:url" content="https://radar.st-automatisierung.de/">
@@ -27,12 +27,12 @@
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/martian-mono-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/vendor/countries-110m.json" as="fetch" type="application/json" crossorigin>
-<link rel="modulepreload" href="js/globus.js">
+<link rel="modulepreload" href="js/globus.js?v=ops-map-v1">
 <link rel="modulepreload" href="assets/vendor/d3-geo.min.js">
-<link rel="stylesheet" href="app.css?v=held-tab-refresh-v1">
-<script type="module" src="app.js?v=hourly-gap-sparklines-v1"></script>
+<link rel="stylesheet" href="app.css?v=ops-map-v1">
+<script type="module" src="app.js?v=ops-map-v1"></script>
 </head>
-<body>
+<body class="ops-app">
 <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
 <header class="topbar">
@@ -51,11 +51,11 @@
     </a>
 
     <nav class="topnav" aria-label="Navigation">
-      <a href="#radar" data-i18n="nav_radar">01 RADAR</a>
-      <a href="#domains" data-i18n="nav_domains">02 MESSBEREICHE</a>
-      <a href="#timeline" data-i18n="nav_timeline">03 VERLAUF</a>
-      <a href="#replays" data-i18n="nav_replays">04 REKONSTRUKTIONEN</a>
-      <a href="#rumors" data-i18n="nav_rumors">05 GERÜCHTE</a>
+      <a href="#radar" class="is-active" data-drawer-link="radar" data-i18n="nav_radar">01 KARTE</a>
+      <a href="#domains" data-drawer-link="domains" data-i18n="nav_domains">02 MESSBEREICHE</a>
+      <a href="#timeline" data-drawer-link="timeline" data-i18n="nav_timeline">03 VERLAUF</a>
+      <a href="#replays" data-drawer-link="replays" data-i18n="nav_replays">04 REKONSTRUKTIONEN</a>
+      <a href="#rumors" data-drawer-link="rumors" data-i18n="nav_rumors">05 GERÜCHTE</a>
     </nav>
 
     <div class="topbar-meta">
@@ -69,143 +69,167 @@
   </div>
 </header>
 
-<main id="main-content" class="shell" tabindex="-1">
-  <!-- 01 // COMMAND DECK: ABOVE THE FOLD -->
-  <section id="radar" class="deck">
-    <div class="deck-grid">
-      <!-- LEFT: 3D TACTICAL GLOBE STAGE + WORLD-MONITOR LAYER SIDEBAR -->
-      <div class="hud-frame globe-stage">
-        <div class="stage-bar">
-          <div class="stage-title">
-            <span class="mono-idx">01 // GLOBALE TELEMETRIE</span>
-            <span id="stage-subtitle" class="stage-sub">Alle 7 Krisen-Domänen</span>
-          </div>
-          <div class="region-pills" role="group" aria-label="Region">
-            <button type="button" class="pill-mini is-active" aria-pressed="true" data-region="global">WELT</button>
-            <button type="button" class="pill-mini" aria-pressed="false" data-region="europe">EU</button>
-            <button type="button" class="pill-mini" aria-pressed="false" data-region="mideast">NAHOST</button>
-            <button type="button" class="pill-mini" aria-pressed="false" data-region="us">USA</button>
-          </div>
+<main id="main-content" class="ops-stage" tabindex="-1">
+  <!-- FULLSCREEN MAP STAGE -->
+  <section id="radar" class="map-viewport" aria-label="Live Weltkarte">
+    <div class="globe-wrap" id="globe-wrap">
+      <canvas id="globe-canvas" class="globe-canvas" aria-label="Interaktive Weltkarte und 3D-Globus mit öffentlichen Messpunkten"></canvas>
+      <div id="globe-loading" class="globe-loading" role="status">
+        <span class="pulse-dot"></span>
+        <span>TELEMETRIE WIRD GELADEN …</span>
+      </div>
+    </div>
+
+    <!-- TOP FLOATING GOOGLE-MAPS-STYLE LAYER PILLS -->
+    <div class="layer-bar" role="region" aria-label="Kartenebenen">
+      <label class="layer-check is-on" data-layer-item="signals messpunkte">
+        <input type="checkbox" data-layer="signals" checked>
+        <span class="swatch sw-cyan"></span>
+        <span class="lc-name" data-i18n="layer_signals">Messpunkte</span>
+        <span class="layer-count" id="cnt-signals">0</span>
+      </label>
+      <label class="layer-check is-on" data-layer-item="cables unterseekabel seekabel">
+        <input type="checkbox" data-layer="cables" checked>
+        <span class="swatch sw-cyan"></span>
+        <span class="lc-name" data-i18n="layer_cables">Seekabel</span>
+        <span class="layer-count" id="cnt-cables">0</span>
+      </label>
+      <label class="layer-check is-on" data-layer-item="chokepoints schifffahrt hormus suez">
+        <input type="checkbox" data-layer="chokepoints" checked>
+        <span class="swatch sw-amber"></span>
+        <span class="lc-name" data-i18n="layer_chokepoints">Chokepoints</span>
+        <span class="layer-count" id="cnt-chokepoints">0</span>
+      </label>
+      <label class="layer-check is-on" data-layer-item="ioda netz internet">
+        <input type="checkbox" data-layer="ioda" checked>
+        <span class="swatch sw-blue"></span>
+        <span class="lc-name" data-i18n="layer_ioda">IODA Netz</span>
+        <span class="layer-count" id="cnt-ioda">0</span>
+      </label>
+      <label class="layer-check is-on" data-layer-item="quakes erdbeben">
+        <input type="checkbox" data-layer="quakes" checked>
+        <span class="swatch sw-red"></span>
+        <span class="lc-name" data-i18n="layer_quakes">Erdbeben (M≥4.5)</span>
+        <span class="layer-count" id="cnt-quakes">0</span>
+      </label>
+      <label class="layer-check is-on" data-layer-item="nature naturereignisse eonet">
+        <input type="checkbox" data-layer="nature" checked>
+        <span class="swatch sw-amber"></span>
+        <span class="lc-name" data-i18n="layer_nature">Natur</span>
+        <span class="layer-count" id="cnt-nature">0</span>
+      </label>
+      <label class="layer-check" data-layer-item="nuclear kernkraftwerke atom">
+        <input type="checkbox" data-layer="nuclear">
+        <span class="swatch sw-green"></span>
+        <span class="lc-name" data-i18n="layer_nuclear">Kernkraft</span>
+        <span class="layer-count" id="cnt-nuclear">0</span>
+      </label>
+      <label class="layer-check is-on" data-layer-item="heatmap länder stress">
+        <input type="checkbox" data-layer="heatmap" checked>
+        <span class="swatch sw-red"></span>
+        <span class="lc-name" data-i18n="layer_heatmap">Heatmap</span>
+        <span class="layer-count" id="cnt-heatmap">0</span>
+      </label>
+      <label class="layer-check is-on" data-layer-item="meteoalarm unwetter wetter eu">
+        <input type="checkbox" data-layer="meteoalarm" checked>
+        <span class="swatch sw-violet"></span>
+        <span class="lc-name" data-i18n="layer_meteoalarm">Meteo</span>
+        <span class="layer-count" id="cnt-meteoalarm">0</span>
+      </label>
+    </div>
+
+    <!-- TOP-RIGHT FLOATING REGION + 2D/3D CONTROLS -->
+    <div class="map-controls-tr">
+      <div class="glass-group region-pills" role="group" aria-label="Region">
+        <button type="button" class="pill-mini is-active" aria-pressed="true" data-region="global">WELT</button>
+        <button type="button" class="pill-mini" aria-pressed="false" data-region="europe">EU</button>
+        <button type="button" class="pill-mini" aria-pressed="false" data-region="mideast">NAHOST</button>
+        <button type="button" class="pill-mini" aria-pressed="false" data-region="us">USA</button>
+      </div>
+      <div class="glass-group mode-switch" role="group" aria-label="Kartenansicht">
+        <button type="button" class="pill-mini is-active" id="btn-map-2d" data-map-mode="map" aria-pressed="true">2D</button>
+        <button type="button" class="pill-mini" id="btn-map-3d" data-map-mode="globe" aria-pressed="false">3D</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM-RIGHT GOOGLE-MAPS ZOOM CONTROLS -->
+    <div class="globe-zoom" role="group" aria-label="Karten-Zoom">
+      <button type="button" id="zoom-in" class="zoom-btn" title="Reinzoomen (Mausrad / Doppelklick)" aria-label="Reinzoomen">+</button>
+      <button type="button" id="zoom-reset" class="zoom-btn zoom-readout" title="Zurücksetzen auf 1×" aria-label="Zoom zurücksetzen">1.0×</button>
+      <button type="button" id="zoom-out" class="zoom-btn" title="Rauszoomen" aria-label="Rauszoomen">−</button>
+    </div>
+
+    <!-- LEFT FLOATING COMPACT LIVE HUD -->
+    <aside class="hud-dock" id="hud-dock" aria-label="Live Telemetrie">
+      <div class="hud-dock-bar">
+        <div class="hud-dock-live">
+          <span class="live-dot"></span>
+          <span class="status-badge" id="freshness-badge">LADE …</span>
+          <span class="freshness-time" id="freshness-time">--</span>
         </div>
-
-        <div class="stage-body">
-          <aside class="layer-sidebar" aria-label="Kartenebenen">
-            <input type="search" id="layer-search" class="layer-search" placeholder="Layer filtern …" aria-label="Layer filtern">
-            <div class="layer-group-lbl" data-i18n="grp_live">LIVE TELEMETRIE</div>
-            <label class="layer-check" data-layer-item="signals messpunkte">
-              <input type="checkbox" data-layer="signals" checked>
-              <span class="swatch sw-cyan"></span>
-              <span class="lc-name" data-i18n="layer_signals">Messpunkte</span>
-              <span class="layer-count" id="cnt-signals">0</span>
-            </label>
-            <label class="layer-check" data-layer-item="quakes erdbeben">
-              <input type="checkbox" data-layer="quakes" checked>
-              <span class="swatch sw-red"></span>
-              <span class="lc-name" data-i18n="layer_quakes">Erdbeben vor Datenstand</span>
-              <span class="layer-count" id="cnt-quakes">0</span>
-            </label>
-            <label class="layer-check" data-layer-item="nature naturereignisse eonet">
-              <input type="checkbox" data-layer="nature" checked>
-              <span class="swatch sw-amber"></span>
-              <span class="lc-name" data-i18n="layer_nature">Naturereignisse</span>
-              <span class="layer-count" id="cnt-nature">0</span>
-            </label>
-            <label class="layer-check" data-layer-item="ioda netz internet">
-              <input type="checkbox" data-layer="ioda" checked>
-              <span class="swatch sw-blue"></span>
-              <span class="lc-name" data-i18n="layer_ioda">IODA Netz</span>
-              <span class="layer-count" id="cnt-ioda">0</span>
-            </label>
-            <label class="layer-check" data-layer-item="meteoalarm unwetter wetter eu">
-              <input type="checkbox" data-layer="meteoalarm" checked>
-              <span class="swatch sw-violet"></span>
-              <span class="lc-name" data-i18n="layer_meteoalarm">Meteoalarm-Meldungen</span>
-              <span class="layer-count" id="cnt-meteoalarm">0</span>
-            </label>
-
-            <details id="meteo-records" hidden>
-              <summary id="meteo-records-title">Wettermeldungen ohne Kartenpunkte</summary>
-              <p id="meteo-records-note"></p>
-              <ul id="meteo-records-list"></ul>
-            </details>
-
-            <div class="layer-group-lbl" data-i18n="grp_infra">INFRASTRUKTUR</div>
-            <label class="layer-check" data-layer-item="cables unterseekabel seekabel">
-              <input type="checkbox" data-layer="cables" checked>
-              <span class="swatch sw-cyan"></span>
-              <span class="lc-name" data-i18n="layer_cables">Unterseekabel</span>
-              <span class="layer-count" id="cnt-cables">0</span>
-            </label>
-            <label class="layer-check" data-layer-item="chokepoints schifffahrt hormus suez">
-              <input type="checkbox" data-layer="chokepoints" checked>
-              <span class="swatch sw-amber"></span>
-              <span class="lc-name" data-i18n="layer_chokepoints">Chokepoints</span>
-              <span class="layer-count" id="cnt-chokepoints">0</span>
-            </label>
-            <label class="layer-check" data-layer-item="nuclear kernkraftwerke atom">
-              <input type="checkbox" data-layer="nuclear">
-              <span class="swatch sw-green"></span>
-              <span class="lc-name" data-i18n="layer_nuclear">Kernkraftwerke</span>
-              <span class="layer-count" id="cnt-nuclear">0</span>
-            </label>
-            <label class="layer-check" data-layer-item="heatmap länder stress">
-              <input type="checkbox" data-layer="heatmap" checked>
-              <span class="swatch sw-red"></span>
-              <span class="lc-name" data-i18n="layer_heatmap">Länder-Heatmap</span>
-              <span class="layer-count" id="cnt-heatmap">0</span>
-            </label>
-          </aside>
-
-          <div class="globe-wrap" id="globe-wrap">
-            <canvas id="globe-canvas" class="globe-canvas" aria-label="Interaktiver 3D-Globus mit öffentlichen Messpunkten"></canvas>
-            <div class="globe-zoom" role="group" aria-label="Globus-Zoom">
-              <button type="button" id="zoom-in" class="zoom-btn" title="Reinzoomen (oder Doppelklick / Strg+Mausrad)" aria-label="Reinzoomen">+</button>
-              <button type="button" id="zoom-reset" class="zoom-btn zoom-readout" title="Zurücksetzen auf 1×" aria-label="Zoom zurücksetzen">1.0×</button>
-              <button type="button" id="zoom-out" class="zoom-btn" title="Rauszoomen" aria-label="Rauszoomen">−</button>
-            </div>
-            <div id="globe-loading" class="globe-loading" role="status">
-              <span class="pulse-dot"></span>
-              <span>TELEMETRIE WIRD GELADEN …</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="stress-strip" id="stress-strip">
-          <span class="mono-idx" data-i18n="country_stress">LÄNDER-STRESS (GEMESSEN):</span>
-          <div class="stress-pills" id="stress-pills"></div>
-        </div>
+        <button type="button" class="pill-mini hud-collapse-btn" id="hud-toggle" aria-expanded="true" aria-label="Panel ein-/ausklappen">☰</button>
       </div>
 
-      <!-- RIGHT: TACTICAL STATUS, SCENARIO MATRIX & CLEAR VERDICT -->
-      <div class="tactical-col">
-        <!-- Freshness & Global Telemetry Strip -->
-        <div class="hud-frame status-header" id="freshness-panel">
-          <div class="freshness-row">
-            <span class="status-badge" id="freshness-badge">LADE DATEN …</span>
-            <span class="freshness-time" id="freshness-time">--</span>
-          </div>
-          <div id="snapshot-update" hidden>
-            <button type="button" class="pill-mini" id="snapshot-apply" hidden></button>
-            <span id="snapshot-update-status" role="status"></span>
-          </div>
-          <details id="collector-receipt" hidden><summary id="collector-receipt-title"></summary><p id="collector-receipt-text"></p></details>
-          <div class="kpi-mini-row" id="kpi-mini-row">
-            <div class="kpi-mini"><span class="kpi-val" id="kpi-active">--</span><span class="kpi-lbl" data-i18n="kpi_active">AKTIVE MESSREIHEN</span></div>
-            <div class="kpi-mini"><span class="kpi-val" id="kpi-geo">--</span><span class="kpi-lbl" data-i18n="kpi_geo">GEO-PUNKTE</span></div>
-            <div class="kpi-mini"><span class="kpi-val" id="kpi-anom">--</span><span class="kpi-lbl" data-i18n="kpi_anom">AUFFÄLLIG</span></div>
-          </div>
+      <div class="hud-dock-body">
+        <div id="snapshot-update" hidden>
+          <button type="button" class="pill-mini" id="snapshot-apply" hidden></button>
+          <span id="snapshot-update-status" role="status"></span>
         </div>
 
-        <!-- 7-Scenario Tactical Matrix -->
-        <div class="hud-frame scenario-panel">
+        <div class="kpi-mini-row" id="kpi-mini-row">
+          <div class="kpi-mini"><span class="kpi-val" id="kpi-active">--</span><span class="kpi-lbl" data-i18n="kpi_active">REIHEN</span></div>
+          <div class="kpi-mini"><span class="kpi-val" id="kpi-geo">--</span><span class="kpi-lbl" data-i18n="kpi_geo">GEO</span></div>
+          <div class="kpi-mini kpi-hot"><span class="kpi-val" id="kpi-anom">--</span><span class="kpi-lbl" data-i18n="kpi_anom">AUFFÄLLIG</span></div>
+        </div>
+
+        <div class="hud-block">
           <div class="panel-head">
-            <span class="mono-idx" data-i18n="scenarios_head">7 KRISEN-SZENARIEN</span>
+            <span class="mono-idx" data-i18n="scenarios_head">7 SZENARIEN</span>
+            <span id="stage-subtitle" class="stage-sub-mini">Alle</span>
             <button type="button" class="pill-mini is-active" id="btn-all-scenarios" data-i18n="all_topics">ALLE</button>
           </div>
           <div class="scenario-list" id="scenario-list" role="tablist" aria-label="Szenarien"></div>
         </div>
 
-        <!-- Clear Verdict + Convergence Gauge + Top Anomalies -->
+        <div class="hud-block">
+          <div class="panel-head">
+            <span class="mono-idx" id="top-anoms-title">AUFFÄLLIGE SIGNALE</span>
+            <button type="button" class="pill-mini" id="btn-open-details">DETAILS →</button>
+          </div>
+          <div class="mono-idx scope-hint" id="top-anoms-scope" role="status"></div>
+          <div class="top-anoms" id="top-anoms"></div>
+        </div>
+
+        <details id="meteo-records" class="hud-details" hidden>
+          <summary id="meteo-records-title">Wettermeldungen</summary>
+          <p id="meteo-records-note"></p>
+          <ul id="meteo-records-list"></ul>
+        </details>
+        <details id="collector-receipt" class="hud-details" hidden>
+          <summary id="collector-receipt-title"></summary>
+          <p id="collector-receipt-text"></p>
+        </details>
+      </div>
+    </aside>
+  </section>
+
+  <!-- SLIDE-OVER ANALYSIS DRAWER (02-05 & SOURCES) -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="analysis-drawer" id="analysis-drawer" aria-label="Detail-Analyse" hidden>
+    <div class="drawer-head">
+      <div class="drawer-tabs" role="tablist">
+        <button type="button" class="drawer-tab is-active" data-drawer-target="domains" role="tab" aria-selected="true">02 MESSBEREICHE</button>
+        <button type="button" class="drawer-tab" data-drawer-target="timeline" role="tab" aria-selected="false">03 VERLAUF</button>
+        <button type="button" class="drawer-tab" data-drawer-target="replays" role="tab" aria-selected="false">04 REKONSTRUKTIONEN</button>
+        <button type="button" class="drawer-tab" data-drawer-target="rumors" role="tab" aria-selected="false">05 GERÜCHTE</button>
+        <button type="button" class="drawer-tab" data-drawer-target="sources-pane" role="tab" aria-selected="false">QUELLEN</button>
+      </div>
+      <button type="button" class="pill-mini drawer-close-btn" id="drawer-close" aria-label="Schließen">× KARTE</button>
+    </div>
+
+    <div class="drawer-scroll">
+      <!-- 02 // DOMAINS, VERDICT & LIVE SIGNALS -->
+      <section id="domains" class="drawer-pane">
         <div class="hud-frame verdict-panel" id="verdict-panel">
           <div class="verdict-top">
             <div>
@@ -217,7 +241,6 @@
           <p class="verdict-text" id="verdict-text"></p>
           <p id="ai-status-links" class="verdict-text" hidden></p>
 
-          <!-- Graphical 4-Step Convergence Rule Bar -->
           <div class="convergence-box">
             <div class="convergence-head">
               <span class="mono-idx" data-i18n="conv_rule">KONVERGENZ-REGEL (UNABHÄNGIGE BEREICHE)</span>
@@ -227,123 +250,126 @@
               <div class="conv-step" data-step="1"><span class="cs-n">1</span><span class="cs-l" data-i18n="step_1">1 Bereich · Hinweis</span></div>
               <div class="conv-step" data-step="2"><span class="cs-n">2</span><span class="cs-l" data-i18n="step_2">2 Bereiche · Erhöht</span></div>
               <div class="conv-step" data-step="3"><span class="cs-n">3</span><span class="cs-l" data-i18n="step_3">3 Bereiche · Hoch</span></div>
-              <div class="conv-step" data-step="4"><span class="cs-n">4</span><span class="cs-l" data-i18n="step_4">4+ Bereiche · Akut</span></div>
+              <div class="conv-step" data-step="4"><span class="cs-n">4+</span><span class="cs-l" data-i18n="step_4">4+ Bereiche · Akut</span></div>
             </div>
-          </div>
-
-          <!-- Top Anomalies At-a-Glance -->
-          <div class="top-anoms-wrap">
-            <div class="mono-idx" id="top-anoms-title">WELT · AUFFÄLLIGE MESSWERTE</div>
-            <div class="mono-idx" id="top-anoms-scope" role="status"></div>
-            <div class="top-anoms" id="top-anoms"></div>
           </div>
           <aside id="copernicus-pilot" class="copernicus-pilot" aria-label="Copernicus-Kartierung" hidden></aside>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- 02 // DOMAINS & LIVE SIGNALS -->
-  <section id="domains" class="band">
-    <div class="band-head">
-      <div>
-        <div class="mono-idx">02 // MESSBEREICHE &amp; ROHDATEN</div>
-        <h2 class="band-title" id="domains-heading">Messbereiche im Detail</h2>
-      </div>
-      <div class="band-controls">
-        <button type="button" class="pill-mini is-active" data-sig-filter="anomalous" id="filter-anom">AUFFÄLLIG</button>
-        <button type="button" class="pill-mini" data-sig-filter="active" id="filter-active">ALLE AKTIVEN</button>
-      </div>
-    </div>
-
-    <div class="domain-bars" id="domain-bars"></div>
-    <div class="signal-grid" id="signal-grid"></div>
-
-    <!-- Curated Security-Relevant Context & Original Grid/Macro Sources -->
-    <div class="hud-frame context-strip" id="context-strip">
-      <div class="panel-head">
-        <span class="mono-idx" id="context-kicker">DIREKTE ORIGINALQUELLEN &amp; HINTERGRUND-KONTEXT</span>
-        <span class="context-note" id="context-note">Stundenwerte (Netz) &amp; Monatswerte (Makro-Stress) sauber getrennt von Echtzeit-Alarmen</span>
-      </div>
-      <div class="context-cards" id="context-cards"></div>
-    </div>
-  </section>
-
-  <!-- 03 // 14-DAY CONVERGENCE TIMELINE -->
-  <section id="timeline" class="band">
-    <div class="band-head">
-      <div>
-        <div class="mono-idx">03 // ZEITVERLAUF &amp; GERÜCHTE-LÜCKE</div>
-        <h2 class="band-title" id="timeline-heading">14-Tage-Verlauf: Messung vs. Medien-Aufmerksamkeit</h2>
-      </div>
-      <div class="chart-legend">
-        <span><i class="leg-dot leg-cyan"></i><span data-i18n="leg_score">Mess-Anomalie (Score)</span></span>
-        <span><i class="leg-dot leg-violet"></i><span data-i18n="leg_attention">Aufmerksamkeit (Gerede)</span></span>
-        <span><i class="leg-line leg-amber"></i><span data-i18n="leg_thresh">Schwelle 0.25</span></span>
-      </div>
-    </div>
-    <div class="hud-frame chart-panel">
-      <div class="chart-wrap" id="timeline-chart"></div>
-      <div class="chart-tooltip" id="chart-tooltip" hidden></div>
-    </div>
-  </section>
-
-  <!-- 04 // HISTORICAL RECONSTRUCTIONS (REPLAYS) -->
-  <section id="replays" class="band">
-    <div class="band-head">
-      <div>
-        <div class="mono-idx">04 // HISTORISCHE REKONSTRUKTIONEN</div>
-        <h2 class="band-title" data-i18n="replays_title">Hätte das Radar echte Krisen erkannt?</h2>
-      </div>
-      <div class="band-controls">
-        <a class="pill-mini" href="/faelle/iberien-2025/">FALL: IBERIEN 2025 →</a>
-        <a class="pill-mini" href="/faelle/brasilien-2023/">FALL: BRASILIEN 2023 →</a>
-        <a class="pill-mini" href="/faelle/stromausfaelle-vergleich/">VERGLEICH →</a>
-      </div>
-    </div>
-    <div class="replay-grid" id="replay-grid"></div>
-    <div class="hud-frame replay-viewer" id="replay-viewer" hidden>
-      <div class="panel-head">
-        <div>
-          <span class="mono-idx" id="replay-kicker">REKONSTRUKTION</span>
-          <h3 class="replay-viewer-title" id="replay-viewer-title"></h3>
+        <div class="band-head">
+          <div>
+            <div class="mono-idx">02 // MESSBEREICHE &amp; ROHDATEN</div>
+            <h2 class="band-title" id="domains-heading">Messbereiche im Detail</h2>
+          </div>
+          <div class="band-controls">
+            <button type="button" class="pill-mini is-active" data-sig-filter="anomalous" id="filter-anom">AUFFÄLLIG</button>
+            <button type="button" class="pill-mini" data-sig-filter="active" id="filter-active">ALLE AKTIVEN</button>
+          </div>
         </div>
-        <button type="button" class="pill-mini" id="replay-close">SCHLIESSEN ×</button>
-      </div>
-      <p class="replay-viewer-summary" id="replay-viewer-summary"></p>
-      <div class="replay-chart-wrap" id="replay-chart"></div>
-    </div>
-  </section>
 
-  <!-- 05 // RUMOR CHECK -->
-  <section id="rumors" class="band">
-    <div class="band-head">
-      <div>
-        <div class="mono-idx">05 // GERÜCHTE-ABGLEICH</div>
-        <h2 class="band-title" data-i18n="rumors_title">Behauptung im Netz vs. gemessene Realität</h2>
-      </div>
-      <a class="pill-mini" href="/g/" data-i18n="all_rumors">ALLE SEITEN →</a>
+        <div class="domain-bars" id="domain-bars"></div>
+        <div class="signal-grid" id="signal-grid"></div>
+
+        <div class="hud-frame context-strip" id="context-strip">
+          <div class="panel-head">
+            <span class="mono-idx" id="context-kicker">DIREKTE ORIGINALQUELLEN &amp; KONTEXT</span>
+            <span class="context-note" id="context-note">Stundenwerte (Netz) &amp; Monatswerte (Makro) getrennt von Echtzeit-Alarmen</span>
+          </div>
+          <div class="context-cards" id="context-cards"></div>
+        </div>
+      </section>
+
+      <!-- 03 // 14-DAY CONVERGENCE TIMELINE -->
+      <section id="timeline" class="drawer-pane" hidden>
+        <div class="band-head">
+          <div>
+            <div class="mono-idx">03 // ZEITVERLAUF &amp; GERÜCHTE-LÜCKE</div>
+            <h2 class="band-title" id="timeline-heading">14-Tage-Verlauf: Messung vs. Medien-Aufmerksamkeit</h2>
+          </div>
+          <div class="chart-legend">
+            <span><i class="leg-dot leg-cyan"></i><span data-i18n="leg_score">Mess-Anomalie (Score)</span></span>
+            <span><i class="leg-dot leg-violet"></i><span data-i18n="leg_attention">Aufmerksamkeit</span></span>
+            <span><i class="leg-line leg-amber"></i><span data-i18n="leg_thresh">Schwelle 0.25</span></span>
+          </div>
+        </div>
+        <div class="hud-frame chart-panel">
+          <div class="chart-wrap" id="timeline-chart"></div>
+          <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+        </div>
+      </section>
+
+      <!-- 04 // HISTORICAL RECONSTRUCTIONS -->
+      <section id="replays" class="drawer-pane" hidden>
+        <div class="band-head">
+          <div>
+            <div class="mono-idx">04 // HISTORISCHE REKONSTRUKTIONEN</div>
+            <h2 class="band-title" data-i18n="replays_title">Hätte das Radar echte Krisen erkannt?</h2>
+          </div>
+          <div class="band-controls">
+            <a class="pill-mini" href="/faelle/iberien-2025/">IBERIEN 2025 →</a>
+            <a class="pill-mini" href="/faelle/brasilien-2023/">BRASILIEN 2023 →</a>
+            <a class="pill-mini" href="/faelle/stromausfaelle-vergleich/">VERGLEICH →</a>
+          </div>
+        </div>
+        <div class="replay-grid" id="replay-grid"></div>
+        <div class="hud-frame replay-viewer" id="replay-viewer" hidden>
+          <div class="panel-head">
+            <div>
+              <span class="mono-idx" id="replay-kicker">REKONSTRUKTION</span>
+              <h3 class="replay-viewer-title" id="replay-viewer-title"></h3>
+            </div>
+            <button type="button" class="pill-mini" id="replay-close">SCHLIESSEN ×</button>
+          </div>
+          <p class="replay-viewer-summary" id="replay-viewer-summary"></p>
+          <div class="replay-chart-wrap" id="replay-chart"></div>
+        </div>
+      </section>
+
+      <!-- 05 // RUMOR CHECK -->
+      <section id="rumors" class="drawer-pane" hidden>
+        <div class="band-head">
+          <div>
+            <div class="mono-idx">05 // GERÜCHTE-ABGLEICH</div>
+            <h2 class="band-title" data-i18n="rumors_title">Behauptung im Netz vs. gemessene Realität</h2>
+          </div>
+          <a class="pill-mini" href="/g/" data-i18n="all_rumors">ALLE SEITEN →</a>
+        </div>
+        <div class="rumor-grid" id="rumor-grid"></div>
+      </section>
+
+      <!-- SOURCES & ATTRIBUTION -->
+      <section id="sources-pane" class="drawer-pane" hidden>
+        <div class="band-head">
+          <div>
+            <div class="mono-idx">SIGNAL RADAR // ZERO TRUST TELEMETRY</div>
+            <h2 class="band-title">Datenquellen &amp; Methodik</h2>
+          </div>
+        </div>
+        <p class="verdict-text" data-i18n="footer_desc">Nur öffentliche, passive Messdaten (Infrastruktur, Netze, Märkte, Sensoren). Keine Personen, keine Vorhersagen. Jede Abweichung wird gegen die eigene Historie (Median/MAD) geprüft und zählt für höhere Stufen erst bei Konvergenz über unabhängige Bereiche.</p>
+        <div class="footer-links sources-links">
+          <a href="/baseline">Historischer Messwertvergleich</a>
+          <a href="data/snapshot.json" target="_blank" rel="noopener">RAW SNAPSHOT JSON</a>
+          <a href="https://github.com/TRW123123/signal-radar" target="_blank" rel="noopener">GITHUB REPO</a>
+          <a href="https://st-automatisierung.de/" target="_blank" rel="noopener">ST-AUTOMATISIERUNG</a>
+          <a href="/originale/strom/">SMARD STROM (DE)</a>
+          <a href="/originale/strom-fr/">RTE STROM (FR)</a>
+        </div>
+        <div class="footer-sources" id="footer-sources"></div>
+      </section>
     </div>
-    <div class="rumor-grid" id="rumor-grid"></div>
-  </section>
+  </aside>
 </main>
 
-<footer class="footer">
-  <div class="footer-inner">
-    <div class="footer-left">
-      <div class="mono-idx">SIGNAL RADAR // ZERO TRUST TELEMETRY</div>
-      <p data-i18n="footer_desc">Nur öffentliche, passive Messdaten (Infrastruktur, Netze, Märkte, Sensoren). Keine Personen, keine Vorhersagen. Jede Abweichung wird gegen die eigene Historie (Median/MAD) geprüft und zählt für höhere Stufen erst bei Konvergenz über unabhängige Bereiche.</p>
-    </div>
-    <div class="footer-links">
-      <a href="/baseline">Historischer Messwertvergleich / Historical readings</a>
-      <a href="data/snapshot.json" target="_blank" rel="noopener">RAW SNAPSHOT JSON</a>
-      <a href="https://github.com/TRW123123/signal-radar" target="_blank" rel="noopener">GITHUB REPO</a>
-      <a href="https://st-automatisierung.de/" target="_blank" rel="noopener">ST-AUTOMATISIERUNG</a>
-      <a href="/originale/strom/">SMARD STROM (DE)</a>
-      <a href="/originale/strom-fr/">RTE STROM (FR)</a>
-    </div>
+<footer class="ops-bottombar">
+  <div class="stress-strip" id="stress-strip">
+    <span class="mono-idx" data-i18n="country_stress">LÄNDER:</span>
+    <div class="stress-pills" id="stress-pills"></div>
   </div>
-  <div class="footer-sources" id="footer-sources"></div>
+  <div class="bottom-links">
+    <a href="https://github.com/TRW123123/signal-radar" target="_blank" rel="noopener">GITHUB</a>
+    <a href="https://st-automatisierung.de/" target="_blank" rel="noopener">ST-AUTOMATISIERUNG</a>
+    <button type="button" class="link-btn" id="btn-open-sources">QUELLEN</button>
+  </div>
 </footer>
 
 <dialog id="signal-modal" class="signal-modal" aria-labelledby="modal-title">
@@ -359,7 +385,7 @@
 
 <noscript>
   <div class="noscript-box">
-    Signal Radar benötigt JavaScript für den 3D-Globus und die interaktiven Charts.
+    Signal Radar benötigt JavaScript für die Live-Weltkarte und die interaktiven Charts.
     Rohdaten: <a href="data/snapshot.json">snapshot.json</a> ·
     Originalmessungen: <a href="/originale/strom/">SMARD Strom DE</a> · <a href="/originale/strom-fr/">RTE Strom FR</a>.
   </div>

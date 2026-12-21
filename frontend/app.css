@@ -819,7 +819,7 @@ body.ops-app .topnav a.is-active {
   position: absolute;
   top: 12px;
   left: 332px;
-  right: 268px;
+  right: 304px;
   z-index: 30;
   display: flex;
   align-items: center;
@@ -1074,6 +1074,10 @@ body.ops-app .topnav a.is-active {
   justify-content: space-between;
   gap: 6px;
   margin: 0;
+}
+.hud-block .pill-mini {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .stage-sub-mini {
   font-size: 11px;

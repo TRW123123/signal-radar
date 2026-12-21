@@ -625,8 +625,8 @@ function renderFreshnessAndKpis() {
   if (quakeLabel && Number.isFinite(quakeCapture)) {
     const time = new Date(quakeCapture).toISOString().slice(0,16).replace('T',' ') + ' UTC';
     const english = state.lang === 'en';
-    quakeLabel.setAttribute('title', english ? `24 hours before ${time}; not live` : `24 Stunden vor ${time}; nicht live`);
-    quakeLabel.textContent = english ? `Quakes · 24 h to ${time}` : `Erdbeben · 24 h bis ${time}`;
+    quakeLabel.setAttribute('title', english ? `Quakes M ≥ 4.5 (24 hours before ${time})` : `Erdbeben ab M 4,5 (24 Stunden vor ${time})`);
+    quakeLabel.textContent = english ? 'Quakes (M≥4.5)' : 'Erdbeben (M≥4.5)';
   }
   renderMeteoRecords(layers);
   $('cnt-cables').textContent = String(state.infra.cables?.length || 0);

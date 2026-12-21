@@ -137,3 +137,13 @@
 {"t":"2026-12-21T04:00:00.000Z","v":3.432,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-21T05:00:00.000Z","v":6.063,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-21T06:00:00.000Z","v":9.644,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T07:00:00.000Z","v":10.858,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T08:00:00.000Z","v":9.666,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T09:00:00.000Z","v":8.84,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T10:00:00.000Z","v":8.12,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T11:00:00.000Z","v":8.49,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T12:00:00.000Z","v":8.197,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T13:00:00.000Z","v":9.291,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T14:00:00.000Z","v":10.529,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T15:00:00.000Z","v":11.518,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-21T16:00:00.000Z","v":12.127,"m":{"method":"published_sum","quarterHours":4}}

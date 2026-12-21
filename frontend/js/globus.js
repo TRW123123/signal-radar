@@ -40,6 +40,12 @@ const HUBS = [
   { name: 'Johannesburg', lon: 28.05, lat: -26.20, minZ: 1.2 },
 ];
 
+const STARS = Array.from({ length: 140 }, (_, i) => {
+  const s1 = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+  const s2 = Math.sin(i * 93.9898 + 19.13) * 24634.6345;
+  return { x: s1 - Math.floor(s1), y: s2 - Math.floor(s2), r: (i % 5 === 0 ? 1.25 : 0.75), a: 0.16 + ((i * 17) % 10) * 0.045 };
+});
+
 const GRAD_S = 2.6;
 const RUHE_MS = 5000;
 const BILD_MS = 33;
@@ -153,11 +159,13 @@ export function erstelleGlobus(canvas, { onPick, onZoom, onMode, start = [12, 24
         .center([center[0], Math.max(-68, Math.min(72, center[1]))])
         .translate([breite / 2, hoehe / 2]);
     } else {
-      const dim = Math.min(breite, hoehe);
+      const dim = Math.min(breite > 960 ? breite - 300 : breite, hoehe);
+      const gx = breite > 960 ? (breite + 290) / 2 : breite / 2;
+      const gy = breite > 960 ? hoehe / 2 + 10 : hoehe * 0.42;
       ortho
         .rotate(rot)
-        .translate([breite / 2, hoehe / 2])
-        .scale((dim / 2) * 0.86 * zoom);
+        .translate([gx, gy])
+        .scale((dim / 2) * 0.88 * zoom);
     }
   }
 
@@ -350,8 +358,7 @@ export function erstelleGlobus(canvas, { onPick, onZoom, onMode, start = [12, 24
     const path = geoPath(proj, ctx);
     const w = breite;
     const h = hoehe;
-    const cx = w / 2;
-    const cy = h / 2;
+    const [cx, cy] = modus === 'globe' ? ortho.translate() : [w / 2, h / 2];
     const welle = (ph, sp = 1800) => (bewegt() ? Math.sin(t / sp + ph) : 0);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -403,19 +410,39 @@ export function erstelleGlobus(canvas, { onPick, onZoom, onMode, start = [12, 24
       }
       ctx.restore();
     } else {
-      // 3D-Globus-Modus
+      // 3D-Globus-Modus im Vollbild-Weltraum
       const r = proj.scale();
       maxR = r - Math.max(3, Math.min(w, h) / 140) * 2.4;
 
-      const saum = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.18);
-      saum.addColorStop(0, farben.hof); saum.addColorStop(0.25, farben.hof); saum.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = 0.85; ctx.fillStyle = saum; kreis(cx, cy, r * 1.18); ctx.fill(); ctx.globalAlpha = 1;
+      // Tiefes Weltraum-Radial + feines Sternenfeld
+      const space = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, Math.max(w, h) * 0.85);
+      space.addColorStop(0, '#091527');
+      space.addColorStop(0.55, '#040812');
+      space.addColorStop(1, '#02040a');
+      ctx.fillStyle = space;
+      ctx.fillRect(0, 0, w, h);
 
-      const meer = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
-      meer.addColorStop(0, farben.meerHell || farben.meer); meer.addColorStop(1, farben.meer);
+      ctx.save();
+      for (const st of STARS) {
+        const sx = st.x * w, sy = st.y * h;
+        if ((sx - cx) ** 2 + (sy - cy) ** 2 < (r * 1.04) ** 2) continue;
+        ctx.fillStyle = `rgba(195, 222, 255, ${st.a})`;
+        kreis(sx, sy, st.r); ctx.fill();
+      }
+      ctx.restore();
+
+      // Atmosphären-Saum
+      const saum = ctx.createRadialGradient(cx, cy, r * 0.94, cx, cy, r * 1.24);
+      saum.addColorStop(0, 'rgba(79, 227, 255, 0.34)');
+      saum.addColorStop(0.32, 'rgba(79, 227, 255, 0.14)');
+      saum.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = saum; kreis(cx, cy, r * 1.24); ctx.fill();
+
+      const meer = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.08, cx, cy, r);
+      meer.addColorStop(0, '#0f233f'); meer.addColorStop(1, '#050c19');
       ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = meer; ctx.fill();
       ctx.beginPath(); path(atlas.netz); ctx.strokeStyle = farben.netz; ctx.lineWidth = 0.6; ctx.stroke();
-      ctx.beginPath(); path(atlas.land); ctx.fillStyle = farben.land; ctx.fill();
+      ctx.beginPath(); path(atlas.land); ctx.fillStyle = '#15253d'; ctx.fill();
       for (const f of atlas.laender) {
         const z = laender.get(f.id);
         if (!z) continue;
@@ -425,12 +452,31 @@ export function erstelleGlobus(canvas, { onPick, onZoom, onMode, start = [12, 24
         ctx.fill();
         ctx.globalAlpha = 1;
       }
-      ctx.beginPath(); path(atlas.grenzen); ctx.strokeStyle = farben.grenze; ctx.lineWidth = 0.5; ctx.stroke();
+      ctx.beginPath(); path(atlas.grenzen); ctx.strokeStyle = farben.grenze; ctx.lineWidth = 0.55; ctx.stroke();
       if (nacht) {
         ctx.fillStyle = farben.nacht;
         for (const n of nacht) { ctx.beginPath(); path(n); ctx.fill(); }
       }
-      ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = farben.rand; ctx.lineWidth = 1.6; ctx.stroke();
+      // Städte-Hubs auf der Vorderseite der Kugel
+      ctx.save();
+      ctx.font = `500 9.5px ${farben.schrift}`;
+      ctx.textBaseline = 'middle';
+      for (const hub of HUBS) {
+        if (zoom < hub.minZ) continue;
+        if (geoDistance([hub.lon, hub.lat], [-rot[0], -rot[1]]) >= Math.PI / 2 - 0.18) continue;
+        const pt = proj([hub.lon, hub.lat]);
+        if (!pt) continue;
+        ctx.fillStyle = 'rgba(180, 206, 238, 0.38)';
+        kreis(pt[0], pt[1], 1.5); ctx.fill();
+        ctx.fillStyle = 'rgba(180, 206, 238, 0.48)';
+        ctx.fillText(hub.name, pt[0] + 4, pt[1]);
+      }
+      ctx.restore();
+
+      const glanz = ctx.createRadialGradient(cx - r * 0.42, cy - r * 0.46, 0, cx - r * 0.42, cy - r * 0.46, r * 1.05);
+      glanz.addColorStop(0, 'rgba(140, 210, 255, 0.12)'); glanz.addColorStop(1, 'rgba(140, 210, 255, 0)');
+      ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = glanz; ctx.fill();
+      ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = 'rgba(79, 227, 255, 0.48)'; ctx.lineWidth = 1.6; ctx.stroke();
     }
 
     // Strategische Unterseekabel (im 2D- & 3D-Modus mit feinem Glasfaser-Glow)

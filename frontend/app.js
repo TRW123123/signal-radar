@@ -19,7 +19,7 @@ import { blackoutReplayAssessment, svbReplayAssessment, metaReplayAssessment, nu
 import { readingTimeState } from './js/measurement-age.mjs?v=tv-age-mime1';
 import { SNAPSHOT_STALE_MS } from './js/tv-lage.mjs';
 import { activationSource, pilotState } from './js/copernicus-pilot.mjs';
-import { ladeAtlas, erstelleGlobus } from './js/globus.js?v=ops-map-v1';
+import { ladeAtlas, erstelleGlobus } from './js/globus.js?v=ops-map-v3';
 import { readSnapshots } from './js/snapshot-race.mjs';
 import { regionFeed } from './js/region-feed.mjs?v=regional-source-scope-1015';
 import { receiptContext, makeReceipt } from './js/reading-receipt.mjs';
@@ -2007,7 +2007,7 @@ async function init() {
     state.globe = erstelleGlobus($('globe-canvas'), {
       start: region.coords,
       beschriften: 2,
-      modus: 'map',
+      modus: 'globe',
       onPick: (id) => openSignalModal(id),
       onZoom: updateZoomLabel,
       onMode: syncModeBtns,

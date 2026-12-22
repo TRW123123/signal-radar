@@ -20,3 +20,4 @@
 {"t":"2026-08-01T00:00:00.000Z","v":898.82,"m":{"period":"2026-08","calendarMonthOnly":true,"revisionPolicy":"first-eligible-radar-capture","sourceUpdated":"2026-12-10T23:00:00+0100"}}
 {"t":"2026-09-01T00:00:00.000Z","v":782.98,"m":{"period":"2026-09","calendarMonthOnly":true,"revisionPolicy":"first-eligible-radar-capture","sourceUpdated":"2026-12-10T23:00:00+0100"}}
 {"t":"2026-10-01T00:00:00.000Z","v":782.98,"m":{"period":"2026-10","calendarMonthOnly":true,"revisionPolicy":"first-eligible-radar-capture","sourceUpdated":"2026-12-10T23:00:00+0100"}}
+{"t":"2026-11-01T00:00:00.000Z","v":674.3,"m":{"period":"2026-11","calendarMonthOnly":true,"revisionPolicy":"first-eligible-radar-capture","sourceUpdated":"2026-12-21T23:00:00+0100"}}

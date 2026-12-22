@@ -162,3 +162,9 @@
 {"t":"2026-12-22T11:00:00.000Z","v":5.234,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-22T12:00:00.000Z","v":6.563,"m":{"method":"published_sum","quarterHours":4}}
 {"t":"2026-12-22T13:00:00.000Z","v":8.697,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-22T14:00:00.000Z","v":10.691,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-22T15:00:00.000Z","v":11.521,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-22T16:00:00.000Z","v":11.704,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-22T17:00:00.000Z","v":11.785,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-22T18:00:00.000Z","v":10.391,"m":{"method":"published_sum","quarterHours":4}}
+{"t":"2026-12-22T19:00:00.000Z","v":9.279,"m":{"method":"published_sum","quarterHours":4}}

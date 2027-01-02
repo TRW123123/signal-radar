@@ -1,4 +1,3 @@
-{"t":"2026-09-04T00:00:00.000Z","v":0.16,"m":{"sourceDay":"2026-09-04","calendarDayOnly":true,"provisional":true,"firstRadarCapture":"2026-12-18T02:18:30.247Z","revisionPolicy":"first-eligible-radar-capture","sourceSeries":"HadEWP"}}
 {"t":"2026-09-05T00:00:00.000Z","v":0.41,"m":{"sourceDay":"2026-09-05","calendarDayOnly":true,"provisional":true,"firstRadarCapture":"2026-12-18T02:18:30.247Z","revisionPolicy":"first-eligible-radar-capture","sourceSeries":"HadEWP"}}
 {"t":"2026-09-06T00:00:00.000Z","v":1.07,"m":{"sourceDay":"2026-09-06","calendarDayOnly":true,"provisional":true,"firstRadarCapture":"2026-12-18T02:18:30.247Z","revisionPolicy":"first-eligible-radar-capture","sourceSeries":"HadEWP"}}
 {"t":"2026-09-07T00:00:00.000Z","v":8.56,"m":{"sourceDay":"2026-09-07","calendarDayOnly":true,"provisional":true,"firstRadarCapture":"2026-12-18T02:18:30.247Z","revisionPolicy":"first-eligible-radar-capture","sourceSeries":"HadEWP"}}
@@ -115,3 +114,4 @@
 {"t":"2026-12-27T00:00:00.000Z","v":0.74,"m":{"sourceDay":"2026-12-27","calendarDayOnly":true,"provisional":true,"firstRadarCapture":"2026-12-29T17:55:45.191Z","revisionPolicy":"first-eligible-radar-capture","sourceSeries":"HadEWP"}}
 {"t":"2026-12-28T00:00:00.000Z","v":0.15,"m":{"sourceDay":"2026-12-28","calendarDayOnly":true,"provisional":true,"firstRadarCapture":"2026-12-30T19:26:39.967Z","revisionPolicy":"first-eligible-radar-capture","sourceSeries":"HadEWP"}}
 {"t":"2026-12-29T00:00:00.000Z","v":4.03,"m":{"sourceDay":"2026-12-29","calendarDayOnly":true,"provisional":true,"firstRadarCapture":"2026-12-31T21:50:48.786Z","revisionPolicy":"first-eligible-radar-capture","sourceSeries":"HadEWP"}}
+{"t":"2026-12-30T00:00:00.000Z","v":2.73,"m":{"sourceDay":"2026-12-30","calendarDayOnly":true,"provisional":true,"firstRadarCapture":"2027-01-02T00:08:15.799Z","revisionPolicy":"first-eligible-radar-capture","sourceSeries":"HadEWP"}}
